@@ -231,7 +231,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("auto special: the Widow's Flame On fires a heat wave when enemies close in", async () => {
+  await test("auto special: Paine's Flame On fires a heat wave when enemies close in", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "paine", autoFlame: true } });
     const r = await page.evaluate(() => {
@@ -266,7 +266,7 @@ const fastForward = (page, seconds, bot) =>
   });
 
   // ------------------------------------------- Loadout, level-ups, lives ----
-  await test("pre-drop loadout: Start opens it, two picks start a level up and drop you in with a hero landing", async () => {
+  await test("pre-drop loadout: Start opens it, two picks start a module (two levels) up and drop you in with a hero landing", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.click("#overlay-btn");
     await page.waitForTimeout(450);
@@ -283,13 +283,13 @@ const fastForward = (page, seconds, bot) =>
     const landed = await page.evaluate(() => ({ intro: intro.active, onGround: player.onGround, y: player.y + player.h }));
     assert(shown.open && shown.cards === 12 && shown.legend > 0, "loadout screen: " + JSON.stringify(shown));
     assert(chosen.includes("chain") && chosen.includes("legs") && chosen.length === 2, "loadout picks: " + chosen);
-    assert(drop.state === "playing" && drop.intro && drop.chain === 1 && drop.legs === 1 && drop.high, "drop: " + JSON.stringify(drop));
+    assert(drop.state === "playing" && drop.intro && drop.chain === 2 && drop.legs === 2 && drop.high, "drop: " + JSON.stringify(drop));
     assert(!landed.intro && landed.onGround && landed.y === 990, "did not land: " + JSON.stringify(landed));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
 
-  await test("level-up: loadout skills are weighted up, rare cards add 2 levels, 3 rerolls", async () => {
+  await test("level-up: loadout skills are weighted up, a card adds 2 levels (a rare one 3), 3 rerolls", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { loadout: ["missile", "magnet"] } });
     const r = await page.evaluate(() => {
@@ -301,16 +301,18 @@ const fastForward = (page, seconds, bot) =>
           counts[c.id] = (counts[c.id] || 0) + 1;
           if (c.rare) {
             rare++;
-            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 2;
-          }
+            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 3 && c.steps === 3;
+          } else rareOk = rareOk && c.steps === Math.min(2, upgradeInfo(c.u).max - lv(c.id));
         });
       }
       const others = UPGRADES.filter((u) => !["missile", "magnet"].includes(u.id)).map((u) => counts[u.id] || 0);
       const avgOther = others.reduce((a, b) => a + b, 0) / others.length;
-      // a rare pick really adds two levels
+      // a rare pick really adds three levels, a plain one two
       const before = lv("orbit");
       applyChoice({ id: "orbit", u: UPGRADES.find((u) => u.id === "orbit"), rare: true });
       const after = lv("orbit");
+      applyChoice({ id: "chain", u: UPGRADES.find((u) => u.id === "chain"), rare: false });
+      const plain = lv("chain");
       // rerolls
       gainXp(xpForLevel(2));
       update(1 / 60);
@@ -320,11 +322,11 @@ const fastForward = (page, seconds, bot) =>
         rerollChoices();
         changed = changed || currentChoices.map((c) => c.id).join() !== first;
       }
-      return { pref: (counts.missile + counts.magnet) / 2, avgOther, rare, rareOk, before, after, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
+      return { pref: (counts.missile + counts.magnet) / 2, avgOther, rare, rareOk, before, after, plain, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
     });
     assert(r.pref > r.avgOther * 2, "loadout skills not weighted up: " + JSON.stringify(r));
     assert(r.rare > 0 && r.rareOk, "rare cards wrong: " + JSON.stringify(r));
-    assert(r.after === r.before + 2, "rare pick did not add 2 levels: " + JSON.stringify(r));
+    assert(r.after === r.before + 3 && r.plain === 2, "a rare pick should add 3 levels, a plain one 2: " + JSON.stringify(r));
     assert(r.rerolls === 0 && r.disabled && r.changed && r.state === "levelup", "rerolls: " + JSON.stringify(r));
     await context.close();
   });
@@ -744,7 +746,7 @@ const fastForward = (page, seconds, bot) =>
     const before = await page.evaluate(() => ({ text: respecPoints.textContent, disabled: respecApply.disabled }));
     // put every point into Cyber Heart (max 5) and the rest into Servo Legs
     const ids = await page.evaluate(() => UPGRADES.map((u) => u.id));
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const plusHeart = `#respec-list .respec-row:nth-child(${ids.indexOf("heart") + 1}) .respec-btn[data-d="1"]`;
       const plusLegs = `#respec-list .respec-row:nth-child(${ids.indexOf("legs") + 1}) .respec-btn[data-d="1"]`;
       const heartFull = await page.evaluate((sel) => document.querySelector(sel).disabled, plusHeart);
@@ -754,7 +756,7 @@ const fastForward = (page, seconds, bot) =>
     }
     await page.click("#respec-apply");
     const r = await page.evaluate(() => ({ upg: { ...upg }, maxHp: stats.maxHp, hidden: respecEl.hidden, state: game.state }));
-    assert(before.text.startsWith("5 / 5") && before.disabled, "respec reset: " + JSON.stringify(before));
+    assert(before.text.startsWith("6 / 6") && before.disabled, "respec reset: " + JSON.stringify(before));
     assert(r.hidden && r.state === "paused", "respec did not close: " + JSON.stringify(r));
     assert(r.upg.heart === 5 && !r.upg.orbit && !r.upg.armor && r.upg.zap === 1 && r.upg.flame === 1, "points not redistributed: " + JSON.stringify(r.upg));
     await context.close();
@@ -916,7 +918,7 @@ const fastForward = (page, seconds, bot) =>
           const max = upgradeInfo(u).max;
           for (let owned = 0; owned < max; owned++) {
             [false, true].forEach((rare) => {
-              if (rare && max - owned < 2) return;
+              if (rare && max - owned < RARE_STEP) return;
               upg[u.id] = owned;
               const id = narrator.skillId(u.id, narrator.cardLevel({ id: u.id, u, rare }));
               if (!LEGEND_LINES[id]) missing.push(id);
@@ -931,7 +933,7 @@ const fastForward = (page, seconds, bot) =>
       upg.zap = upg.flame = 1;
       if (!LEGEND_LINES[narrator.skillId("_heal", 1)]) missing.push("heal");
       // the reactions: offers, rerolls, picks, loadout, respec, the world
-      const groups = ["legend.open", "legend.open.rare", "legend.open.heal", "legend.open.hurt", "legend.open.max", "legend.reroll", "legend.reroll.none", "legend.reroll.last", "legend.pick", "legend.pick.rare", "legend.pick.max", "legend.pick.new", "legend.pick.heal", "legend.loadout.open", "legend.loadout.add", "legend.loadout.swap", "legend.loadout.remove", "legend.loadout.ready", "legend.respec.open", "legend.respec.reset", "legend.respec.apply", "legend.hint.hold", "legend.run", "legend.intro.menu"];
+      const groups = ["legend.open", "legend.open.rare", "legend.open.milestone", "legend.open.heal", "legend.open.hurt", "legend.open.max", "legend.reroll", "legend.reroll.none", "legend.reroll.last", "legend.pick", "legend.pick.rare", "legend.pick.max", "legend.pick.new", "legend.pick.heal", "legend.loadout.open", "legend.loadout.add", "legend.loadout.swap", "legend.loadout.remove", "legend.loadout.ready", "legend.respec.open", "legend.respec.reset", "legend.respec.apply", "legend.hint.hold", "legend.run", "legend.intro.menu"];
       const sizes = {};
       groups.forEach((g) => (sizes[g] = narrator.group(g).length));
       const texts = ids.map((id) => LEGEND_LINES[id].text);
@@ -966,12 +968,12 @@ const fastForward = (page, seconds, bot) =>
         dilation: at("sudo", {}).dilation.duration === 1.5 && at("sudo", { flame: 4 }).dilation.duration === 2 && at("sudo", { flame: 6 }).dilation.duration === 2.5,
         dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 34 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 45,
         dilationHit: Math.abs(at("sudo", { flame: 5 }).dilation.dmgMul - 1.72) < 1e-9,
-        em: at("sudo", { zap: 7 }).em.damage === 16 && at("sudo", { zap: 2 }).em.damage === 10 && at("sudo", { zap: 6 }).em.waves === 3,
+        em: at("sudo", { zap: 7 }).em.damage === 8 && stats.em.pellets * stats.em.damage === 72 && at("sudo", { zap: 2 }).em.damage === 5 && stats.em.pellets * stats.em.damage === 25 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
         chain: at("paine", { chain: 6 }).chain.jumps + 1 === 7 && stats.chain.damage === 18 && stats.chain.cooldown === 1,
         missile: at("paine", { missile: 6 }).missile.damage === 24 && stats.missile.cooldown === 1.3,
         stomp: at("paine", { stomp: 5 }).stomp.damage === 34,
         maxed: at("paine", { armor: 5, legs: 5, magnet: 5, clock: 5, sink: 5 }) && Math.abs(stats.armorMul / (1 - CHARACTERS.paine.armor) - 0.6) < 1e-9 && Math.abs(stats.magnetMul - 3) < 1e-9 && Math.abs(stats.cdMul - 0.65) < 1e-9 && Math.abs(stats.heatGainMul - 2.25) < 1e-9,
-        heal: narrator.text("legend.skill.heal.1").includes(String(40 + LEVEL_UP_HEAL)) && HEAL_CARD.desc[0].includes(String(40 + LEVEL_UP_HEAL)),
+        heal: narrator.text("legend.skill.heal.1").includes(`${REPAIR_HEAL} HP`) && HEAL_CARD.desc[0].includes(`${REPAIR_HEAL} HP`),
       };
       at("paine", {});
       return { n: ids.length, missing, sizes, bad, long, dupes, unstable, checks };
@@ -1204,7 +1206,7 @@ const fastForward = (page, seconds, bot) =>
       const out = { armor: describe(u("armor"), 2), heart: describe(u("heart"), 2), sink: describe(u("sink"), 2), orbit: describe(u("orbit"), 2) };
       coop.seat = { char: "tetsu" };
       coopAddPlayer(false);
-      currentChoices = [{ id: "zap", u: u("zap"), rare: false }];
+      currentChoices = [{ id: "zap", u: u("zap"), rare: false, steps: 1 }];
       renderCards();
       out.name = cardsEl.children[0].querySelector(".card-name").textContent;
       out.desc = cardsEl.children[0].querySelector(".card-desc").textContent;
@@ -1212,7 +1214,7 @@ const fastForward = (page, seconds, bot) =>
     });
     assert(r.armor === "Take 16% less damage." && r.heart === "Max HP +40 and heal 40." && r.sink === "Earn 50% more heat; your special costs less.", "rare passives: " + JSON.stringify(r));
     assert(r.orbit === "A neon shard circles you, slicing enemies. + +1 shard.", "multi-line skills keep both lines: " + JSON.stringify(r));
-    assert(r.name === "Cyber Bow + Monoblade" && /^PAINE: \+5 arrow damage\. TETSU: \+3 slash damage\.$/.test(r.desc), "co-op primary card: " + JSON.stringify(r));
+    assert(r.name === "Cyber Bow + Twin Monoblades" && /^PAINE: \+5 arrow damage\. TETSU: \+3 slash damage\.$/.test(r.desc), "co-op primary card: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
     // the loadout wall: every IC's guide lines fit on one line, on a laptop and a 1080p screen
@@ -1221,19 +1223,214 @@ const fastForward = (page, seconds, bot) =>
       const cut = await v.page.evaluate(() => {
         const out = [];
         CHARACTER_ORDER.forEach((ch) => {
-          player.char = ch;
+          settings.character = ch; // (the loadout shows the IC picked for the next run)
           openLoadout();
           loadoutGrid.querySelectorAll(".guide-row span").forEach((s) => {
             if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) out.push(`${ch} ${s.closest(".card").dataset.id}: ${s.textContent}`);
           });
           closeLoadout();
         });
-        player.char = "paine";
+        settings.character = "paine";
         return out;
       });
       assert(!cut.length, `guide lines cut off at ${viewport.width}px: ` + JSON.stringify(cut));
       await v.context.close();
     }
+  });
+
+  // ------------------------------------------- v3.3 progression ----
+  await test("level-up pacing: a growing XP curve (about a dozen level-ups a run), every 4th level a milestone of rare cards, a 20% heal and a surge on every level-up, a boss's DATA CORE is one more level", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", loadout: ["legs", "magnet"] } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      // the curve: each level needs more XP than the last, and the step keeps growing a little (a curve, not a wall)
+      const need = [];
+      for (let n = 1; n <= 20; n++) need.push(xpForLevel(n));
+      const steps = need.slice(1).map((x, i) => x - need[i]);
+      out.curve = { first: need[0], growing: steps.every((d, i) => d > 0 && (!i || d >= steps[i - 1])), gentle: Math.max(...steps) <= 3 * Math.min(...steps) };
+      // the XP of a v3.2-sized winning run (~1400) buys about a dozen level-ups (v3.2: ~28)
+      let level = 1;
+      for (let xp = 1400; xp >= xpForLevel(level); level++) xp -= xpForLevel(level);
+      out.levelAt1400 = level;
+      // level 4 is a milestone: every card rare (+3 levels), the title and THE LEGEND say so
+      // (NULL's RARE CACHE, picked up just before, keeps for the next level-up: this one was all rare anyway)
+      window.__lines = [];
+      document.addEventListener("narrator:line", (e) => __lines.push(e.detail.id));
+      progress.rareCache = true;
+      progress.level = 3;
+      progress.xp = 0;
+      gainXp(xpForLevel(3));
+      update(1 / 60);
+      out.milestone = { state: game.state, level: progress.level, title: document.getElementById("levelup-title").textContent, rare: currentChoices.length === 3 && currentChoices.every((c) => c.rare && c.steps === 3), line: __lines[__lines.length - 1] };
+      // the pick: back in the fight with a surge (the crowd shoved off, bullets burned, a moment untouchable) and a 20% heal
+      const pc = centerOf(player);
+      const e = spawnEnemy("crawler", player.x + 140, GROUND_Y - ENEMY_TYPES.crawler.h);
+      e.hp = e.maxHp = 999;
+      enemyShots.push({ x: pc.x - 150, y: pc.y, vx: 50, vy: 0, r: 10, damage: 10, kind: "laser", angle: 0, life: 4 });
+      player.hp = 30;
+      player.invuln = 0;
+      const id = currentChoices[0].id;
+      chooseUpgrade(0, true);
+      out.pick = { state: game.state, level: lv(id), hp: player.hp, max: stats.maxHp, shoved: e.kbX > 300 && e.knockT > 0, dmg: 999 - e.hp, shots: enemyShots.length, invuln: player.invuln, banner: game.banner && game.banner.text, cacheKept: progress.rareCache };
+      // level 5: the cache makes every card rare, and is spent
+      gainXp(xpForLevel(progress.level));
+      update(1 / 60);
+      out.cache = { level: progress.level, rare: currentChoices.every((c) => c.rare) };
+      chooseUpgrade(0, true);
+      out.cache.spent = !progress.rareCache;
+      // the Overseer's DATA CORE: one chip worth the rest of the level
+      const left = xpForLevel(progress.level) - progress.xp;
+      const gems0 = gems.length;
+      overseerDefeated({ x: player.x + 300, y: GROUND_Y - 300, w: 200, h: 200 });
+      const core = gems[gems.length - 1];
+      out.core = { dropped: gems.length === gems0 + 1, value: core && core.value, left };
+      const level0 = progress.level;
+      Object.assign(core, { x: player.x, y: player.y + 40, vx: 0, vy: 0 });
+      for (let i = 0; i < 30 && game.state === "playing"; i++) update(1 / 60);
+      out.core.levelUp = game.state === "levelup" && progress.level === level0 + 1;
+      return out;
+    });
+    assert(r.curve.first >= 10 && r.curve.growing && r.curve.gentle, "the XP curve should grow steadily: " + JSON.stringify(r.curve));
+    assert(r.levelAt1400 >= 12 && r.levelAt1400 <= 16, "a v3.2-sized run should reach about level 14: " + r.levelAt1400);
+    assert(r.milestone.state === "levelup" && r.milestone.level === 4 && /MILESTONE/.test(r.milestone.title) && r.milestone.rare && /^legend\.open\.milestone\.\d$/.test(r.milestone.line), "milestone: " + JSON.stringify(r.milestone));
+    assert(r.pick.state === "playing" && r.pick.level >= 3 && r.pick.hp >= 30 + Math.round(r.pick.max * 0.2), "pick / heal: " + JSON.stringify(r.pick));
+    assert(r.pick.shoved && r.pick.dmg === 0 && r.pick.shots === 0 && r.pick.invuln >= 0.9 && /MILESTONE/.test(r.pick.banner), "surge: " + JSON.stringify(r.pick));
+    assert(r.pick.cacheKept && r.cache.level === 5 && r.cache.rare && r.cache.spent, "rare cache: " + JSON.stringify({ pick: r.pick, cache: r.cache }));
+    assert(r.core.dropped && r.core.value === r.core.left && r.core.levelUp, "the Overseer's data core: " + JSON.stringify(r.core));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  // ------------------------------------------ IC-exclusive skills ----
+  // Each IC's primary and special belong to that IC only: no other IC may ever
+  // see them on a card, the loadout wall, the respec or in THE LEGEND's lines.
+  const OWN_SKILLS = `
+    window.__own = (ic) => [CHARACTERS[ic].primary.name, CHARACTERS[ic].special.name];
+    window.__foreign = (ic, text) => CHARACTER_ORDER.filter((x) => x !== ic).flatMap(__own).filter((name) => text.includes(name));
+  `;
+
+  await test("IC-exclusive skills on the menu: the loadout wall, its spec sheet and THE LEGEND show the picked IC's own primary and special (also right after a run as another IC), and re-render when the pick changes", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(OWN_SKILLS);
+    const r = await page.evaluate(() => {
+      const out = {};
+      // the bug: the last run was Paine's (player.char), the menu has another IC picked
+      player.char = "paine";
+      CHARACTER_ORDER.forEach((ic) => {
+        pickIC(ic);
+        openLoadout();
+        const card = (id) => loadoutGrid.querySelector(`.card[data-id="${id}"]`);
+        showLoadoutSpec("zap");
+        out[ic] = {
+          zap: card("zap").querySelector(".card-name").textContent,
+          flame: card("flame").querySelector(".card-name").textContent,
+          spec: loadoutSpec.querySelector(".spec-name").textContent,
+          foreign: __foreign(ic, loadoutEl.textContent),
+          legend: narrator.text(narrator.skillId("zap", 1)),
+          legendFlame: narrator.text(narrator.skillId("flame", 1)),
+          sink: card("sink").querySelector(".card-desc").textContent,
+          // the card's picture is the picked IC's own too (img/cards.png cell)
+          zapArt: [card("zap").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.zap[ic].art}`],
+          flameArt: [card("flame").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.flame[ic].art}`],
+        };
+        closeLoadout();
+      });
+      // the wall follows a pick made while it's open
+      pickIC("paine");
+      openLoadout();
+      pickIC("sudo");
+      out.live = { zap: loadoutGrid.querySelector('.card[data-id="zap"] .card-name').textContent, foreign: __foreign("sudo", loadoutEl.textContent) };
+      closeLoadout();
+      pickIC("paine");
+      return out;
+    });
+    for (const ic of ["paine", "tetsu", "sudo"]) {
+      const x = r[ic];
+      const own = await page.evaluate((ic) => __own(ic), ic);
+      assert(x.zap === own[0] && x.flame === own[1] && x.spec === own[0].toUpperCase(), `${ic}'s loadout shows another IC's skills: ` + JSON.stringify(x));
+      assert(!x.foreign.length, `${ic}'s loadout mentions: ` + x.foreign.join(", "));
+      assert(x.legend.startsWith(own[0]) && x.legendFlame.startsWith(own[1]), `THE LEGEND explains another IC's skill to ${ic}: ` + JSON.stringify(x));
+      assert(x.sink.includes({ paine: "heat", tetsu: "focus", sudo: "RAM" }[ic]), `${ic}'s Heat Sink names another resource: ` + x.sink);
+      assert(x.zapArt[0] === x.zapArt[1] && x.flameArt[0] === x.flameArt[1], `${ic}'s loadout cards show another IC's art: ` + JSON.stringify([x.zapArt, x.flameArt]));
+    }
+    assert(r.live.zap === "EMP Blaster" && !r.live.foreign.length, "the open loadout did not follow the pick: " + JSON.stringify(r.live));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC-exclusive skills in a run: every level-up offer, a hot-swap, the respec and co-op's shared card describe each player's own IC's skills", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(OWN_SKILLS);
+    const solo = {};
+    for (const ic of ["paine", "tetsu", "sudo"]) {
+      await startRun(page, { settings: { character: ic, loadout: ["legs", "magnet"] } });
+      solo[ic] = await page.evaluate((ic) => {
+        const bad = [];
+        // many offers, rare ones too (NULL's cache), each rendered as the level-up shows it
+        for (let i = 0; i < 150; i++) {
+          progress.rareCache = i % 3 === 0;
+          currentChoices = rollChoices();
+          renderCards();
+          const text = cardsEl.textContent;
+          bad.push(...__foreign(ic, text));
+          currentChoices.forEach((c, k) => {
+            const name = cardsEl.children[k].querySelector(".card-name").textContent;
+            if (c.id === "zap" && name !== __own(ic)[0]) bad.push(name);
+            if (c.id === "flame" && name !== __own(ic)[1]) bad.push(name);
+          });
+        }
+        progress.rareCache = false;
+        return bad;
+      }, ic);
+    }
+    // hot-swap mid-run (Paine -> Sudo): the next cards, THE LEGEND and the respec are Sudo's
+    await startRun(page, { settings: { character: "paine", loadout: ["legs", "magnet"] } });
+    const swap = await page.evaluate(() => {
+      pauseGame();
+      switchCharacter("sudo");
+      openRespec();
+      const respec = respecList.textContent;
+      closeRespec();
+      resumeGame();
+      gainXp(xpForLevel(progress.level));
+      update(1 / 60);
+      currentChoices = ["zap", "flame"].map((id) => ({ id, u: UPGRADES.find((u) => u.id === id), rare: false, steps: 2 }));
+      renderCards();
+      return { char: player.char, names: [...cardsEl.querySelectorAll(".card-name")].map((n) => n.textContent), foreign: __foreign("sudo", cardsEl.textContent + respec), respecOwn: respec.includes("EMP Blaster") && respec.includes("Time Dilation"), legend: narrator.text(narrator.skillId("zap", 3)) };
+    });
+    // co-op: Paine and Tetsu share one card that names each player's own skill; player 2 swaps to Sudo
+    const coopR = await page.evaluate(() => {
+      chooseUpgrade(0, true);
+      switchCharacter("paine"); // (player 1 back to Paine)
+      coop.seat = { char: "tetsu" };
+      coopAddPlayer(false);
+      const card = () => {
+        currentChoices = [{ id: "zap", u: UPGRADES.find((u) => u.id === "zap"), rare: false, steps: 2 }];
+        renderCards();
+        const c = cardsEl.children[0];
+        return { name: c.querySelector(".card-name").textContent, desc: c.querySelector(".card-desc").textContent, tag: c.querySelector(".hw-tag").textContent };
+      };
+      const out = { both: card() };
+      withPlayer(coop.players[1], () => switchCharacter("sudo"));
+      out.swapped = card();
+      out.respec = (openRespec(), respecList.children[0].querySelector(".respec-name").textContent);
+      closeRespec();
+      // the install: each player sees their own skill's name over their head
+      game.state = "levelup";
+      popups.length = 0;
+      chooseUpgrade(0, true);
+      out.popups = popups.map((p) => p.text);
+      return out;
+    });
+    for (const ic of ["paine", "tetsu", "sudo"]) assert(!solo[ic].length, `${ic}'s level-up offered another IC's skill: ` + [...new Set(solo[ic])].join(", "));
+    assert(swap.char === "sudo" && swap.names.join() === "EMP Blaster,Time Dilation" && !swap.foreign.length && swap.respecOwn && swap.legend.startsWith("Seven pellets"), "after a hot-swap: " + JSON.stringify(swap));
+    assert(coopR.both.name === "Cyber Bow + Twin Monoblades" && /^PAINE: .*TETSU: /.test(coopR.both.desc) && coopR.both.tag === "BOTH ICs", "co-op card: " + JSON.stringify(coopR.both));
+    assert(coopR.swapped.name === "Cyber Bow + EMP Blaster" && /^PAINE: .*SUDO: /.test(coopR.swapped.desc) && !/Monoblade/.test(coopR.swapped.desc), "co-op card after player 2's hot-swap: " + JSON.stringify(coopR.swapped));
+    assert(coopR.respec === "Cyber Bow + EMP Blaster", "co-op respec row: " + coopR.respec);
+    assert(coopR.popups.includes("CYBER BOW +2") && coopR.popups.includes("EMP BLASTER +2"), "each player's own install popup: " + JSON.stringify(coopR.popups));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
   });
 
   await test("the camera follows the player up to the rooftops", async () => {
@@ -2019,7 +2216,7 @@ const fastForward = (page, seconds, bot) =>
     ...["pickupRam", "pickupSsd", "pickupCpu"],
     ...["nullBlink", "nullDecoy", "nullSlash", "nullShuriken", "nullCharge", "nullShot", "nullDeath"],
     ...["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"],
-    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp"],
+    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"],
   ];
 
   await test("synth: play/loop/stop never throw before audio unlocks or while the context is suspended", async () => {
@@ -2239,7 +2436,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("Cyber Widow: drawn arrows knock back, pierce, shoot down flyers (fall damage), bosses bleed; Flame On shoves and burns bullets", async () => {
+  await test("Paine: drawn arrows knock back, pierce, shoot down flyers (fall damage), bosses bleed; Flame On shoves and burns bullets", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate(() => {
@@ -2359,17 +2556,17 @@ const fastForward = (page, seconds, bot) =>
       };
       progress.level = 1;
       const l1 = hit();
-      progress.level = 11;
-      const l11 = hit();
+      progress.level = 6;
+      const l6 = hit();
       progress.level = 30;
       const l30 = hit();
       // reflected damage never comes back: enemies don't reflect
       const hp = player.hp;
       player.invuln = 0;
       damageEnemy(e, 50, { source: "reflect" });
-      return { l1, l11, l30, line: passiveLine(), playerUnhurt: player.hp === hp };
+      return { l1, l6, l30, line: passiveLine(), playerUnhurt: player.hp === hp };
     });
-    assert(r.l1 === 6 && r.l11 === 10 && r.l30 === 16, "reflection does not scale 15% -> 25% -> 40% cap: " + JSON.stringify(r));
+    assert(r.l1 === 6 && r.l6 === 10 && r.l30 === 16, "reflection does not scale 15% -> 25% (level 6: +2% a level) -> 40% cap: " + JSON.stringify(r));
     assert(/REFLECT 40%/.test(r.line) && r.playerUnhurt, "HUD line / loop: " + JSON.stringify(r));
     await context.close();
   });
@@ -2473,24 +2670,84 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("Hackerman: EM waves pierce and slow, System Glitch stutters an area, Time Dilation slows the world", async () => {
+  await test("Hackerman's EMP Blaster: a shotgun from the art's muzzle whose cone widens with distance (a point-blank burst, a far crowd sprayed softer), pellets slow and System Glitch; Time Dilation slows the world", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await startRun(page, { settings: { character: "sudo", autoFire: true, autoFlame: false } });
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
     const r = await page.evaluate(() => {
-      const pack = [0, 1, 2].map((i) => {
-        const e = spawnEnemy("enforcer", player.x + 300 + i * 90, GROUND_Y - 116);
-        e.hp = e.maxHp = 9999;
-        e.facing = 1;
-        e.patchT = 1e9; // (no hijacks here: a hijacked enemy is friendly, so the damage probes would pass through it)
-        return e;
-      });
-      const hold = () => pack.forEach((e, i) => ((e.x = player.x + 300 + i * 90), (e.vx = 0)));
-      for (let i = 0; i < 40; i++) {
-        hold();
+      const out = {};
+      upg.zap = 6; // 9 pellets
+      computeStats();
+      Object.assign(player, { x: 1500, y: GROUND_Y - player.h, vx: 0, facing: 1 });
+      update(1 / 60);
+      const mob = (type, dx, y) => Object.assign(spawnEnemy(type, player.x + dx, y === undefined ? GROUND_Y - ENEMY_TYPES[type].h : y, { elite: false }), { hp: 9999, maxHp: 9999, patchT: 1e9 }); // (patched: no hijacks in the probes)
+      const pinned = [];
+      const pin = () => pinned.forEach(([e, x, y]) => Object.assign(e, { x, y, vx: 0, vy: 0, kbX: 0, kbY: 0 }));
+      const step = (n) => {
+        for (let i = 0; i < n; i++) {
+          pin();
+          player.glitchCd = 1; // (no System Glitch stutter in the damage probes)
+          update(1 / 60);
+        }
+      };
+      const fire = (tx, ty) => {
+        Object.assign(player, { x: 1500, vx: 0, facing: 1, zapCd: 0 });
+        kitFx.length = 0;
+        input.shots.push({ x: tx, y: ty });
         update(1 / 60);
-      }
-      const out = { hurt: pack.filter((e) => e.hp < 9999).length, slowed: pack.filter((e) => e.slowT > 0).length };
+        return playerShots.filter((s) => s.kind === "em");
+      };
+      // it fires from the hero art's muzzle anchor (CHARACTERS.sudo.art.fx), read live
+      const fx = CHARACTERS.sudo.art.fx;
+      const anchor = fx.muzzle || fx.dish || fx.blaster;
+      const first = fire(player.x + 700, GROUND_Y - 500);
+      const flash = kitFx.find((f) => f.type === "empFlash");
+      const mz = empMuzzle();
+      out.muzzle = { flash: !!flash && Math.hypot(flash.x - mz.x, flash.y - mz.y) < 1, x: mz.x - (player.x + player.w / 2), y: mz.y - (player.y + player.h), anchor, arc: kitFx.some((f) => f.type === "empArc") };
+      out.pellets = first.length;
+      // the cone widens with distance (measured on the flying pellets)
+      const span = () => {
+        const ys = first.filter((s) => playerShots.includes(s)).map((s) => s.y);
+        return Math.max(...ys) - Math.min(...ys);
+      };
+      step(3);
+      out.spanNear = span();
+      step(20);
+      out.spanFar = span();
+      step(30);
+      // point-blank: a target 150px away takes nearly the whole blast
+      const near = mob("reaper", 150);
+      pinned.push([near, near.x, near.y]);
+      fire(centerOf(near).x, centerOf(near).y);
+      step(40);
+      out.near = 9999 - near.hp;
+      out.slowed = near.slowT > 0 && near.slowMul < 1;
+      out.full = stats.em.pellets * stats.em.damage;
+      near.dead = true;
+      pinned.length = 0;
+      // far away the same target takes far less: fewer pellets land, each one weaker
+      const far = mob("reaper", 640);
+      pinned.push([far, far.x, far.y]);
+      fire(centerOf(far).x, centerOf(far).y);
+      step(50);
+      out.far = 9999 - far.hp;
+      far.dead = true;
+      pinned.length = 0;
+      // ...but the spreading blast covers a crowd: a stack of three flyers far off all get hit,
+      // each with one damage number that adds up its pellets
+      const crowd = [-150, -40, 70].map((dy) => mob("drone", 600, GROUND_Y - 260 + dy));
+      crowd.forEach((e) => pinned.push([e, e.x, e.y]));
+      popups.length = 0;
+      fire(player.x + 620, GROUND_Y - 220);
+      step(32);
+      out.crowd = crowd.filter((e) => e.hp < 9999).length;
+      const numbers = popups.filter((p) => /^\d+$/.test(p.text));
+      out.numbers = { n: numbers.length, sum: numbers.reduce((a, p) => a + Number(p.text), 0), dealt: Math.round(crowd.reduce((a, e) => a + 9999 - e.hp, 0)) };
+      crowd.forEach((e) => (e.dead = true));
+      pinned.length = 0;
+      // the falloff: full damage up close, stats.em.falloff at full range
+      out.falloff = [empDamage(10, 50), Math.round(empDamage(10, stats.em.range) * 100) / 100, stats.em.falloff];
       // System Glitch: force a proc and check the area stutters (the cooldown is per Hackerman)
+      const pack = [0, 1, 2].map((i) => mob("enforcer", 300 + i * 90));
       player.glitchCd = 0;
       systemGlitch(centerOf(pack[1]).x, centerOf(pack[1]).y);
       out.glitched = pack.filter((e) => e.glitchT > 0).length;
@@ -2502,7 +2759,6 @@ const fastForward = (page, seconds, bot) =>
       }
       out.stutters = steps.includes(true) && steps.includes(false);
       // Time Dilation
-      settings.autoFire = false;
       player.heat = 100;
       input.specialQueued = true;
       update(1 / 60);
@@ -2519,11 +2775,20 @@ const fastForward = (page, seconds, bot) =>
       out.ended = player.dilation <= 0 && enemyTimeScale() === 1;
       return out;
     });
-    assert(r.hurt >= 2 && r.slowed >= 2, "EM waves did not pierce and slow: " + JSON.stringify(r));
-    assert(r.glitched === 3 && r.stutters, "System Glitch: " + JSON.stringify(r));
-    assert(r.dilation.on && r.dilation.scale <= 0.25 && r.dilation.ram < 100, "Time Dilation did not start: " + JSON.stringify(r.dilation));
-    assert(r.dilation.playerMoved > 150, "Hackerman should keep full speed: " + JSON.stringify(r.dilation));
-    assert(r.dilation.bonus >= 14, "no damage bonus during dilation: " + JSON.stringify(r.dilation));
+    const j = JSON.stringify;
+    const m = r.muzzle;
+    assert(m.anchor && m.flash && m.arc && Math.abs(m.x - m.anchor[0]) < 1e-6 && Math.abs(m.y - m.anchor[1]) < 1e-6, "the blast should leave the art's muzzle anchor (with a flash and a wavefront): " + j(m));
+    assert(r.pellets === 9, "a blast of 9 pellets: " + j(r));
+    assert(r.spanFar >= r.spanNear * 3 && r.spanFar > 150, "the cone should widen with distance: " + j(r));
+    assert(r.near >= r.full * 0.7 && r.slowed, "point-blank, most of the blast should land (and slow): " + j(r));
+    assert(r.far > 0 && r.far <= r.near * 0.5, "far off, the same target should take far less: " + j(r));
+    assert(r.crowd === 3, "the spread should cover a crowd far off: " + j(r));
+    assert(r.numbers.n === 3 && Math.abs(r.numbers.sum - r.numbers.dealt) <= 3, "one adding-up damage number per enemy per blast: " + j(r.numbers));
+    assert(r.falloff[0] === 10 && Math.abs(r.falloff[1] - 10 * r.falloff[2]) < 0.01, "damage falloff: " + j(r.falloff));
+    assert(r.glitched === 3 && r.stutters, "System Glitch: " + j(r));
+    assert(r.dilation.on && r.dilation.scale <= 0.25 && r.dilation.ram < 100, "Time Dilation did not start: " + j(r.dilation));
+    assert(r.dilation.playerMoved > 150, "Hackerman should keep full speed: " + j(r.dilation));
+    assert(r.dilation.bonus >= 14, "no damage bonus during dilation: " + j(r.dilation));
     assert(r.ended, "Time Dilation never ended");
     await context.close();
   });
@@ -2557,7 +2822,7 @@ const fastForward = (page, seconds, bot) =>
     await page.evaluate(HIJACK_HELPERS);
     const r = await page.evaluate(() => {
       const out = {};
-      progress.level = 12; // 2 per burst, 3 at once, 5.1s
+      progress.level = 6; // 2 per burst, 3 at once, 5s
       Object.assign(player, { x: 600, y: GROUND_Y - player.h, vx: 0, onGround: true, standingOn: GROUND });
       const [a, b, c] = [1400, 1450, 1700].map((x) => __mob("crawler", x));
       out.numbers = { chance: hijackChance(), per: hijackPerBurst(), cap: hijackCap(), time: hijackTime(), taunt: tauntRadius() };
@@ -2630,7 +2895,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     const j = JSON.stringify;
-    assert(r.numbers.per === 2 && r.numbers.cap === 3 && Math.abs(r.numbers.chance - 0.41) < 1e-9, "hijack numbers at level 12: " + j(r.numbers));
+    assert(r.numbers.per === 2 && r.numbers.cap === 3 && Math.abs(r.numbers.chance - 0.4) < 1e-9 && Math.abs(r.numbers.time - 5) < 1e-9, "hijack numbers at level 6: " + j(r.numbers));
     assert(r.n === 2 && r.who[0] && r.who[1] && !r.who[2] && Math.abs(r.time - r.numbers.time) < 0.01, "the burst did not take the 2 nearest: " + j(r));
     assert(r.targets.a && r.targets.b && r.targets.c, "pawns and taunt targets: " + j(r.targets));
     assert(r.friendly, "player attacks hit a hijacked enemy (or auto-aim picks it)");
@@ -3681,6 +3946,7 @@ const fastForward = (page, seconds, bot) =>
       director.nextBossAt = game.time;
       step(2);
       const n = game.boss;
+      gems.length = 0; // (no XP lying around while NULL is measured: a level-up's surge burns the shots being counted)
       out.order.push(n.type);
       out.entrance = { stage: director.stage, locked: bossLocked(), card: game.cinematic.style, title: game.cinematic.title, minions: minions(), parked: n.parked, cloaked: n.cloaked };
       step(30);
@@ -3783,20 +4049,22 @@ const fastForward = (page, seconds, bot) =>
       out.phase2.exposed = n.vulnT > 0;
       draw();
 
-      // ---- Rewards: +1 life (a heal when full) and the RARE CACHE
+      // ---- Rewards: +1 life (a heal when full), the RARE CACHE and a DATA CORE (one more level)
       director.firstSpawn = 1e9; // no XP from here on: the next level-up is ours
       gems.length = 0;
       game.lives = 2;
       until(() => !n.parked && !bossLocked());
+      // (far from NULL: the core it drops stays where it fell until we pick it up)
+      Object.assign(player, { x: clamp(n.x + (n.x > WORLD_W / 2 ? -1000 : 1000), 100, WORLD_W - 200), y: GROUND_Y - player.h, vx: 0, vy: 0 });
       damageEnemy(n, n.hp + 1, { source: "test" });
       step(2);
       out.killed = { dead: n.dead, stage: director.stage, copies: figures().length, defeated: game.bossesDefeated };
       step(60 * 3);
       draw();
-      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time) };
-      progress.pending = 1;
+      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time), core: gems.length, level: progress.level };
+      gems.forEach((g) => Object.assign(g, { x: player.x, y: player.y + 40, vx: 0, vy: 0 }));
       update(1 / 60);
-      out.cache = { state: game.state, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
+      out.cache = { state: game.state, level: progress.level, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
       chooseUpgrade(0, true);
       out.cache.spent = !progress.rareCache;
 
@@ -3835,8 +4103,8 @@ const fastForward = (page, seconds, bot) =>
     const p2 = r.phase2;
     assert(p2.phase === 2 && p2.banner === "STACK OVERFLOW" && p2.state === "blink" && p2.chain === 2 && p2.coredump && p2.exposed, "STACK OVERFLOW: " + j(p2));
     assert(r.killed.dead && r.killed.stage === 4 && r.killed.copies === 0 && r.killed.defeated === 2, "NULL's defeat: " + j(r.killed));
-    assert(r.reward.lives === 3 && r.reward.cache && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
-    assert(r.cache.state === "levelup" && r.cache.allRare && r.cache.spent, "the RARE CACHE level-up: " + j(r.cache));
+    assert(r.reward.lives === 3 && r.reward.cache && r.reward.core >= 1 && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
+    assert(r.cache.state === "levelup" && r.cache.level === r.reward.level + 1 && r.cache.allRare && r.cache.spent, "the DATA CORE's level-up with the RARE CACHE: " + j(r.cache));
     assert(r.goatStage && r.won && r.bossesDefeated === 3, "no win after all three bosses: " + j(r));
     // With all 3 lives, the reward is a big heal instead
     const heal = await page.evaluate(() => {
@@ -3901,8 +4169,8 @@ const fastForward = (page, seconds, bot) =>
       blank: lbCleanName("   \n "),
       anon: lbFallbackName("tetsu"),
     }));
-    assert(r.base === 40 * 10 + 95 * 2 + 3 * 50, "base score: " + r.base);
-    assert(r.full === 3000 + 720 + 750 + 2000 + 5000 - 500, "winning score: " + r.full);
+    assert(r.base === 40 * 10 + 95 * 2 + 3 * 100, "base score: " + r.base);
+    assert(r.full === 3000 + 720 + 1500 + 2000 + 5000 - 500, "winning score: " + r.full);
     assert(r.floor === 0 && r.junk === 0, "score went negative or NaN: " + JSON.stringify(r));
     assert(r.name === "Night City Legen", "name not trimmed / cut to 16: " + JSON.stringify(r.name));
     assert(r.blank === "" && r.anon === "ANON-TETSU", "fallback: " + JSON.stringify(r));
@@ -3916,7 +4184,7 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "paine" } });
     await finishRun(page, { time: 95.5, kills: 40, level: 4, won: false });
     const shown = await page.evaluate(() => ({ visible: !!document.getElementById("lb-entry").offsetParent, score: document.getElementById("lb-score").textContent }));
-    assert(shown.visible && shown.score === "740", "name entry not shown with the score: " + JSON.stringify(shown));
+    assert(shown.visible && shown.score === "890", "name entry not shown with the score: " + JSON.stringify(shown));
     await page.fill("#lb-name", "Night City Legend 2077"); // the field stops at 16
     await page.click("#lb-save");
     const r = await page.evaluate(() => {
@@ -3940,10 +4208,10 @@ const fastForward = (page, seconds, bot) =>
     assert(r.again === 0, "saved twice");
     assert(JSON.stringify(r.names) === JSON.stringify(["TOP", "Night City Legen", "LOW"]), "wrong order: " + r.names.join(","));
     const e = r.entry;
-    assert(e.score === 740 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
+    assert(e.score === 890 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
     assert(e.won === false && e.bossesDefeated === 0 && e.livesLost === 0 && !isNaN(Date.parse(e.date)), "fields missing: " + JSON.stringify(e));
     assert(r.open && r.rows === 3, "board not shown after saving: " + JSON.stringify(r));
-    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "740", "new row not highlighted: " + JSON.stringify(r.row));
+    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "890", "new row not highlighted: " + JSON.stringify(r.row));
     assert(r.row[4] === "01:35" && r.row[5] === "40" && r.row[6] === "4" && r.row[7] === "KIA", "columns: " + JSON.stringify(r.row));
     assert(r.sub.includes("RANK #2 OF 3") && r.saved.includes("RANK #2"), "rank not shown: " + r.sub + " / " + r.saved);
     assert(r.formHidden && r.remembered === "Night City Legen" && r.state === "over", JSON.stringify(r));
@@ -4163,7 +4431,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("phone: the FLAME ON button fires the Widow's heat wave; there is no JUMP button", async () => {
+  await test("phone: the FLAME ON button fires Paine's heat wave; there is no JUMP button", async () => {
     const { context, page } = await open(browser, url, phone);
     await startRun(page, { settings: { character: "paine", autoFlame: false } });
     await page.evaluate(() => (player.heat = 100));
@@ -4454,6 +4722,8 @@ const fastForward = (page, seconds, bot) =>
           update(1 / 60);
         }
       };
+      upg.legs = 1; // (the run speed this was timed for: v3.3's loadout picks start two levels up)
+      computeStats();
       player.x = 3000;
       camera.x = player.x - W / 2;
       const e = spawnEnemy("drone", player.x - 500, player.y - 320, { elite: false });
@@ -5092,7 +5362,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("co-op: shots, contact and bomber blasts hit the right player; Ronin reflects, Hackerman's Time Dilation and Widow's Flame On work per player", async () => {
+  await test("co-op: shots, contact and bomber blasts hit the right player; Ronin reflects, Hackerman's Time Dilation and Paine's Flame On work per player", async () => {
     const { context, page, problems } = await coopRun({ p1: "paine", p2: "tetsu" });
     const r = await page.evaluate(() => {
       const [c1, c2] = coop.players;
@@ -5280,11 +5550,12 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     await page.waitForFunction(() => game.state === "playing", null, { timeout: 3000 });
-    const after = await page.evaluate(() => ({ heart: upg.heart || 0, max: coop.players.map((c) => c.stats.maxHp), hp: coop.players.map((c) => c.player.hp), heal: LEVEL_UP_HEAL, level: progress.level }));
+    const after = await page.evaluate(() => ({ heart: upg.heart || 0, max: coop.players.map((c) => c.stats.maxHp), hp: coop.players.map((c) => c.player.hp), level: progress.level }));
     assert(before.state === "levelup" && before.level === 2, "no level-up: " + JSON.stringify(before));
     assert(before.rerolled === before.rerolls - 1, "player 2's pad did not reroll: " + JSON.stringify(before));
-    assert(after.heart === 1 && after.max[0] === before.max[0] + 20 && after.max[1] === before.max[1] + 20, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
-    assert(after.hp.every((hp) => hp === 40 + 20 + after.heal), "both players were not healed: " + JSON.stringify(after));
+    // a card installs two levels: +40 max HP and a 40 HP heal, plus the level-up's 20% of max HP
+    assert(after.heart === 2 && after.max[0] === before.max[0] + 40 && after.max[1] === before.max[1] + 40, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
+    assert(after.hp.every((hp, i) => hp === 40 + 40 + Math.round(after.max[i] * 0.2)), "both players were not healed: " + JSON.stringify(after));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

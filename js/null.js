@@ -988,6 +988,7 @@ function updateNullFx(dt) {
       d.rewarded = true;
       nullFx.cache = { x: d.x + d.w / 2, y: d.y + d.h / 2, t: 0 };
       nullReward();
+      dropDataCore(d.x + d.w / 2, d.y + d.h / 2); // one more level, with the RARE CACHE (upgrades.js)
     }
     if (d.t > 1.6) nullFx.death = null;
   }

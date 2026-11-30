@@ -100,7 +100,7 @@ function renderCodex() {
       card.style.setProperty("--c", ch.color);
       card.append(portraitCanvas(ch, 96));
       const info = el("div", "codex-info");
-      info.append(el("h3", "", `${ch.name} // ${ch.title}`));
+      info.append(el("h3", "", ch.title ? `${ch.name} // ${ch.title}` : ch.name));
       info.append(statBar("HP", icStatFrac(ch, "hp"), "#ff2f6d"), statBar("ARMOR", icStatFrac(ch, "armor"), "#19f5ff"), statBar("SPEED", icStatFrac(ch, "speed"), "#ffe14d"));
       info.append(el("p", "codex-kit", `PRIMARY: ${ch.primary.name}. ${ch.primary.desc[0]}`));
       info.append(el("p", "codex-kit", `SPECIAL (${ch.resource.name}): ${ch.special.name}. ${ch.special.desc[0]}`));
