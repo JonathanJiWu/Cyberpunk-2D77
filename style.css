@@ -804,6 +804,9 @@ body.touch .card-key {
 .poster-art.is-duo {
   --art-w: min(50cqw, 200cqh);
 }
+.poster-art.is-duo.is-fallback {
+  --art-w: min(50cqw, 160cqh);
+}
 .hw-art {
   position: absolute;
   left: 50%;

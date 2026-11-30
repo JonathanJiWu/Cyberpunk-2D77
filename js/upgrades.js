@@ -199,7 +199,10 @@ function cardArt(hw) {
 // shows each IC's art (side by side when the ICs differ)
 function cardChars(u) {
   const chars = [player.char];
-  if ((u.id === "zap" || u.id === "flame") && coopActive()) forEachPlayer(() => chars.includes(player.char) || chars.push(player.char));
+  if ((u.id !== "zap" && u.id !== "flame") || !coopActive()) return chars;
+  forEachPlayer(() => {
+    if (!chars.includes(player.char)) chars.push(player.char);
+  });
   return chars;
 }
 

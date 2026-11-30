@@ -539,8 +539,9 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page);
     const r = await page.evaluate(async () => {
       await new Promise((ok) => (IMG.cards.complete ? ok() : IMG.cards.addEventListener("load", ok)));
-      const out = { sheet: [IMG.cards.naturalWidth, IMG.cards.naturalHeight], blank: [], walls: {}, decks: {}, parts: {} };
-      // every cell of the sheet has a picture in it
+      const out = { sheet: [IMG.cards.naturalWidth, IMG.cards.naturalHeight], blank: [], edges: [], walls: {}, decks: {}, parts: {} };
+      // every cell of the sheet has a picture in it, and empty first / last
+      // columns (so a neighbouring cell never bleeds into a card's edge)
       const c = document.createElement("canvas");
       [c.width, c.height] = out.sheet;
       const g = c.getContext("2d");
@@ -550,6 +551,7 @@ const fastForward = (page, seconds, bot) =>
         let n = 0;
         for (let k = 3; k < d.length; k += 4) n += d[k] > 200 ? 1 : 0;
         if (n < 112 * 56 * 0.08) out.blank.push(i);
+        for (let y = 0; y < 56; y++) if (d[(y * 112) * 4 + 3] || d[(y * 112 + 111) * 4 + 3]) out.edges.push(`${i}@${y}`);
       }
       const art = (card) =>
         [...card.querySelectorAll(".hw-art")]
@@ -598,7 +600,7 @@ const fastForward = (page, seconds, bot) =>
       closeLoadout();
       return out;
     });
-    assert(r.sheet[0] === 17 * 112 && r.sheet[1] === 56 && !r.blank.length, "img/cards.png should be 17 filled cells of 112x56: " + JSON.stringify({ sheet: r.sheet, blank: r.blank }));
+    assert(r.sheet[0] === 17 * 112 && r.sheet[1] === 56 && !r.blank.length && !r.edges.length, "img/cards.png should be 17 filled cells of 112x56 with empty edge columns: " + JSON.stringify({ sheet: r.sheet, blank: r.blank, edges: r.edges.slice(0, 5) }));
     const cells = new Set();
     for (const ch of ["paine", "tetsu", "sudo"]) {
       const wall = Object.entries(r.walls[ch]);

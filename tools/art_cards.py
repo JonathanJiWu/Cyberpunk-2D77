@@ -11,7 +11,8 @@ Usage:
     python3 tools/art_cards.py --preview x.png  # also a 3x contact sheet
 
 Sheet: cards.png, 17 cells of 112x56 in one row (2:1, light from the top
-left, 1px dark outline, glows are translucent). The card layout shows a cell
+left, 1px dark outline, glows are translucent, the first and last column of
+each cell left empty). The card layout shows a cell
 at about 2x on a 1280x720 screen and 3x at 1920x1080 (style.css .hw-art); the
 skill icon badge covers the bottom-right corner, so nothing important goes
 there. Cells (CARD_ART in js/database.js maps skills to them):
@@ -1325,6 +1326,10 @@ def make_cards():
     for i, fn in enumerate(CELLS):
         g = fn()
         assert (g.w, g.h) == (CW, CH), (fn.__name__, g.w, g.h)
+        # the outermost columns stay empty, so a card drawn at a fractional
+        # position never shows a sliver of the neighbouring cell
+        g.rect(0, 0, 0, CH - 1, ".")
+        g.rect(CW - 1, 0, CW - 1, CH - 1, ".")
         sheet.alpha_composite(g.image(), (i * CW, 0))
     return sheet
 
