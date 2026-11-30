@@ -1887,7 +1887,7 @@ const fastForward = (page, seconds, bot) =>
     ...["pickupRam", "pickupSsd", "pickupCpu"],
     ...["nullBlink", "nullDecoy", "nullSlash", "nullShuriken", "nullCharge", "nullShot", "nullDeath"],
     ...["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"],
-    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp"],
+    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"],
   ];
 
   await test("synth: play/loop/stop never throw before audio unlocks or while the context is suspended", async () => {

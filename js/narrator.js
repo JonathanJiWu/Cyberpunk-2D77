@@ -70,9 +70,14 @@ legendLines("legend.open", "smirk", [
 ]);
 legendLines("legend.open.rare", "smirk", [
   "A rare card. Overclocked, warranty void. My kind of hardware.",
-  "Two levels for the price of one. Somebody in accounting gets fired.",
+  "Three levels for the price of two. Somebody in accounting gets fired.",
   "Rare silicon. The kind they keep in the vault, not the stores.",
-  "That glow means +2 levels. Don't let it go to your head. Okay, a little.",
+  "That glow means +3 levels. Don't let it go to your head. Okay, a little.",
+]);
+legendLines("legend.open.milestone", "smirk", [
+  "Milestone. Every card's overclocked. They'd call it a bonus. Call it back pay.",
+  "Four more levels survived. The good silicon comes out. Take the best of it.",
+  "A milestone. All rare. This is the part of the career brochure they cut.",
 ]);
 legendLines("legend.open.heal", "neutral", ["You maxed the whole catalog. All that's left is a bandage. Take it.", "Nothing left to upgrade. Patch yourself up and go embarrass them."]);
 legendLines("legend.open.hurt", "skeptic", ["You're bleeding and they're selling you guns. Classic Cyber City.", "No armor on the shelf. Survive by being scarier, then."]);
@@ -102,7 +107,7 @@ legendLines("legend.pick", "smirk", [
   "Installed. They'll call it a malfunction. Let them.",
   "Good pick. I'd have taken it too, then blamed you.",
 ]);
-legendLines("legend.pick.rare", "smirk", ["Overclocked. Two levels richer and twice as wanted.", "That's the good silicon. Don't tell the Board where you got it.", "Rare install. Somewhere a vault alarm just went off."]);
+legendLines("legend.pick.rare", "smirk", ["Overclocked. Three levels richer and twice as wanted.", "That's the good silicon. Don't tell the Board where you got it.", "Rare install. Somewhere a vault alarm just went off."]);
 legendLines("legend.pick.new", "smirk", ["New toy. Read the card, then ignore the manual like I did.", "Fresh install. First runs are always the buggiest. Enjoy.", "Something new. Good. Predictable is how they catch you."]);
 legendLines("legend.pick.max", "smirk", ["Maxed out. Nothing left to buy, which terrifies the market.", "That's the ceiling. Now find out how hard it hits."]);
 legendLines("legend.pick.heal", "neutral", ["Patched. Not fixed, patched. Story of this city.", "Repair kit. Duct tape for the soul. And the ribs."]);
@@ -145,9 +150,9 @@ legendLines("legend.skill.paine.flame", "neutral", [
   "A second wave follows the first. Always have a follow-up. They do.",
 ]);
 legendLines("legend.skill.tetsu.zap", "neutral", [
-  "Monoblade: three-hit combo, every swing swats bullets, the third spins and breaks shields.",
+  "Twin Monoblades: a three-hit combo. Swings swat bullets; the third spins, breaks shields.",
   "+3 slash damage. Small number, big conversations.",
-  "20% more reach. Keep them at arm's length, plus a blade.",
+  "20% more reach. Keep them at arm's length, plus two blades.",
   "Swings 20% faster. Bureaucracy can't keep up.",
   "Parried shots fly back at enemies, 2.5x harder. Return to sender, with interest.",
   "+4 slash damage. Steel doesn't negotiate. It renegotiates.",
@@ -163,14 +168,14 @@ legendLines("legend.skill.tetsu.flame", "neutral", [
   "Leaves a cutting shockwave where you stop. Exit interviews, Ronin style.",
 ]);
 legendLines("legend.skill.sudo.zap", "neutral", [
-  "EM Projector: tall waves pass through everything and slow it. Built from a microwave.",
-  "+3 wave damage. Ten a hit, to every enemy in the line. Bulk pricing.",
-  "Two waves in a spread, a little taller. Broadcast, not narrowcast.",
-  "Taller waves. Catches the flyers sneaking over your head.",
-  "25% more range, taller waves. Reach the cheap seats.",
-  "Three waves, fired faster. Now it's a protest.",
-  "+6 wave damage, taller waves. Sixteen a hit, through the whole line.",
-  "Waves slow enemies much harder. Put the whole street on dial-up.",
+  "EMP Blaster: a shotgun of EM pellets. Point-blank it all lands; far off it sprays a crowd.",
+  "+1 pellet damage: four a pellet, twenty point-blank. Bulk pricing.",
+  "Seven pellets and a wider blast. Broadcast, not narrowcast.",
+  "Wider blast, bigger pellets. Catches the flyers sneaking over your head.",
+  "25% more range, a wider blast. Reach the cheap seats.",
+  "Nine pellets, fired faster. Now it's a protest.",
+  "+2 pellet damage: six a pellet, 54 point-blank. Customer service, Sudo style.",
+  "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
   "Time Dilation: 1.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
@@ -253,7 +258,7 @@ legendLines("legend.skill.clock", "neutral", [
   "More clock. The fans are screaming. So are the drones.",
   "Maxed: 35% faster recharge. Ship it hot.",
 ]);
-legendLines("legend.skill.heal", "neutral", [`Repair Kit: ${40 + LEVEL_UP_HEAL} HP back. You maxed the catalog, so this is dessert.`]);
+legendLines("legend.skill.heal", "neutral", [`Repair Kit: ${REPAIR_HEAL} HP on top of the level-up heal. You maxed the catalog: dessert.`]);
 
 // ---------------------------------------------------------------- Engine ---
 const narrator = {
@@ -269,7 +274,7 @@ const narrator = {
     return line ? this.fill(line.text) : "";
   },
   fill(text) {
-    return String(text).replace(/\{resource\}/g, () => CH().resource.name.toLowerCase());
+    return String(text).replace(/\{resource\}/g, () => CHARACTERS[skillIC()].resource.name.toLowerCase());
   },
 
   // The ids of a variant group: legend.open -> legend.open.1, legend.open.2...
@@ -322,7 +327,7 @@ const narrator = {
       neonNote("THE LEGEND: " + text, "#19f5ff", 4);
       neonNotes[neonNotes.length - 1].legend = true;
     }
-    const context = Object.assign({ char: player.char }, opts.context || {});
+    const context = Object.assign({ char: skillIC() }, opts.context || {});
     document.dispatchEvent(new CustomEvent("narrator:line", { detail: { id, text, mood, context } }));
     this.voice(id);
     return true;
@@ -412,16 +417,17 @@ const narrator = {
 
   // ------------------------------------------------------------ Level-up --
   // The id of a card's explanation: the level it takes the skill to (a new
-  // skill gets the overview, level 1)
+  // skill gets the overview, level 1). A primary / special line is the IC's
+  // own: the one being played, or on the loadout the one picked (skillIC).
   skillId(id, level) {
     if (id === "_heal") return "legend.skill.heal.1";
     const own = id === "zap" || id === "flame";
-    return own ? `legend.skill.${player.char}.${id}.${level}` : `legend.skill.${id}.${level}`;
+    return own ? `legend.skill.${skillIC()}.${id}.${level}` : `legend.skill.${id}.${level}`;
   },
   cardLevel(c) {
     if (c.id === "_heal") return 1;
     const owned = lv(c.id);
-    return owned ? Math.min(upgradeInfo(c.u).max, owned + (c.rare ? 2 : 1)) : 1;
+    return owned ? Math.min(upgradeInfo(c.u).max, owned + (c.steps || cardSteps(c.u, c.rare))) : 1;
   },
 
   // He reacts to the offer: a rare card, a heal, what's missing...
@@ -429,9 +435,10 @@ const narrator = {
     const roles = choices.map((c) => skillRole(c.u));
     const hurt = somePlayer(() => player.hp < stats.maxHp * 0.5);
     if (choices.length === 1 && choices[0].id === "_heal") return this.variant("legend.open.heal");
+    if (isMilestone() && choices.some((c) => c.rare)) return this.variant("legend.open.milestone");
     if (choices.some((c) => c.rare)) return this.variant("legend.open.rare");
     if (hurt && !roles.includes("DEFENSE")) return this.variant("legend.open.hurt");
-    if (choices.some((c) => lv(c.id) + 1 >= upgradeInfo(c.u).max) && Math.random() < 0.6) return this.variant("legend.open.max");
+    if (choices.some((c) => c.id !== "_heal" && lv(c.id) + (c.steps || cardSteps(c.u, c.rare)) >= upgradeInfo(c.u).max) && Math.random() < 0.6) return this.variant("legend.open.max");
     if (choices.length === 3 && choices.every((c) => !lv(c.id))) return this.variant("legend.open.new");
     if (choices.length === 3 && roles.every((r) => r === "OFFENSE")) return this.variant("legend.open.offense");
     if (!roles.includes("OFFENSE") && Math.random() < 0.5) return this.variant("legend.open.nooffense");
@@ -485,7 +492,7 @@ const narrator = {
   levelUpPick(c) {
     clearTimeout(this.focusTimer);
     const max = c.id !== "_heal" && lv(c.id) >= upgradeInfo(c.u).max;
-    const fresh = c.id !== "_heal" && lv(c.id) === (c.rare ? 2 : 1);
+    const fresh = c.id !== "_heal" && lv(c.id) === (c.steps || cardSteps(c.u, c.rare));
     let group = "legend.pick";
     if (c.id === "_heal") group = "legend.pick.heal";
     else if (c.rare) group = "legend.pick.rare";

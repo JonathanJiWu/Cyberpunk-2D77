@@ -2,8 +2,8 @@
 // =============================================================================
 // The three heroes' kits and the "feel" layer shared by all of them:
 //   PAINE  cyber bow + Flame On              (kits.js)
-//   TETSU  monoblade combo + Iaido Dash      (here)
-//   SUDO   EM projector + Time Dilation      (kits.js)
+//   TETSU  twin monoblades combo + Iaido Dash (here)
+//   SUDO   EMP Blaster + Time Dilation       (kits.js)
 // plus facing, squash & stretch, dust, muzzle flashes and speech bubbles.
 // =============================================================================
 

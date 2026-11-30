@@ -1,9 +1,16 @@
 "use strict";
 // =============================================================================
 // XP and the Vampire Survivors style level-up: pick 1 of 3 random upgrades.
+//   - v3.3: fewer level-ups, each one a bigger deal. The XP needed grows
+//     every level (config.js xpForLevel): a dozen or so level-ups in a
+//     winning run instead of ~28. A card installs a whole module: +2 levels
+//     of a skill (a RARE one +3). Every 4th level is a MILESTONE: every card
+//     is rare. Each level-up heals 20% of your max HP, and you land back in
+//     the fight with a SURGE that shoves the crowd back and burns the bullets
+//     around you. The Overseer and NULL drop a DATA CORE: one more level.
 //   - Cards look like PC hardware (HARDWARE in database.js).
-//   - Your two LOADOUT skills (picked before the drop) start one level up and
-//     show up 3x as often, and are 3x as likely to be RARE (+2 levels).
+//   - Your two LOADOUT skills (picked before the drop) start a module (+2)
+//     up, show up 3x as often and are more likely to be RARE.
 //   - 3 rerolls per run. Picking a card "installs" it: a short, juicy
 //     animation while the game stays paused for half a second.
 //   - RESPEC (pause menu): refund every skill point and spend them again.
@@ -14,15 +21,24 @@ const progress = { level: 1, xp: 0, pending: 0, rerolls: 3 };
 const levelUpEl = document.getElementById("levelup");
 const cardsEl = document.getElementById("cards");
 const rerollBtn = document.getElementById("reroll-btn");
-let currentChoices = []; // [{ id, u, rare }]
+let currentChoices = []; // [{ id, u, rare, steps }]
 let levelUpShownAt = 0;
 let pickLock = false;
 
 const MAX_REROLLS = 3;
 const PREFERRED_WEIGHT = 3;
-const RARE_CHANCE = 0.1;
-const RARE_CHANCE_PREFERRED = 0.3;
-const HEAL_CARD = { id: "_heal", name: "Repair Kit", icon: 6, max: 99, desc: [`Heal ${40 + LEVEL_UP_HEAL} HP.`] }; // (40 + the level-up heal)
+const CARD_STEP = 2; // levels a card installs
+const RARE_STEP = 3; // ...a RARE (overclocked) one
+const LOADOUT_STEP = 2; // levels a loadout pick starts with
+const MILESTONE_EVERY = 4; // levels 4, 8, 12...: every card is rare
+const RARE_CHANCE = 0.12;
+const RARE_CHANCE_PREFERRED = 0.35;
+const REPAIR_HEAL = 40; // the Repair Kit (everything maxed), on top of the level-up heal
+const HEAL_CARD = { id: "_heal", name: "Repair Kit", icon: 6, max: 99, desc: [`Heal ${REPAIR_HEAL} HP, on top of the level-up heal.`] };
+
+// Every level-up heals a share of your max HP (config.js LEVEL_UP_HEAL)
+const levelUpHeal = () => Math.round(stats.maxHp * LEVEL_UP_HEAL);
+const isMilestone = (level = progress.level) => level > 1 && level % MILESTONE_EVERY === 0;
 
 if (!Array.isArray(settings.loadout)) settings.loadout = ["orbit", "armor"];
 
@@ -45,15 +61,24 @@ function gainXp(amount) {
   }
 }
 
+// A boss's DATA CORE (the Overseer and NULL drop one): a big chip worth the
+// rest of the current level, so beating a boss is always a level-up
+function dropDataCore(x, y) {
+  const need = Math.max(1, Math.ceil(xpForLevel(progress.level + progress.pending) - progress.xp));
+  spawnGem(x, y, need);
+  popup("DATA CORE", x, y - 50, "#ffd166", 26, 1.6);
+}
+
 // ------------------------------------------------------------- Loadout ------
 const validLoadout = () => settings.loadout.filter((id, i, a) => UPGRADES.some((u) => u.id === id) && a.indexOf(id) === i).slice(0, 2);
 const isPreferred = (id) => validLoadout().includes(id);
 
-// Called at the start of a run (after resetPlayer): loadout skills go up a level
+// Called at the start of a run (after resetPlayer): loadout skills start a
+// module (two levels) up
 function applyLoadout() {
   validLoadout().forEach((id) => {
     const u = UPGRADES.find((x) => x.id === id);
-    upg[id] = Math.min(upgradeInfo(u).max, lv(id) + 1);
+    upg[id] = Math.min(upgradeInfo(u).max, lv(id) + LOADOUT_STEP);
   });
   forEachPlayer(() => {
     computeStats();
@@ -62,45 +87,80 @@ function applyLoadout() {
 }
 
 // ------------------------------------------------------------- Choices ------
+// Levels a skill can still take, and what a card for it installs (a card
+// for a skill one level short of its max installs just that one)
+const roomLeft = (u) => upgradeInfo(u).max - lv(u.id);
+const cardSteps = (u, rare) => Math.max(1, Math.min(roomLeft(u), rare ? RARE_STEP : CARD_STEP));
+
 // Weighted draw without replacement: loadout skills are 3x as likely.
-// NULL's RARE CACHE (progress.rareCache) makes every card rare.
+// NULL's RARE CACHE (progress.rareCache) and a MILESTONE level make every card
+// rare: the cards come from the skills with room for a rare's 3 levels first,
+// the rest (if there aren't three of those) are plain.
 function rollChoices() {
-  const cache = progress.rareCache && UPGRADES.some((u) => upgradeInfo(u).max - lv(u.id) >= 2);
-  const pool = UPGRADES.filter((u) => upgradeInfo(u).max - lv(u.id) >= (cache ? 2 : 1)).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 }));
+  const allRare = progress.rareCache || isMilestone();
+  const pool = UPGRADES.filter((u) => roomLeft(u) >= 1).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 }));
   const picks = [];
-  while (picks.length < 3 && pool.length) {
-    let r = Math.random() * pool.reduce((a, p) => a + p.w, 0);
+  const draw = (from) => {
+    let r = Math.random() * from.reduce((a, p) => a + p.w, 0);
     let k = 0;
-    while (k < pool.length - 1 && r >= pool[k].w) r -= pool[k++].w;
-    const { u } = pool.splice(k, 1)[0];
-    const room = upgradeInfo(u).max - lv(u.id);
-    const rare = room >= 2 && (cache || Math.random() < (isPreferred(u.id) ? RARE_CHANCE_PREFERRED : RARE_CHANCE));
-    picks.push({ id: u.id, u, rare });
+    while (k < from.length - 1 && r >= from[k].w) r -= from[k++].w;
+    const p = from[k];
+    pool.splice(pool.indexOf(p), 1);
+    return p.u;
+  };
+  while (picks.length < 3 && pool.length) {
+    const rareable = allRare ? pool.filter((p) => roomLeft(p.u) >= RARE_STEP) : [];
+    const u = draw(rareable.length ? rareable : pool);
+    const rare = roomLeft(u) >= RARE_STEP && (allRare || Math.random() < (isPreferred(u.id) ? RARE_CHANCE_PREFERRED : RARE_CHANCE));
+    picks.push({ id: u.id, u, rare, steps: cardSteps(u, rare) });
   }
   // Everything maxed out: offer a heal instead
-  if (!picks.length) picks.push({ id: "_heal", u: HEAL_CARD, rare: false });
+  if (!picks.length) picks.push({ id: "_heal", u: HEAL_CARD, rare: false, steps: 0 });
   return picks;
 }
 
+// Whose primary and special the cards describe: in a run, the bound player's
+// IC; on the menus (the pre-drop loadout, its spec sheet, THE LEGEND's lines
+// there) the IC picked for the next run. (Off a run, player.char is still the
+// LAST run's IC: going by it put Paine's Cyber Bow on Tetsu's loadout wall.)
+function skillIC() {
+  const id = inRun() ? player.char : settings.character;
+  return CHARACTERS[id] ? id : CHARACTER_ORDER[0];
+}
+
+// The team's ICs, each once: in a run every player's; on the menus player 1's
+// pick and the IC of player 2's seat (a second pad that joined there)
+function teamICs() {
+  const ids = [];
+  if (inRun()) forEachPlayer(() => ids.push(player.char));
+  else ids.push(settings.character, coop.seat && coop.seat.char);
+  const known = ids.filter((id) => CHARACTERS[id]);
+  return known.length ? [...new Set(known)] : [skillIC()];
+}
+
 // The primary/special upgrades take their name, icon, text and guide from the
-// character being played; everything else is shared.
-function upgradeInfo(u) {
-  const ch = CH();
+// IC (skillIC() unless one is named); everything else is shared.
+function upgradeInfo(u, ic = skillIC()) {
+  const ch = CHARACTERS[ic] || CHARACTERS[CHARACTER_ORDER[0]];
   const own = u.id === "zap" ? ch.primary : u.id === "flame" ? ch.special : null;
   const info = own ? { name: own.name, desc: own.desc, max: own.max, icon: own.icon } : { name: u.name, desc: u.desc, max: u.max, icon: { sheet: "icons", cell: u.icon } };
   info.guide = own ? own.guide : SKILL_GUIDE[u.id];
   return info;
 }
 
-const resourceText = (s) => String(s).replace("{resource}", CH().resource.name.toLowerCase());
-const descAt = (u, level) => {
-  const desc = upgradeInfo(u).desc;
-  return resourceText(desc[clamp(level - 1, 0, desc.length - 1)]);
+// The primary / special upgrade the whole team (co-op: "Cyber Bow + Monoblade")
+const ownSkill = (u) => u.id === "zap" || u.id === "flame";
+const skillName = (u) => (ownSkill(u) ? teamICs().map((ic) => upgradeInfo(u, ic).name).join(" + ") : upgradeInfo(u).name);
+
+const resourceText = (s, ic = skillIC()) => String(s).replace("{resource}", (CHARACTERS[ic] || CH()).resource.name.toLowerCase());
+const descAt = (u, level, ic = skillIC()) => {
+  const desc = upgradeInfo(u, ic).desc;
+  return resourceText(desc[clamp(level - 1, 0, desc.length - 1)], ic);
 };
 
-function describe(u, steps = 1) {
+function describe(u, steps = 1, ic = skillIC()) {
   const lines = [];
-  for (let k = 1; k <= steps; k++) lines.push(descAt(u, lv(u.id) + k));
+  for (let k = 1; k <= steps; k++) lines.push(descAt(u, lv(u.id) + k, ic));
   const unique = [...new Set(lines)];
   // A one-line passive reads the same every level: a rare card says what
   // its two levels add up to ("Take 16% less damage.")
@@ -112,19 +172,14 @@ function describe(u, steps = 1) {
 }
 
 // Co-op: the primary / special card upgrades every player's own IC. When
-// their ICs differ it names and describes each one; null otherwise.
-function teamCard(u, steps) {
-  if (!coopActive() || (u.id !== "zap" && u.id !== "flame")) return null;
-  const seen = new Set();
-  const names = [];
-  const descs = [];
-  forEachPlayer(() => {
-    if (seen.has(player.char)) return;
-    seen.add(player.char);
-    names.push(upgradeInfo(u).name);
-    descs.push(`${CH().name}: ${describe(u, steps)}`);
-  });
-  return names.length > 1 ? { name: names.join(" + "), desc: descs.join(" ") } : null;
+// their ICs differ it names and describes each one (each player's own skill,
+// never player 2's weapon as if it were player 1's); null otherwise.
+// text(ic): what to say for that IC (default: the card's next levels).
+function teamCard(u, steps, text = (ic) => describe(u, steps, ic)) {
+  if (!ownSkill(u)) return null;
+  const ids = teamICs();
+  if (ids.length < 2) return null;
+  return { name: skillName(u), desc: ids.map((ic) => `${CHARACTERS[ic].name}: ${text(ic)}`).join(" ") };
 }
 
 // ------------------------------------------------------ Skill guidance ------
@@ -224,7 +279,10 @@ function openLevelUp() {
   cardsEl.classList.remove("rerolled");
   rerollBtn.classList.remove("spin", "denied");
   renderCards();
-  document.getElementById("levelup-title").textContent = `LEVEL ${progress.level}!`;
+  // a milestone says so (every card is rare)
+  const milestone = isMilestone();
+  document.getElementById("levelup-title").textContent = milestone ? `LEVEL ${progress.level} // MILESTONE` : `LEVEL ${progress.level}!`;
+  levelUpEl.classList.toggle("milestone", milestone);
   levelUpEl.hidden = false;
   levelUpEl.classList.remove("installing");
   pickLock = false;
@@ -236,17 +294,16 @@ function openLevelUp() {
   if (!touchMode) narrator.quietly(() => cardsEl.firstElementChild.focus({ preventScroll: true }));
 }
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-
 function renderCards() {
   cardsEl.textContent = "";
   currentChoices.forEach((c, i) => {
     const owned = lv(c.id);
-    const steps = c.rare ? 2 : 1;
+    const steps = c.steps || cardSteps(c.u, c.rare);
+    const maxed = c.id !== "_heal" && owned + steps >= upgradeInfo(c.u).max;
     // (co-op: the primary / special card upgrades both players' own ICs)
-    const tag = c.rare ? "RARE // +2 LEVELS" : isPreferred(c.id) ? "LOADOUT PICK" : coopActive() && (c.id === "zap" || c.id === "flame") ? "BOTH ICs" : null;
+    const tag = c.rare ? `RARE // +${steps} LEVELS` : isPreferred(c.id) ? "LOADOUT PICK" : coopActive() && ownSkill(c.u) ? "BOTH ICs" : null;
     const card = hardwareCard(c.u, { rare: c.rare, key: i + 1, tag });
-    card.querySelector(".card-level").textContent = owned ? `LV ${owned} > ${owned + steps}` : c.id === "_heal" ? "" : c.rare ? `NEW! LV ${steps}` : "NEW!";
+    card.querySelector(".card-level").textContent = c.id === "_heal" ? "" : `${owned ? `LV ${owned} > ` : "NEW! LV "}${owned + steps}${maxed ? " MAX" : ""}`;
     const team = teamCard(c.u, steps); // co-op: each IC's own primary / special
     if (team) card.querySelector(".card-name").textContent = team.name;
     card.querySelector(".card-desc").textContent = c.id === "_heal" ? HEAL_CARD.desc[0] : team ? team.desc : describe(c.u, steps);
@@ -305,15 +362,17 @@ rerollBtn.addEventListener("click", rerollChoices);
 
 // The upgrades are the team's: in co-op every player gets the new stats and the heal
 function applyChoice(c) {
-  progress.rareCache = false; // spent
-  const steps = c.rare ? 2 : 1;
+  if (!isMilestone()) progress.rareCache = false; // spent (a milestone was all rare anyway: it keeps)
+  const steps = c.id === "_heal" ? 0 : c.steps || cardSteps(c.u, c.rare);
   if (c.id !== "_heal") upg[c.id] = Math.min(upgradeInfo(c.u).max, lv(c.id) + steps);
   forEachPlayer(() => {
     computeStats();
     if (coop.active.out) return; // (waiting for a life: nothing to heal)
-    if (c.id === "_heal") player.hp = Math.min(stats.maxHp, player.hp + 40);
+    const before = player.hp;
+    if (c.id === "_heal") player.hp = Math.min(stats.maxHp, player.hp + REPAIR_HEAL);
     else if (c.id === "heart") player.hp = Math.min(stats.maxHp, player.hp + 20 * steps);
-    player.hp = Math.min(stats.maxHp, player.hp + LEVEL_UP_HEAL);
+    player.hp = Math.min(stats.maxHp, player.hp + levelUpHeal());
+    player.levelHeal = Math.round(player.hp - before); // (shown when the game resumes)
   });
 }
 
@@ -360,14 +419,50 @@ function chooseUpgrade(i, instant) {
 
 function finishLevelUp(c) {
   if (game.state !== "levelup") return;
-  const pc = centerOf(player);
-  burst(pc.x, pc.y, c.rare ? 40 : 24, c.rare ? "#ff2fd6" : "#ffe14d", 460);
-  ring(pc.x, pc.y, c.rare ? 220 : 150, c.rare ? "#ff2fd6" : "#ffe14d");
-  popup(upgradeInfo(c.u).name.toUpperCase() + (c.rare ? " +2" : ""), pc.x, player.y - 40, c.rare ? "#ff2fd6" : "#ffe14d", 26, 1.3);
-  camera.shake = Math.max(camera.shake, c.rare ? 10 : 5);
+  const big = c.rare || isMilestone();
+  // (co-op: every player surges, and each sees their own skill's name)
+  forEachPlayer(() => !coop.active.out && levelUpSurge(c, big));
+  camera.shake = Math.max(camera.shake, big ? 12 : 7);
+  if (isMilestone()) game.banner = { text: `MILESTONE // LEVEL ${progress.level}`, time: 1.8, color: "#ff2fd6" };
+  if (typeof synth !== "undefined") synth.play("levelSurge", { volume: big ? 1 : 0.8 });
   if (Math.random() < 0.5) say("levelUp");
   levelUpEl.hidden = true;
   setState("playing");
+}
+
+// Back into the fight with a bang: a ring of light shoves the crowd back and
+// burns the bullets around you, and you can't be hurt for a moment (a
+// level-up shouldn't be what gets you killed). Bosses don't budge.
+const SURGE = { radius: 300, bigRadius: 380, shove: 820, invuln: 1 };
+function levelUpSurge(c, big) {
+  const p = player;
+  const pc = centerOf(p);
+  const r = big ? SURGE.bigRadius : SURGE.radius;
+  const color = big ? "#ff2fd6" : "#ffe14d";
+  for (const e of enemies) {
+    if (e.dead || e.boss || e.decoy || e.hijackT > 0) continue;
+    const ec = centerOf(e);
+    if (Math.hypot(ec.x - pc.x, ec.y - pc.y) > r + Math.min(e.w, e.h) * 0.4) continue;
+    // a shove, not a hit (no damage: it doesn't pop a Hotfix shield or a
+    // Monolith plate); knocked off a ledge, they still take the fall
+    const resist = e.def.kbResist !== undefined ? e.def.kbResist : e.def.shielded ? 0.4 : 1;
+    e.kbX += (Math.sign(ec.x - pc.x) || 1) * SURGE.shove * resist;
+    e.kbY -= 300 * resist;
+    e.knockT = 1.5;
+  }
+  for (let j = enemyShots.length - 1; j >= 0; j--) {
+    const s = enemyShots[j];
+    if (s.kind === "meteor" || Math.hypot(s.x - pc.x, s.y - pc.y) > r) continue;
+    burst(s.x, s.y, 4, color, 160);
+    enemyShots.splice(j, 1);
+  }
+  p.invuln = Math.max(p.invuln, SURGE.invuln);
+  burst(pc.x, pc.y, big ? 40 : 26, color, 520);
+  ring(pc.x, pc.y, r, color);
+  ring(pc.x, pc.y, r * 0.55, "#ffffff");
+  popup(upgradeInfo(c.u).name.toUpperCase() + (c.steps ? ` +${c.steps}` : ""), pc.x, p.y - 40, color, 26, 1.3);
+  if (p.levelHeal > 0) popup(`+${p.levelHeal} HP`, pc.x, p.y - 4, "#ff2f6d", 22, 1.1);
+  p.levelHeal = 0;
 }
 
 // Keyboard: 1 / 2 / 3, arrow keys + Enter, R to reroll
@@ -410,6 +505,7 @@ const loadoutEl = document.getElementById("loadout");
 const loadoutGrid = document.getElementById("loadout-grid");
 const loadoutCount = document.getElementById("loadout-count");
 const dropBtn = document.getElementById("drop-btn");
+let loadoutICs = ""; // the IC(s) whose primary / special the wall shows
 
 function openLoadout() {
   settings.loadout = validLoadout();
@@ -425,19 +521,25 @@ function closeLoadout() {
   overlay.hidden = false;
 }
 
-// A loadout pick starts one level above the base (2 for the primary/special)
-const startLevel = (u) => Math.min(upgradeInfo(u).max, baseLevel(u.id) + 1);
+// A loadout pick starts a module above the base (3 for the primary/special)
+const startLevel = (u) => Math.min(upgradeInfo(u).max, baseLevel(u.id) + LOADOUT_STEP);
 
 function renderLoadout() {
   const chosen = validLoadout();
   loadoutGrid.textContent = "";
+  loadoutGrid.dataset.ic = skillIC(); // whose primary / special the wall shows
+  loadoutICs = teamICs().join("+");
   UPGRADES.forEach((u) => {
     const card = hardwareCard(u, { tag: chosen.includes(u.id) ? `SLOT ${chosen.indexOf(u.id) + 1}` : "+ ADD" });
     card.setAttribute("aria-pressed", String(chosen.includes(u.id)));
     const level = card.querySelector(".card-level");
     level.innerHTML = `<span class="lv-kind">${u.weapon ? "WEAPON" : "PASSIVE"} · </span>`;
     level.append(`LV ${startLevel(u)}`);
-    card.querySelector(".card-desc").textContent = descAt(u, 1); // what it does (the spec sheet adds the loadout level)
+    // what it does (the spec sheet adds the loadout level); a co-op team with
+    // two ICs upgrades each one's own primary / special
+    const team = teamCard(u, 1, (ic) => descAt(u, 1, ic));
+    if (team) card.querySelector(".card-name").textContent = team.name;
+    card.querySelector(".card-desc").textContent = team ? team.desc : descAt(u, 1);
     card.addEventListener("click", () => toggleLoadout(u.id));
     card.addEventListener("pointerenter", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -470,12 +572,18 @@ function showLoadoutSpec(id) {
   loadoutSpec.dataset.id = u.id;
   loadoutSpec.innerHTML = `<span class="spec-head"><span class="role-tag"></span><b class="spec-name"></b></span><span class="spec-sub"></span><span class="spec-desc"></span><span class="spec-rows"></span><span class="spec-slot"></span>`;
   loadoutSpec.querySelector(".role-tag").textContent = role;
-  loadoutSpec.querySelector(".spec-name").textContent = info.name.toUpperCase();
+  loadoutSpec.querySelector(".spec-name").textContent = skillName(u).toUpperCase();
   loadoutSpec.querySelector(".spec-sub").textContent = `${hw.part} · ${u.weapon ? "WEAPON" : "PASSIVE"} · STARTS AT LV ${startLevel(u)} OF ${info.max}`;
   const start = startLevel(u);
   loadoutSpec.querySelector(".spec-desc").textContent = descAt(u, 1) + (start > 1 ? ` LV ${start}: ${descAt(u, start)}` : "");
   fillGuide(loadoutSpec.querySelector(".spec-rows"), skillGuideRows(u));
   loadoutSpec.querySelector(".spec-slot").textContent = slot >= 0 ? `IN SLOT ${slot + 1}` : touchMode ? "TAP TO ADD" : "CLICK TO ADD";
+}
+
+// The IC picked for the next run changed (the select, player 2's seat): a
+// loadout wall that's open shows the new IC's own primary and special
+function refreshLoadout() {
+  if (!loadoutEl.hidden && teamICs().join("+") !== loadoutICs) renderLoadout();
 }
 
 function toggleLoadout(id) {
@@ -567,7 +675,7 @@ function renderRespec() {
     const row = document.createElement("div");
     row.className = "respec-row";
     row.innerHTML = `<span class="card-icon" style="${iconStyle(info.icon)}"></span><span class="respec-name"></span><span class="respec-pips"></span><button type="button" class="respec-btn" data-d="-1" aria-label="Remove a point">-</button><button type="button" class="respec-btn" data-d="1" aria-label="Add a point">+</button>`;
-    row.querySelector(".respec-name").textContent = info.name;
+    row.querySelector(".respec-name").textContent = skillName(u); // (co-op: both ICs' own)
     row.querySelector(".respec-pips").textContent = "■".repeat(level) + "□".repeat(info.max - level);
     const [minus, plus] = row.querySelectorAll("button");
     minus.disabled = level <= baseLevel(u.id);
