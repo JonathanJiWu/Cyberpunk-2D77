@@ -354,8 +354,11 @@ class Model:
 class Render:
     """Ray-march a Model into supersampled buffers, shade, reduce to pixels."""
 
-    def __init__(self, w, h, ss, ox, oy):
+    def __init__(self, w, h, ss, ox, oy, mirror=False):
         self.w, self.h, self.ss, self.ox, self.oy = w, h, ss, ox, oy
+        # mirror: the image is flipped left-right at the end, so shade as if the
+        # light came from the top-right (it lands top-left once flipped)
+        self.mirror = mirror
         H, W = h * ss, w * ss
         self.Z = np.full((H, W), -1e9, np.float64)
         self.M = np.zeros((H, W), np.int16)
@@ -483,18 +486,21 @@ class Render:
             self.smooth_normals(smooth)
         ao = self.ao(ao_radius or 3 * self.ss)
         C = np.full(self.M.shape, -1, np.int16)
+        N, Tn = self.N, self.T
+        if self.mirror:
+            N, Tn = N * np.array([-1.0, 1, 1]), Tn * np.array([-1.0, 1, 1])
         for mid in np.unique(self.M):
             if mid == 0:
                 continue
             m = MATS[mid]
             sel = self.M == mid
-            T = self.T[sel] if m.kind == "hair" else None
+            T = Tn[sel] if m.kind == "hair" else None
             S = self.S[sel] if m.kind == "hair" else None
             if T is not None:
                 miss = ~self.hasT[sel]
                 T = T.copy()
                 T[miss] = (0, -1, 0)
-            C[sel] = shade(m, self.N[sel], ao[sel], T, S)
+            C[sel] = shade(m, N[sel], ao[sel], T, S)
         self.C = C
         return C
 
@@ -601,7 +607,8 @@ class Render:
         idx = np.where(self.img >= 0, self.img, len(PAL_LIST))
         rgb = lut[idx]
         a = np.where(self.img >= 0, 255, 0).astype(np.uint8)
-        return Image.fromarray(np.dstack([rgb, a]), "RGBA")
+        im = Image.fromarray(np.dstack([rgb, a]), "RGBA")
+        return im.transpose(Image.FLIP_LEFT_RIGHT) if self.mirror else im
 
 
 # ======================================================= 1x feature paint ===
@@ -667,25 +674,33 @@ RED, BLUE, GREEN = "#ff2457", "#4da6ff", "#5aff7a"
 
 def materials():
     M = {}
-    # --- Paine: red hair, black heat-proof leather, red piping, pyro glow
+    # --- Paine: cherry-black hair, black techwear with neon-red trim, grey
+    #     webbing, a gunmetal compound bow with glowing cams and cells
     M["p_skin"] = Mat(["#3a1724", "#7a3440", "#b0574f", "#d98068", "#f0a688", "#ffd2b4"],
                       th=[0.07, 0.22, 0.42, 0.68, 0.9], rim=["#ff5577", "#ff9aae"], line="#5a2232", outline="#2a0c18", ao=0.3)
     M["p_lips"] = Mat(["#5c1626", "#8e2738", "#b8414e", "#d8656b"], th=[0.15, 0.42, 0.75], rim=["#ff5577"], outline="#2a0c18")
-    M["p_hair"] = Mat(["#26040f", "#4a0a1d", "#7a1127", "#ab1b2c", "#d82e2e", "#f2563a"], kind="hair",
-                      th=[0.1, 0.24, 0.42, 0.62, 0.84], hi="#ff9a6a", sheen=0.72, gloss=90, rim=[RED, "#ff8aa6"],
-                      outline="#1a020a", line="#26040f", ao=0.7)
+    M["p_hair"] = Mat(["#0d0207", "#1a040b", "#2b0712", "#400b1c", "#581027", "#741733"], kind="hair",
+                      th=[0.12, 0.28, 0.48, 0.68, 0.88], hi="#d8325a", sheen=0.66, gloss=70, rim=[RED, "#ff8aa6"],
+                      outline="#0c0106", line="#160309", ao=0.7)
     M["p_stub"] = Mat(["#2e121c", "#4d1f2a", "#6e3236", "#8c4642"], th=[0.2, 0.45, 0.72], rim=[RED], outline="#1a020a")
-    M["p_leather"] = Mat(["#0c0912", "#191424", "#272037", "#372d4d", "#4c406a"], kind="leather", wrap=0.5,
-                         th=[0.1, 0.28, 0.52, 0.8], sheen=0.86, gloss=70, hi="#8c7fb4", rim=["#a6113e", RED],
-                         outline="#050308", line="#050308", bounce="#1c1a3a")
-    M["p_strap"] = Mat(["#1e1219", "#34212a", "#4d3138", "#6a454a"], th=[0.15, 0.4, 0.75], rim=["#a6113e", RED],
+    M["p_leather"] = Mat(["#09080d", "#121019", "#1c1928", "#29243a", "#3b3452"], kind="leather", wrap=0.5,
+                         th=[0.1, 0.28, 0.52, 0.8], sheen=0.88, gloss=60, hi="#6e6694", rim=["#a6113e", RED],
+                         outline="#040306", line="#040306", bounce="#1a1836")
+    M["p_strap"] = Mat(["#1d1a22", "#2f2b37", "#45404f", "#5d5769"], th=[0.15, 0.4, 0.75], rim=["#a6113e", RED],
                        outline="#050308")
+    M["p_pad"] = Mat(["#15141c", "#252430", "#383645", "#4f4c60", "#6c6880"], kind="leather", sheen=0.8, gloss=40,
+                     hi="#9a96b4", rim=["#a6113e", RED], outline="#050408", line="#050408")
     M["p_trim"] = Mat(["#5c0a2b", "#a6113e", "#ff2457", "#ff6f8f"], th=[0.2, 0.5, 0.82], rim=["#ff8aa6"], outline="#2a0410")
     M["p_metal"] = Mat(["#1b1628", "#2f2843", "#4a4266", "#706893", "#a8a2cc", "#e2defa"], kind="leather",
                        sheen=0.75, gloss=40, rim=[RED, "#ff8aa6"], outline="#0b0814")
+    M["p_bow"] = Mat(["#100e18", "#1e1b2a", "#2e2a3e", "#433e58", "#5f587a", "#8e86ac"], kind="leather",
+                     th=[0.1, 0.26, 0.46, 0.68, 0.9], sheen=0.66, gloss=30, hi="#d4cef0", rim=[RED, "#ff8aa6"],
+                     outline="#4a0620", line="#0a0810")
     M["p_glow"] = Mat(["#ffb03a"], kind="flat", lineable=False, outline="#7a2a08")
     M["p_glowhot"] = Mat(["#fff1c2"], kind="flat", lineable=False, outline="#7a2a08")
     M["p_neon"] = Mat([RED], kind="flat", lineable=False, outline="#3a0414")
+    M["p_cell"] = Mat(["#ff5a7e"], kind="flat", lineable=False, outline="#3a0414")
+    M["p_cellhot"] = Mat(["#ffd6e0"], kind="flat", lineable=False, outline="#3a0414")
     # --- Tetsu: mirror chrome, black under-suit, electric-blue trim and optic
     M["t_chrome"] = Mat(["#15172a", "#2a2e48", "#474d6e", "#6f7699", "#a3aacb", "#d6dbf2", "#ffffff"], kind="chrome",
                         th=[0.14, 0.3, 0.47, 0.66, 0.84, 0.97], rim=["#2d6fd6", BLUE], outline="#07081a", line="#0d0f22", ao=0.7,
@@ -775,6 +790,42 @@ def disc(R, cx, cy, rx, ry, c, front="on"):
         for x in range(int(math.floor(cx - rx - 1)), int(math.ceil(cx + rx + 1))):
             if ((x + 0.5 - cx) / max(rx, 0.01)) ** 2 + ((y + 0.5 - cy) / max(ry, 0.01)) ** 2 <= 1.0:
                 put(R, x, y, c, front)
+
+
+def neon_seg(R, a, b, col, tol=1.2, front="on"):
+    """One 1px line between projected points (x, y, z), hidden where the model
+    is in front of it (z is toward the viewer)."""
+    seg = line_px(a[0], a[1], b[0], b[1])
+    n = max(1, len(seg) - 1)
+    for i, (x, y) in enumerate(seg):
+        if not (0 <= x < R.w and 0 <= y < R.h):
+            continue
+        if front == "on" and R.img[y, x] < 0:
+            continue
+        z = a[2] + (b[2] - a[2]) * i / n
+        if R.img[y, x] < 0 or z >= R.dep[y, x] - tol:
+            R.img[y, x] = col
+
+
+def neon_path(S, R, pts, col, tol=1.2, front="on", normal=None, face=0.08):
+    """A glowing 1px line through body-space points (suit trim, blade edges).
+    normal: the surface's outward direction (body space); a line on a side
+    turned away from the viewer (or grazing it) isn't drawn at all."""
+    if normal is not None and float((S.Bf.R @ np.asarray(normal, float))[2]) < face:
+        return
+    pp = [S.px(S.Bf, p) for p in pts]
+    for a, b in zip(pp, pp[1:]):
+        neon_seg(R, a, b, col, tol, front)
+
+
+def limb_side(a, b, ra, rb, side, t0=0.0, t1=1.0, n=4):
+    """Points along a limb's surface, on the side that faces `side` (body space),
+    and that side's outward direction."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ax = unit(b - a)
+    sd = np.asarray(side, float)
+    sd = unit(sd - ax * float(sd @ ax))
+    return [a + (b - a) * t + sd * (ra + (rb - ra) * t) for t in np.linspace(t0, t1, n)], sd
 
 
 # ================================================================ busts ======
@@ -1341,14 +1392,19 @@ def skeleton(pr, po):
     """Joint positions (body space) for pose po. Limbs take (pitch, out, bend) or ('ik', target, pole)."""
     J = {}
     lean = po.get("lean", 0.0)
-    Rp = rot_y(po.get("ptwist", 0.0)) @ rot_z(-lean * 0.45)
-    Rt = rot_y(po.get("twist", 0.0)) @ rot_z(-lean)
+    # tilt: a bend toward the facing direction in the body frame (lean is in the
+    # twisted torso's own frame, so a side-on archer needs tilt to bow forward)
+    tilt = po.get("tilt", 0.0)
+    Rp = rot_z(-tilt * 0.35) @ rot_y(po.get("ptwist", 0.0)) @ rot_z(-lean * 0.45)
+    Rt = rot_z(-tilt) @ rot_y(po.get("twist", 0.0)) @ rot_z(-lean)
     pel = np.array([po.get("px", 0.0), pr["hip"] + po.get("py", 0.0), 0.0])
     waist = pel + Rp @ np.array([0, pr["waist"], 0])
     chest = waist + Rt @ np.array([0, pr["chest"], 0])
     neck = chest + Rt @ np.array([0, pr["neck"], 0])
     Rn = Rt @ rot_z(-po.get("nlean", 0.0))
     Rh = Rn @ rot_y(po.get("hyaw", 0.0)) @ rot_z(po.get("hpitch", 0.0)) @ rot_x(po.get("hroll", 0.0))
+    if "head_R" in po:  # an absolute head rotation (body space): look along the arrow
+        Rh = np.asarray(po["head_R"], float)
     head = neck + Rn @ np.array([1.0, pr["headc"], 0])
     J.update(pel=pel, waist=waist, chest=chest, neck=neck, head=head, Rp=Rp, Rt=Rt, Rh=Rh)
     for side, zs in (("R", 1), ("L", -1)):
@@ -1451,10 +1507,29 @@ def to_body(Bf, w):
     return Bf.R.T @ (np.asarray(w, float) - Bf.T)
 
 
+def tail_spec(spec, Bf, H, n, out=(-0.6, 0.8, 0.0), end=0.35):
+    """A ponytail's (start angle, curl, wave): given, or "hang": it leaves the
+    head along `out` (head space) and falls under gravity to hang at `end`."""
+    if spec != "hang":
+        return spec
+    o = Bf.R.T @ unit(H.d(out))
+    a0 = math.atan2(-o[0], -o[1])
+    if a0 < -0.6:  # pointing up or forward: fall over the back, never over the face
+        a0 += 2 * math.pi
+    a0 = min(a0, 2.2)  # hair is heavy: it never stands up much past level
+    return a0, (end - a0) / (n - 1), 0.0
+
+
 class Sprite:
-    """A frame being built: model, frames for body / head, and 1x finishing steps."""
+    """A frame being built: model, frames for body / head, and 1x finishing steps.
+
+    "left" frames are the "right" frame mirrored (the light still lands top-left):
+    the bow, blades and blaster stay in the same hand on screen, and every effect
+    anchor mirrors exactly, so the game flips one set of anchors with the facing."""
 
     def __init__(self, pr, po, view):
+        self.mirror = view == "left"
+        view = "right" if self.mirror else view
         self.pr, self.po, self.view = pr, po, view
         self.J = J = pose_joints(pr, po)
         lift = plant(pr, po, J)
@@ -1477,7 +1552,7 @@ class Sprite:
         return w[0] + OX, OY - w[1], float(w[2])
 
     def render(self):
-        R = Render(FW, FH, SPR_SS, OX, OY)
+        R = Render(FW, FH, SPR_SS, OX, OY, mirror=self.mirror)
         R.render(self.m)
         R.shade(ao_radius=2 * SPR_SS, smooth=1)
         R.reduce()
@@ -1534,109 +1609,138 @@ def mouth_1x(S, R, cols, width=1, y=-23.0, smile=0):
 
 
 # ================================================================ PAINE =====
+PAINE_EYES = {
+    # her eyes glow a little: a hot red iris instead of a coloured one
+    "near": ["KKK", "wo."], "far": ["K", "o"], "front": ["KK", "ow"],
+    "key": {"K": pal("#1a0610"), "w": pal("#f6dde2"), "o": pal("#ff3b6b")},
+}
+
+
 def paine_sprite(pr, po, view):
     S = Sprite(pr, po, view)
     J, Bf, H, Ft, Fw, Fp, m = S.J, S.Bf, S.H, S.Ft, S.Fw, S.Fp, S.m
-    sk, lea, trim = MAT["p_skin"], MAT["p_leather"], MAT["p_trim"]
-    hc = lambda P: (P - H.T) @ H.R / H.s
-
-    def head_paint(P, n, mats):
-        Q = hc(P)
-        out = mats.copy()
-        shaved = (Q[:, 2] < -21) & (Q[:, 1] > -9) & (Q[:, 1] < 26) & (Q[:, 0] < 16) & (Q[:, 0] > -40)
-        out[shaved & (mats == sk.id)] = MAT["p_stub"].id
-        return out
-
-    head = m.part(1, paint=head_paint)
-    human_head(head, H, sk, jaw=0.92, chin=0.9, nose=1.0)
-    head.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.5, 0]), J["head"] + J["Rh"] @ np.array([-0.6, -4.5, 0]), 2.3, 2.1, sk, k=0.6)
-    # hair: cap + bangs, the tie and a ponytail that swings with the motion
+    sk, suit, strap, pad = MAT["p_skin"], MAT["p_leather"], MAT["p_strap"], MAT["p_pad"]
+    side_view = view in ("left", "right")
+    nearside = S.near()
+    head = m.part(1)
+    human_head(head, H, sk, jaw=0.9, chin=0.9, nose=0.95)
+    head.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.5, 0]), J["head"] + J["Rh"] @ np.array([-0.6, -4.5, 0]), 2.2, 2.0, sk, k=0.6)
+    # hair: a sleek cap, a sharp fringe, a lock by the ear and the high ponytail
     hm = MAT["p_hair"]
     hair = m.part(2)
-    tie_w = H.p((-37.0, 35.0, 0.0))
-    tx, ty = tie_w[0], tie_w[1]
-    hair.ell(H, (-6, 10, 0), (47, 47, 39.5), hm, tan=lambda Q: tie_w[None, :] - Q,
-             sfn=lambda Q: np.arctan2(Q[:, 1] - ty, Q[:, 0] - tx) * 5.0)
-    hair.plane(H, (30, 30, 0), (1, -1.2, 0), k=3)
-    hair.box(H, (-10, -14, -44), (40, 30, 26), None, sub=True, k=3)
-    chain(hair, H, [(16, 47, -18), (31, 41, -6), (39, 32, 8), (38.5, 21, 20), (33, 9, 28), (26, -5, 32)],
-          [7, 8.5, 8, 6.5, 5, 3], hm, k=8, sw=5)
+    tie_w = H.p((-30.0, 46.0, 0.0))
+    hair.ell(H, (-5, 11, 0), (46.5, 46, 39.5), hm, tan=lambda Q: tie_w[None, :] - Q,
+             sfn=lambda Q: np.arctan2(Q[:, 1] - tie_w[1], Q[:, 0] - tie_w[0]) * 5.0)
+    hair.plane(H, (31, 31, 0), (1, -1.15, 0), k=3)
+    chain(hair, H, [(12, 49, -20), (29, 43, -8), (38, 32, 6), (38.5, 20, 18), (34, 7, 27)], [7, 8.5, 7.5, 5.5, 2.5], hm, k=7, sw=5)
+    chain(hair, H, [(16, 32, -33), (21, 14, -37), (21, -6, -35)], [6.5, 5.5, 2.5], hm, k=6, sw=5)
     tie = m.part(3)
-    tie.cone(H, (-36, 38, 0), (-44, 44, 0), 8, 7.5, trim)
-    a0, curl, wave = po.get("tail", (0.3, 0.05, 0.0))
-    t0 = to_body(Bf, H.p((-46, 45, 0)))
-    pts = tail_points(t0, 6, 5.2, a0, curl, wave, po.get("phase", 0.0))
+    tie.cone(H, (-30, 44, 0), (-40, 53, 0), 9, 8.5, MAT["p_neon"])
+    t0 = to_body(Bf, H.p((-43, 57, 0)))
+    a0, curl, wave = tail_spec(po.get("tail", (2.2, -0.36, 0.0)), Bf, H, 7)
     tail = m.part(3)
-    chain(tail, Bf, pts, [1.7, 2.1, 2.0, 1.8, 1.45, 1.0, 0.5], hm, k=0.8, sw=0.8)
-    # torso: heat-proof leather, red piping down the flanks, a belt
+    chain(tail, Bf, tail_points(t0, 7, 4.3, a0, curl, wave, po.get("phase", 0.0)),
+          [2.0, 2.5, 2.5, 2.3, 2.0, 1.6, 1.1, 0.5], hm, k=0.8, sw=0.8)
+    # techwear: a fitted jacket with a high collar, harness straps, a belt
     fc = lambda F: (lambda P: (P - F.T) @ F.R)
 
     def torso_paint(P, n, mats):
         Qt, Qp = fc(Ft)(P), fc(Fp)(P)
         out = mats.copy()
-        out[(np.abs(Qt[:, 2]) > 5.9) & (Qt[:, 1] > -9) & (Qt[:, 1] < 5)] = trim.id
-        belt = (Qp[:, 1] > 3.2) & (Qp[:, 1] < 4.9)
-        out[belt] = MAT["p_strap"].id
-        out[belt & (Qp[:, 0] > 3.0) & (np.abs(Qp[:, 2]) < 1.3)] = MAT["p_metal"].id
-        # the heat vents between the shoulder blades
-        out[(Qt[:, 0] < -3.6) & (np.abs(np.abs(Qt[:, 2]) - 2.2) < 0.7) & (Qt[:, 1] > -3) & (Qt[:, 1] < 4)] = MAT["p_glow"].id
+        on = mats == suit.id
+        st = (np.abs(np.abs(Qt[:, 2]) - 3.1) < 0.75) & (Qt[:, 0] > 1.2) & (Qt[:, 1] > -5.0)
+        st |= (np.abs(Qt[:, 1] + 0.6) < 0.65) & (np.abs(Qt[:, 2]) < 3.6) & (Qt[:, 0] > 2.0)
+        out[on & st] = strap.id
+        belt = (Qp[:, 1] > 2.9) & (Qp[:, 1] < 4.6)
+        out[on & belt] = strap.id
+        out[on & belt & (Qp[:, 0] > 3.0) & (np.abs(Qp[:, 2]) < 1.3)] = MAT["p_metal"].id
         return out
 
     T = m.part(4, paint=torso_paint)
-    T.ell(Ft, (0.4, 0.4, 0), (4.4, 7.0, 6.4), lea)
+    T.ell(Ft, (0.3, 0.4, 0), (4.2, 7.0, 6.1), suit)
     for zs in (-1, 1):
-        T.ell(Ft, (3.0, 0.8, 2.7 * zs), (2.2, 2.3, 2.2), lea, k=1.2)
-        T.ell(Ft, (-0.6, 4.6, 8.0 * zs), (2.6, 2.6, 2.6), lea, k=1.5)
-    T.ell(Fw, (0.2, 0.6, 0), (3.6, 5.4, 4.8), lea, k=2.5)
-    T.ell(Fp, (0.0, 0.4, 0), (4.2, 4.8, 6.0), lea, k=2.5)
-    T.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.0, 0]), J["neck"] + J["Rt"] @ np.array([0.3, 1.6, 0]), 3.1, 2.8, lea, k=0.6)
-    # limbs
-    for side, g in (("R", 5), ("L", 6)):
+        T.ell(Ft, (2.5, 0.8, 2.6 * zs), (1.9, 2.0, 1.9), suit, k=1.2)
+        T.ell(Ft, (-0.6, 4.6, 7.7 * zs), (2.6, 2.6, 2.6), suit, k=1.5)
+        T.box(Fp, (0.4, 3.6, 5.2 * zs), (1.6, 1.5, 1.0), pad, R=rot_y(0.3 * zs), rr=0.5, k=0.3)  # belt pouches
+    T.ell(Fw, (0.2, 0.6, 0), (3.4, 5.4, 4.6), suit, k=2.5)
+    T.ell(Fp, (0.0, 0.4, 0), (4.1, 4.8, 5.9), suit, k=2.5)
+    col = m.part(5)
+    col.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.8, 0]), J["neck"] + J["Rt"] @ np.array([0.5, 1.2, 0]), 3.3, 3.0, suit, k=0.5)
+
+    # the back rig: a compact power pack, glowing cells down its sides and back
+    def rig_paint(P, n, mats):
+        Q = fc(Ft)(P)
+        out = mats.copy()
+        rows = (np.abs(Q[:, 1] - 1.3) < 3.6) & (np.mod(Q[:, 1] + 20.0, 2.4) < 1.0)
+        out[rows & (np.abs(Q[:, 2]) > 3.0) & (Q[:, 0] < -4.6) & (Q[:, 0] > -7.9)] = MAT["p_cell"].id
+        return out
+
+    rig = m.part(10, paint=rig_paint)
+    rig.box(Ft, (-6.2, 1.3, 0), (2.3, 4.9, 3.7), pad, rr=1.1)
+    rig.cone(Ft, (-6.4, 6.0, -2.4), (-7.0, 9.6, -2.8), 0.45, 0.4, MAT["p_metal"])  # a stub antenna
+    rig.ell(Ft, (-7.0, 9.8, -2.8), (0.75, 0.75, 0.75), MAT["p_cellhot"])
+    cells = m.part(13)
+    for z in (-1.9, 1.9):  # two glowing cells standing out of the pack
+        cells.cone(Ft, (-8.5, -1.8, z), (-8.5, 4.2, z), 0.75, 0.75, MAT["p_cell"])
+    # arms (dark gloves; an archer's bracer on the bow arm) and legs (knee pads, boots)
+    for side, g in (("R", 6), ("L", 7)):
         zs = 1 if side == "R" else -1
+        isnear = zs == nearside or not side_view
+        su, pd = (suit, pad) if isnear else (far(suit), far(pad))
         sh, el, ha = J["sh" + side], J["el" + side], J["ha" + side]
-        lea = MAT["p_leather"] if zs == S.near() or view in ("front", "back") else far(MAT["p_leather"])
-
-        def arm_paint(P, n, mats, el=el, ha=ha):
-            Q = to_body_pts(Bf, P)
-            t = ((Q - el) @ unit(ha - el)) / max(1e-6, float(np.linalg.norm(ha - el)))
-            out = mats.copy()
-            band = (t > 0.25) & (t < 0.85)
-            out[band & (np.mod(t * 10, 3.0) < 1.6) & (n[:, 1] > 0.3)] = MAT["p_glow"].id
-            return out
-
-        A = m.part(g, paint=arm_paint)
-        A.ell(Bf, sh, (2.7, 2.9, 2.7), lea)
-        limb(A, Bf, sh, el, 2.6, 2.15, lea)
-        limb(A, Bf, el, ha, 2.15, 1.85, lea)
-        hand = ha + unit(ha - el) * 1.0
-        A.ell(Bf, hand, (1.7, 1.7, 1.6), lea, k=0.6)
+        A = m.part(g)
+        A.ell(Bf, sh, (2.6, 2.8, 2.6), su)
+        limb(A, Bf, sh, el, 2.4, 2.0, su)
+        limb(A, Bf, el, ha, 2.05, 1.75, su)
+        if side == "L":
+            A.cone(Bf, el + (ha - el) * 0.3, el + (ha - el) * 0.86, 2.3, 2.05, pd, k=0.3)
+        A.ell(Bf, ha + unit(ha - el) * 1.0, (1.65, 1.65, 1.55), pd, k=0.6)
         hip, kn, an, toe = J["hip" + side], J["kn" + side], J["an" + side], J["toe" + side]
 
-        def leg_paint(P, n, mats, kn=kn, an=an, toe=toe):
+        def leg_paint(P, n, mats, kn=kn, an=an, toe=toe, su=su, pd=pd):
             Q = to_body_pts(Bf, P)
             out = mats.copy()
-            # boot tops, red soles
-            along = (Q - kn) @ unit(an - kn)
-            out[(np.abs(along - 3.2) < 0.7)] = trim.id
+            along = (Q - an) @ unit(kn - an)
+            out[(mats == su.id) & (along < 5.2)] = pd.id  # boot shafts
             foot = np.minimum(np.linalg.norm(Q - an, axis=1), np.linalg.norm(Q - toe, axis=1)) < 3.0
             sole = (Q - an) @ unit(np.cross(toe - an, np.array([0, 0, 1.0])))
-            out[foot & (sole > 1.0) & (Q[:, 1] < an[1] + 0.5)] = trim.id
+            out[foot & (sole > 1.1) & (Q[:, 1] < an[1] + 0.5)] = MAT["p_trim"].id
             return out
 
         Lg = m.part(g + 2, paint=leg_paint)
-        limb(Lg, Bf, hip, kn, 3.8, 2.9, lea)
-        limb(Lg, Bf, kn, an, 2.8, 2.0, lea)
-        limb(Lg, Bf, an, toe, 2.1, 1.6, lea, k=0.8)
-    # the cyber bow: unfolded in her hand while shooting, collapsed on her back otherwise
+        limb(Lg, Bf, hip, kn, 3.7, 2.8, su)
+        limb(Lg, Bf, kn, an, 2.7, 2.15, su)
+        limb(Lg, Bf, an, toe, 2.2, 1.75, su, k=0.8)
+        fwd = -unit(np.cross(np.array([0, 0, 1.0]), unit(an - hip)))  # the knee's front
+        Lg.ell(Bf, kn + fwd * 1.9, (1.6, 2.2, 2.0), pd, R=basis_from(an - kn) @ rot_z(math.pi / 2), k=0.4)
+        if side == "R":  # a thigh pouch on the near leg
+            mid = hip + (kn - hip) * 0.5 + J["Rp"] @ np.array([0, 0, 3.3])
+            Lg.box(Bf, mid, (2.2, 1.5, 0.9), pd, R=basis_from(kn - hip), rr=0.5, k=0.2)
+
+    def neon(R):
+        c = pal(RED)
+        for side in ("R", "L"):
+            zs = 1 if side == "R" else -1
+            out = J["Rt"] @ np.array([0, 0.25, zs])
+            sh, el, ha = J["sh" + side], J["el" + side], J["ha" + side]
+            for pts, nrm in (limb_side(sh, el, 2.6, 2.15, out, 0.1, 1.0, 4), limb_side(el, ha, 2.15, 1.85, out, 0.0, 0.7, 3)):
+                neon_path(S, R, pts, c, normal=nrm)
+            outl = J["Rp"] @ np.array([0.15, 0, zs])
+            hip, kn, an = J["hip" + side], J["kn" + side], J["an" + side]
+            for pts, nrm in (limb_side(hip, kn, 3.85, 2.95, outl, 0.12, 0.9, 4), limb_side(kn, an, 2.85, 2.3, outl, 0.15, 0.62, 3)):
+                neon_path(S, R, pts, c, normal=nrm)
+            seam = [J["chest"] + J["Rt"] @ np.array([0.4, 2.0, zs * 6.2]), J["chest"] + J["Rt"] @ np.array([0.5, -3.0, zs * 5.9]),
+                    J["waist"] + J["Rp"] @ np.array([0.4, 0.4, zs * 4.7]), J["pel"] + J["Rp"] @ np.array([0.3, 2.6, zs * 5.9])]
+            neon_path(S, R, seam, c, normal=J["Rt"] @ np.array([0.2, 0, zs]))
+        # the collar's edge
+        ring = [J["neck"] + J["Rt"] @ np.array([3.3 * math.cos(t) + 0.5, 1.2, 3.3 * math.sin(t)]) for t in np.linspace(-1.9, 1.9, 9)]
+        neon_path(S, R, ring, c)
+
     bow = po.get("bow")
-    if bow is None:
-        B2 = m.part(9)
-        B2.cone(Ft, (-4.8, -7.5, -4.2), (-5.4, 8.5, 4.6), 0.9, 0.9, MAT["p_metal"])
-        B2.ell(Ft, (-5.45, 9.4, 4.9), (1.2, 1.2, 1.2), MAT["p_neon"])
-        B2.ell(Ft, (-4.75, -8.4, -4.5), (1.1, 1.1, 1.1), MAT["p_neon"])
-    else:
-        paine_bow(S, bow)
+    if bow is not None:
+        compound_bow(S, bow)
     S.after.append(lambda R: paine_face(S, R))
+    S.after.append(neon)
     return S
 
 
@@ -1644,95 +1748,168 @@ def to_body_pts(Bf, P):
     return (P - Bf.T) @ Bf.R
 
 
-def paine_bow(S, bow):
-    """The bow in the far... in the bow hand (left), string to the nock."""
+BOW_HALF = 25.5  # grip to cam centre (px): axle to axle ~51, cams included ~56
+BOW_BRACE = 5.5  # grip to the string at rest
+
+
+def bow_axes(dirv):
+    """The bow's arrow direction d and limb axis u (d turned 90 degrees up)."""
+    d = unit(np.asarray(dirv, float))
+    return d, np.array([-d[1], d[0], 0.0])
+
+
+def compound_bow(S, bow):
+    """The cyber compound bow in her left hand: a reflex riser through the grip,
+    short limbs, glowing cams at the tips, the neon string (drawn back to the nock)
+    and the nocked arrow along `dir` (body space)."""
     J, Bf, m = S.J, S.Bf, S.m
-    grip = J["haL"] + unit(J["haL"] - J["elL"]) * 0.8
-    up = np.array([0.0, 1.0, 0.0])
-    fwd = unit(np.array([1.0, 0.0, 0.0]))
-    tips = []
-    Bw = m.part(9)
+    d, u = bow_axes(bow["dir"])
+    G = J["haL"] + unit(J["haL"] - J["elL"]) * 0.8
+    w = np.cross(d, u)
+    metal = MAT["p_bow"]
+    Bw = m.part(11)
+    riser = [G - u * 15 + d * 3.4, G - u * 9 + d * 1.4, G - u * 3.0, G + u * 3.0, G + u * 9 + d * 1.4, G + u * 15 + d * 3.4]
+    chain(Bw, Bf, riser, [1.1, 1.25, 1.7, 1.7, 1.25, 1.1], metal, k=0.4)
+    cams, limbs = [], []
     for sg in (1, -1):
-        pts = [grip + up * sg * 2.0]
-        for t, (dx, dy) in enumerate(((-1.4, 7.0), (-3.0, 13.5), (-3.6, 19.0), (-2.2, 22.5))):
-            pts.append(grip + fwd * dx + up * sg * dy)
-        chain(Bw, Bf, pts, [1.25, 1.15, 0.95, 0.8, 0.7], MAT["p_metal"], k=0.4)
-        tips.append(pts[-1])
-        Bw.ell(Bf, pts[-1], (0.9, 0.9, 0.9), MAT["p_neon"], k=0.2)
-    Bw.ell(Bf, grip, (1.5, 2.6, 1.4), MAT["p_trim"], k=0.4)
-    nock = J["haR"] + unit(J["haR"] - J["elR"]) * 0.6 if bow.get("drawn", True) else grip - fwd * 3.0
-    S.anchors["arrow"] = grip + fwd * 5.0
+        lp = [G + sg * u * 15 + d * 3.4, G + sg * u * 20.5 + d * 1.8, G + sg * u * 24.2 - d * 0.6]
+        chain(Bw, Bf, lp, [1.05, 0.9, 0.75], metal, k=0.3)
+        limbs.append(lp)
+        C = G + sg * u * BOW_HALF - d * 1.6
+        Bw.ell(Bf, C, (3.0, 3.0, 1.0), metal, R=np.stack([d, u, w], axis=1), k=0.2)
+        cams.append(C)
+    hubs = m.part(12)
+    for C in cams:
+        hubs.ell(Bf, C + w * 0.85, (1.45, 1.45, 0.55), MAT["p_cell"], R=np.stack([d, u, w], axis=1))
+        hubs.ell(Bf, C + w * 1.1, (0.7, 0.7, 0.4), MAT["p_cellhot"], R=np.stack([d, u, w], axis=1))
+    S.anchors["grip"] = G
+    draw = bow.get("draw", 0.0)  # 0 = at rest (brace), 1 = full draw
+    full = bow.get("full", 28.0)  # the full draw length: grip to the anchor at her chin
+    nock = G - d * (BOW_BRACE + (full - BOW_BRACE) * draw)
+    tip = nock + d * (full + 3.2)
+    if bow.get("arrow"):
+        S.anchors["tip"] = tip
+        S.anchors["nock"] = nock
 
     def strings(R):
-        a = S.px(Bf, tips[0])
-        c = S.px(Bf, tips[1])
-        n_ = S.px(Bf, nock) if bow.get("drawn", True) else None
-        col = pal("#ffd0dc")
-        if n_ is not None:
-            for (x0, y0, _), (x1, y1, _) in ((a, n_), (n_, c)):
-                for (x, y) in line_px(x0, y0, x1, y1):
-                    put(R, x, y, col)
-            if bow.get("arrow", True):
-                g = S.px(Bf, grip + fwd * 5.0)
-                for (x, y) in line_px(n_[0], n_[1], g[0], g[1]):
-                    put(R, x, y, pal("#f4f4ff"))
-                d = 1 if g[0] >= n_[0] else -1
-                put(R, g[0] + d, g[1], pal("#ff2457"))
-                put(R, g[0] + 2 * d, g[1], pal("#ffffff"))
-                put(R, g[0] + d, g[1] - 1, pal("#ff86ac"))
-                put(R, g[0] + d, g[1] + 1, pal("#ff86ac"))
-        else:
-            for (x, y) in line_px(a[0], a[1], c[0], c[1]):
-                put(R, x, y, col)
+        a, b = S.px(Bf, cams[0] - d * 2.8), S.px(Bf, cams[1] - d * 2.8)
+        n_ = S.px(Bf, nock)
+        neon_seg(R, a, n_, pal("#ffc8d6"), tol=1.6, front=None)
+        neon_seg(R, n_, b, pal("#ffc8d6"), tol=1.6, front=None)
+        # the neon strip down the riser's face and out along the limbs
+        neon_path(S, R, [p + w * 1.2 for p in riser], pal(RED), tol=1.5)
+        for lp in limbs:
+            neon_path(S, R, [p + w * 0.95 for p in lp], pal(RED), tol=1.5)
+        if bow.get("arrow"):
+            neon_seg(R, n_, S.px(Bf, tip - d * 2.5), pal("#f4f4ff"), tol=1.6, front=None)
+            pp = [S.px(Bf, q) for q in (tip - d * 2.4 + u * 0.9, tip - d * 2.4 - u * 0.9, tip)]
+            for p0, p1 in ((pp[0], pp[2]), (pp[1], pp[2]), (pp[0], pp[1])):
+                neon_seg(R, p0, p1, pal("#ff2457"), tol=1.6, front=None)
+            t_ = S.px(Bf, tip)
+            put(R, t_[0], t_[1], pal("#ffffff"))
+            fl = S.px(Bf, nock + d * 1.5 + u * 0.9)
+            put(R, fl[0], fl[1], pal("#ff86ac"))
 
     S.late.append(strings)
-
-
-PAINE_EYES = {
-    "near": ["KKK", "wo."], "far": ["K", "o"], "front": ["KK", "ow"],
-    "key": {"K": pal("#1a0610"), "w": pal("#ecdcd6"), "o": pal("#2f6e4c")},
-}
 
 
 def paine_face(S, R):
     eyes_1x(S, R, S.H, PAINE_EYES)
     mouth_1x(S, R, (pal("#a8323e"), pal("#7a2232")), width=1, smile=1)
     if S.view != "back":
-        # brows
         for side in (-1, 1):
             x, y, wz = S.px(S.H, (face_x(14 * side) + 1.5, 10.5, 14 * side))
             if facing(S.H, (0.8, 0.05, 0.6 * side)) > 0.2:
-                put(R, x, y, pal("#5c1020"), front="on")
-                put(R, x + (1 if (S.view == "right") == (side > 0) else -1), y, pal("#5c1020"), front="on")
+                put(R, x, y, pal("#3a0a18"), front="on")
+                put(R, x + (1 if side > 0 else -1), y, pal("#3a0a18"), front="on")
 
 
 # ========================================================= Paine's poses ====
+# The aim rows: the draw / full draw / release / recover poses at 9 angles,
+# from straight up (-90) to straight down (+90) in 22.5 degree steps (screen
+# angles: y points down), facing right; the left-facing rows are mirrors.
+AIM_ANGLES = [-90.0 + 22.5 * i for i in range(9)]
+
+
+def paine_aim_pose(pr, ang, f, py=None):
+    """Archery pose for screen angle `ang` (degrees, -90 = straight up) and frame f:
+    0 draw, 1 full draw, 2 release, 3 recover. The body only sinks (knees bend)
+    when the drawn bow would otherwise leave the 80x120 frame."""
+    e = -D(ang)  # elevation: + is up
+    d = np.array([math.cos(e), math.sin(e), 0.0])
+    up, dn = max(0.0, math.sin(e)), max(0.0, -math.sin(e))
+    if py is None:  # fit the full-draw pose in the frame, then use its height for all four
+        py = -0.4 - 2.5 * dn
+        for _ in range(4):
+            po = paine_aim_pose(pr, ang, 1, py)
+            J = pose_joints(pr, po)
+            lift = plant(pr, po, J)
+            G = J["haL"] + unit(J["haL"] - J["elL"]) * 0.8
+            _, u = bow_axes(d)
+            top = max(float((G + sg * u * BOW_HALF - d * 1.6)[1]) for sg in (1, -1)) + 3.4 + lift
+            if top <= 111.0:
+                break
+            py -= top - 111.0 + 0.1
+    po = dict(twist=-1.0, ptwist=-0.45, lean=0.0, tilt=0.95 * dn ** 1.2 - 0.36 * up, nlean=0.0,
+              px=-3.0 * dn + 1.5 * up, py=py,
+              legL=("ik", (8.0 + 2.0 * dn, 2.5, -2.8), (1.0, 0.2, -0.6)), footL=-0.1,
+              legR=("ik", (-8.5 - 2.5 * dn, 2.5, 3.0), (0.5, 0.2, 1.0)), footR=0.15)
+    po["head_R"] = rot_z(0.75 * e) @ rot_x(-0.12)
+    po["tail"] = "hang"
+    J = pose_joints(pr, po)
+    Hf = Frame(J["Rh"], J["head"], pr["head_s"])
+    A = Hf.p((23.0, -31.0, 9.0))  # the anchor: the corner of her chin
+    shL = J["shL"]
+    reach = 0.955 * (pr["uarm"] + pr["farm"])
+    off = A - shL
+    b = float(d @ off)
+    Dh = -b + math.sqrt(max(0.0, b * b - (float(off @ off) - reach * reach)))
+    hand = A + d * Dh
+    full = Dh + 0.8
+    if f <= 2:
+        po["armL"] = ("ik", hand, (0.0, -0.7, -1.0))
+        bow = dict(dir=d, full=full, draw=(0.7, 1.0, 0.0)[f], arrow=f < 2)
+    else:  # recover: the bow arm settles a little lower, the string at rest
+        e3 = e - 0.32
+        d3 = np.array([math.cos(e3), math.sin(e3), 0.0])
+        po["armL"] = ("ik", shL + d3 * reach * 0.93, (0.0, -0.7, -1.0))
+        bow = dict(dir=d3, full=full, draw=0.0)
+    if f <= 1:
+        nock = hand + d * 0.8 - d * (BOW_BRACE + (full - BOW_BRACE) * bow["draw"])
+        po["armR"] = ("ik", nock - d * 0.5 - np.array([0, 0.4, 0]), tuple(-d + np.array([0, 0.5, 0.9])))
+    elif f == 2:  # the string hand flies back past the jaw
+        po["armR"] = ("ik", A - d * 5.0 + np.array([0, 1.0, 1.2]), tuple(-d + np.array([0, 0.6, 1.0])))
+    else:
+        po["armR"] = ("ik", J["chest"] + np.array([3.5, -3.0, 3.6]), (-0.4, -1.0, 1.0))
+    po["bow"] = bow
+    return po
+
+
+def bow_rest(tilt_deg):
+    """The bow held at rest: limbs tipped `tilt_deg` forward of vertical."""
+    t = D(tilt_deg)
+    return dict(dir=(math.cos(t), -math.sin(t), 0.0))
+
+
 def paine_poses():
-    run = run_cycle(dict(lean=0.2, hyaw=D(8), nlean=-0.12, tail=(1.2, -0.16, 0.25)),
-                    contact=dict(legR=(0.52, 0.04, 0.16), legL=(-0.42, 0.04, 1.6), footR=-0.25, footL=0.95,
-                                 armL=(0.85, 0.1, 1.35), armR=(-0.7, 0.14, 0.7), phase=0.0),
-                    drive=dict(legR=(-0.5, 0.04, 0.45), legL=(1.0, 0.04, 1.8), footR=0.95, footL=0.5,
-                               armR=(0.85, 0.1, 1.35), armL=(-0.7, 0.14, 0.7), phase=1.6))
+    pr = PROPS["paine"]
+    run = run_cycle(dict(lean=0.2, hyaw=D(8), nlean=-0.12, tail=(1.75, -0.12, 0.3)),
+                    contact=dict(legR=(0.52, 0.04, 0.16), legL=(-0.42, 0.04, 1.6), footR=-0.25, footL=0.95),
+                    drive=dict(legR=(-0.5, 0.04, 0.45), legL=(1.0, 0.04, 1.8), footR=0.95, footL=0.5))
     for i, f in enumerate(run):
         f["phase"] = i * 1.6
+        # the bow rides steady in her left hand, upright in front; the right arm pumps
+        f["armL"] = ("ik", ("chest", (8.5, -9.0 + (0.0, 0.8, 0.0, 0.8)[i], -5.0)), (-0.3, -1.0, -0.6))
+        f["armR"] = ((-0.7, 0.14, 0.7), (0.85, 0.1, 1.35), (0.95, 0.1, 1.35), (-0.2, 0.14, 0.9))[i]
+        f["bow"] = bow_rest((18, 20, 18, 20)[i])
     idle = dict(lean=0.03, twist=0.12, hyaw=D(10), legR=(0.16, 0.07, 0.1), legL=(-0.12, 0.1, 0.14), footL=0.12,
-                armR=(0.12, 0.22, 0.5), armL=(-0.08, 0.16, 0.35), tail=(0.22, 0.05, 0.0))
+                armR=(0.12, 0.22, 0.5), armL=(0.18, 0.2, 0.45), tail=(2.25, -0.36, 0.0), bow=bow_rest(8))
     air = dict(air=True, lift=6, lean=0.06, legR=(0.85, 0.06, 1.55), legL=(0.1, 0.06, 1.05), footR=0.5, footL=0.8,
-               armR=(1.5, 0.4, 0.4), armL=(-0.8, 0.5, 0.6), tail=(1.3, -0.06, 0.0), hpitch=0.08)
-    look = dict(idle, hpitch=0.55, nlean=-0.25, tail=(0.12, 0.03, 0.0))
-    stance = dict(lean=0.02, twist=-0.18, hyaw=D(6), legL=(0.36, 0.06, 0.35), legR=(-0.3, 0.12, 0.25), footR=0.25,
-                  tail=(0.5, 0.0, 0.0))
-    atk = []
-    for k, (grip, nock, bow) in enumerate((
-            ((24, 1.5, -3.5), ("head", (-6.0, -6.0, 4.5)), {"drawn": True}),
-            ((25, 1.0, -3.5), ("head", (-9.5, -5.0, 5.0)), {"drawn": True}),
-            ((24, 2.0, -3.5), ("head", (-15.0, -3.0, 8.0)), {"drawn": False}),
-            ((21, -3.0, -3.0), ("chest", (4.0, -6.0, 6.0)), {"drawn": False}))):
-        f = dict(stance, bow=bow)
-        f["armL"] = ("ik", ("chest", grip), (0.0, -1.0, -1.0))
-        f["armR"] = ("ik", nock, (-1.0, -0.3, 1.0))
-        atk.append(f)
-    return {"run": run, "idle": idle, "air": air, "look": look, "attack": atk}
+               armR=(1.5, 0.4, 0.4), armL=(0.9, 0.35, 0.6), tail=(1.4, -0.06, 0.0), hpitch=0.08, bow=bow_rest(50))
+    look = dict(idle, hpitch=0.55, nlean=-0.25, tail=(2.0, -0.3, 0.0))
+    atk = [paine_aim_pose(pr, 0.0, f) for f in range(4)]
+    aim = [[paine_aim_pose(pr, a, f) for f in range(4)] for a in AIM_ANGLES]
+    return {"run": run, "idle": idle, "air": air, "look": look, "attack": atk, "aim": aim}
 
 
 # ================================================================ TETSU =====
@@ -2058,10 +2235,12 @@ def landing_poses(who):
 
 
 SHEET_COLS = 6
+AIM_ROWS = (6, 15)  # Paine's aim rows: facing left, facing right (9 angles each)
+JOBS = 1  # worker processes (--jobs); every frame renders on its own, so the output is the same
 
 
 def sheet_frames(who):
-    """[(row, col, view, pose)] for the 6x6 sheet layout."""
+    """[(row, col, view, pose)]: the 6x6 base layout, plus each hero's extra rows."""
     P = globals()[who + "_poses"]()
     run, idle, air = P["run"], P["idle"], P["air"]
     cells = []
@@ -2076,15 +2255,36 @@ def sheet_frames(who):
     for row, view in ((4, "left"), (5, "right")):
         for col, po in enumerate(P["attack"]):
             cells.append((row, col, view, po))
+    if who == "paine":
+        for i, frames in enumerate(P["aim"]):
+            for col, po in enumerate(frames):
+                cells.append((AIM_ROWS[0] + i, col, "left", po))
+                cells.append((AIM_ROWS[1] + i, col, "right", po))
     return cells
 
 
+def render_cell(job):
+    who, view, po = job
+    S = globals()[who + "_sprite"](PROPS[who], po, view)
+    if po.get("glint"):
+        S.late.append(lambda R: glint(S, R, who))
+    return S.render().to_image()
+
+
+def render_cells(jobs):
+    if JOBS > 1 and len(jobs) > 1:
+        import multiprocessing as mp
+        with mp.Pool(JOBS) as pool:
+            return pool.map(render_cell, jobs, chunksize=1)
+    return [render_cell(j) for j in jobs]
+
+
 def make_sheet(who):
-    pr = PROPS[who]
-    build = globals()[who + "_sprite"]
-    sheet = Image.new("RGBA", (FW * SHEET_COLS, FH * 6), (0, 0, 0, 0))
-    for row, col, view, po in sheet_frames(who):
-        sheet.alpha_composite(build(pr, po, view).render().to_image(), (col * FW, row * FH))
+    cells = sheet_frames(who)
+    rows = max(c[0] for c in cells) + 1
+    sheet = Image.new("RGBA", (FW * SHEET_COLS, FH * rows), (0, 0, 0, 0))
+    for (row, col, _, _), im in zip(cells, render_cells([(who, view, po) for _, _, view, po in cells])):
+        sheet.alpha_composite(im, (col * FW, row * FH))
     return sheet
 
 
@@ -2094,13 +2294,9 @@ def make_sheets():
 
 def make_landing():
     sheet = Image.new("RGBA", (FW * 4, FH * 3), (0, 0, 0, 0))
-    for row, who in enumerate(("paine", "tetsu", "sudo")):
-        build = globals()[who + "_sprite"]
-        for col, po in enumerate(landing_poses(who)):
-            S = build(PROPS[who], po, "right")
-            if po.get("glint"):
-                S.late.append(lambda R, S=S, who=who: glint(S, R, who))
-            sheet.alpha_composite(S.render().to_image(), (col * FW, row * FH))
+    jobs = [(who, "right", po) for who in ("paine", "tetsu", "sudo") for po in landing_poses(who)]
+    for k, im in enumerate(render_cells(jobs)):
+        sheet.alpha_composite(im, ((k % 4) * FW, (k // 4) * FH))
     return {"hero-landing3.png": sheet}
 
 
@@ -2161,31 +2357,47 @@ def make_portraits():
 
 
 # ============================================================== anchors =====
+def anchor_off(S, p):
+    """Body-space point -> (dx, dy) from (centre x, feet y), facing right."""
+    w = S.Bf.p(p)
+    return [round(float(w[0]), 1), round(-float(w[1]) - 1.0, 1)]
+
+
 def anchors():
-    """Effect anchors for the game code, as offsets from (centre x, feet y) when
-    facing right (x mirrors when facing left): python3 tools/art_ics.py --anchors"""
+    """Where the game's effects attach, per IC (offsets from centre x / feet y when
+    facing right; x mirrors when facing left): python3 tools/art_ics.py --anchors
+    prints them as the `art` objects for CHARACTERS in js/database.js."""
     out = {}
-
-    def off(S, p):
-        w = S.Bf.p(p)
-        return round(float(w[0]), 1), round(-float(w[1]) - 1.0, 1)
-
+    jobs = []
     P = paine_poses()
-    for k in (0, 1):
-        S = paine_sprite(PROPS["paine"], P["attack"][k], "right")
-        out["paine arrow tip, frame %d" % k] = off(S, S.anchors["arrow"])
-    P = sudo_poses()
-    for k in (1, 2):
-        S = sudo_sprite(PROPS["sudo"], P["attack"][k], "right")
-        out["sudo dish, attack %d" % k] = off(S, S.anchors["dish"])
-        out["sudo laptop, attack %d" % k] = off(S, S.anchors["laptop"])
-    for who in ("paine", "tetsu", "sudo"):
-        S = globals()[who + "_sprite"](PROPS[who], globals()[who + "_poses"]()["idle"], "right")
-        out[who + " near eye, idle"] = off(S, to_body(S.Bf, S.H.p((face_x(14) + 1, 1.0, 14.0 * S.near()))))
-        if "pommel" in S.anchors:
-            out[who + " pommel, idle"] = off(S, S.anchors["pommel"])
-        out[who + " chest, idle"] = off(S, S.J["chest"])
+    for i in range(len(AIM_ANGLES)):
+        for f in (0, 1):
+            jobs.append(("paine", i, f, P["aim"][i][f]))
+    res = {}
+    for who, i, f, po in jobs:
+        S = paine_sprite(PROPS[who], po, "right")
+        res[(i, f)] = anchor_off(S, S.anchors["tip"])
+    n = len(AIM_ANGLES)
+    out["paine"] = dict(img="widow3", fw=FW, fh=FH, idle=4, air=5, fx=dict(bow=res[(4, 1)]),
+                        aim=dict(rows=list(AIM_ROWS), n=n, from_=AIM_ANGLES[0], step=AIM_ANGLES[1] - AIM_ANGLES[0],
+                                 tip=[res[(i, 1)] for i in range(n)], draw=[res[(i, 0)] for i in range(n)]))
+    if "tetsu_anchors" in globals():
+        out["tetsu"] = tetsu_anchors()
+    if "sudo_anchors" in globals():
+        out["sudo"] = sudo_anchors()
     return out
+
+
+def js_value(v):
+    if isinstance(v, dict):
+        return "{ " + ", ".join("%s: %s" % (k.rstrip("_"), js_value(x)) for k, x in v.items()) + " }"
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(js_value(x) for x in v) + "]"
+    if isinstance(v, str):
+        return '"%s"' % v
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
 
 
 # ================================================================= main =====
@@ -2205,10 +2417,13 @@ def main():
     ap.add_argument("--only", default="busts,sheets,landing,portraits", help="comma list: busts,sheets,landing,portraits")
     ap.add_argument("--preview", default=None, help="also write enlarged previews into this folder")
     ap.add_argument("--anchors", action="store_true", help="print where the game's effects should attach, and stop")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="worker processes for the sheets")
     args = ap.parse_args()
+    global JOBS
+    JOBS = max(1, args.jobs)
     if args.anchors:
         for k, v in anchors().items():
-            print("%-28s dx %6.1f  dy %6.1f" % (k, v[0], v[1]))
+            print("%s.art = %s" % (k, js_value(v)))
         return
     out = build_all(set(args.only.split(",")))
     for fn, im in out.items():

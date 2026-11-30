@@ -15,9 +15,21 @@ const CHARACTERS = {
   paine: {
     name: "PAINE",
     bust: "img/bust-paine.png", // 192x240 select-screen bust (tools/art_ics.py)
-    // v3.2 sheet: 80x120 frames drawn 1:1, idle/air in cols 4/5, effect anchors
-    // (from the feet, facing right) where the art's hands are; `sprite` is the fallback
-    art: { img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28, -72] } },
+    // v3.3 sheet (tools/art_ics.py): 80x120 frames drawn 1:1, idle/air in cols 4/5,
+    // effect anchors as [dx, dy] from the feet, facing right; `sprite` is the fallback.
+    // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
+    // (facing right) hold n angles, `step` degrees apart from `from` (-90 = straight
+    // up, +90 = straight down, measured toward the facing), cols 0-3 = draw, full
+    // draw, release, recover. tip / draw: the nocked arrow's tip at full draw (the
+    // arrow leaves from there) and mid-draw, per angle. Rows 4/5 = the level aim.
+    art: {
+      img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28.7, -83] },
+      aim: {
+        rows: [6, 15], n: 9, from: -90, step: 22.5,
+        tip: [[-4.7, -108.4], [3.1, -103.2], [12.7, -93.9], [22, -86.8], [28.7, -83], [33.1, -69.1], [33.1, -52.5], [27.3, -38.6], [16, -31.8]],
+        draw: [[-4.7, -111.5], [4.4, -106.9], [15.7, -97.4], [26.8, -89.1], [34.6, -83], [38.7, -66.4], [37.4, -47.4], [29.8, -31.5], [16, -23.4]],
+      },
+    },
     title: "Cyber Widow",
     color: "#ff2457",
     portrait: 0,
