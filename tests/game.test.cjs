@@ -3810,6 +3810,7 @@ const fastForward = (page, seconds, bot) =>
       director.nextBossAt = game.time;
       step(2);
       const n = game.boss;
+      gems.length = 0; // (no XP lying around while NULL is measured: a level-up's surge burns the shots being counted)
       out.order.push(n.type);
       out.entrance = { stage: director.stage, locked: bossLocked(), card: game.cinematic.style, title: game.cinematic.title, minions: minions(), parked: n.parked, cloaked: n.cloaked };
       step(30);
@@ -3912,20 +3913,22 @@ const fastForward = (page, seconds, bot) =>
       out.phase2.exposed = n.vulnT > 0;
       draw();
 
-      // ---- Rewards: +1 life (a heal when full) and the RARE CACHE
+      // ---- Rewards: +1 life (a heal when full), the RARE CACHE and a DATA CORE (one more level)
       director.firstSpawn = 1e9; // no XP from here on: the next level-up is ours
       gems.length = 0;
       game.lives = 2;
       until(() => !n.parked && !bossLocked());
+      // (far from NULL: the core it drops stays where it fell until we pick it up)
+      Object.assign(player, { x: clamp(n.x + (n.x > WORLD_W / 2 ? -1000 : 1000), 100, WORLD_W - 200), y: GROUND_Y - player.h, vx: 0, vy: 0 });
       damageEnemy(n, n.hp + 1, { source: "test" });
       step(2);
       out.killed = { dead: n.dead, stage: director.stage, copies: figures().length, defeated: game.bossesDefeated };
       step(60 * 3);
       draw();
-      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time) };
-      progress.pending = 1;
+      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time), core: gems.length, level: progress.level };
+      gems.forEach((g) => Object.assign(g, { x: player.x, y: player.y + 40, vx: 0, vy: 0 }));
       update(1 / 60);
-      out.cache = { state: game.state, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
+      out.cache = { state: game.state, level: progress.level, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
       chooseUpgrade(0, true);
       out.cache.spent = !progress.rareCache;
 
@@ -3964,8 +3967,8 @@ const fastForward = (page, seconds, bot) =>
     const p2 = r.phase2;
     assert(p2.phase === 2 && p2.banner === "STACK OVERFLOW" && p2.state === "blink" && p2.chain === 2 && p2.coredump && p2.exposed, "STACK OVERFLOW: " + j(p2));
     assert(r.killed.dead && r.killed.stage === 4 && r.killed.copies === 0 && r.killed.defeated === 2, "NULL's defeat: " + j(r.killed));
-    assert(r.reward.lives === 3 && r.reward.cache && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
-    assert(r.cache.state === "levelup" && r.cache.allRare && r.cache.spent, "the RARE CACHE level-up: " + j(r.cache));
+    assert(r.reward.lives === 3 && r.reward.cache && r.reward.core >= 1 && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
+    assert(r.cache.state === "levelup" && r.cache.level === r.reward.level + 1 && r.cache.allRare && r.cache.spent, "the DATA CORE's level-up with the RARE CACHE: " + j(r.cache));
     assert(r.goatStage && r.won && r.bossesDefeated === 3, "no win after all three bosses: " + j(r));
     // With all 3 lives, the reward is a big heal instead
     const heal = await page.evaluate(() => {
@@ -4045,7 +4048,7 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "paine" } });
     await finishRun(page, { time: 95.5, kills: 40, level: 4, won: false });
     const shown = await page.evaluate(() => ({ visible: !!document.getElementById("lb-entry").offsetParent, score: document.getElementById("lb-score").textContent }));
-    assert(shown.visible && shown.score === "740", "name entry not shown with the score: " + JSON.stringify(shown));
+    assert(shown.visible && shown.score === "890", "name entry not shown with the score: " + JSON.stringify(shown));
     await page.fill("#lb-name", "Night City Legend 2077"); // the field stops at 16
     await page.click("#lb-save");
     const r = await page.evaluate(() => {
@@ -4069,10 +4072,10 @@ const fastForward = (page, seconds, bot) =>
     assert(r.again === 0, "saved twice");
     assert(JSON.stringify(r.names) === JSON.stringify(["TOP", "Night City Legen", "LOW"]), "wrong order: " + r.names.join(","));
     const e = r.entry;
-    assert(e.score === 740 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
+    assert(e.score === 890 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
     assert(e.won === false && e.bossesDefeated === 0 && e.livesLost === 0 && !isNaN(Date.parse(e.date)), "fields missing: " + JSON.stringify(e));
     assert(r.open && r.rows === 3, "board not shown after saving: " + JSON.stringify(r));
-    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "740", "new row not highlighted: " + JSON.stringify(r.row));
+    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "890", "new row not highlighted: " + JSON.stringify(r.row));
     assert(r.row[4] === "01:35" && r.row[5] === "40" && r.row[6] === "4" && r.row[7] === "KIA", "columns: " + JSON.stringify(r.row));
     assert(r.sub.includes("RANK #2 OF 3") && r.saved.includes("RANK #2"), "rank not shown: " + r.sub + " / " + r.saved);
     assert(r.formHidden && r.remembered === "Night City Legen" && r.state === "over", JSON.stringify(r));
@@ -4583,6 +4586,8 @@ const fastForward = (page, seconds, bot) =>
           update(1 / 60);
         }
       };
+      upg.legs = 1; // (the run speed this was timed for: v3.3's loadout picks start two levels up)
+      computeStats();
       player.x = 3000;
       camera.x = player.x - W / 2;
       const e = spawnEnemy("drone", player.x - 500, player.y - 320, { elite: false });
