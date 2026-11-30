@@ -12,10 +12,10 @@ Usage:
 
 Sheet: cards.png, 17 cells of 112x56 in one row (2:1, light from the top
 left, 1px dark outline, glows are translucent, the first and last column of
-each cell left empty). The card layout shows a cell
-at about 2x on a 1280x720 screen and 3x at 1920x1080 (style.css .hw-art); the
-skill icon badge covers the bottom-right corner, so nothing important goes
-there. Cells (CARD_ART in js/database.js maps skills to them):
+each cell left empty). The level-up shows a cell at about 2x on a 1280x720
+screen and 3x at 1920x1080 (style.css .hw-art); the skill icon badge covers
+the bottom-right corner, so nothing important goes there. Cells (CARD_ART in
+js/database.js maps skills to them):
      0 Cyber Bow       PAINE's primary: compound bow, GPU-shroud limbs, fan cams
      1 Flame On        PAINE's special: a flame wave pouring out of a chip's heat pipes
      2 Twin katanas    TETSU's primary: crossed katanas with circuit-etched glowing blades
@@ -27,7 +27,7 @@ there. Cells (CARD_ART in js/database.js maps skills to them):
      8 Shock Stomp     a PSU-powered boot slamming down a shockwave
      9 Chain Lightning a CPU arcing lightning from foe to foe
     10 Cyber Heart     a heart-shaped PSU with cable arteries and a pulse line
-    11 Servo Legs      a running servo leg with SSD armour panels
+    11 Servo Legs      running servo legs with SSD armour panels
     12 Magnet Coil     a horseshoe magnet wound with a WiFi coil, pulling XP in
     13 Nano Armor      a chest plate made of RAM modules, hex shield
     14 Heat Sink       a tower cooler soaking up heat
