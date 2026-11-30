@@ -843,12 +843,12 @@ def seeker_missiles():
         core = poly_pts([(bx + uy * 1.6 * size, by - ux * 1.6 * size), (bx - ux * 7 * size, by - uy * 7 * size), (bx - uy * 1.6 * size, by + ux * 1.6 * size)])
         over(g, core, "y")
         sx, sy = bx - ux * 12 * size, by - uy * 12 * size
-        path = curve((sx, sy), (sx - 12, sy + 9 * size), (-4, sy + 3 + 5 * size), 12)
-        for i, (px_, py_) in enumerate(path[1:]):
-            r_ = (1.4 + i * 0.32) * size
-            puff = disc(px_, py_, r_)
-            over(g, puff, "~S" if i > 6 else "~s")
-            over(g, edge_pts(puff, ((-1, 0), (0, -1))), "~s")
+        path = curve((sx, sy), (sx - 10, sy + 8 * size), (2, sy + 4 + 4 * size), 6)
+        for i in range(len(path) - 1, 0, -1):  # far to near: separate puffs, each with a lit rim
+            r_ = (1.2 + (i - 1) * 0.45) * size
+            puff = disc(path[i][0], path[i][1], r_)
+            over(g, puff, "~s" if i < 4 else "~S")
+            over(g, edge_pts(puff, ((-1, 0), (0, -1))), "~W" if i < 4 else "~s")
     glow(g, {"O", "y"}, [(1.5, "~o"), (2.8, "~O")])
     # the lock-on reticle
     tx, ty = 99.5, 10.5

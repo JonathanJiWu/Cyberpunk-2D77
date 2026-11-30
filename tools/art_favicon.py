@@ -160,7 +160,7 @@ def emblem(size, s, radius, border, gaps, halo=(0, 0.0)):
     w = 12 * s + gx
     h = 14 * s + gy
     x0 = (size - w + 1) // 2
-    y0 = (size - h) // 2
+    y0 = (size - h + 1) // 2  # a spare pixel goes on top: the 7s are open at the bottom
     draw_word(im, "2D", x0, y0, s, gx, CYAN, CYAN_HI, DEPTH_CYAN)
     draw_word(im, "77", x0, y0 + 7 * s + gy, s, gx, PINK, PINK_HI, DEPTH_PINK)
     if halo[0]:
