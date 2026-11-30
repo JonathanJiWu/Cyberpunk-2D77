@@ -94,9 +94,6 @@ for _k, _v in list(EXTRA.items()) + list(GLOWS.items()):
     RGBA[_k] = _rgba(_v)
 GLOW.update(GLOWS)  # glows are never solid: no outline around them
 
-COPPER = ["cu0", "cu1", "cu2", "cu3"]
-FIRE = ["rd0", "r", "R", "O", "a", "Y", "y", "W"]  # cold -> hot
-
 
 # ------------------------------------------------------------- helpers ---
 def rect(x0, y0, x1, y1):
@@ -255,12 +252,6 @@ def glow(g, sources, bands, only=None):
                 break
 
 
-def put(g, pts, ch, only_empty=False):
-    for (x, y) in pts:
-        if not only_empty or g.get(x, y) == ".":
-            g.set(x, y, ch)
-
-
 def over(g, pts, ch):
     """Paint only on empty or glow pixels (effects behind the solid art)."""
     for (x, y) in pts:
@@ -295,15 +286,6 @@ def fan(g, cx, cy, r, frame="2", rim="3", dark="P", blade="3", hub="C", blades=7
     g.fill(disc(cx, cy, hr), hub)
     g.set(int(math.floor(cx - hr * 0.5)), int(math.floor(cy - hr * 0.5)), "W" if r >= 4 else hub)
     return outer
-
-
-def pcb_chip(g, x0, y0, x1, y1, body="1", top="2", pins=None, step=2):
-    """A black IC package with a lighter top edge and optional pins."""
-    box(g, x0, y0, x1, y1, body, light=top)
-    if pins:
-        for x in range(x0 + 1, x1, step):
-            g.set(x, y0 - 1, pins)
-            g.set(x, y1 + 1, pins)
 
 
 def ram_tex(w, h, spreader=("M", "V", "C"), pcb=("pg1", "pg2", "pg3"), chips=True):
@@ -449,7 +431,6 @@ def cyber_bow():
     return g
 
 
-
 def flame_on():
     """PAINE: a neural chip venting a flame wave through its copper heat
     pipes: the wave pours out to the right and rolls up."""
@@ -508,7 +489,6 @@ def flame_on():
     for (x, y, c) in ((92, 4, "Y"), (99, 9, "O"), (106, 3, "a"), (84, 2, "O"), (109, 13, "Y"), (75, 5, "a")):
         g.set(x, y, c)  # embers
     return g
-
 
 
 def katana_path(hilt, tip, bend):
@@ -637,7 +617,6 @@ def iaido_dash():
         over(g, {(x, y)}, "W")
     glow(g, {"W"}, [(1.2, "~c")])
     return g
-
 
 
 def emp_blaster():
@@ -772,7 +751,6 @@ def time_dilation():
     return g
 
 
-
 # ======================================================== shared skills ===
 def orbit_shards():
     """RAM sticks circling a fan hub like neon shards, on a tilted orbit,
@@ -806,7 +784,6 @@ def orbit_shards():
                 over(g, {(int(x), int(y))}, "W" if ch == "~c" else "N")
     glow(g, {"au2", "M", "C"}, [(1.0, "~C")])
     return g
-
 
 
 def missile(g, cx, cy, ang, L, h):
@@ -865,7 +842,6 @@ def seeker_missiles():
     return g
 
 
-
 def shock_stomp():
     """A PSU-powered armoured boot slamming the street: cracks, a
     shockwave rolling out both ways, sparks and debris."""
@@ -918,7 +894,6 @@ def shock_stomp():
         g.rect(x, y, x + 1, y + 1, "3")
         g.set(x, y, "4")
     return g
-
 
 
 def drone(g, cx, cy):
@@ -1054,7 +1029,6 @@ def servo_legs():
     for (x, y, r_) in ((77, 51, 2.6), (83, 49, 2.0), (88, 52, 1.6), (73, 54, 2.2)):
         over(g, disc(x, y, r_), "~s")
     return g
-
 
 
 def xp_bit(g, kind, x, y):
