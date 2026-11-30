@@ -997,8 +997,8 @@ body.touch .card-key {
     flex-basis: 46cqi;
   }
 }
-/* Art drawn smaller than its pixels (a 1x screen, small cards): smooth it,
-   so thin lines fade instead of dropping out */
+/* Art drawn smaller than its 56 px (in device pixels: small cards, small
+   phones): smooth it, so thin lines fade instead of dropping out */
 @media (max-resolution: 1.1dppx) {
   @container art (height < 54px) {
     .hw-art { image-rendering: auto; }
@@ -1006,6 +1006,16 @@ body.touch .card-key {
 }
 @media (min-resolution: 1.1dppx) and (max-resolution: 1.6dppx) {
   @container art (height < 38px) {
+    .hw-art { image-rendering: auto; }
+  }
+}
+@media (min-resolution: 1.6dppx) and (max-resolution: 2.4dppx) {
+  @container art (height < 26px) {
+    .hw-art { image-rendering: auto; }
+  }
+}
+@media (min-resolution: 2.4dppx) {
+  @container art (height < 20px) {
     .hw-art { image-rendering: auto; }
   }
 }
