@@ -164,6 +164,7 @@ function freshPlayer(char) {
     speech: null,
     speechCd: 0,
     combo: 0,
+    swing: 0, // which of Tetsu's blades the last swing used (heroes.js)
     dash: null,
     guard: 0,
     specialCd: 0,
@@ -695,8 +696,16 @@ function heroFrame() {
     const sheet = IMG[art.img];
     if ((p.fireAnim > 0 || bow) && !p.lookUp) {
       const fx = bow ? bowFrame() : Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4));
+      const side = p.facing < 0 ? 0 : 1;
       const k = bow ? aimStep(art, p.fireAngle || 0, p.facing) : -1;
-      const row = k >= 0 ? art.aim.rows[p.facing < 0 ? 0 : 1] + k : ch.sprite.attackRows[p.facing < 0 ? 0 : 1];
+      let row = k >= 0 ? art.aim.rows[side] + k : ch.sprite.attackRows[side];
+      // Tetsu's twin katanas: rows per blade (main, off-hand, both on the
+      // finisher) and a dash pose, when the sheet has them
+      const sw = art.swing;
+      if (sw && sheet.naturalHeight >= sw.height * art.fh) {
+        if (p.dash) return { sheet, row: sw.rows[0][side], fx: sw.dash, tint: null, fw: art.fw, fh: art.fh };
+        row = sw.rows[p.swing || 0][side];
+      }
       return { sheet, row, fx, tint: null, fw: art.fw, fh: art.fh };
     }
     // the new sheets have their own idle and airborne frames (the run cycle is 0-3)
@@ -747,6 +756,23 @@ function heroPoint(a) {
   return { x: p.x + p.w / 2 + heroRecoil(p) + x * c - y * s, y: p.y + p.h + x * s + y * c };
 }
 
+// An effect anchor of the hero's current frame in the world, or null when the
+// art (or that anchor) isn't there. "muzzle": Sudo's EMP Blaster, per attack
+// frame (`frame` picks one, e.g. 0 = the firing frame; else the frame on show,
+// or idleMuzzle out of an attack); "tip": Paine's nocked arrow; any other fx key.
+function heroAnchor(name, frame) {
+  const art = heroArt();
+  const fx = art && art.fx;
+  if (!fx) return null;
+  const p = player;
+  if (name === "tip") return bowTip(p.fireAngle || 0, p.draw ? bowFrame() : 1);
+  if (name === "muzzle" && fx.muzzles) {
+    const f = frame !== undefined ? frame : p.fireAnim > 0 ? Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4)) : -1;
+    return heroPoint(f >= 0 ? fx.muzzles[f] : fx.idleMuzzle || fx.muzzle);
+  }
+  return fx[name] ? heroPoint(fx[name]) : null;
+}
+
 // The tip of Paine's nocked arrow at the aim row for `angle`: full draw
 // (frame 1, where the arrow leaves from) or mid-draw (frame 0). Null without aim art.
 function bowTip(angle, frame = 1) {
@@ -795,15 +821,17 @@ function drawAttackFx(cx, time) {
     }
   } else if (p.char === "sudo") {
     if (p.fireAnim > 0) {
-      // a little holographic keyboard over the laptop on his arm
+      // a little holographic readout over the blaster's status screen (the
+      // older sheets: a keyboard over the laptop on his arm)
       const keys = spot(art.keys, cx + p.facing * 34, p.y + 58);
+      const kw = art.muzzles ? 18 : 36;
       const kx = keys.x;
-      const ky = keys.y;
+      const ky = keys.y - (art.muzzles ? 9 : 0);
       ctx.fillStyle = "rgba(90,255,122,0.25)";
-      ctx.fillRect(kx - 18, ky - 6, 36, 12);
+      ctx.fillRect(kx - kw / 2, ky - 6, kw, 12);
       ctx.strokeStyle = "rgba(90,255,122,0.8)";
       ctx.lineWidth = 2;
-      ctx.strokeRect(kx - 18, ky - 6, 36, 12);
+      ctx.strokeRect(kx - kw / 2, ky - 6, kw, 12);
       const dish = spot(art.muzzle, hand.x, hand.y);
       if (fresh) glow(dish.x, dish.y, 40, "rgba(90,255,122,0.9)");
     } else if (p.onGround && !p.moving && Math.sin(time * 0.7) > 0.92) {

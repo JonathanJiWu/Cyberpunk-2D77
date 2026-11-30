@@ -93,6 +93,9 @@ function bladeSwing(a) {
   const cy = pc.y - 6;
   p.combo = (p.combo + 1) % B.finisherEvery;
   const finisher = p.combo === 0;
+  // twin katanas: the combo alternates blades (0 main, 1 off-hand), the
+  // finisher swings both (2); the art has rows for each (CHARACTERS.tetsu.art.swing)
+  p.swing = finisher ? 2 : p.combo % 2 === 1 ? 0 : 1;
   const R = B.range * (finisher ? 1.25 : 1);
   const arc = finisher ? Math.PI * 2 : 2.4;
   const dmg = B.damage * (finisher ? 1.6 : 1);
@@ -121,7 +124,9 @@ function bladeSwing(a) {
     synth.play("parry");
     if (B.reflect) reflectShot(s, 2.5);
   }
-  slashFx.push({ x: pc.x, y: cy, a, r: R, arc, life: finisher ? 0.26 : 0.16, max: finisher ? 0.26 : 0.16, heavy: finisher });
+  // (the arc is drawn sweeping in step with the swing's frames, then fading)
+  const show = finisher ? 0.34 : 0.22;
+  slashFx.push({ x: pc.x, y: cy, a, r: R, arc, life: show, max: show, heavy: finisher, blade: p.swing, dir: p.facing });
   p.vx += Math.cos(a) * (finisher ? 260 : 140); // a little step into the swing
   camera.shake = Math.max(camera.shake, finisher ? 7 : 2);
   sfx.zapHit.play({ rate: finisher ? 0.55 : 0.85 });
@@ -221,9 +226,61 @@ function glyphBurst(x, y, n) {
 }
 
 // ================================================================ Drawing ===
+// Where a twin-katana slash is drawn: each arc sweeps the way its blade swings
+// (the main blade cuts down from above, the off-hand blade rises from below;
+// facing left mirrors both), from `from` turning by `dir` through `arc`.
+// The finisher spins both blades: two arcs half a turn apart.
+function slashArcs(s) {
+  const down = s.blade === 1 ? -s.dir : s.dir; // +1: clockwise on screen
+  const from = s.blade === 2 ? s.a : s.a - (down * s.arc) / 2;
+  const one = { from, dir: down, r: s.r };
+  return s.blade === 2 ? [one, { from: from + Math.PI, dir: down, r: s.r * 0.86 }] : [one];
+}
+
+function drawBladeArcs(s) {
+  const k = s.life / s.max; // 1 -> 0
+  // the steel crosses the arc in step with the art: it leaves the wind-up
+  // frame, is level on the cut frame and low on the follow-through
+  const ease = clamp((s.max - s.life - 0.03) / (s.blade === 2 ? 0.2 : 0.12), 0, 1);
+  const sweep = ease;
+  const trail = s.blade === 2 ? Math.PI * 1.15 : s.arc; // the finisher's two arcs stay apart
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  slashArcs(s).forEach((c) => {
+    const lead = c.from + c.dir * s.arc * ease;
+    const tail = c.from + c.dir * Math.max(0, s.arc * ease - trail);
+    const ccw = c.dir < 0;
+    [
+      [30, "rgba(77,166,255,0.22)", c.r * 0.8],
+      [16, "rgba(77,166,255,0.6)", c.r],
+      [5, "rgba(223,240,255,0.95)", c.r],
+    ].forEach(([w, color, r]) => {
+      ctx.globalAlpha = Math.min(1, k * 1.8);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w * (0.6 + k * 0.6);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r * (1.05 - k * 0.12), tail, lead, ccw);
+      ctx.stroke();
+    });
+    // the leading edge: a streak out from the blade's reach to the arc
+    if (sweep < 1) {
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = "rgba(223,240,255,0.9)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(s.x + Math.cos(lead) * 44, s.y + Math.sin(lead) * 44);
+      ctx.lineTo(s.x + Math.cos(lead) * c.r, s.y + Math.sin(lead) * c.r);
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
 function drawHeroFx(time) {
   // Blade arcs
   slashFx.forEach((s) => {
+    if (s.blade !== undefined) return drawBladeArcs(s); // Tetsu's twin katanas
     const k = s.life / s.max;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";

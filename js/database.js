@@ -93,7 +93,14 @@ const CHARACTERS = {
   tetsu: {
     name: "TETSU",
     bust: "img/bust-tetsu.png", // 192x240 select-screen bust (tools/art_ics.py)
-    art: { img: "tetsu3", fw: 80, fh: 120, idle: 4, air: 5, fx: { gleam: [-7, -94] } },
+    // v3.3 (tools/art_ics.py): twin katanas. swing.rows[k] = [facing left, facing
+    // right] rows of the k-th blade's swing (0 main, 1 off-hand, 2 both: the
+    // finisher), cols 0-3 = wind-up, cut, follow-through, recover; the Iaido Dash
+    // pose is col `dash` of the main rows; `height`: rows the sheet must have
+    art: {
+      img: "tetsu3", fw: 80, fh: 120, idle: 4, air: 5, fx: { gleam: [26.6, -39.6] },
+      swing: { rows: [[4, 5], [6, 7], [8, 9]], dash: 4, height: 10 },
+    },
     title: "Chrome Ronin",
     color: "#4da6ff",
     portrait: 1,
@@ -157,7 +164,14 @@ const CHARACTERS = {
   sudo: {
     name: "SUDO",
     bust: "img/bust-sudo.png", // 192x240 select-screen bust (tools/art_ics.py)
-    art: { img: "hackerman3", fw: 80, fh: 120, idle: 4, air: 5, fx: { muzzle: [22, -64], keys: [12, -50], glint: [9, -81] } },
+    // v3.3 (tools/art_ics.py): the EMP Blaster. Attack cols 0-3 = fire, recoil,
+    // pump, recover; fx.muzzles[f] = the emitter's face in attack frame f
+    // (fx.muzzle = frame 0, where the blast leaves; idleMuzzle when not
+    // attacking); player.js heroAnchor("muzzle") gives it in the world
+    art: {
+      img: "hackerman3", fw: 80, fh: 120, idle: 4, air: 5,
+      fx: { muzzle: [19.9, -60.5], muzzles: [[19.9, -60.5], [12.7, -71.4], [17.4, -63.7], [20.2, -53.5]], keys: [4.6, -63.4], glint: [9.3, -81], idleMuzzle: [19.4, -47.6] },
+    },
     title: "Hackerman",
     color: "#5aff7a",
     portrait: 2,
