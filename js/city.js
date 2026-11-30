@@ -480,7 +480,7 @@ function cityPlatform(p, i) {
     const c = cityCanvas(w, 48);
     const g = c.getContext("2d");
     cityRoofProps(g, w, cityRng(i * 131 + 7));
-    if (look === "summit") prop(g, "antenna", Math.round(w * 0.7), 6, 7, 34);
+    if (look === "summit") prop(g, "antenna", 6, 6, 7, 34);
     propDeck(g, "slab", 0, 40, w);
     s.c = c;
     s.oy = -40;
@@ -812,4 +812,15 @@ function drawGround() {
   ctx.fillStyle = "rgba(255,36,87,0.25)";
   if (camera.x < 40) ctx.fillRect(0, camera.y, 8, H);
   if (camera.x + W > WORLD_W - 40) ctx.fillRect(WORLD_W - 8, camera.y, 8, H);
+}
+
+// In front of the action: "JUMP: UPDRAFT" over whoever stands on a vent
+// (until the vents have been used twice this run)
+function drawCityFront() {
+  if ((game.ventUses || 0) >= 2 || game.state !== "playing") return;
+  forEachPlayer((pc) => {
+    if (!inWorld(pc) || !ventUnder(player)) return;
+    const label = touchMode ? "FLICK UP: UPDRAFT" : "JUMP: UPDRAFT";
+    hudText(label, player.x + player.w / 2, player.y - 64, 18, "#9ffcff", "center");
+  });
 }

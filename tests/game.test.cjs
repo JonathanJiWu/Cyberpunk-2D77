@@ -2816,7 +2816,9 @@ const fastForward = (page, seconds, bot) =>
     await page.evaluate(NAV_HELPERS);
     const r = await page.evaluate(() => {
       const out = {};
-      const top = __navPut(30);
+      // (the highest one: the summit of the Verity Spire since v3.3, up under the ceiling)
+      const highest = platforms.reduce((a, b) => (b.y < a.y ? b : a));
+      const top = __navPut(platforms.indexOf(highest));
       const px = top.x + top.w / 2;
       __navUntil(() => false, 2); // the camera climbs up with the player
       const flyer = (type, x, y) => Object.assign(spawnEnemy(type, x, y, { elite: false }), { hp: 1e9, maxHp: 1e9 });
@@ -2956,6 +2958,257 @@ const fastForward = (page, seconds, bot) =>
       return { on: navDebug.on, walkers: enemies.filter((e) => e.nav).length };
     });
     assert(r.on && r.walkers === 3, "navdebug: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  // --------------------------------------------------------- v3.3 city ----
+  await test("city: an updraft vent launches a jump from its grate (no short hop), a jump beside it doesn't; the prompt shows until two launches", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const v = vents[0]; // the plaza: from the street up to the Goldhorn roof
+      const sounds = [];
+      const play = synth.play;
+      synth.play = (name, o) => (sounds.push(name), play(name, o));
+      const hop = (x) => {
+        Object.assign(player, { x: x - player.w / 2, y: GROUND_Y - player.h, vx: 0, vy: 0, onGround: true, standingOn: GROUND, invuln: 99 });
+        update(1 / 60);
+        const on = ventUnder(player) === v;
+        let said = "";
+        const hud = window.hudText;
+        window.hudText = (text, ...rest) => {
+          if (/UPDRAFT/.test(text)) said = text;
+          return hud(text, ...rest);
+        };
+        render(game.time);
+        window.hudText = hud;
+        input.jumpQueued = true; // (a tap: the jump key is not held)
+        let top = GROUND_Y;
+        for (let i = 0; i < 200; i++) {
+          update(1 / 60);
+          top = Math.min(top, player.y + player.h);
+          if (i > 5 && player.onGround) break;
+        }
+        return { on, said, rise: Math.round(GROUND_Y - top), gust: v.gust > 0 || sounds.includes("ventGust") };
+      };
+      const out = { plain: hop(v.x - 260) };
+      out.first = hop(v.x + v.w / 2);
+      out.second = hop(v.x + v.w / 2);
+      out.third = hop(v.x + v.w / 2);
+      out.uses = game.ventUses;
+      synth.play = play;
+      return out;
+    });
+    // Paine's own jump, cut short by letting go, rises ~130 px; the vent's ~850
+    assert(!r.plain.on && !r.plain.said && r.plain.rise < 300, "a jump beside the vent was boosted: " + JSON.stringify(r));
+    assert(r.first.on && /UPDRAFT/.test(r.first.said) && r.first.rise > 750 && r.first.gust, "the vent did not launch the player: " + JSON.stringify(r));
+    assert(r.second.said && !r.third.said && r.third.rise > 750 && r.uses === 3, "the prompt should stop after two launches: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: walkers and the Overseer plan vent launches (nav edges) and ride them from the Goldhorn roof up to the high road", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    await page.evaluate(NAV_HELPERS);
+    const r = await page.evaluate(() => {
+      const out = { edges: {} };
+      const roof = platforms[23];
+      const high = 41; // a catwalk 610 px above the roof: out of reach of any jump
+      // every mover has vent moves in its graph
+      for (const type of Object.keys(ENEMY_TYPES).filter((k) => ENEMY_TYPES[k].walker)) {
+        const G = navGraph(navMoverFor({ type, def: ENEMY_TYPES[type] }));
+        out.edges[type] = G.kind.filter((k) => k === NAV_VENT).length;
+      }
+      const rode = (e) => e.nav && e.nav.edge >= 0 && e.nav.phase === NAV_AIR && e.nav.m.graph.kind[e.nav.edge] === NAV_VENT;
+      for (const type of ["crawler", "ninja", "enforcer"]) {
+        enemies.length = 0;
+        __navPut(high);
+        const e = __navWalker(type, roof.x + 40);
+        Object.assign(e, { y: roof.y - e.h, vy: 0, onGround: true, standingOn: roof });
+        let vented = false;
+        const t = __navUntil(() => {
+          vented = vented || rode(e);
+          return __navReached(e);
+        }, 40);
+        out[type] = { t: Math.round(t * 10) / 10, vented };
+      }
+      // the Overseer chases you up the same way
+      enemies.length = 0;
+      game.time = 10;
+      spawnOverseer();
+      const b = game.boss;
+      __navUntil(() => !bossLocked() && b.state !== "intro", 6);
+      __navPut(high);
+      Object.assign(b, { x: roof.x + 60, y: roof.y - b.h, vx: 0, vy: 0, onGround: true, standingOn: roof });
+      let vented = false;
+      const t = __navUntil(() => {
+        vented = vented || rode(b);
+        return !b.parked && ((b.onGround && b.standingOn === platforms[high]) || overlaps(b, player));
+      }, 40);
+      out.overseer = { t: Math.round(t * 10) / 10, vented };
+      return out;
+    });
+    for (const [type, n] of Object.entries(r.edges)) assert(n > 0, `${type} has no vent moves: ` + JSON.stringify(r.edges));
+    for (const k of ["crawler", "ninja", "enforcer", "overseer"]) assert(r[k].t >= 0 && r[k].vented, `${k} did not ride the vent up: ` + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the lifts carry the player between the street and the high road (with a chime at the top), and walkers ride them too", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    await page.evaluate(NAV_HELPERS);
+    const r = await page.evaluate(() => {
+      const out = {};
+      const lifts = platforms.filter((p) => p.look === "lift");
+      out.count = lifts.length;
+      const lift = lifts[0];
+      const sounds = [];
+      const play = synth.play;
+      synth.play = (name, o) => (sounds.push(name), play(name, o));
+      // at the bottom of its run (y = baseY + ay), step on
+      game.time = lift.period / 4 - 1 / 60;
+      update(1 / 60);
+      out.bottom = Math.round(lift.y);
+      Object.assign(player, { x: lift.x + lift.w / 2 - player.w / 2, y: lift.y - player.h, vx: 0, vy: 0, onGround: true, standingOn: lift, invuln: 99 });
+      __navUntil(() => false, lift.period / 2 + 0.1);
+      out.top = Math.round(player.y + player.h);
+      out.riding = player.standingOn === lift;
+      out.chime = sounds.includes("liftChime");
+      synth.play = play;
+      // walkers aboard the east lift at the bottom of its run, you on the
+      // catwalk by its top: they ride it up and step off there
+      const east = lifts[1];
+      const deck = platforms.find((p) => p.look === "catwalk" && Math.abs(p.x + p.w - east.x) < 80);
+      out.walkers = {};
+      for (const type of ["crawler", "ninja", "enforcer"]) {
+        game.time = Math.ceil(game.time / east.period) * east.period + east.period / 4; // (at the bottom)
+        update(1 / 60);
+        __navPut(platforms.indexOf(deck));
+        enemies.length = 0;
+        const e = __navWalker(type, east.x + east.w / 2 - ENEMY_TYPES[type].w / 2);
+        Object.assign(e, { y: east.y - e.h, vy: 0, onGround: true, standingOn: east });
+        let high = GROUND_Y;
+        const t = __navUntil(() => {
+          if (e.onGround && e.standingOn === east) high = Math.min(high, east.y);
+          return __navReached(e);
+        }, 30);
+        out.walkers[type] = { t: Math.round(t * 10) / 10, rodeTo: Math.round(high) };
+      }
+      // and from the street they board a lift you ride
+      __navPut(platforms.indexOf(east));
+      enemies.length = 0;
+      const e = __navWalker("crawler", east.x + 500);
+      out.board = Math.round(__navUntil(() => __navReached(e), 30) * 10) / 10;
+      return out;
+    });
+    assert(r.count === 2, "two lifts: " + JSON.stringify(r));
+    assert(r.bottom > 850 && r.top < -300 && r.riding && r.chime, "the lift did not carry the player up: " + JSON.stringify(r));
+    // (each rides up until the catwalk is in its reach: a jump, a double jump or the grapple)
+    for (const [type, w] of Object.entries(r.walkers)) assert(w.t >= 0 && w.rodeTo < 0, `the ${type} did not ride the lift up: ` + JSON.stringify(r));
+    assert(r.board >= 0, "a walker never boarded the lift: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the Verity Spire's summit has a data terminal (hold down on it to jack in) and a crate", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const summit = platforms.reduce((a, b) => (b.y < a.y ? b : a));
+      const t = terminals.find((x) => x.floor === summit);
+      const out = { look: summit.look, terminal: !!t, crate: crates.some((c) => c.platform === summit) };
+      Object.assign(player, { x: t.x - player.w / 2, y: summit.y - player.h, vx: 0, vy: 0, onGround: true, standingOn: summit });
+      input.keys.add("KeyS");
+      for (let i = 0; i < 70 && game.state === "playing"; i++) update(1 / 60);
+      input.keys.clear();
+      out.state = game.state;
+      return out;
+    });
+    assert(r.look === "summit" && r.terminal && r.crate, "the summit is missing its terminal or crate: " + JSON.stringify(r));
+    assert(r.state === "breach", "the summit terminal did not open the breach: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the canyon backdrop and the world's structures draw at street, mid and top heights in both modes, without per-frame gradients or new canvases", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = { ready: ["cityFar", "cityTowers", "cityCanyon", "cityProps"].every((k) => isReady(IMG[k])) };
+      const spots = [-1, 23, platforms.indexOf(platforms.reduce((a, b) => (b.y < a.y ? b : a)))];
+      const put = (i) => {
+        const p = i >= 0 ? platforms[i] : null;
+        Object.assign(player, { x: (p ? p.x + p.w / 2 : 900) - player.w / 2, y: (p ? p.y : GROUND_Y) - player.h, vx: 0, vy: 0, onGround: true, standingOn: p || GROUND, invuln: 99 });
+        for (let k = 0; k < 120; k++) update(1 / 60); // the camera settles
+      };
+      const P = CanvasRenderingContext2D.prototype;
+      for (const perf of [false, true]) {
+        setPerfMode(perf);
+        const m = { radial: 0, linear: 0, canvases: 0, cityCanvases: 0, anim: 0, colours: [] };
+        for (const i of spots) {
+          put(i);
+          for (let k = 0; k < 20; k++) {
+            update(1 / 60);
+            render(game.time); // (the caches warm up: glows and tints seen for the first time)
+          }
+          const radial = P.createRadialGradient;
+          const linear = P.createLinearGradient;
+          const createEl = document.createElement;
+          const anim = window.drawCityAnim;
+          const cityMade = window.cityCanvas;
+          window.cityCanvas = function () {
+            m.cityCanvases++;
+            return cityMade.apply(this, arguments);
+          };
+          P.createRadialGradient = function () {
+            m.radial++;
+            return radial.apply(this, arguments);
+          };
+          P.createLinearGradient = function () {
+            m.linear++;
+            return linear.apply(this, arguments);
+          };
+          document.createElement = function (tag) {
+            if (String(tag).toLowerCase() === "canvas") m.canvases++;
+            return createEl.apply(this, arguments);
+          };
+          window.drawCityAnim = function () {
+            m.anim++;
+            return anim.apply(this, arguments);
+          };
+          for (let k = 0; k < 10; k++) {
+            update(1 / 60);
+            render(game.time);
+          }
+          P.createRadialGradient = radial;
+          P.createLinearGradient = linear;
+          document.createElement = createEl;
+          window.drawCityAnim = anim;
+          window.cityCanvas = cityMade;
+          // the backdrop really drew: lots of different colours across the screen
+          const row = ctx.getImageData(0, Math.floor(canvas.height * 0.35), canvas.width, 1).data;
+          const seen = new Set();
+          for (let x = 0; x < row.length; x += 4) seen.add((row[x] >> 3) * 1024 + (row[x + 1] >> 3) * 32 + (row[x + 2] >> 3));
+          m.colours.push(seen.size);
+        }
+        out[perf ? "perf" : "normal"] = m;
+      }
+      out.built = cityStruct.built && platforms.every((p) => p.city && p.city.c.width >= p.w / 2);
+      out.camTop = Math.round(camera.y);
+      return out;
+    });
+    assert(r.ready && r.built, "city art not loaded / built: " + JSON.stringify(r));
+    assert(r.camTop <= -900, "the camera did not climb to the summit: " + JSON.stringify(r));
+    for (const k of ["normal", "perf"]) {
+      const m = r[k];
+      assert(m.colours.every((n) => n > 40), `${k}: the backdrop looks empty: ` + JSON.stringify(m));
+      // (other caches may still fill for a colour seen for the first time: a glow, a tint)
+      assert(m.linear === 0 && m.cityCanvases === 0 && m.canvases <= 6, `${k}: gradients or canvases made every frame: ` + JSON.stringify(m));
+    }
+    assert(r.perf.radial === 0 && r.perf.anim === 0 && r.normal.anim > 0, "Performance mode should skip the animated bits (and normal mode draw them): " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

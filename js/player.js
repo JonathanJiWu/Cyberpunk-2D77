@@ -239,6 +239,7 @@ function updatePlayer(dt) {
         ventLaunch(p, vent);
         p.jumpCut = true; // (letting go of jump doesn't cut a launch short)
         synth.play("ventGust");
+        game.ventUses = (game.ventUses || 0) + 1; // (the prompt on the grate stops after two)
       }
     } else if (p.jumps < T.maxJumps) {
       doJump(stats.jump * 0.92, T.maxJumps);

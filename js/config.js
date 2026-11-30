@@ -317,6 +317,7 @@ const EASTER = {
   ripperdoc: { x: 1000 },
   hologram: { x: 3460 },
   terminals: [2150, 4380, 5820],
+  roofTerminals: [{ platform: 45, offset: 196 }], // v3.3: one more on the Verity Spire's summit
   katana: { platform: 14, offset: 96 }, // the high moving platform in the arena
   rain: { firstAt: 25, duration: 26, gap: [45, 75] },
   sandevistanKills: 77,

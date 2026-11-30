@@ -39,6 +39,8 @@ function resetWorld() {
     p.x = p.prevX = p.baseX;
     p.y = p.prevY = p.baseY;
   });
+  vents.forEach((v) => (v.gust = 0));
+  game.ventUses = 0;
   crates.length = 0;
   LEVEL.crates.forEach((c, i) => {
     const plat = c.onGround ? null : platforms[c.platform];
@@ -66,6 +68,10 @@ function updateWorld(dt, time) {
       const s = Math.sin((time / p.period) * Math.PI * 2);
       p.x = p.baseX + (p.ax || 0) * s;
       p.y = p.baseY + (p.ay || 0) * s;
+      // a lift chimes as it reaches either end with someone aboard
+      const end = Math.abs(s) > 0.995;
+      if (p.look === "lift" && end && !p.atEnd && somePlayer(() => player.standingOn === p)) synth.play("liftChime");
+      p.atEnd = end;
     }
   });
   crates.forEach((c) => {
