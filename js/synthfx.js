@@ -522,7 +522,7 @@ const synth = (() => {
     emDischarge: {
       // v3.3: the EMP Blaster, a shotgun of EM pellets: a hard crack, a
       // chest-thumping kick and a spray of static that fans out in stereo
-      gap: 0.1, max: 2, vary: 0.04, wet: 0.22, g: 1.05,
+      gap: 0.1, max: 2, vary: 0.04, wet: 0.22, g: 0.8,
       fn(k) {
         const d = k.drive(3, 0.7);
         k.click(0, 0.55, 2200, d); // the crack

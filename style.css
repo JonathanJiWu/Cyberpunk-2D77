@@ -3884,3 +3884,16 @@ body.touch .cards .card {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* v3.3: a MILESTONE level-up (every 4th level: every card is rare) */
+.levelup.milestone .levelup-panel h2 {
+  color: #ff9cf2;
+  text-shadow: 0 0 14px #ff2fd6, 3px 3px 0 #19f5ff;
+  animation: milestone-pulse 1.2s ease-in-out infinite;
+}
+@keyframes milestone-pulse {
+  50% { text-shadow: 0 0 28px #ff2fd6, 3px 3px 0 #19f5ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup.milestone .levelup-panel h2 { animation: none; }
+}

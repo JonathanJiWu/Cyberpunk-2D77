@@ -169,12 +169,12 @@ legendLines("legend.skill.tetsu.flame", "neutral", [
 ]);
 legendLines("legend.skill.sudo.zap", "neutral", [
   "EMP Blaster: a shotgun of EM pellets. Point-blank it all lands; far off it sprays a crowd.",
-  "+1 pellet damage: four a pellet, twenty point-blank. Bulk pricing.",
+  "+1 pellet damage: five a pellet, 25 point-blank. Bulk pricing.",
   "Seven pellets and a wider blast. Broadcast, not narrowcast.",
   "Wider blast, bigger pellets. Catches the flyers sneaking over your head.",
   "25% more range, a wider blast. Reach the cheap seats.",
   "Nine pellets, fired faster. Now it's a protest.",
-  "+2 pellet damage: six a pellet, 54 point-blank. Customer service, Sudo style.",
+  "+3 pellet damage: eight a pellet, 72 point-blank. Customer service, Sudo style.",
   "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
@@ -274,7 +274,7 @@ const narrator = {
     return line ? this.fill(line.text) : "";
   },
   fill(text) {
-    return String(text).replace(/\{resource\}/g, () => CHARACTERS[skillIC()].resource.name.toLowerCase());
+    return String(text).replace(/\{resource\}/g, () => resourceWord());
   },
 
   // The ids of a variant group: legend.open -> legend.open.1, legend.open.2...

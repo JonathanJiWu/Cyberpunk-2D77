@@ -152,7 +152,12 @@ function upgradeInfo(u, ic = skillIC()) {
 const ownSkill = (u) => u.id === "zap" || u.id === "flame";
 const skillName = (u) => (ownSkill(u) ? teamICs().map((ic) => upgradeInfo(u, ic).name).join(" + ") : upgradeInfo(u).name);
 
-const resourceText = (s, ic = skillIC()) => String(s).replace("{resource}", (CHARACTERS[ic] || CH()).resource.name.toLowerCase());
+// "{resource}" in skill text: heat / focus / RAM (an acronym stays upper case)
+const resourceWord = (ic = skillIC()) => {
+  const name = (CHARACTERS[ic] || CH()).resource.name;
+  return name.length > 3 ? name.toLowerCase() : name;
+};
+const resourceText = (s, ic = skillIC()) => String(s).replace("{resource}", resourceWord(ic));
 const descAt = (u, level, ic = skillIC()) => {
   const desc = upgradeInfo(u, ic).desc;
   return resourceText(desc[clamp(level - 1, 0, desc.length - 1)], ic);
@@ -282,6 +287,8 @@ function openLevelUp() {
   // a milestone says so (every card is rare)
   const milestone = isMilestone();
   document.getElementById("levelup-title").textContent = milestone ? `LEVEL ${progress.level} // MILESTONE` : `LEVEL ${progress.level}!`;
+  const sub = currentChoices[0].id === "_heal" ? "Everything is maxed out: patch yourself up" : milestone ? `Every card is overclocked: +${RARE_STEP} levels` : `Install one upgrade: +${CARD_STEP} levels`;
+  document.getElementById("levelup-sub").textContent = sub;
   levelUpEl.classList.toggle("milestone", milestone);
   levelUpEl.hidden = false;
   levelUpEl.classList.remove("installing");
@@ -421,7 +428,7 @@ function finishLevelUp(c) {
   if (game.state !== "levelup") return;
   const big = c.rare || isMilestone();
   // (co-op: every player surges, and each sees their own skill's name)
-  forEachPlayer(() => !coop.active.out && levelUpSurge(c, big));
+  forEachPlayer(() => inWorld(coop.active) && levelUpSurge(c, big));
   camera.shake = Math.max(camera.shake, big ? 12 : 7);
   if (isMilestone()) game.banner = { text: `MILESTONE // LEVEL ${progress.level}`, time: 1.8, color: "#ff2fd6" };
   if (typeof synth !== "undefined") synth.play("levelSurge", { volume: big ? 1 : 0.8 });

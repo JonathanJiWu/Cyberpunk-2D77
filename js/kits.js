@@ -60,14 +60,15 @@ function computeKitStats(z, f, cdMul, costMul) {
     echo: f >= 6,
   };
   // v3.3 EMP Blaster, a shotgun (kits.js fireEmpBlast). The balance sheet
-  // (2026-11-19) mapped onto it: the waves' damage 10/16 -> pellet damage
-  // 4/6 (a point-blank blast, every pellet on one target: 20 at level 2, 54
-  // at 7); 1/2/3 waves -> 5/7/9 pellets; wave height 100-140 -> the cone's
-  // width and the pellets' size; the cooldown and range as they were.
+  // (2026-11-19) mapped onto it: a pellet hits for half a wave (7/10/16 ->
+  // 4/5/8: a point-blank blast, every pellet on one target, is 25 at level 2
+  // and 72 at level 7); 1/2/3 waves -> 5/7/9 pellets; wave height 100-140 ->
+  // the cone's width and the pellets' size; the cooldown and range as they
+  // were. (bot sims: ~80% wins, like v3.2's waves)
   const height = byLevel([100, 100, 100, 110, 120, 125, 130, 135, 140], z);
   stats.em = {
     pellets: 5 + (z >= 3 ? 2 : 0) + (z >= 6 ? 2 : 0),
-    damage: 3 + (z >= 2 ? 1 : 0) + (z >= 7 ? 2 : 0), // per pellet, up close
+    damage: 4 + (z >= 2 ? 1 : 0) + (z >= 7 ? 3 : 0), // per pellet, up close
     cooldown: byLevel([0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0.6, 0.6], z) * cdMul,
     range: 640 * (z >= 5 ? 1.25 : 1),
     spread: height / 500, // rad each side of the aim: the cone
@@ -334,11 +335,12 @@ function updateEmitter(dt) {
     ty = sy + aim.y * 400;
   }
   if (aim.assist) {
-    const a0 = Math.atan2(ty - sy, tx - pc.x);
-    const t = nearestEnemy(pc.x, sy, M.range + 200, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - sy, centerOf(e).x - pc.x), a0)) < (aim.cone || 0.4));
+    const want = Math.atan2(ty - sy, tx - pc.x);
+    const t = nearestEnemy(pc.x, sy, M.range + 200, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - sy, centerOf(e).x - pc.x), want)) < (aim.cone || 0.4));
     if (t) ({ x: tx, y: ty } = centerOf(t));
   }
-  faceToward(tx - pc.x, Math.atan2(ty - sy, tx - pc.x));
+  const a0 = Math.atan2(ty - sy, tx - pc.x);
+  faceToward(Math.cos(a0), a0);
   const mz = empMuzzle();
   // from the muzzle to the target (anything closer than the muzzle: from his chest)
   const a = Math.hypot(tx - pc.x, ty - sy) > 70 ? Math.atan2(ty - mz.y, tx - mz.x) : Math.atan2(ty - sy, tx - pc.x);
