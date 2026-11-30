@@ -11,6 +11,29 @@ const GROUND = { ground: true };
 const platforms = LEVEL.platforms.map((p) => ({ ...p, h: PLATFORM_H, baseX: p.x, baseY: p.y, prevX: p.x, prevY: p.y }));
 const crates = [];
 
+// Updraft vents: a jump from one launches you (or an enemy: nav.js plans
+// the same launch) at `power` px/s instead of your own jump. `gust` is the
+// burst of air drawn after a launch (js/city.js).
+const vents = (LEVEL.vents || []).map((v, i) => ({ ...v, id: i, floor: v.on < 0 ? GROUND : platforms[v.on], gust: 0 }));
+
+// The vent under a body standing still or running on its floor (its centre
+// over the grate), or null
+function ventUnder(b) {
+  if (!b.onGround || !b.standingOn) return null;
+  const cx = b.x + b.w / 2;
+  for (const v of vents) if (v.floor === b.standingOn && cx >= v.x && cx <= v.x + v.w) return v;
+  return null;
+}
+
+// Launch a body off a vent (the player's jump, or an enemy's planned move)
+function ventLaunch(b, v) {
+  b.vy = -v.power;
+  b.onGround = false;
+  b.standingOn = null;
+  v.gust = 1;
+  burst(v.x + v.w / 2, v.floor.ground ? GROUND_Y : v.floor.y, 14, "#9ffcff", 420);
+}
+
 function resetWorld() {
   platforms.forEach((p) => {
     p.x = p.prevX = p.baseX;
@@ -35,6 +58,7 @@ function resetWorld() {
 }
 
 function updateWorld(dt, time) {
+  for (const v of vents) v.gust = Math.max(0, v.gust - dt * 2.5);
   platforms.forEach((p) => {
     p.prevX = p.x;
     p.prevY = p.y;

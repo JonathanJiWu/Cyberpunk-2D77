@@ -231,9 +231,15 @@ function updatePlayer(dt) {
       p.standingOn = null;
       p.vy = 80;
     } else if (p.onGround || p.coyote > 0) {
-      doJump(stats.jump, 1);
+      const vent = ventUnder(p); // an updraft vent: a much bigger launch
+      doJump(vent ? Math.max(stats.jump, vent.power) : stats.jump, 1);
       squash(0.8, 1.2);
       dust(p.x + p.w / 2, p.y + p.h, 6);
+      if (vent) {
+        ventLaunch(p, vent);
+        p.jumpCut = true; // (letting go of jump doesn't cut a launch short)
+        synth.play("ventGust");
+      }
     } else if (p.jumps < T.maxJumps) {
       doJump(stats.jump * 0.92, T.maxJumps);
       squash(0.85, 1.15);

@@ -52,6 +52,7 @@ const NAV_JUMP = 0;
 const NAV_DROP = 1;
 const NAV_GRAPPLE = 2;
 const NAV_JUMP_LEFT = 3; // (graph building: a jump down and across to the left of its own floor)
+const NAV_VENT = 4; // v3.3: a launch off an updraft vent (world.js `vents`)
 // what a navigating enemy is doing
 const NAV_RUN = 0; // on a floor: running to the take-off point (or the target)
 const NAV_AIR = 1; // on its way to the next floor (a jump or a drop)
@@ -342,6 +343,43 @@ function navTry(m, A, B, kind, pa, pb, R) {
   return true;
 }
 
+// A vent seen as a jump: the vent's launch speed, then the mover's own
+// double jump (if it has one) and air control. Cached per mover.
+function navVentMover(m, v) {
+  const list = m.vents || (m.vents = []);
+  if (!list[v.id]) list[v.id] = { g: m.g, jump: v.power, double: m.double, air: m.air, rise: (v.power * v.power + m.double * m.double) / (2 * m.g) };
+  return list[v.id];
+}
+
+// Can mover m ride vent v from floor A up to floor B (fixed poses)? The
+// take-off is the grate itself, the launch speed is the vent's (no gentler
+// jump to pick), so the arc goes up past B and comes down on it: nothing
+// in between may catch it on the way down. Fills R like navTry.
+function navTryVent(m, v, A, B, pa, pb, R) {
+  const w = m.w;
+  const h = A.y - B.y;
+  const vm = navVentMover(m, v);
+  if (h < 60 || h + NAV.clear > vm.rise) return false; // (vents are for going up)
+  navStand(A, w, navSA);
+  navLanding(B, w, navSB);
+  R.t0 = Math.max(navSA[0], v.x + 4);
+  R.t1 = Math.min(navSA[1], v.x + v.w - 4);
+  if (R.t1 - R.t0 < 4) return false;
+  const reach = navReach(vm, h, NAV.reach);
+  R.l0 = Math.max(navSB[0], R.t0 - reach);
+  R.l1 = Math.min(navSB[1], R.t1 + reach);
+  if (R.l1 - R.l0 < 4) return false;
+  const single = h + NAV.clear <= (vm.jump * vm.jump) / (2 * vm.g);
+  if (single) {
+    const tx = (R.t0 + R.t1) / 2;
+    const lx = clamp(tx, R.l0, R.l1);
+    const T = (vm.jump + Math.sqrt(vm.jump * vm.jump - 2 * vm.g * h)) / vm.g;
+    if (navArcHit(vm, w, tx, A.y, vm.jump, (lx - tx) / T, B.y, pa, pb)) return false;
+  }
+  R.time = navFlight(single ? { g: vm.g, jump: vm.jump, double: 0 } : vm, h, true) + 0.25;
+  return true;
+}
+
 // --------------------------------------------------------------- Graph ------
 const navPA = { x0: 0, x1: 0, y: 0, ground: false };
 const navPB = { x0: 0, x1: 0, y: 0, ground: false };
@@ -401,8 +439,22 @@ function navGraph(m) {
         // a moving floor is only in reach part of the time: count the wait
         const period = Math.max(pa && dyn ? pa.period || 0 : 0, pb && dyn ? pb.period || 0 : 0);
         const wait = dyn ? (1 - ok / (ka * kb)) * period * 0.5 : 0;
-        list.push({ a, b, kind: kind === NAV_JUMP_LEFT ? NAV_JUMP : kind, code: kind, t0, t1, l0, l1, time, cost: time + wait, dyn });
+        list.push({ a, b, kind: kind === NAV_JUMP_LEFT ? NAV_JUMP : kind, code: kind, t0, t1, l0, l1, time, cost: time + wait, dyn, vent: -1 });
       }
+    }
+  }
+  // v3.3: updraft vents (between floors that stand still)
+  for (const v of vents) {
+    const a = v.on < 0 ? 0 : v.on + 1;
+    const pa = navPlat(a);
+    if (navMoving(pa)) continue;
+    navPose(pa, 0, 1, 0, navPA);
+    for (let b = 1; b < N; b++) {
+      const pb = navPlat(b);
+      if (b === a || navMoving(pb)) continue;
+      navPose(pb, 0, 1, 0, navPB);
+      if (!navTryVent(m, v, navPA, navPB, pa, pb, navR)) continue;
+      list.push({ a, b, kind: NAV_VENT, code: NAV_VENT, t0: navR.t0, t1: navR.t1, l0: navR.l0, l1: navR.l1, time: navR.time, cost: navR.time, dyn: false, vent: v.id });
     }
   }
   const E = list.length;
@@ -415,6 +467,7 @@ function navGraph(m) {
     kind: new Uint8Array(E),
     code: new Uint8Array(E), // (the kind as navTry knows it: which side for a jump down)
     dyn: new Uint8Array(E),
+    vent: new Int16Array(E), // the vent a NAV_VENT move launches from (-1: none)
     t0: new Float32Array(E),
     t1: new Float32Array(E),
     l0: new Float32Array(E),
@@ -435,6 +488,7 @@ function navGraph(m) {
     G.kind[k] = d.kind;
     G.code[k] = d.code;
     G.dyn[k] = d.dyn ? 1 : 0;
+    G.vent[k] = d.vent;
     G.t0[k] = d.t0;
     G.t1[k] = d.t1;
     G.l0[k] = d.l0;
@@ -611,6 +665,20 @@ function navLaunch(e, n, m, G, k, goal, t, cx) {
     e.vy = 0;
     n.t = gr.aim;
     n.grapples++;
+  } else if (kind === NAV_VENT) {
+    // standing on the grate: the vent does the launching, it only aims
+    const v = vents[G.vent[k]];
+    if (ventUnder(e) !== v) return false;
+    const vm = navVentMover(m, v);
+    const maxReach = navReach(vm, h, 0.9);
+    if (Math.abs(lx - cx) > maxReach) lx = clamp(cx + Math.sign(lx - cx) * maxReach, navLB[0], navLB[1]);
+    const disc = v.power * v.power - 2 * m.g * h;
+    const T = disc >= 0 ? (v.power + Math.sqrt(disc)) / m.g : navFlight(vm, h, true);
+    ventLaunch(e, v);
+    e.vx = clamp((lx - cx) / Math.max(T, 0.1), -m.air, m.air);
+    n.jumps++;
+    if (m.boss) e.airJumps = 1;
+    if (onScreen(e)) synth.play("ventGust", { volume: 0.5 });
   } else {
     // the gentlest jump that makes it (both its height and its width)
     const maxReach = navReach(m, h, 0.9);
@@ -801,6 +869,9 @@ function navFollow(e, n, m, G, node, goal, t, cx, speed, dt) {
   }
   const gx = clamp(cx, a + 2, Math.max(a + 2, b - 2));
   if (Math.abs(gx - cx) > 4) return Math.sign(gx - cx) * Math.min(speed, Math.abs(gx - cx) * 8 + 40);
+  // (waiting for a moving floor, a lift say, to come round is not being
+  // stuck: the patience below covers that)
+  if (!reachable) n.stuck = Math.max(0, n.stuck - dt);
   // at the take-off point: take turns with anyone else using it, then go
   if (n.settle > 0) {
     n.settle -= dt;
@@ -997,7 +1068,7 @@ function drawNavDebug() {
   if (!navDebug.on) return;
   const m = navMovers.crawler || navMoverFor({ type: "crawler", def: ENEMY_TYPES.crawler });
   const G = navGraph(m);
-  const colors = ["rgba(25,245,255,0.22)", "rgba(255,225,77,0.3)", "rgba(255,47,214,0.3)"];
+  const colors = ["rgba(25,245,255,0.22)", "rgba(255,225,77,0.3)", "rgba(255,47,214,0.3)", "", "rgba(159,252,255,0.6)"]; // jump, drop, grapple, -, vent
   ctx.save();
   ctx.lineWidth = 2;
   const nodeY = (n) => (n ? navPlat(n).y : GROUND_Y);
