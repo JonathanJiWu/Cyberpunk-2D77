@@ -168,18 +168,50 @@ function fillGuide(el, rows) {
 }
 
 // CSS for showing one cell of a horizontal icon strip
-const SHEET_CELLS = { icons: 12, secrets: 8, fx: 8, fx2: 8, pickups: 8, hardware: 8 };
+const SHEET_CELLS = { icons: 12, secrets: 8, fx: 8, fx2: 8, pickups: 8, hardware: 8, cards: 17 };
 function iconStyle(icon) {
   const n = SHEET_CELLS[icon.sheet] || 12;
   return `background-image:url(img/${icon.sheet}.png);background-size:${n * 100}% 100%;background-position:${(icon.cell * 100) / (n - 1)}% 0`;
 }
 
+// The hardware a skill's card is printed on: its HARDWARE board and part
+// number, plus its art (CARD_ART). The primary and special have their own
+// art per IC, and for some ICs their own part and board too.
+function cardHardware(u, char = player.char) {
+  const hw = HARDWARE[u.id] || HARDWARE._heal;
+  const entry = CARD_ART[u.id] || CARD_ART._heal;
+  return { ...hw, ...(Number.isInteger(entry.art) ? entry : entry[char] || entry.paine) };
+}
+
+// The poster image: the skill's own picture from img/cards.png, or (if that
+// sheet failed to load) its old hardware picture from img/hardware.png
+const cardSheetOk = () => !!IMG.cards && !(IMG.cards.complete && !IMG.cards.naturalWidth);
+function cardArt(hw) {
+  const ok = cardSheetOk() && Number.isInteger(hw.art);
+  const art = document.createElement("span");
+  art.className = ok ? "hw-art" : "hw-art is-fallback";
+  art.dataset.art = ok ? `cards:${hw.art}` : `hardware:${hw.cell}`;
+  art.style.cssText = iconStyle(ok ? { sheet: "cards", cell: hw.art } : { sheet: "hardware", cell: hw.cell });
+  return art;
+}
+
+// Co-op: a primary / special card upgrades each player's own IC, so it
+// shows each IC's art (side by side when the ICs differ)
+function cardChars(u) {
+  const chars = [player.char];
+  if ((u.id !== "zap" && u.id !== "flame") || !coopActive()) return chars;
+  forEachPlayer(() => {
+    if (!chars.includes(player.char)) chars.push(player.char);
+  });
+  return chars;
+}
+
 // One upgrade drawn as a 3:4 movie poster printed on a piece of hardware
-// (used by level-up and loadout): role tag, part number, the hardware art as
+// (used by level-up and loadout): role tag, part number, the skill's art as
 // the poster image, the headline, the level line, the description and the
 // guidance lines ("billing block").
 function hardwareCard(u, { rare, key, tag } = {}) {
-  const hw = HARDWARE[u.id] || HARDWARE._heal;
+  const hw = cardHardware(u);
   const info = upgradeInfo(u);
   const role = skillRole(u);
   const card = document.createElement("button");
@@ -192,7 +224,6 @@ function hardwareCard(u, { rare, key, tag } = {}) {
       <span class="poster-top">${key ? `<kbd class="card-key">${key}</kbd>` : ""}<span class="role-tag"></span></span>
       <span class="hw-part"></span>
       <span class="poster-art">
-        <span class="hw-art" style="${iconStyle({ sheet: "hardware", cell: hw.cell })}"></span>
         <span class="card-icon" style="${iconStyle(info.icon)}"></span>
       </span>
       <span class="card-name"></span>
@@ -205,6 +236,11 @@ function hardwareCard(u, { rare, key, tag } = {}) {
     <span class="hw-pins"></span>`;
   card.querySelector(".role-tag").textContent = role;
   card.querySelector(".hw-part").textContent = hw.part;
+  const poster = card.querySelector(".poster-art");
+  const chars = cardChars(u);
+  poster.prepend(...chars.map((ch) => cardArt(cardHardware(u, ch))));
+  poster.classList.toggle("is-duo", chars.length > 1);
+  poster.classList.toggle("is-fallback", !!poster.querySelector(".hw-art.is-fallback"));
   card.querySelector(".card-name").textContent = info.name;
   const rows = skillGuideRows(u);
   if (rows.length) fillGuide(card.querySelector(".card-guide"), rows);
@@ -464,7 +500,7 @@ function showLoadoutSpec(id) {
   loadoutSpecId = u.id;
   const info = upgradeInfo(u);
   const role = skillRole(u);
-  const hw = HARDWARE[u.id] || HARDWARE._heal;
+  const hw = cardHardware(u);
   const slot = validLoadout().indexOf(u.id);
   loadoutSpec.className = `loadout-spec hw-${hw.kind} role-${role.toLowerCase()}`;
   loadoutSpec.dataset.id = u.id;

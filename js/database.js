@@ -577,6 +577,35 @@ const HARDWARE = {
   _heal: { cell: 1, kind: "ram", part: "REPAIR KIT (DOWNLOADED MORE RAM)" },
 };
 
+// The poster art on each card: a cell of img/cards.png (112x56, drawn by
+// tools/art_cards.py) showing what the skill IS, built from PC parts. The
+// primary and special ("zap" / "flame") have their own art per IC, and
+// Tetsu's and Sudo's their own part and board too. Without the sheet, a
+// card falls back to its HARDWARE cell above.
+const CARD_ART = {
+  zap: {
+    paine: { art: 0 }, // a compound bow: GPU-shroud limbs, fan cams
+    tetsu: { art: 2, kind: "cpu", part: "DUAL-CHANNEL KATANA KIT" }, // twin katanas, circuit-etched blades
+    sudo: { art: 4, kind: "psu", part: "EMP CAPACITOR BANK 77kV" }, // a scatter emitter on a PSU
+  },
+  flame: {
+    paine: { art: 1 }, // a flame wave out of a chip's heat pipes
+    tetsu: { art: 3, kind: "ssd", part: "QUICKDRAW NVMe GEN7" }, // a dash off an NVMe-drive blade
+    sudo: { art: 5, kind: "chip", part: "UNDERCLOCK CPU 0.5GHz" }, // a CPU-die clock, hands slowed
+  },
+  orbit: { art: 6 }, // RAM sticks orbiting a fan hub
+  missile: { art: 7 }, // NVMe drives with fins and exhaust
+  stomp: { art: 8 }, // a PSU-powered boot, a shockwave
+  chain: { art: 9 }, // a CPU arcing lightning
+  heart: { art: 10 }, // a heart-shaped PSU with cables
+  legs: { art: 11 }, // servo legs with SSD panels
+  magnet: { art: 12 }, // a horseshoe magnet wound with a WiFi coil
+  armor: { art: 13 }, // a chest plate of RAM modules
+  sink: { art: 14 }, // a tower cooler
+  clock: { art: 15 }, // a CPU with a speedometer
+  _heal: { art: 16 }, // a med-kit packed like a PC repair kit
+};
+
 // ---------------------------------------------------------- Skill guide ------
 // Starting-skill guidance on the skill cards (pre-drop loadout and level-up).
 // role: OFFENSE / DEFENSE / MOBILITY / UTILITY. what: what it does; edge: its

@@ -129,6 +129,49 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  await test("website icon: the favicon (16/32/48), touch icon and web manifest are linked by relative paths into img/ and load", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    const r = await page.evaluate(async () => {
+      const links = [...document.head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((l) => ({ rel: l.rel, href: l.getAttribute("href"), sizes: l.getAttribute("sizes") || "" }));
+      const size = async (src) => {
+        const res = await fetch(src);
+        const bmp = await createImageBitmap(await res.blob());
+        return `${res.status} ${bmp.width}x${bmp.height}`;
+      };
+      const out = { links, loaded: {} };
+      for (const l of links) if (l.rel !== "manifest") out.loaded[l.href] = await size(l.href);
+      // the .ico holds a 16, a 32 and a 48 px picture
+      const ico = new DataView(await (await fetch("img/favicon.ico")).arrayBuffer());
+      out.ico = [ico.getUint16(2, true), ...Array.from({ length: ico.getUint16(4, true) }, (_, i) => ico.getUint8(6 + i * 16) || 256)];
+      const href = document.head.querySelector('link[rel="manifest"]').href;
+      const m = await (await fetch(href)).json();
+      out.manifest = { name: m.name, start: new URL(m.start_url, href).href, scope: new URL(m.scope, href).href, theme: m.theme_color, icons: [] };
+      for (const i of m.icons) out.manifest.icons.push(`${i.sizes} ${await size(new URL(i.src, href).href)}`);
+      // the touch icon is opaque (iOS paints transparent corners black)
+      const c = document.createElement("canvas");
+      c.width = c.height = 180;
+      const g = c.getContext("2d");
+      g.drawImage(await createImageBitmap(await (await fetch("img/apple-touch-icon.png")).blob()), 0, 0);
+      out.opaque = g.getImageData(0, 0, 180, 180).data.every((v, k) => k % 4 !== 3 || v === 255);
+      return out;
+    });
+    const rels = r.links.map((l) => l.rel).join();
+    assert(rels.includes("icon") && rels.includes("apple-touch-icon") && rels.includes("manifest"), "icon links missing: " + rels);
+    // relative paths straight into img/: they work under /Cyberpunk-2D77/ on GitHub Pages, and the desktop app serves img/*
+    assert(r.links.every((l) => /^img\/[\w.-]+$/.test(l.href)), "icon links should be relative paths into img/: " + JSON.stringify(r.links));
+    const ico = r.links.find((l) => l.href.endsWith(".ico"));
+    assert(ico && ico.sizes === "16x16 32x32 48x48" && r.ico.join() === "1,16,32,48", "favicon.ico should hold 16, 32 and 48 px: " + JSON.stringify({ ico, dir: r.ico }));
+    for (const l of r.links.filter((x) => x.rel !== "manifest")) {
+      const want = l.sizes && !l.href.endsWith(".ico") ? l.sizes : l.rel === "apple-touch-icon" ? "180x180" : null;
+      assert(r.loaded[l.href].startsWith("200 ") && (!want || r.loaded[l.href] === `200 ${want}`), `${l.href} did not load at its size: ${r.loaded[l.href]}`);
+    }
+    assert(r.opaque, "the touch icon should be opaque");
+    assert(r.manifest.name === "Cyberpunk 2D77" && r.manifest.start === url && r.manifest.scope === url && r.manifest.theme === "#0b0416", "web manifest: " + JSON.stringify(r.manifest));
+    assert(r.manifest.icons.join() === "192x192 200 192x192,512x512 200 512x512", "manifest icons: " + JSON.stringify(r.manifest.icons));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("desktop: keyboard runs, jumps and fires", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.keyboard.press("Enter"); // menu -> pre-drop loadout
@@ -489,6 +532,95 @@ const fastForward = (page, seconds, bot) =>
     });
     assert(p.roles === 12 && p.name === "SERVO LEGS" && p.role === "MOBILITY" && p.rows === 4 && p.onScreen, "phone spec sheet: " + JSON.stringify(p));
     await ph.context.close();
+  });
+
+  await test("skill card art: every skill (each IC's own primary and special, the Repair Kit) has its own picture on the loadout wall and the level-up; co-op shows both ICs'; hardware.png is the fallback", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(async () => {
+      await new Promise((ok) => (IMG.cards.complete ? ok() : IMG.cards.addEventListener("load", ok)));
+      const out = { sheet: [IMG.cards.naturalWidth, IMG.cards.naturalHeight], blank: [], edges: [], walls: {}, decks: {}, parts: {} };
+      // every cell of the sheet has a picture in it, and empty first / last
+      // columns (so a neighbouring cell never bleeds into a card's edge)
+      const c = document.createElement("canvas");
+      [c.width, c.height] = out.sheet;
+      const g = c.getContext("2d");
+      g.drawImage(IMG.cards, 0, 0);
+      for (let i = 0; i < out.sheet[0] / 112; i++) {
+        const d = g.getImageData(i * 112, 0, 112, 56).data;
+        let n = 0;
+        for (let k = 3; k < d.length; k += 4) n += d[k] > 200 ? 1 : 0;
+        if (n < 112 * 56 * 0.08) out.blank.push(i);
+        for (let y = 0; y < 56; y++) if (d[(y * 112) * 4 + 3] || d[(y * 112 + 111) * 4 + 3]) out.edges.push(`${i}@${y}`);
+      }
+      const art = (card) =>
+        [...card.querySelectorAll(".hw-art")]
+          .map((a) => {
+            const s = getComputedStyle(a);
+            return `${a.dataset.art} ${s.backgroundImage.split("/").pop().replace(/["')]/g, "")} ${s.backgroundPositionX} ${a.offsetWidth > 0 && a.offsetHeight > 0 ? "shown" : "hidden"}`;
+          })
+          .join(" + ");
+      const all = [...UPGRADES, HEAL_CARD];
+      for (const ch of CHARACTER_ORDER) {
+        player.char = ch;
+        openLoadout();
+        out.walls[ch] = Object.fromEntries([...loadoutGrid.children].map((card) => [card.dataset.id, art(card)]));
+        out.parts[ch] = [...loadoutGrid.children].map((card) => card.querySelector(".hw-part").textContent);
+        showLoadoutSpec("zap"); // the spec sheet names the same part as the card
+        out.parts[ch].push(loadoutSpec.querySelector(".spec-sub").textContent.startsWith(out.parts[ch][0] + " ·"));
+        closeLoadout();
+        levelUpEl.hidden = false; // (the deck is only laid out while a level-up is open)
+        currentChoices = all.map((u) => ({ id: u.id, u, rare: false }));
+        renderCards();
+        out.decks[ch] = Object.fromEntries([...cardsEl.children].map((card) => [card.dataset.id, art(card)]));
+        levelUpEl.hidden = true;
+      }
+      // co-op with two ICs: the primary / special cards show both ICs' pictures
+      player.char = "paine";
+      coop.seat = { char: "tetsu" };
+      coopAddPlayer(false);
+      currentChoices = all.slice(0, 3).map((u) => ({ id: u.id, u, rare: false }));
+      renderCards();
+      out.coop = [...cardsEl.children].map((card) => [...card.querySelectorAll(".hw-art")].map((a) => a.dataset.art).join("+"));
+      // the fallback: no sheet, or a sheet that failed to load
+      const sheet = IMG.cards;
+      delete IMG.cards;
+      openLoadout();
+      out.noSheet = [...loadoutGrid.children].map((card) => `${card.dataset.id}=${art(card)}${card.querySelector(".poster-art.is-fallback") ? " fallback" : ""}`);
+      IMG.cards = new Image();
+      await new Promise((ok) => {
+        IMG.cards.onerror = ok;
+        IMG.cards.src = "data:image/png;base64,AAAA";
+      });
+      renderLoadout();
+      out.broken = [...loadoutGrid.children].map((card) => card.querySelector(".hw-art").dataset.art);
+      IMG.cards = sheet;
+      renderLoadout();
+      out.restored = loadoutGrid.children[0].querySelector(".hw-art").dataset.art;
+      closeLoadout();
+      return out;
+    });
+    assert(r.sheet[0] === 17 * 112 && r.sheet[1] === 56 && !r.blank.length && !r.edges.length, "img/cards.png should be 17 filled cells of 112x56 with empty edge columns: " + JSON.stringify({ sheet: r.sheet, blank: r.blank, edges: r.edges.slice(0, 5) }));
+    const cells = new Set();
+    for (const ch of ["paine", "tetsu", "sudo"]) {
+      const wall = Object.entries(r.walls[ch]);
+      const deck = Object.entries(r.decks[ch]);
+      assert(wall.length === 12 && deck.length === 13, `${ch}: expected 12 loadout and 13 level-up cards: ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
+      for (const [id, a] of [...wall, ...deck]) assert(/^cards:\d+ cards\.png \S+ shown$/.test(a), `${ch} ${id}: not its card art: ${a}`);
+      assert(new Set(deck.map(([, a]) => a)).size === 13, `${ch}: two skills share a picture: ` + JSON.stringify(r.decks[ch]));
+      for (const [id, a] of wall) assert(r.decks[ch][id] === a, `${ch} ${id}: the level-up and the loadout show different art`);
+      deck.forEach(([, a]) => cells.add(a.split(" ")[0]));
+      assert(r.parts[ch].slice(0, 12).every((p) => p.length > 3) && r.parts[ch][12] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
+    }
+    for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
+    for (const id of ["orbit", "missile", "stomp", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
+    assert(cells.size === 17, "every cell of the sheet should be used once: " + [...cells].join());
+    assert(r.coop[0] === `${r.decks.paine.zap.split(" ")[0]}+${r.decks.tetsu.zap.split(" ")[0]}` && r.coop[1] === `${r.decks.paine.flame.split(" ")[0]}+${r.decks.tetsu.flame.split(" ")[0]}` && !r.coop[2].includes("+"), "co-op cards: " + JSON.stringify(r.coop));
+    assert(r.noSheet.every((s) => / hardware:\d+ hardware\.png \S+ shown fallback$/.test(s.replace(/^\w+=/, " "))), "no fallback to hardware.png: " + JSON.stringify(r.noSheet));
+    assert(r.noSheet[0].startsWith(`zap=hardware:${2} `), "the fallback should use the HARDWARE cell: " + r.noSheet[0]);
+    assert(r.broken.every((a) => a.startsWith("hardware:")) && r.restored === "cards:0", "a sheet that fails to load should fall back: " + JSON.stringify({ broken: r.broken, restored: r.restored }));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
   });
 
   await test("XP pickups: RAM / NVMe / CPU by value, zip in with a stretch, sparkles, '+XP' and a combo-pitched, throttled chime", async () => {
