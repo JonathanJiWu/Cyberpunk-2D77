@@ -1565,6 +1565,7 @@ body.touch .legend-sprite {
 }
 body.touch .loadout-side {
   gap: 0.6em;
+  justify-content: safe center; /* when it has to scroll, start at the top instead of cutting it off */
 }
 body.touch .loadout-side h2 {
   font-size: 1.35em;
@@ -1572,6 +1573,7 @@ body.touch .loadout-side h2 {
 body.touch .loadout-spec {
   min-height: 9.5em;
   padding: 0.6em 0.75em;
+  flex-shrink: 0; /* (with its min-height it could shrink below its text, which then ran under THE LEGEND's bubble on short phones: the panel scrolls instead) */
 }
 body.touch .loadout-side .legend-sprite {
   width: 3em;
@@ -3952,4 +3954,24 @@ body.touch .cards .card {
 }
 @media (prefers-reduced-motion: reduce) {
   .levelup.milestone .levelup-panel h2 { animation: none; }
+}
+
+/* Very short landscape phones (an iPhone SE on its side is 320px tall): the
+   pre-drop panel has no room for the spec sheet, THE LEGEND and the buttons
+   at once. Drop In matters most, so his loadout bubble steps aside and the
+   heading tightens; the level-up keeps him. */
+@media (max-height: 360px) {
+  body.touch .loadout-side #legend-loadout {
+    display: none;
+  }
+  body.touch .loadout-side h2 {
+    font-size: 1.1em;
+  }
+  body.touch .loadout-side > p {
+    font-size: 0.62em;
+    line-height: 1.5;
+  }
+  body.touch .loadout-side .levelup-foot {
+    justify-content: flex-end;
+  }
 }

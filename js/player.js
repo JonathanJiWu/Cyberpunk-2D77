@@ -164,6 +164,7 @@ function freshPlayer(char) {
     speech: null,
     speechCd: 0,
     combo: 0,
+    swing: 0, // which of Tetsu's blades the last swing used (heroes.js)
     dash: null,
     guard: 0,
     specialCd: 0,
@@ -675,6 +676,19 @@ function heroCell(fx, row) {
   return { img, sx: fx * 32, sy: row * 48, sw: 32, sh: 48 };
 }
 
+// How many rows of frames a loaded sheet (an image or a canvas) holds
+const sheetRows = (img, fh) => Math.floor((img.naturalHeight || img.height || 0) / fh);
+
+// Paine's bow follows the shot: the art's aim row closest to `angle` (straight
+// up to straight down, measured toward the facing), or -1 when the sheet has no
+// aim rows (an older sheet: the level attack rows are used instead)
+function aimStep(art, angle, facing) {
+  const A = art && art.aim;
+  if (!A || sheetRows(IMG[art.img], art.fh) < Math.max(A.rows[0], A.rows[1]) + A.n) return -1;
+  const pitch = (Math.atan2(Math.sin(angle), Math.cos(angle) * (facing < 0 ? -1 : 1)) * 180) / Math.PI; // + is down
+  return clamp(Math.round((pitch - A.from) / A.step), 0, A.n - 1);
+}
+
 // Which sheet / row / frame to draw: walking, or the attack pose while firing
 // (fw/fh: the sheet's frame size; the hero is always drawn 80x120)
 function heroFrame() {
@@ -688,7 +702,17 @@ function heroFrame() {
     const sheet = IMG[art.img];
     if ((p.fireAnim > 0 || bow) && !p.lookUp) {
       const fx = bow ? bowFrame() : Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4));
-      return { sheet, row: ch.sprite.attackRows[p.facing < 0 ? 0 : 1], fx, tint: null, fw: art.fw, fh: art.fh };
+      const side = p.facing < 0 ? 0 : 1;
+      const k = bow ? aimStep(art, p.fireAngle || 0, p.facing) : -1;
+      let row = k >= 0 ? art.aim.rows[side] + k : ch.sprite.attackRows[side];
+      // Tetsu's twin katanas: rows per blade (main, off-hand, both on the
+      // finisher) and a dash pose, when the sheet has them
+      const sw = art.swing;
+      if (sw && sheetRows(sheet, art.fh) >= sw.height) {
+        if (p.dash) return { sheet, row: sw.rows[0][side], fx: sw.dash, tint: null, fw: art.fw, fh: art.fh };
+        row = sw.rows[p.swing || 0][side];
+      }
+      return { sheet, row, fx, tint: null, fw: art.fw, fh: art.fh };
     }
     // the new sheets have their own idle and airborne frames (the run cycle is 0-3)
     let fx = p.frameX;
@@ -722,14 +746,55 @@ function heroFrame() {
   return { sheet, row, fx, tint, fw: 32, fh: 48 };
 }
 
+// How drawHeroSprite moves the sprite: an air tilt and a recoil kick
+const heroTilt = (p) => (p.onGround ? 0 : clamp(p.vx / 4200, -0.12, 0.12));
+const heroRecoil = (p) => (p.fireAnim > 0 ? -Math.cos(p.fireAngle || 0) * 6 * (p.fireAnim / p.fireAnimMax) : 0);
+
+// A point of the art ([dx, dy] from the feet, facing right; x mirrors with the
+// facing) in the world, tilted, squashed and kicked like the drawn sprite
+function heroPoint(a) {
+  const p = player;
+  const t = heroTilt(p);
+  const x = p.facing * a[0] * p.sx;
+  const y = a[1] * p.sy;
+  const c = Math.cos(t);
+  const s = Math.sin(t);
+  return { x: p.x + p.w / 2 + heroRecoil(p) + x * c - y * s, y: p.y + p.h + x * s + y * c };
+}
+
+// An effect anchor of the hero's current frame in the world, or null when the
+// art (or that anchor) isn't there. "muzzle": Sudo's EMP Blaster, per attack
+// frame (`frame` picks one, e.g. 0 = the firing frame; else the frame on show,
+// or idleMuzzle out of an attack); "tip": Paine's nocked arrow; any other fx key.
+function heroAnchor(name, frame) {
+  const art = heroArt();
+  const fx = art && art.fx;
+  if (!fx) return null;
+  const p = player;
+  if (name === "tip") return bowTip(p.fireAngle || 0, p.draw ? bowFrame() : 1);
+  if (name === "muzzle" && fx.muzzles) {
+    const f = frame !== undefined ? frame : p.fireAnim > 0 ? Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4)) : -1;
+    return heroPoint(f >= 0 ? fx.muzzles[f] : fx.idleMuzzle || fx.muzzle);
+  }
+  return fx[name] ? heroPoint(fx[name]) : null;
+}
+
+// The tip of Paine's nocked arrow at the aim row for `angle`: full draw
+// (frame 1, where the arrow leaves from) or mid-draw (frame 0). Null without aim art.
+function bowTip(angle, frame = 1) {
+  const art = player.char === "paine" ? heroArt() : null;
+  const k = aimStep(art, angle, player.facing);
+  return k < 0 ? null : heroPoint((frame === 0 ? art.aim.draw : art.aim.tip)[k]);
+}
+
 // The hero sprite with squash & stretch, an air tilt, idle breathing and recoil
 function drawHeroSprite(cx, bottom, time, tintOverride) {
   const p = player;
   const f = heroFrame();
   const idle = p.onGround && !p.moving && p.fireAnim <= 0;
   const breathe = idle ? 1 + 0.025 * Math.sin(time * 3 + (p.char === "sudo" ? 1 : 0)) : 1;
-  const tilt = p.onGround ? 0 : clamp(p.vx / 4200, -0.12, 0.12);
-  const recoil = p.fireAnim > 0 ? -Math.cos(p.fireAngle || 0) * 6 * (p.fireAnim / p.fireAnimMax) : 0;
+  const tilt = heroTilt(p);
+  const recoil = heroRecoil(p);
   ctx.save();
   ctx.translate(cx + recoil, bottom);
   ctx.rotate(tilt);
@@ -751,7 +816,8 @@ function drawAttackFx(cx, time) {
   const art = (heroArt() || {}).fx || {};
   const spot = (a, x, y) => (a ? { x: cx + p.facing * a[0], y: p.y + p.h + a[1] } : { x, y });
   if (p.char === "paine") {
-    const tip = spot(art.bow, hand.x, hand.y);
+    // (the aim art: the tip of the arrow as drawn at this angle and frame)
+    const tip = bowTip(p.fireAngle || 0, p.draw ? bowFrame() : 1) || spot(art.bow, hand.x, hand.y);
     if (p.draw) {
       // the drawn arrow's tip glows brighter as the string comes back
       const k = Math.min(1, p.draw.t / stats.bow.draw);
@@ -761,15 +827,17 @@ function drawAttackFx(cx, time) {
     }
   } else if (p.char === "sudo") {
     if (p.fireAnim > 0) {
-      // a little holographic keyboard over the laptop on his arm
+      // a little holographic readout over the blaster's status screen (the
+      // older sheets: a keyboard over the laptop on his arm)
       const keys = spot(art.keys, cx + p.facing * 34, p.y + 58);
+      const kw = art.muzzles ? 18 : 36;
       const kx = keys.x;
-      const ky = keys.y;
+      const ky = keys.y - (art.muzzles ? 9 : 0);
       ctx.fillStyle = "rgba(90,255,122,0.25)";
-      ctx.fillRect(kx - 18, ky - 6, 36, 12);
+      ctx.fillRect(kx - kw / 2, ky - 6, kw, 12);
       ctx.strokeStyle = "rgba(90,255,122,0.8)";
       ctx.lineWidth = 2;
-      ctx.strokeRect(kx - 18, ky - 6, 36, 12);
+      ctx.strokeRect(kx - kw / 2, ky - 6, kw, 12);
       const dish = spot(art.muzzle, hand.x, hand.y);
       if (fresh) glow(dish.x, dish.y, 40, "rgba(90,255,122,0.9)");
     } else if (p.onGround && !p.moving && Math.sin(time * 0.7) > 0.92) {
