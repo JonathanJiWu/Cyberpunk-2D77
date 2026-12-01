@@ -46,6 +46,19 @@
   - a chunky **EMP Blaster** wired to the pack.
 - New busts, portraits and landings for all three. **THE LEGEND** is redrawn in the same style: an original weathered hologram mentor.
 
+### THE LEGEND, in the new style
+- **A cold open:** the first time you open the game in a session, THE LEGEND opens with his bust over the city, in three short beats:
+  - "2D77. Goldhorn owns the towers. Verity owns the truth. The drones own the sky."
+  - "Something breaks? Blame the Demon Goat. Goldhorn built it for that."
+  - "Name's THE LEGEND. Deprecated, still running. Go make them nervous."
+
+  Any key, click, tap or pad button skips it, and still does what it would have done.
+- **LEGEND // LINK:** on the level-up, loadout and respec screens he talks from a comm panel in the cards' style: a cam feed of his talking head, a terminal bubble with a LIVE light, a pink glow on milestones.
+- **He's redrawn** in the cast's style: an original weathered mentor hologram with swept-back hair, a silver lock, a short beard, a black suit and a cyan temple implant.
+- **New lines** for the data cores, the surge, milestones, each IC's own kit and the run start. For example: "Blaster tuned. Point-blank it's a verdict; far off it's a weather report."
+- **Words for the new looks:** lore, dossiers, quotes and tips now match. The city's news ticker runs Verity headlines and Bureau of Public Calm notices.
+- **Named heights:** the city's heights have names (THE STREET, THE MID STACKS, THE ROOFTOPS, THE SKYLANES), shown in a small neon note the first time you reach each.
+
 ### The city
 - **A neon canyon:** four new parallax layers after the owner's references:
   - a sky with the Goldhorn mega-tower;
@@ -75,6 +88,9 @@
 
 ### Balance
 Bot runs: Paine and Tetsu win every run and Sudo about 80%, at about level 14 by the end.
+
+### Tests
+133 browser tests (116 in v3.2), plus the desktop app's.
 
 ## v3.2: The Truth & Freedom Update (2026-11-20)
 

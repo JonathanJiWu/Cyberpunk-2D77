@@ -17,8 +17,9 @@ You have **3 lives**. The game plays on desktop (keyboard and mouse, or a game c
 - **Levels that mean something:** each level needs more XP than the last, so a winning run has about 13 level-ups instead of about 29. Each card installs 2 levels (a rare one 3), every 4th level is a **milestone** where every card is rare, and a level-up heals you and releases a **surge** that clears space. Beating the Overseer or NULL drops a **data core** that completes your level.
 - **Signature skills stay signature:** only Paine gets the Cyber Bow, only Tetsu the Twin Monoblades, only Sudo the EMP Blaster (the loadout used to show the previous run's character's skills).
 - **Hackerman's EMP Blaster** is a shotgun: a fan of pellets that widens as it flies. Up close it all lands on one target; at range it covers a crowd for less.
-- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster. THE LEGEND is redrawn to match.
+- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster.
 - **The city:** a dense neon canyon with signs at every height and a sky twice as high, with lifts, a catwalk high road, fire escapes, the Verity Spire and updraft vents. Enemies use the lifts and vents too.
+- **THE LEGEND**, redrawn to match, opens the game with a short cold open over the city and talks from a LEGEND // LINK comm panel, with new lines for everything above and named heights in the city.
 - **Skill cards** show what each skill is, built from PC parts, and the game has a website icon.
 
 v3.2 brought the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
@@ -271,7 +272,7 @@ Cyber City hides 8 secrets, little homages to the cyberpunk classics: *Blade Run
 </details>
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 116 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 133 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
 - skill weighting, rare cards, rerolls and the half-second install pause;
