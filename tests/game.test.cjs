@@ -4708,13 +4708,19 @@ const fastForward = (page, seconds, bot) =>
     const counts = {};
     for (const tab of ["characters", "enemies", "bosses", "skills"]) {
       await page.click(`[data-tab="${tab}"]`);
-      counts[tab] = await page.evaluate(() => ({ all: document.querySelectorAll("#codex-body .codex-entry").length, locked: document.querySelectorAll("#codex-body .codex-entry.locked").length }));
+      counts[tab] = await page.evaluate(() => ({
+        all: document.querySelectorAll("#codex-body .codex-entry").length,
+        locked: document.querySelectorAll("#codex-body .codex-entry.locked").length,
+        faces: [...document.querySelectorAll("#codex-body .codex-bust img.bust-face")].map((i) => i.getAttribute("src")),
+      }));
     }
     const open1 = await page.evaluate(() => !document.getElementById("codex").hidden);
     await page.click("#codex-close");
     const closed = await page.evaluate(() => document.getElementById("codex").hidden && game.state === "menu");
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 3, "ICs: " + JSON.stringify(counts.characters));
+    // (each IC entry shows its painted bust's head and shoulders)
+    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png", "IC art: " + JSON.stringify(counts.characters.faces));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6355,7 +6361,8 @@ const fastForward = (page, seconds, bot) =>
         )
       ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
-    assert(files.busts.every((b) => b[1] === 192 && b[2] === 240), "busts: " + JSON.stringify(files.busts));
+    // (v3.3: painted busts, tools/art_portraits.cjs)
+    assert(files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
     assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
@@ -6606,12 +6613,18 @@ const fastForward = (page, seconds, bot) =>
         };
         const art = st.querySelector(".cs-art .cs-bust");
         const armor = [...st.querySelectorAll(".cs-stat")].find((r) => r.textContent.startsWith("ARMOR"));
+        // the tile: the bust's face, cropped bigger than its box; the stage: the
+        // painted bust smoothly scaled to the frame (no taller, about as wide)
+        const box = card.querySelector(".cs-tile-art");
+        const face = box.querySelector("img.bust-face");
+        const frame = st.querySelector(".cs-art");
+        const painted = (node) => !!node && getComputedStyle(node).imageRendering !== "pixelated" && parseFloat(node.style.height) <= frame.clientHeight + 1 && parseFloat(node.style.width) >= frame.clientWidth * 0.95;
         return {
           id,
           shown: st.dataset.ic,
           checked: card.getAttribute("aria-checked"),
-          tileArt: whole(card.querySelector(".cs-tile-art canvas"), 48),
-          art: !!art && whole(art, art.classList.contains("cs-cutout") ? art.width : 192),
+          tileArt: !!face && face.getAttribute("src") === ch.bust && face.getBoundingClientRect().width > box.clientWidth,
+          art: art && art.classList.contains("cs-cutout") ? whole(art, art.width) : painted(art),
           name: text(".cs-name"),
           personality: text(".cs-personality"),
           background: text(".cs-bg"),
@@ -6656,7 +6669,8 @@ const fastForward = (page, seconds, bot) =>
     assert(k1.focus === "tetsu" && k1.shown === "tetsu" && k1.picked === "paine" && k1.tabs === "-1,0,-1", "ArrowRight: " + JSON.stringify(k1));
     assert(k2.picked === "tetsu" && k2.focus === "tetsu", "Enter did not pick: " + JSON.stringify(k2));
     assert(k3.focus === "sudo" && k3.shown === "sudo" && k3.picked === "tetsu", "ArrowLeft did not wrap: " + JSON.stringify(k3));
-    // The bust contract: ch.bust shows the 192x240 bust (pixelated, whole scale); a broken one keeps the portrait
+    // The bust contract: a pixel-art bust (192x240) is shown pixelated at a whole scale; a broken one keeps the
+    // portrait, on the stage and on its tile
     const bust = await page.evaluate(async () => {
       const c = document.createElement("canvas");
       c.width = 192;
@@ -6676,8 +6690,14 @@ const fastForward = (page, seconds, bot) =>
         const k = (parseFloat(art.style.width) * (devicePixelRatio || 1)) / (art.naturalWidth || art.width);
         out[id] = { tag: art.tagName, cut: art.classList.contains("cs-cutout"), pixelated: getComputedStyle(art).imageRendering === "pixelated", k, natural: art.naturalWidth };
       }
+      // the tiles rebuilt: the broken bust's tile falls back to the HUD portrait
+      buildCharSelect();
+      renderCharSelect();
+      await new Promise((r) => setTimeout(r, 200));
+      out.tile = document.querySelector('.char-card[data-ic="sudo"] .cs-tile-art').firstElementChild.tagName;
       return out;
     });
+    assert(bust.tile === "CANVAS", "a broken bust's tile did not fall back to the portrait: " + JSON.stringify(bust));
     assert(bust.tetsu.tag === "IMG" && !bust.tetsu.cut && bust.tetsu.pixelated && bust.tetsu.natural === 192 && bust.tetsu.k >= 1 && Number.isInteger(Math.round(bust.tetsu.k * 1e6) / 1e6), "the bust is not shown at a whole scale: " + JSON.stringify(bust));
     assert(bust.sudo.cut && bust.sudo.tag === "CANVAS", "a broken bust did not fall back to the portrait: " + JSON.stringify(bust));
     assert(!problems.length, problems.join("; "));

@@ -21,13 +21,11 @@ byte-identical PNGs. Needs Pillow and numpy.
 
 Usage:
     python3 tools/art_ics.py                    # writes the PNGs into img/
-    python3 tools/art_ics.py --only busts       # some of them (busts, sheets, landing, portraits)
+    python3 tools/art_ics.py --only landing     # some of them (sheets, landing)
     python3 tools/art_ics.py --preview DIR      # also writes enlarged previews to DIR
     python3 tools/art_ics.py --anchors          # prints CHARACTERS[id].art for js/database.js
 
 Writes:
-    bust-paine.png, bust-tetsu.png, bust-sudo.png
-                      192x240  select-screen busts, 3/4 view, rim-lit in the IC colour
     widow3.png        480x2880 PAINE  24 rows x 6 frames of 80x120
     tetsu3.png        480x1200 TETSU  10 rows
     hackerman3.png    480x720  SUDO    6 rows
@@ -43,7 +41,11 @@ Writes:
         soles on y=113, outline on y=114 (drawn at -40, -115 like the old 32x48 x2.5)
     hero-landing3.png 320x360  rows Paine / Tetsu / Sudo x 4 frames of 80x120:
                                leap, impact, hold, rise (facing right)
-    portraits3.png    192x64   Paine, Tetsu, Sudo HUD portraits of 64x64
+
+The select busts (bust-<id>.png) and the 64px HUD portraits (portraits3.png)
+now come from tools/art_portraits.cjs (2D character art). The low-poly bust
+builders below stay as the model reference; `--only busts,portraits` skips
+them rather than overwrite the new art.
 """
 
 import argparse
@@ -761,8 +763,8 @@ def materials():
     # --- Sudo: purple hoodie, jeans, white sneakers, black battery, green LEDs
     M["s_skin"] = Mat(["#3b1f24", "#64343a", "#93524f", "#bd7865", "#dc9d81", "#f2c4a4", "#ffe6cf"],
                       th=[0.1, 0.22, 0.36, 0.52, 0.7, 0.9], rim=["#8cffa6", "#d4ffdc"], line="#4a2630", outline="#22101a")
-    M["s_hair"] = Mat(["#1e0e0a", "#3d1d0f", "#653214", "#8f4a1b", "#b8662a", "#d98a3c"], kind="hair",
-                      th=[0.1, 0.24, 0.42, 0.62, 0.84], hi="#ffd07a", sheen=0.55, gloss=22, rim=["#5aff7a", "#c8ffd2"],
+    M["s_hair"] = Mat(["#1c120a", "#3a2614", "#5e4122", "#81602f", "#a37a41", "#c99a5c"], kind="hair",  # dark blond (the v3.3 portrait)
+                      th=[0.1, 0.24, 0.42, 0.62, 0.84], hi="#f2d49c", sheen=0.55, gloss=22, rim=["#5aff7a", "#c8ffd2"],
                       outline="#140806", line="#24110c", ao=0.7)
     M["s_hood"] = Mat(["#170a2b", "#2a1450", "#40207a", "#5a2d91", "#7845bd", "#9a68dc"], th=[0.1, 0.25, 0.45, 0.68, 0.9],
                       rim=["#3fcf6a", GREEN], outline="#0a0418", line="#0d061c", bounce="#2a2f66")
@@ -2630,10 +2632,9 @@ def js_value(v):
 # ================================================================= main =====
 def build_all(only):
     out = {}
-    if "busts" in only:
-        for name in ("paine", "tetsu", "sudo"):
-            out["bust-%s.png" % name] = make_bust(name)
-    for key, fn in (("sheets", "make_sheets"), ("landing", "make_landing"), ("portraits", "make_portraits")):
+    if only & {"busts", "portraits"}:
+        print("busts and portraits3.png come from tools/art_portraits.cjs now: skipped")
+    for key, fn in (("sheets", "make_sheets"), ("landing", "make_landing")):
         if key in only and fn in globals():
             out.update(globals()[fn]())
     return out
@@ -2641,7 +2642,7 @@ def build_all(only):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--only", default="busts,sheets,landing,portraits", help="comma list: busts,sheets,landing,portraits")
+    ap.add_argument("--only", default="sheets,landing", help="comma list: sheets,landing")
     ap.add_argument("--preview", default=None, help="also write enlarged previews into this folder")
     ap.add_argument("--anchors", action="store_true", help="print where the game's effects should attach, and stop")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="worker processes for the sheets")
