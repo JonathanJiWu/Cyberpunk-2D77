@@ -5486,7 +5486,8 @@ const fastForward = (page, seconds, bot) =>
       assert(o.row === want && o.fx === 1, `drawing at ${o.deg} (facing ${o.facing}): row ${o.row} fx ${o.fx}, want row ${want} fx 1`);
       assert(o.relRow === want && o.relFx === 2 && o.facingAfter === o.facing, `release at ${o.deg} (facing ${o.facing}): ` + JSON.stringify(o));
       assert(o.tip && Math.abs(o.shot.x - o.tip.x) < 0.01 && Math.abs(o.shot.y - o.tip.y) < 0.01, `the arrow leaves from the drawn tip at ${o.deg}: ` + JSON.stringify(o));
-      assert(Math.abs(o.shot.angle - o.a) < 1e-6 && Math.abs(Math.atan2(o.shot.vy, o.shot.vx) - Math.atan2(Math.sin(o.a), Math.cos(o.a))) < 1e-6, `the arrow flies along the aim at ${o.deg}: ` + JSON.stringify(o));
+      const off = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y))); // (angles wrap)
+      assert(off(o.shot.angle, o.a) < 1e-6 && off(Math.atan2(o.shot.vy, o.shot.vx), o.a) < 1e-6, `the arrow flies along the aim at ${o.deg}: ` + JSON.stringify(o));
     }
     const at = (facing, deg) => r.out.find((o) => o.facing === facing && o.deg === deg).tip;
     for (const facing of [1, -1]) {
