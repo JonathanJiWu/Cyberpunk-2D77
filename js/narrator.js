@@ -719,7 +719,7 @@ const legendIntro = {
   // goes above); if it failed to load, his talking head (96x96) instead
   fitArt() {
     const img = this.bust;
-    const broken = !img || (img.complete && !img.naturalWidth);
+    const broken = this.bustFailed || !img || (img.complete && !img.naturalWidth);
     this.el.classList.toggle("no-bust", broken);
     const [w, h] = broken ? [96, 96] : [192, 240];
     const art = broken ? this.el.querySelector(".li-art .legend-sprite") : img;
@@ -735,8 +735,8 @@ const legendIntro = {
 };
 if (legendIntro.bust)
   legendIntro.bust.addEventListener("error", () => {
+    legendIntro.bustFailed = true;
     if (legendIntro.active) legendIntro.fitArt(); // the talking head stands in
-    else legendIntro.el.classList.add("no-bust");
   });
 
 // Any button (or a stick pushed) on any pad
