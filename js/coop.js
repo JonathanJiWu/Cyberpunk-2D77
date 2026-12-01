@@ -593,9 +593,20 @@ function fitText(text, maxW, size) {
   return s.trimEnd() + "…";
 }
 
-// Pixel art at a whole number of canvas pixels per art pixel when it fits
-// (crisp), else just scaled down to fit (tiny screens). Bottom-centred in the box.
+// Painted busts (576x720): smoothly scaled to the box's width (as tall as it,
+// at least), top-aligned, so a wide card shows the head and chest (the card
+// clips the rest). Pixel art (the fallback cut-out): a whole number of canvas
+// pixels per art pixel when it fits (crisp), else scaled down to fit (tiny
+// screens), bottom-centred in the box.
 function drawJoinArt(art, bx, by, bw, bh) {
+  if (art.w > PIXEL_ART_MAX) {
+    const k = Math.max(bh / art.h, Math.min(bw / art.w, (bh / art.h) * 1.6));
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(art.img, bx + (bw - art.w * k) / 2, by, art.w * k, art.h * k);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
   const dev = renderScale * hudLayout.scale; // canvas pixels per HUD unit
   const fit = Math.min(bw / art.w, bh / art.h);
   const n = Math.floor(fit * dev);

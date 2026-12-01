@@ -17,7 +17,7 @@ You have **3 lives**. The game plays on desktop (keyboard and mouse, or a game c
 - **Levels that mean something:** each level needs more XP than the last, so a winning run has about 13 level-ups instead of about 29. Each card installs 2 levels (a rare one 3), every 4th level is a **milestone** where every card is rare, and a level-up heals you and releases a **surge** that clears space. Beating the Overseer or NULL drops a **data core** that completes your level.
 - **Signature skills stay signature:** only Paine gets the Cyber Bow, only Tetsu the Twin Monoblades, only Sudo the EMP Blaster (the loadout used to show the previous run's character's skills).
 - **Hackerman's EMP Blaster** is a shotgun: a fan of pellets that widens as it flies. Up close it all lands on one target; at range it covers a crowd for less.
-- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster.
+- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster. Their character select cards are 2D cel-shaded portraits (v3.3.1).
 - **The city:** a dense neon canyon with signs at every height and a sky twice as high, with lifts, a catwalk high road, fire escapes, the Verity Spire and updraft vents. Enemies use the lifts and vents too.
 - **THE LEGEND**, redrawn to match, opens the game with a short cold open over the city and talks from a LEGEND // LINK comm panel, with new lines for everything above and named heights in the city.
 - **Skill cards** show what each skill is, built from PC parts, and the game has a website icon.
@@ -431,6 +431,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
 | `tools/art_ics.py` | Renders the v3.2 ICs (sprites, landings, portraits, select busts) from small posable 3D models; needs Pillow and numpy |
 | `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
+| `tools/art_portraits.cjs` | Draws the three ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` |
 | `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
 | `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
 | `tools/art_enemies.py` | Draws the five v3.2 enemies |
