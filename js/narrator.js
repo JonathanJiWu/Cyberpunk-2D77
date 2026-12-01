@@ -752,10 +752,12 @@ function padTouched() {
 }
 
 // ------------------------------------------------- The city's height bands --
-// Going up should feel like entering a place: the first time this session a
-// player stands on something in a higher band (CITY_ZONES, database.js), a
-// small neon note names it. Never during a landing or a boss's entrance,
-// never more than one note's worth of clutter.
+// Going up (or back down) should feel like arriving somewhere: the first
+// time this session a player arrives in a band of the city (CITY_ZONES,
+// database.js), a small neon note names it. Arriving means standing on
+// something in a different band than the last one stood on; where a hero
+// lands (a run's drop, a respawn, a join) is just where they are. Never
+// during a landing or a boss's entrance, and never over a pile of notes.
 function cityZoneAt(y) {
   const h = (GROUND_Y - y) / Math.max(1, GROUND_Y - WORLD_TOP);
   let zone = CITY_ZONES[0];
@@ -765,6 +767,7 @@ function cityZoneAt(y) {
 const cityZones = {
   key: "cp2d77-zones", // sessionStorage: the bands already named this session
   seen: null,
+  at: new Map(), // co-op player -> the band they last stood in
 
   load() {
     let ids = [];
@@ -777,12 +780,15 @@ const cityZones = {
   },
   // (main.js update, every frame)
   update() {
-    if (game.state !== "playing" || bossLocked() || neonNotes.length > 1) return;
+    if (game.state !== "playing") return;
     if (!this.seen) this.load();
     forEachPlayer((pc) => {
-      if (!inWorld(pc) || intro.active || !player.onGround || player.standingOn === GROUND) return;
+      if (!inWorld(pc) || intro.active) return this.at.delete(pc); // (landing: wherever they land is no news)
+      if (!player.onGround || bossLocked() || neonNotes.length > 1) return;
       const z = cityZoneAt(player.y + player.h);
-      if (!z.note || this.seen.has(z.id)) return;
+      const was = this.at.get(pc);
+      this.at.set(pc, z.id);
+      if (!was || was === z.id || !z.note || this.seen.has(z.id)) return;
       this.seen.add(z.id);
       try {
         sessionStorage.setItem(this.key, JSON.stringify([...this.seen]));

@@ -728,7 +728,7 @@ function breachBoot() {
   BREACH_BANNER.forEach((row) => breachSay(0.04, row, "banner"));
   breachSay(0.1, "NETRUNNER OS v2.0.77 (kernel 7.7.7-neuro) on /dev/tty77", "dim");
   breachSay(0.12, "[ OK ] Mounted /dev/brain0 (neural link, 98% sync)", "ok");
-  breachSay(0.12, "[ OK ] Started kiroshi-optics.service", "ok");
+  breachSay(0.12, "[ OK ] Started calm-optics.service", "ok");
   breachSay(0.12, `[WARN] Black ICE "${b.ice}" guards ${b.host}. Stay quiet.`, "warn");
   breachSay(0.12, `Jacked into ${b.host} (${b.ip}).`);
   breachAfter(0.15, breachRecon);
