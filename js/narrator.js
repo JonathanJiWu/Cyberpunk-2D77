@@ -637,6 +637,7 @@ const legendIntro = {
   bust: document.querySelector("#legend-intro .li-bust"),
   active: false,
   played: false,
+  bustFailed: false,
   beat: 0,
   timer: 0,
   raf: 0,
@@ -650,7 +651,10 @@ const legendIntro = {
     } catch (err) {
       /* storage unavailable: once per page load */
     }
-    this.timer = setTimeout(() => this.play(), LEGEND_INTRO.delay);
+    // (opened in a background tab: it waits until someone's looking)
+    const go = () => (this.timer = setTimeout(() => this.play(), LEGEND_INTRO.delay));
+    if (document.hidden) document.addEventListener("visibilitychange", go, { once: true });
+    else go();
   },
 
   // The menu must still be the only thing up: anything else ends the show
@@ -741,7 +745,12 @@ if (legendIntro.bust)
 
 // Any button (or a stick pushed) on any pad
 function padTouched() {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let pads = [];
+  try {
+    pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  } catch (err) {
+    /* no pads here */
+  }
   for (const p of pads) {
     if (!p) continue;
     if (p.buttons.some((b) => b.pressed || b.value > 0.5)) return true;

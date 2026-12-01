@@ -1449,6 +1449,9 @@ const fastForward = (page, seconds, bot) =>
         document.body.innerText,
       ];
       out.old = texts.filter((t) => /widow|hoodie|helmet|single optic|visor|EM projector|laptop|samurai|kiroshi/i.test(t)).map((t) => t.slice(0, 80));
+      // the level-up heal he and the tips quote is the game's
+      const heal = Math.round(LEVEL_UP_HEAL * 100) + "%";
+      out.heal = narrator.group("legend.pick.surge").every((id) => narrator.text(id).includes(heal)) && HUMOR.tips.some((t) => t.includes("heals " + heal));
       return out;
     });
     assert(Object.values(r.groups).every((n) => n >= 2) && r.groups["legend.intro.cold"] === 3, "v3.3 line groups: " + JSON.stringify(r.groups));
@@ -1457,6 +1460,7 @@ const fastForward = (page, seconds, bot) =>
     assert(/^legend\.pick\.milestone\.\d$/.test(r.milestone) && /^legend\.pick\.own\.tetsu\.zap\.\d$/.test(r.own), "milestone and own-kit picks: " + JSON.stringify(r));
     assert(r.run.every((id, i) => id === `legend.run.${["paine", "tetsu", "sudo"][i]}.1`) && /^legend\.loadout\.own\.sudo\.\d$/.test(r.loadout), "run and loadout lines: " + JSON.stringify(r));
     assert(!r.old.length, "text describing the old looks: " + JSON.stringify(r.old));
+    assert(r.heal, "the surge lines and the tip should quote the level-up heal (LEVEL_UP_HEAL)");
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
