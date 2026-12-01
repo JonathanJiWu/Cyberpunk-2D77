@@ -124,7 +124,7 @@ function updateBow(dt) {
     const aim = bowAim() || p.draw.aim;
     p.draw.aim = aim;
     p.draw.t += dt;
-    faceToward(aim.x, Math.atan2(aim.y, aim.x));
+    faceToward(aim.x, bowAngle(aim.x, aim.y, aim.assist, aim.cone)); // (the art aims where the arrow will go)
     if (p.draw.t >= B.draw * (p.overdrive > 0 ? 0.55 : 1)) {
       p.draw = null;
       if (input.shots.length) input.shots.shift();
@@ -136,7 +136,7 @@ function updateBow(dt) {
   const aim = bowAim();
   if (!aim) return;
   p.draw = { t: 0, aim };
-  faceToward(aim.x, Math.atan2(aim.y, aim.x));
+  faceToward(aim.x, bowAngle(aim.x, aim.y, aim.assist, aim.cone));
   synth.play("bowDraw");
 }
 
@@ -147,24 +147,37 @@ function bowFrame() {
   return p.releaseT > 0.1 ? 2 : 3;
 }
 
-function releaseArrows(ax, ay, assist, cone) {
-  const p = player;
-  const B = stats.bow;
-  const pc = centerOf(p);
+// The shot's angle: the aim, snapped onto an enemy inside the assist cone
+// (twin-stick, keys). The bow art shows this angle while she draws, too.
+function bowAngle(ax, ay, assist, cone) {
+  const pc = centerOf(player);
   const sy = pc.y - 14;
   let a = Math.atan2(ay, ax);
   if (assist) {
     const t = nearestEnemy(pc.x, sy, 1300, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - sy, centerOf(e).x - pc.x), a)) < (cone || 0.35));
     if (t) a = Math.atan2(centerOf(t).y - sy, centerOf(t).x - pc.x);
   }
+  return a;
+}
+
+function releaseArrows(ax, ay, assist, cone) {
+  const p = player;
+  const B = stats.bow;
+  const pc = centerOf(p);
+  const a = bowAngle(ax, ay, assist, cone);
   faceToward(Math.cos(a), a);
   p.releaseT = 0.2;
   p.zapCd = 0.08;
+  // the arrow leaves from the tip of the arrow drawn in the art for this angle
+  // (player.js bowTip); without the aim art, 40px out from her chest as before
+  const tip = bowTip(a);
   const n = B.arrows;
   for (let i = 0; i < n; i++) {
     const aa = a + (i - (n - 1) / 2) * 0.09;
     const pierce = Math.random() < pierceChance();
-    playerShots.push({ x: pc.x + Math.cos(aa) * 40, y: sy + Math.sin(aa) * 40, vx: Math.cos(aa) * B.speed, vy: Math.sin(aa) * B.speed, r: 12, angle: aa, life: 1.1, damage: B.damage, pierce: pierce ? 3 : 0, piercing: pierce, hit: new Set(), kind: "arrow" });
+    const x = tip ? tip.x : pc.x + Math.cos(aa) * 40;
+    const y = tip ? tip.y : pc.y - 14 + Math.sin(aa) * 40;
+    playerShots.push({ x, y, vx: Math.cos(aa) * B.speed, vy: Math.sin(aa) * B.speed, r: 12, angle: aa, life: 1.1, damage: B.damage, pierce: pierce ? 3 : 0, piercing: pierce, hit: new Set(), kind: "arrow" });
   }
   p.vx -= Math.cos(a) * 60; // a little recoil
   camera.shake = Math.max(camera.shake, 2);

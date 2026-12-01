@@ -15,9 +15,21 @@ const CHARACTERS = {
   paine: {
     name: "PAINE",
     bust: "img/bust-paine.png", // 192x240 select-screen bust (tools/art_ics.py)
-    // v3.2 sheet: 80x120 frames drawn 1:1, idle/air in cols 4/5, effect anchors
-    // (from the feet, facing right) where the art's hands are; `sprite` is the fallback
-    art: { img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28, -72] } },
+    // v3.3 sheet (tools/art_ics.py): 80x120 frames drawn 1:1, idle/air in cols 4/5,
+    // effect anchors as [dx, dy] from the feet, facing right; `sprite` is the fallback.
+    // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
+    // (facing right) hold n angles, `step` degrees apart from `from` (-90 = straight
+    // up, +90 = straight down, measured toward the facing), cols 0-3 = draw, full
+    // draw, release, recover. tip / draw: the nocked arrow's tip at full draw (the
+    // arrow leaves from there) and mid-draw, per angle. Rows 4/5 = the level aim.
+    art: {
+      img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28.7, -82.8] },
+      aim: {
+        rows: [6, 15], n: 9, from: -90, step: 22.5,
+        tip: [[-4.7, -107.3], [3.1, -103], [12.7, -93.7], [22, -86.6], [28.7, -82.8], [28.9, -70.2], [21.1, -62.4], [16.1, -54.6], [8.1, -38.1]],
+        draw: [[-4.7, -110.4], [4.4, -106.7], [15.7, -97.2], [26.8, -88.9], [34.6, -82.8], [34.5, -67.5], [24, -59], [17.7, -50.2], [8.1, -29.3]],
+      },
+    },
     // (no title: she's just PAINE. The UI shows a title only when an IC has one.)
     color: "#ff2457",
     portrait: 0,
@@ -81,7 +93,14 @@ const CHARACTERS = {
   tetsu: {
     name: "TETSU",
     bust: "img/bust-tetsu.png", // 192x240 select-screen bust (tools/art_ics.py)
-    art: { img: "tetsu3", fw: 80, fh: 120, idle: 4, air: 5, fx: { gleam: [-7, -94] } },
+    // v3.3 (tools/art_ics.py): twin katanas. swing.rows[k] = [facing left, facing
+    // right] rows of the k-th blade's swing (0 main, 1 off-hand, 2 both: the
+    // finisher), cols 0-3 = wind-up, cut, follow-through, recover; the Iaido Dash
+    // pose is col `dash` of the main rows; `height`: rows the sheet must have
+    art: {
+      img: "tetsu3", fw: 80, fh: 120, idle: 4, air: 5, fx: { gleam: [26.6, -39.6] },
+      swing: { rows: [[4, 5], [6, 7], [8, 9]], dash: 4, height: 10 },
+    },
     title: "Chrome Ronin",
     color: "#4da6ff",
     portrait: 1,
@@ -145,7 +164,14 @@ const CHARACTERS = {
   sudo: {
     name: "SUDO",
     bust: "img/bust-sudo.png", // 192x240 select-screen bust (tools/art_ics.py)
-    art: { img: "hackerman3", fw: 80, fh: 120, idle: 4, air: 5, fx: { muzzle: [22, -64], keys: [12, -50], glint: [9, -81] } },
+    // v3.3 (tools/art_ics.py): the EMP Blaster. Attack cols 0-3 = fire, recoil,
+    // pump, recover; fx.muzzles[f] = the emitter's face in attack frame f
+    // (fx.muzzle = frame 0, where the blast leaves; idleMuzzle when not
+    // attacking); player.js heroAnchor("muzzle") gives it in the world
+    art: {
+      img: "hackerman3", fw: 80, fh: 120, idle: 4, air: 5,
+      fx: { muzzle: [19.9, -60.5], muzzles: [[19.9, -60.5], [12.7, -71.4], [17.4, -63.7], [20.2, -53.5]], keys: [4.6, -63.4], glint: [9.3, -81], idleMuzzle: [19.4, -47.6] },
+    },
     title: "Hackerman",
     color: "#5aff7a",
     portrait: 2,
