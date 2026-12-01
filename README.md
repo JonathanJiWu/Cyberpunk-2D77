@@ -437,6 +437,8 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `desktop/preload.js` | The small `window.desktop` API the page gets in the desktop app |
 | `tests/electron.test.cjs` | Tests that play the packaged desktop app |
 | `tools/make_icon.py` | Makes the desktop app's icon, `desktop/icon.png`, from Paine's portrait |
+| `tools/art_cards.py` | Draws the skill card art, `img/cards.png`: each skill pictured, built from PC parts |
+| `tools/art_favicon.py` | Draws the website icon (`img/favicon.ico`, the touch and web-manifest icons) and `img/site.webmanifest` |
 | `.github/workflows/desktop.yml` | Builds the desktop installers and attaches them to a release |
 
 **Leaderboard score** = kills ×10 + seconds survived ×2 + levels ×50 + bosses defeated ×1000 + 5000 for a win − 250 per life lost.

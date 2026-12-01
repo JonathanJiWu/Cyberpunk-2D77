@@ -18,7 +18,7 @@ const CHARACTERS = {
     // v3.2 sheet: 80x120 frames drawn 1:1, idle/air in cols 4/5, effect anchors
     // (from the feet, facing right) where the art's hands are; `sprite` is the fallback
     art: { img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28, -72] } },
-    title: "Cyber Widow",
+    // (no title: she's just PAINE. The UI shows a title only when an IC has one.)
     color: "#ff2457",
     portrait: 0,
     sprite: { img: "widow", fallback: "player", attackRows: [4, 5] },
@@ -61,7 +61,7 @@ const CHARACTERS = {
       ],
       guide: { role: "DEFENSE", what: "Heat wave from her suit", edge: "Clears space, melts shots", mechanic: "Shoves foes off ledges", note: "Costs heat: earn it" },
     },
-    passive: "Precision: arrows knock enemies back, shoot flyers out of the sky (they take fall damage) and make bosses bleed. Pierce chance: 15% + 2% per level, plus the Cyber Bow's bonus (max 90%).",
+    passive: "Precision: arrows knock enemies back, shoot flyers out of the sky (they take fall damage) and make bosses bleed. Pierce chance: 15% + 4% per level, plus the Cyber Bow's bonus (max 90%).",
     quotes: {
       start: ["Eyes up. Bow ready.", "Cyber City, I'm home.", "One arrow. One problem solved.", "Deploying to prod. On a Friday.", "Time to leak something."],
       levelUp: ["Upgraded.", "Sharper arrows.", "Hot reload!", "Patch applied."],
@@ -93,11 +93,11 @@ const CHARACTERS = {
     resource: { name: "FOCUS", color: "#ffd84d", gain: 0.75 },
     primary: {
       id: "zap",
-      name: "Monoblade",
+      name: "Twin Monoblades",
       icon: { sheet: "secrets", cell: 1 },
       max: 8,
       desc: [
-        "Slash everything in front of you. Every third swing is a spinning finisher. Swings knock enemy shots away.",
+        "Two long katanas with glowing blades: slash everything in front of you. Every third swing is a spinning finisher. Swings knock enemy shots away.",
         "+3 slash damage.",
         "Longer reach.",
         "Swing 20% faster.",
@@ -106,7 +106,7 @@ const CHARACTERS = {
         "Every second swing is a finisher.",
         "Huge reach and +5 damage.",
       ],
-      guide: { role: "OFFENSE", what: "Three-hit blade combo", edge: "Wide arcs, parries shots", mechanic: "3rd hit breaks shields", note: "Melee: weaker on bosses" },
+      guide: { role: "OFFENSE", what: "Twin-blade 3-hit combo", edge: "Wide arcs, parries shots", mechanic: "3rd hit breaks shields", note: "Melee: weaker on bosses" },
     },
     special: {
       id: "flame",
@@ -125,9 +125,9 @@ const CHARACTERS = {
       ],
       guide: { role: "MOBILITY", what: "Slicing dash through foes", edge: "Untouchable mid-dash", mechanic: "Half damage after a dash", note: "Costs focus" },
     },
-    passive: "Mirror Steel: reflects 15% of all incoming damage back at the attacker (+1% per level, max 40%). Level 8: reflections stagger minions. Level 16: they splash to 2 nearby enemies. Heavy chrome: 150 HP, blocks 45% of damage.",
+    passive: "Mirror Steel: reflects 15% of all incoming damage back at the attacker (+2% per level, max 40%). Level 4: reflections stagger minions. Level 8: they splash to 2 nearby enemies. Heavy chrome: 150 HP, blocks 45% of damage.",
     quotes: {
-      start: ["Steel remembers.", "Walk with me.", "I am the blade.", "One cut. Zero regressions.", "Acceptable loss. Unacceptable comeback."],
+      start: ["Steel remembers.", "Walk with me.", "Two blades. One verdict.", "Two cuts. Zero regressions.", "Acceptable loss. Unacceptable comeback."],
       levelUp: ["Sharper.", "Stronger steel.", "The path continues.", "Refactored."],
       special: ["Iaido.", "Through you.", "Too slow."],
       lowHp: ["Pain is only data.", "Not yet."],
@@ -139,7 +139,7 @@ const CHARACTERS = {
       win: "The blade rests.",
       lose: "Rust... takes us all...",
     },
-    lore: "Ex-Goldhorn security. When a job went wrong, the company filed him as an acceptable loss; a street ripperdoc rebuilt him in chrome. Tetsu speaks rarely, hits hard, and has never once needed a second swing he didn't plan for.",
+    lore: "Ex-Goldhorn security. When a job went wrong, the company filed him as an acceptable loss; a street ripperdoc rebuilt him in chrome. Tetsu speaks rarely, fights with two long monoblades that glow like live wire, and has never once needed a swing he didn't plan for.",
   },
 
   sudo: {
@@ -157,20 +157,20 @@ const CHARACTERS = {
     resource: { name: "RAM", color: "#b06cff", gain: 0.8 },
     primary: {
       id: "zap",
-      name: "EM Projector",
+      name: "EMP Blaster",
       icon: { sheet: "fx2", cell: 2 },
       max: 8,
       desc: [
-        "A hacked EM wave projector, wired to his laptop and backpack battery. Tall waves pass through everything and slow it.",
-        "+3 wave damage.",
-        "Fire 2 waves in a spread; taller waves.",
-        "Taller waves.",
-        "25% more range; taller waves.",
-        "Fire 3 waves in a spread; fire faster.",
-        "+6 wave damage; taller waves.",
-        "Waves slow enemies much harder; taller waves.",
+        "A hacked EMP Blaster: a shotgun blast of EM pellets that spreads as it flies. Up close it all hits one target; far off it sprays a crowd, softer. Slows.",
+        "+1 pellet damage.",
+        "+2 pellets (7); a wider blast.",
+        "A wider blast, bigger pellets.",
+        "25% more range; a wider blast.",
+        "+2 pellets (9); fire faster.",
+        "+3 pellet damage; a wider blast.",
+        "Pellets slow enemies much harder; the widest blast.",
       ],
-      guide: { role: "UTILITY", what: "Tall, piercing EM waves", edge: "Hits whole lines, slows", mechanic: "Hits can System Glitch", note: "Low damage per hit" },
+      guide: { role: "UTILITY", what: "Spreading EM shotgun", edge: "Point-blank burst, slows", mechanic: "Pellets can System Glitch", note: "Spreads thin far away" },
     },
     special: {
       id: "flame",
@@ -189,7 +189,7 @@ const CHARACTERS = {
       ],
       guide: { role: "UTILITY", what: "Everything slows but you", edge: "Dodge it all, hit harder", mechanic: "Slows foes, shots, bosses", note: "Costs lots of RAM" },
     },
-    passive: "System Glitch: every EM hit has a 15% chance (+1.2% per level) to glitch the area around it: enemies stutter like a lagging stream. Radius 150px, growing with level. Each glitch is an EMP: a 30% chance (+1% per level) to HIJACK the nearest enemy for 4s+: it fights for you and draws enemy fire. Bosses are immune.",
+    passive: "System Glitch: every EMP pellet that hits has a 6% chance (+1% per level, max 18%) to glitch the area around it: enemies stutter like a lagging stream. Radius 150px, growing with level. Each glitch is an EMP: a 30% chance (+2% per level) to HIJACK the nearest enemy for 4s+: it fights for you and draws enemy fire. Bosses are immune.",
     quotes: {
       start: ["sudo make me a sandwich.", "Booting up. Ready.", "Hello, world. Goodbye, world.", "Leaking in 3... 2... 1..."],
       levelUp: ["Patch notes: I'm better.", "+1 to everything.", "New exploit unlocked!", "Updated deps. Nothing broke. Suspicious."],
@@ -203,7 +203,7 @@ const CHARACTERS = {
       win: "It's not a bug, it's a feature.",
       lose: "Segmentation fault (core dumped)",
     },
-    lore: "Never touched grass, never lost a CTF. Sudo built an electromagnetic wave projector out of a microwave, a car battery and his laptop, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks. His backpack is 90% battery.",
+    lore: "Never touched grass, never lost a CTF. Sudo built an EMP blaster out of a microwave, a car battery and his laptop, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks. His backpack is 90% battery.",
   },
 };
 
@@ -229,7 +229,7 @@ CHARACTERS.tetsu.profile = {
   difficulty: 1,
   personality: "Quiet, patient, unbreakable. Speaks rarely and never swings without a plan.",
   background: "Corporate security until his employer called his last job an acceptable loss. Rebuilt in chrome, he now guards the people the towers forgot.",
-  weapon: "A three-hit combo that ends in a spinning finisher. Every swing knocks enemy shots away.",
+  weapon: "Twin Monoblades, two long glowing katanas: a three-hit combo that ends in a spinning finisher. Every swing knocks enemy shots away.",
   passive: { icon: { sheet: "fx2", cell: 7 }, text: "A share of every hit you take is reflected at the attacker." },
   playstyle: "Walk into the crowd. Parry the shots, cut a path with the dash, and let Mirror Steel punish every hit.",
   mechanics: ["3rd swing spins 360° and breaks shields", "Untouchable mid-dash, half damage for 2 s after", "Heavy chrome: the most HP and armor"],
@@ -240,10 +240,10 @@ CHARACTERS.sudo.profile = {
   difficulty: 3,
   personality: "Wired, chatty and fearless online. One bad joke away from a breakthrough.",
   background: "Jacked into the city's security net on a dare and found out who it really watches. Now he leaks what he finds and fries whatever they send after him.",
-  weapon: "Tall EM waves that pass through everything in a line and slow it down.",
-  passive: { icon: { sheet: "fx2", cell: 3 }, text: "EM hits can glitch an area (enemies stutter) and hijack enemies to fight for you." },
-  playstyle: "Stay back, keep moving and hit whole lines at once. Save RAM for Time Dilation when the screen fills up.",
-  mechanics: ["Waves pierce and slow every enemy they cross", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: the lowest HP and armor"],
+  weapon: "An EMP Blaster: a shotgun blast of EM pellets. Point-blank it shreds one target; far off it sprays and slows a crowd.",
+  passive: { icon: { sheet: "fx2", cell: 3 }, text: "EMP pellets can glitch an area (enemies stutter) and hijack enemies to fight for you." },
+  playstyle: "Pick your range: close in to shred one target, back off to spray and slow a crowd. Save RAM for Time Dilation when the screen fills up.",
+  mechanics: ["The blast spreads as it flies: point-blank, every pellet lands", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: the lowest HP and armor"],
   resource: "Builds as you deal and take damage. Time Dilation spends it.",
 };
 
@@ -577,6 +577,35 @@ const HARDWARE = {
   _heal: { cell: 1, kind: "ram", part: "REPAIR KIT (DOWNLOADED MORE RAM)" },
 };
 
+// The poster art on each card: a cell of img/cards.png (112x56, drawn by
+// tools/art_cards.py) showing what the skill IS, built from PC parts. The
+// primary and special ("zap" / "flame") have their own art per IC, and
+// Tetsu's and Sudo's their own part and board too. Without the sheet, a
+// card falls back to its HARDWARE cell above.
+const CARD_ART = {
+  zap: {
+    paine: { art: 0 }, // a compound bow: GPU-shroud limbs, fan cams
+    tetsu: { art: 2, kind: "cpu", part: "DUAL-CHANNEL KATANA KIT" }, // twin katanas, circuit-etched blades
+    sudo: { art: 4, kind: "psu", part: "EMP CAPACITOR BANK 77kV" }, // a scatter emitter on a PSU
+  },
+  flame: {
+    paine: { art: 1 }, // a flame wave out of a chip's heat pipes
+    tetsu: { art: 3, kind: "ssd", part: "QUICKDRAW NVMe GEN7" }, // a dash off an NVMe-drive blade
+    sudo: { art: 5, kind: "chip", part: "UNDERCLOCK CPU 0.5GHz" }, // a CPU-die clock, hands slowed
+  },
+  orbit: { art: 6 }, // RAM sticks orbiting a fan hub
+  missile: { art: 7 }, // NVMe drives with fins and exhaust
+  stomp: { art: 8 }, // a PSU-powered boot, a shockwave
+  chain: { art: 9 }, // a CPU arcing lightning
+  heart: { art: 10 }, // a heart-shaped PSU with cables
+  legs: { art: 11 }, // servo legs with SSD panels
+  magnet: { art: 12 }, // a horseshoe magnet wound with a WiFi coil
+  armor: { art: 13 }, // a chest plate of RAM modules
+  sink: { art: 14 }, // a tower cooler
+  clock: { art: 15 }, // a CPU with a speedometer
+  _heal: { art: 16 }, // a med-kit packed like a PC repair kit
+};
+
 // ---------------------------------------------------------- Skill guide ------
 // Starting-skill guidance on the skill cards (pre-drop loadout and level-up).
 // role: OFFENSE / DEFENSE / MOBILITY / UTILITY. what: what it does; edge: its
@@ -613,6 +642,8 @@ const HUMOR = {
     "The Overseer kneels after its laser. That's your merge window.",
     "NULL's copies cast no shadow. The real one does. Trust the shadow.",
     "Loadout skills show up 3x as often in level-ups, and roll RARE 3x as often.",
+    "Every 4th level is a MILESTONE: every card on offer is rare. Plan for it.",
+    "Beat a boss and grab its DATA CORE: one more level, right there.",
     "Point at a level-up card and THE LEGEND explains it. On a phone, hold the card.",
     "Knock enemies off a rooftop: the fall hurts. Gravity doesn't take bribes.",
     "Out of good choices? Reroll. You get three per run.",

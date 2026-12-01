@@ -123,8 +123,12 @@ const UPGRADES = [
   { id: "clock", name: "Overclock", icon: 11, max: 5, desc: ["All weapons recharge 7% faster."] },
 ];
 
-// XP needed to go from level n to n+1
-const xpForLevel = (n) => 4 + (n - 1) * 3;
+// XP needed to go from level n to n+1: 12, 24, 38, 52, 68, 84, 102, 120...
+// each level asks for a bit more than the one before (+12, +14, +14, +16...).
+// v3.3: about half as many level-ups as v3.2's 4 + 3n (13 or so in a winning
+// run, the first after ~20 s, then a little further apart each time), and
+// each card installs two levels (upgrades.js).
+const xpForLevel = (n) => 12 + 12 * (n - 1) + Math.floor((n - 1) ** 2 / 2);
 
 // ------------------------------------------------------------- Power-ups -----
 // icon = cell in img/pickups.png
@@ -137,7 +141,7 @@ const POWERUPS = {
   emp: { name: "EMP BLAST", icon: 7, weight: 10, color: "#b06cff" },
 };
 const POWERUP_DROP_CHANCE = 0.05;
-const LEVEL_UP_HEAL = 8; // small heal every level-up
+const LEVEL_UP_HEAL = 0.2; // every level-up heals 20% of your max HP (upgrades.js levelUpHeal)
 
 // ------------------------------------------------------------------- Map -----
 // One-way platforms: you can jump up through them and drop down with
