@@ -13,24 +13,23 @@ It's 2D77. The corps own the city, the cameras and the truth, and they rent all 
 
 You have **3 lives**. The game plays on desktop (keyboard and mouse, or a game controller) and on phones and tablets (touch).
 
-## What's new in v3.2: The Truth & Freedom Update
-- **A world worth fighting:** Goldhorn owns the city, Verity sells you its news and the Bureau of Public Calm flies the drones. THE LEGEND, an old hologram who still won't sign their contract, is now your **narrator and skill guide**: he sizes up every level-up offer, explains the card you point at, and has an opinion about your picks. His lines have stable ids and a voice hook, ready for voice acting.
-- **New art for every human character:** Paine, Tetsu and Sudo are redrawn with real proportions, faces and silhouettes (80x120 sprites, new landings and portraits), and so are THE LEGEND, NULL, the billboard model and the Cyber Ninja.
-- **A character select worth the name:** a big stage with each IC's bust, dossier (personality, background, playstyle), kit and stats, also in the pause menu's hot-swap and player 2's join screen.
-- **Five new enemies:** Fork Bomb (splits on death), Packet Lobber (artillery), Legacy Monolith (breakable armour plates), Hotfix (heals and shields its allies) and Rate Limiter (a 429 field that throttles you).
-- **Enemies can reach you anywhere:** a platform-graph navigation layer replaces "run at the player and hop". Walkers and bosses climb, drop and route to every platform; flyers stop stacking.
-- **Hackerman's EMP hijacks enemies:** System Glitch bursts can turn nearby enemies against their friends for a few seconds.
-- **A consistency pass:** an audit of the whole game, with the fixes listed in the patch notes (stuck slow-mo, exploits, phone HUD, texts), and the balance-sheet edits.
+## What's new in v3.3: The Neon Canyon Update
+- **Levels that mean something:** each level needs more XP than the last, so a winning run has about 13 level-ups instead of about 29. Each card installs 2 levels (a rare one 3), every 4th level is a **milestone** where every card is rare, and a level-up heals you and releases a **surge** that clears space. Beating the Overseer or NULL drops a **data core** that completes your level.
+- **Signature skills stay signature:** only Paine gets the Cyber Bow, only Tetsu the Twin Monoblades, only Sudo the EMP Blaster (the loadout used to show the previous run's character's skills).
+- **Hackerman's EMP Blaster** is a shotgun: a fan of pellets that widens as it flies. Up close it all lands on one target; at range it covers a crowd for less.
+- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster. THE LEGEND is redrawn to match.
+- **The city:** a dense neon canyon with signs at every height and a sky twice as high, with lifts, a catwalk high road, fire escapes, the Verity Spire and updraft vents. Enemies use the lifts and vents too.
+- **Skill cards** show what each skill is, built from PC parts, and the game has a website icon.
 
-v3.1 brought the desktop app, controllers, local co-op, the signature kits and NULL. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.2 brought the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
 | IC | HP | Primary | Special (resource) | Style |
 |---|---|---|---|---|
-| **PAINE** // Cyber Widow | 110, blocks 25% of damage | Cyber Bow | Flame On (HEAT) | Precision archer. Draw and release one heavy arrow at a time: it knocks enemies back and usually pierces (15% + 2% per level + the bow's 60-80% bonus, max 90%). Arrows shoot flyers out of the sky, and enemies knocked off ledges take fall damage. Bosses can't be shoved but bleed. Flame On is a radial heat wave from her heat-proof suit: it shoves, burns and melts bullets, on a short cooldown. |
-| **TETSU** // Chrome Ronin | 150, blocks 45% of damage | Monoblade | Iaido Dash (FOCUS) | Melee. A three-hit combo with a 360° shield-breaking finisher; swings parry bullets. The dash slices through everything and leaves him guarded. **Mirror Steel** reflects 15% of all incoming damage back at the attacker (+1% per level, max 40%). From level 8 reflections stagger minions; from level 16 they splash to two more enemies. The Monoblade and the dash are weaker on bosses. |
-| **SUDO** // Hackerman | 80, blocks 20% of damage | EM Projector | Time Dilation (RAM) | Electronic warfare. A hacked EM wave projector, wired to his laptop and a backpack battery, fires tall waves that pass through everything and slow it. **System Glitch**: each hit has a 15%+ chance to make the whole area stutter, and each glitch burst can **hijack** nearby enemies (30%+ per burst): for 4-7 s they fight their former allies and draw their fire. Bosses are immune. Time Dilation is bullet time: the world slows to a crawl while he moves at full speed and hits 40%+ harder, in a rain of green code. |
+| **PAINE** | 110, blocks 25% of damage | Cyber Bow | Flame On (HEAT) | Precision archer. Draw and release one heavy arrow at a time, aimed wherever she's looking (her bow and arms follow the shot): it knocks enemies back and usually pierces (15% + 4% per level + the bow's 60-80% bonus, max 90%). Arrows shoot flyers out of the sky, and enemies knocked off ledges take fall damage. Bosses can't be shoved but bleed. Flame On is a radial heat wave from her heat-proof suit: it shoves, burns and melts bullets, on a short cooldown. |
+| **TETSU** // Chrome Ronin | 150, blocks 45% of damage | Twin Monoblades | Iaido Dash (FOCUS) | Masked melee. Two long glowing katanas: a three-hit combo that alternates blades and a 360° shield-breaking finisher with both; swings parry bullets. The dash slices through everything and leaves him guarded. **Mirror Steel** reflects 15% of all incoming damage back at the attacker (+2% per level, max 40%). From level 4 reflections stagger minions; from level 8 they splash to two more enemies. The blades and the dash are weaker on bosses. |
+| **SUDO** // Hackerman | 80, blocks 20% of damage | EMP Blaster | Time Dilation (RAM) | Electronic warfare. A hand-built EMP Blaster wired to his backpack battery: a shotgun of 5-9 pellets that slows what it hits, in a cone that widens with distance (point-blank it all lands on one target; at range it covers a crowd for less). **System Glitch**: each pellet that hits has a 6%+ chance to make the whole area stutter, and each glitch burst can **hijack** nearby enemies (30%+ per burst): for 4-7 s they fight their former allies and draw their fire. Bosses are immune. Time Dilation is bullet time: the world slows to a crawl while he moves at full speed and hits 40%+ harder, in a rain of green code. |
 
 Each IC has their own:
 - sprite, attack animations and hero landing;
@@ -43,8 +42,9 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **A tall, scrolling neon city**:
   - parallax skylines and flying-car traffic;
   - rooftops to climb and rain-slick reflections;
-  - one-way and moving platforms;
-  - breakable supply crates.
+  - one-way and moving platforms, lifts, a catwalk high road, fire escapes and the glass Verity Spire, up a sky twice as high;
+  - updraft vents that launch you to the upper city (enemies ride them too);
+  - breakable supply crates, with the best ones up high.
 - **Thirteen kinds of enemies**, joining as the run goes on:
   - Glitch Crawlers, Chrome Reapers, Security Drones and Mecha Wyrms;
   - Cyber Ninjas: wind up, then dash;
@@ -232,7 +232,7 @@ Optional: with one player nothing changes. A second player joins with a controll
      - **DRONE ESCORT**: a wyrm behind a drone screen;
      - **BOMBING RUN**: bombers diving from the sky;
      - **SHIELD WALL**: an enforcer covering two snipers.
-3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level-up pauses the game and offers three hardware upgrades; reroll if you don't like them. Weapons fire on their own once you have them, except your primary and special.
+3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three hardware upgrades, each worth 2 levels (a rare one 3; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level. Weapons fire on their own once you have them, except your primary and special.
 4. Break crates for power-ups. Crates come back after a while.
 5. At **2:30 the Overseer** arrives. Beat it and you get a breather (and some HP back).
 6. 35 seconds later **NULL** materializes. Beat it for a life back and the RARE CACHE.
@@ -402,12 +402,13 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `js/synthfx.js` | Procedural sound effects (every IC, boss, pickup and UI sound), synthesized live; open the game with `?sounds` for a sound lab |
 | `js/input.js` | Keyboard, mouse, joysticks, buttons, tap gestures and settings |
 | `js/gamepad.js` | Game controllers: pad types, deadzones, gameplay mapping, menu navigation, button prompts, rumble and player slots |
-| `js/world.js` | Platforms, crates, the street and the shared platformer physics |
+| `js/world.js` | Platforms, crates, updraft vents, the street and the shared platformer physics |
+| `js/city.js` | The neon canyon backdrop (parallax layers, flickering signs, screens, traffic, drizzle) and the platforms' structures; `js/cityart.js` is generated data saying where its animated bits sit |
 | `js/pickups.js` | XP chips and power-ups |
 | `js/player.js` | Movement, jumping, stats, the arrow/EM/shot projectiles, damage to the player (with Ronin's reflection), auto weapons and drawing the hero |
 | `js/heroes.js` | Tetsu's blade and dash, plus facing, animation, effects and speech bubbles for all three ICs |
 | `js/lives.js` | The rooftop drop and hero landing, the 3 lives and the IC hot-swap |
-| `js/kits.js` | The signature kits: the Widow's bow and Flame On, Ronin's Mirror Steel, Hackerman's EM projector, System Glitch and Time Dilation, and the enemy effects they cause (downed flyers, fall damage, bleeding, glitch stutter) |
+| `js/kits.js` | The signature kits: Paine's aiming bow and Flame On, Ronin's Mirror Steel, Hackerman's EMP Blaster shotgun, System Glitch and Time Dilation, and the enemy effects they cause (downed flyers, fall damage, bleeding, glitch stutter) |
 | `js/coop.js` | Local co-op: player contexts and binding, joining and leaving, targets, shared lives, the camera leash and player 2's HUD |
 | `js/nav.js` | Enemy navigation: a platform graph per kind of mover (built from real jump physics), cached route fields, and the walker controller (`?navdebug` draws it) |
 | `js/enemies.js` | The spawn director, enemy AI, status effects and enemy shots |
@@ -428,7 +429,9 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `tests/game.test.cjs` | The automated browser tests |
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
 | `tools/art_ics.py` | Renders the v3.2 ICs (sprites, landings, portraits, select busts) from small posable 3D models; needs Pillow and numpy |
-| `tools/art_npcs.py` | Draws THE LEGEND, NULL, the billboard model and the Cyber Ninja |
+| `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
+| `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
+| `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
 | `tools/art_enemies.py` | Draws the five v3.2 enemies |
 | `tools/bench.cjs` | The performance benchmark (`npm run bench`) |
 | `js/display.js` | The display settings (fullscreen, resolution, Performance mode and its slow-frame tip) and the desktop app's Quit button |
@@ -441,7 +444,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `tools/art_favicon.py` | Draws the website icon (`img/favicon.ico`, the touch and web-manifest icons) and `img/site.webmanifest` |
 | `.github/workflows/desktop.yml` | Builds the desktop installers and attaches them to a release |
 
-**Leaderboard score** = kills ×10 + seconds survived ×2 + levels ×50 + bosses defeated ×1000 + 5000 for a win − 250 per life lost.
+**Leaderboard score** = kills ×10 + seconds survived ×2 + levels ×100 + bosses defeated ×1000 + 5000 for a win − 250 per life lost.
 
 ## Credits
 - The Player, Demon Goat, Reaper and Dragon sprites, the backgrounds and the sounds are the original assets from this repository.
