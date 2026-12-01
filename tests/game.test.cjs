@@ -4712,6 +4712,8 @@ const fastForward = (page, seconds, bot) =>
       await page.evaluate(() => {
         player.heat = 100;
         window.__used = 0;
+        // (no crates: a dash into one can drop a +HEAT pickup that refills the meter)
+        crates.forEach((c) => Object.assign(c, { alive: false, respawn: 1e9 }));
       });
       const btn = await page.$(".btn-flame");
       const box = await btn.boundingBox();
