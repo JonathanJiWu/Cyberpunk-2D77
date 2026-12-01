@@ -14,7 +14,8 @@
 const CHARACTERS = {
   paine: {
     name: "PAINE",
-    bust: "img/bust-paine.png", // 192x240 select-screen bust (tools/art_ics.py)
+    bust: "img/bust-paine.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
+    bustFace: [0.328, 0.14, 0.363], // its face: x, y, size (fractions of its width / height / width)
     // v3.3 sheet (tools/art_ics.py): 80x120 frames drawn 1:1, idle/air in cols 4/5,
     // effect anchors as [dx, dy] from the feet, facing right; `sprite` is the fallback.
     // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
