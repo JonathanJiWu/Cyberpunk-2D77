@@ -673,12 +673,15 @@ function heroCell(fx, row) {
   return { img, sx: fx * 32, sy: row * 48, sw: 32, sh: 48 };
 }
 
+// How many rows of frames a loaded sheet (an image or a canvas) holds
+const sheetRows = (img, fh) => Math.floor((img.naturalHeight || img.height || 0) / fh);
+
 // Paine's bow follows the shot: the art's aim row closest to `angle` (straight
 // up to straight down, measured toward the facing), or -1 when the sheet has no
 // aim rows (an older sheet: the level attack rows are used instead)
 function aimStep(art, angle, facing) {
   const A = art && art.aim;
-  if (!A || !(IMG[art.img].naturalHeight >= (Math.max(A.rows[0], A.rows[1]) + A.n) * art.fh)) return -1;
+  if (!A || sheetRows(IMG[art.img], art.fh) < Math.max(A.rows[0], A.rows[1]) + A.n) return -1;
   const pitch = (Math.atan2(Math.sin(angle), Math.cos(angle) * (facing < 0 ? -1 : 1)) * 180) / Math.PI; // + is down
   return clamp(Math.round((pitch - A.from) / A.step), 0, A.n - 1);
 }
@@ -702,7 +705,7 @@ function heroFrame() {
       // Tetsu's twin katanas: rows per blade (main, off-hand, both on the
       // finisher) and a dash pose, when the sheet has them
       const sw = art.swing;
-      if (sw && sheet.naturalHeight >= sw.height * art.fh) {
+      if (sw && sheetRows(sheet, art.fh) >= sw.height) {
         if (p.dash) return { sheet, row: sw.rows[0][side], fx: sw.dash, tint: null, fw: art.fw, fh: art.fh };
         row = sw.rows[p.swing || 0][side];
       }

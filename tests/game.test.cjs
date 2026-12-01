@@ -5370,7 +5370,8 @@ const fastForward = (page, seconds, bot) =>
       ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     assert(files.busts.every((b) => b[1] === 192 && b[2] === 240), "busts: " + JSON.stringify(files.busts));
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 720], ["tetsu3", 480, 720], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -5405,7 +5406,8 @@ const fastForward = (page, seconds, bot) =>
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
       assert(all.every((x) => x.sheet === sheets[id] && x.fw === 80 && x.fh === 120), `${id} sheet/frame size: ` + JSON.stringify(f));
       assert(f.idle.fx === 4 && f.idle.row === 2 && f.run.fx === 2 && f.air.fx === 5 && f.left.row === 1 && f.look.row === 3 && f.look.fx === 0, `${id} frames: ` + JSON.stringify(f));
-      assert(f.attack.row === 5 && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
+      // (Paine's bow uses the aim row for the shot's angle: level, facing right = 15 + 4)
+      assert(f.attack.row === (id === "paine" ? 19 : 5) && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
     }
     assert(r.landing.sheet === "hero-landing3.png" && r.landing.row === 1 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
     assert(r.fallback.idle.sheet === "tetsu.png" && r.fallback.idle.fw === 32 && r.fallback.idle.fh === 48 && r.fallback.drawn === true, "fallback: " + JSON.stringify(r.fallback.idle));
@@ -5431,6 +5433,170 @@ const fastForward = (page, seconds, bot) =>
     assert(r.length === 2 && r[0].char === "paine" && r[1].char === "tetsu", "players: " + JSON.stringify(r.map((x) => x.char)));
     assert(r[0].f.idle.sheet === "widow3.png" && r[1].f.idle.sheet === "tetsu3.png", "sheets: " + JSON.stringify(r.map((x) => x.f.idle)));
     assert(r.every((x) => x.f.idle.fw === 80 && x.f.idle.fh === 120 && x.f.drawn === true), "frame sizes: " + JSON.stringify(r.map((x) => x.f.idle)));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Paine's bow follows the aim (up / forward / down, both facings): the drawn row turns with the angle and the arrow leaves from the drawn tip; an older sheet falls back to the level rows", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.widow3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = [];
+      for (const facing of [1, -1]) {
+        for (const deg of [-90, -45, 0, 45, 90]) {
+          // the screen angle of the shot: straight up ... straight down, toward the facing
+          const a = facing > 0 ? (deg * Math.PI) / 180 : Math.PI - (deg * Math.PI) / 180;
+          Object.assign(p, { facing, onGround: true, vx: 0, vy: 0, sx: 1, sy: 1, fireAnim: 0, releaseT: 0, zapCd: 0, lookUp: false });
+          p.draw = { t: stats.bow.draw * 0.9, aim: { x: Math.cos(a), y: Math.sin(a) } };
+          p.fireAngle = a;
+          const drawn = heroFrame();
+          const glowAt = bowTip(a);
+          p.draw = null;
+          playerShots.length = 0;
+          releaseArrows(Math.cos(a) * 600, Math.sin(a) * 600, false);
+          const s = playerShots[0];
+          const rel = heroFrame();
+          const cx = p.x + p.w / 2;
+          const feet = p.y + p.h;
+          out.push({ facing, deg, row: drawn.row, fx: drawn.fx, relRow: rel.row, relFx: rel.fx, facingAfter: p.facing, shot: { x: s.x - cx, y: s.y - feet, angle: s.angle, vx: s.vx, vy: s.vy }, tip: glowAt && { x: glowAt.x - cx, y: glowAt.y - feet }, a });
+        }
+      }
+      // an older sheet without the aim rows (a 480x720 stand-in): the level rows, the old spawn
+      const keep = IMG.widow3;
+      const old = document.createElement("canvas");
+      old.width = 480;
+      old.height = 720;
+      IMG.widow3 = old;
+      Object.assign(p, { facing: 1, fireAngle: -Math.PI / 4, draw: { t: 0.4, aim: { x: 1, y: -1 } } });
+      const fallback = { row: heroFrame().row, tip: bowTip(-Math.PI / 4) };
+      p.draw = null;
+      playerShots.length = 0;
+      releaseArrows(1, -1, false);
+      const pc = centerOf(p);
+      fallback.shot = { dx: playerShots[0].x - pc.x, dy: playerShots[0].y - (pc.y - 14) };
+      IMG.widow3 = keep;
+      render(performance.now() / 1000);
+      return { out, fallback, rows: CHARACTERS.paine.art.aim.rows };
+    });
+    const step = { "-90": 0, "-45": 2, 0: 4, 45: 6, 90: 8 };
+    for (const o of r.out) {
+      const want = r.rows[o.facing > 0 ? 1 : 0] + step[o.deg];
+      assert(o.row === want && o.fx === 1, `drawing at ${o.deg} (facing ${o.facing}): row ${o.row} fx ${o.fx}, want row ${want} fx 1`);
+      assert(o.relRow === want && o.relFx === 2 && o.facingAfter === o.facing, `release at ${o.deg} (facing ${o.facing}): ` + JSON.stringify(o));
+      assert(o.tip && Math.abs(o.shot.x - o.tip.x) < 0.01 && Math.abs(o.shot.y - o.tip.y) < 0.01, `the arrow leaves from the drawn tip at ${o.deg}: ` + JSON.stringify(o));
+      assert(Math.abs(o.shot.angle - o.a) < 1e-6 && Math.abs(Math.atan2(o.shot.vy, o.shot.vx) - Math.atan2(Math.sin(o.a), Math.cos(o.a))) < 1e-6, `the arrow flies along the aim at ${o.deg}: ` + JSON.stringify(o));
+    }
+    const at = (facing, deg) => r.out.find((o) => o.facing === facing && o.deg === deg).tip;
+    for (const facing of [1, -1]) {
+      // up is high, down is low, forward is in front of her
+      assert(at(facing, -90).y < at(facing, 0).y && at(facing, 0).y < at(facing, 90).y, "tips by height: " + JSON.stringify([-90, 0, 90].map((d) => at(facing, d))));
+      assert(at(facing, 0).x * facing > 20, "the level tip is in front of her: " + JSON.stringify(at(facing, 0)));
+    }
+    for (const deg of [-90, -45, 0, 45, 90]) {
+      const a = at(1, deg);
+      const b = at(-1, deg);
+      assert(Math.abs(a.x + b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01, `facing left mirrors facing right at ${deg}: ` + JSON.stringify([a, b]));
+    }
+    assert(r.fallback.row === 5 && r.fallback.tip === null, "fallback frame: " + JSON.stringify(r.fallback));
+    assert(Math.abs(r.fallback.shot.dx - 40 * Math.SQRT1_2) < 0.01 && Math.abs(r.fallback.shot.dy + 40 * Math.SQRT1_2) < 0.01, "fallback spawn: " + JSON.stringify(r.fallback.shot));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Tetsu's twin katanas: the combo alternates blades (each with its rows), the finisher swings both and draws both blades' arcs; the dash has its own pose; a short sheet falls back", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.tetsu3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = [];
+      const origArc = ctx.arc;
+      for (const facing of [1, -1]) {
+        p.combo = 0;
+        for (let i = 0; i < stats.blade.finisherEvery; i++) {
+          slashFx.length = 0;
+          Object.assign(p, { facing, fireAnim: 0, zapCd: 0 });
+          bladeSwing(facing > 0 ? 0 : Math.PI);
+          const f = heroFrame();
+          const s = slashFx[0];
+          updateHeroFx(0.09); // mid-sweep
+          let arcs = 0; // count the arcs the slash draws
+          ctx.arc = function (...args) {
+            arcs++;
+            return origArc.apply(this, args);
+          };
+          drawHeroFx(0);
+          ctx.arc = origArc;
+          out.push({ facing, swing: p.swing, row: f.row, fx: f.fx, blade: s.blade, arcs, parts: slashArcs(s).map((c) => ({ from: c.from, dir: c.dir })) });
+        }
+      }
+      // the Iaido Dash pose
+      Object.assign(p, { facing: 1, fireAnim: 0, heat: 100, specialCd: 0, dash: null });
+      input.specialQueued = true;
+      update(1 / 60);
+      const dash = p.dash ? heroFrame() : null;
+      // a sheet without the swing rows: every swing uses the level attack rows
+      const keep = IMG.tetsu3;
+      const old = document.createElement("canvas");
+      old.width = 480;
+      old.height = 720;
+      IMG.tetsu3 = old;
+      Object.assign(p, { dash: null, swing: 2, fireAnim: 0.1, fireAnimMax: 0.32 });
+      const fallback = heroFrame().row;
+      IMG.tetsu3 = keep;
+      render(performance.now() / 1000);
+      return { out, dash: dash && { row: dash.row, fx: dash.fx }, fallback, art: CHARACTERS.tetsu.art.swing };
+    });
+    assert(r.out.length === 6, "swings: " + JSON.stringify(r.out));
+    for (const o of r.out) {
+      const k = r.out.filter((x) => x.facing === o.facing).indexOf(o);
+      assert(o.swing === k && o.blade === k && o.row === r.art.rows[k][o.facing > 0 ? 1 : 0] && o.fx === 0, "rows per blade: " + JSON.stringify(o));
+    }
+    const right = r.out.filter((o) => o.facing > 0);
+    const left = r.out.filter((o) => o.facing < 0);
+    // the main blade cuts down, the off-hand blade rises: opposite sweeps; facing left mirrors
+    assert(right[0].parts.length === 1 && right[1].parts.length === 1 && right[0].parts[0].dir === -right[1].parts[0].dir, "combo sweeps: " + JSON.stringify(right));
+    assert(left[0].parts[0].dir === -right[0].parts[0].dir, "facing left mirrors the sweep: " + JSON.stringify([left[0], right[0]]));
+    // the finisher: both blades, two arcs half a turn apart, twice the strokes of a single swing
+    for (const fin of [right[2], left[2]]) {
+      const [a, b] = fin.parts;
+      const apart = Math.abs(Math.atan2(Math.sin(b.from - a.from), Math.cos(b.from - a.from)));
+      assert(fin.parts.length === 2 && Math.abs(apart - Math.PI) < 1e-6 && a.dir === b.dir, "finisher arcs: " + JSON.stringify(fin));
+      assert(fin.arcs === 2 * right[0].arcs && right[0].arcs > 0, "the finisher draws both blades' arcs: " + JSON.stringify(r.out.map((o) => o.arcs)));
+    }
+    assert(r.dash && r.dash.row === r.art.rows[0][1] && r.dash.fx === r.art.dash, "dash pose: " + JSON.stringify(r.dash));
+    assert(r.fallback === 5, "fallback row: " + r.fallback);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Sudo's EMP Blaster: muzzle anchors per attack frame, mirrored with the facing (heroAnchor)", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.hackerman3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const fx = CHARACTERS.sudo.art.fx;
+      Object.assign(p, { facing: 1, onGround: true, vx: 0, vy: 0, sx: 1, sy: 1, fireAngle: Math.PI / 2 }); // (aimed down: no recoil kick)
+      const cx = p.x + p.w / 2;
+      const feet = p.y + p.h;
+      const rel = (q) => q && [Math.round((q.x - cx) * 10) / 10, Math.round((q.y - feet) * 10) / 10];
+      startAttackAnim(0.26);
+      const first = rel(heroAnchor("muzzle"));
+      p.fireAnim = 0.26 * 0.4; // the pump frame
+      const pump = rel(heroAnchor("muzzle"));
+      p.fireAnim = 0;
+      const idle = rel(heroAnchor("muzzle"));
+      p.facing = -1;
+      const left = rel(heroAnchor("muzzle", 0));
+      return { first, pump, idle, left, fx };
+    });
+    const same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 0.11 && Math.abs(a[1] - b[1]) < 0.11;
+    assert(same(r.first, r.fx.muzzles[0]) && same(r.fx.muzzle, r.fx.muzzles[0]), "firing frame muzzle: " + JSON.stringify(r));
+    assert(same(r.pump, r.fx.muzzles[2]) && same(r.idle, r.fx.idleMuzzle), "pump / idle muzzle: " + JSON.stringify(r));
+    assert(same(r.left, [-r.fx.muzzles[0][0], r.fx.muzzles[0][1]]) && r.first[0] > 10, "facing left mirrors it: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
