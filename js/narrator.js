@@ -45,8 +45,14 @@ function legendLines(prefix, mood, texts) {
   });
 }
 
-// The world, before and at the start of a run
+// The world, before and at the start of a run. The cold open plays once a
+// session over the city (legendIntro, below); the menu keeps the one-liner.
 legendLines("legend.intro.menu", "neutral", ["It's 2D77. The corps own the city, the cameras and the truth, and they rent all three back to you. Stop paying. Don't kiss the Demon Goat."]);
+legendLines("legend.intro.cold", "neutral", [
+  "2D77. Goldhorn owns the towers. Verity owns the truth. The drones own the sky.",
+  ["Something breaks? Blame the Demon Goat. Goldhorn built it for that.", "skeptic"],
+  ["Name's THE LEGEND. Deprecated, still running. Go make them nervous.", "smirk"],
+]);
 legendLines("legend.run", "neutral", [
   "They own every camera on this street. Give them something worth recording.",
   "The truth is buried under all that neon. Go dig it up.",
@@ -54,6 +60,10 @@ legendLines("legend.run", "neutral", [
   "The feed says the streets are safe tonight. Go prove it wrong.",
   "Goldhorn calls you a security incident. Live up to it.",
 ]);
+// ...or one for the IC who just landed
+legendLines("legend.run.paine", "smirk", ["Paine. The bow follows your aim. Point it at whoever signed the orders.", ["Black coat, red trim, one arrow at a time. Make every one a headline.", "neutral"]]);
+legendLines("legend.run.tetsu", "neutral", ["Tetsu. Mask on, hat low, two blades out. They filed you as a loss. Correct the record.", ["Two katanas and a straw hat. Somewhere, Goldhorn's insurers just felt a draft.", "smirk"]]);
+legendLines("legend.run.sudo", "smirk", ["Sudo. Leather jacket, battery pack, a shotgun made of static. Very subtle.", "Get close with that blaster. Point-blank, every pellet is a strongly worded letter."]);
 
 // Level-up: the offer
 legendLines("legend.open", "smirk", [
@@ -86,6 +96,10 @@ legendLines("legend.open.new", "smirk", ["Three things you've never tried. Exper
 legendLines("legend.open.offense", "smirk", ["All offense. Finally, a menu that understands me."]);
 legendLines("legend.open.nooffense", "skeptic", ["Nothing that hits harder. Some days surviving is the rebellion."]);
 legendLines("legend.open.signature", "smirk", ["Your own gear's on the table. Sharpen what they couldn't take.", "Your signature move is up for an upgrade. Nobody else gets to own that."]);
+// The first level-up after a boss: its DATA CORE paid for this one
+legendLines("legend.open.core", "smirk", ["A boss's data core: their secrets, your level. Fair trade, for once.", "Data core cracked. Spend it before Legal asks for it back."]);
+legendLines("legend.open.core.overseer", "smirk", ["The Overseer's core. Every feed it ever hoarded, spent on you. Poetic.", ["Its eye's dark and its core is yours. Nothing's watching. Upgrade in peace.", "neutral"]]);
+legendLines("legend.open.core.nullptr", "skeptic", ["NULL's core. A payroll entry that doesn't exist, paying for you. All rare, too.", ["The assassin the Board never hired left a core. Spend it. Officially, it isn't here.", "smirk"]]);
 
 // Level-up: rerolls and the pick
 legendLines("legend.reroll", "smirk", [
@@ -112,6 +126,16 @@ legendLines("legend.pick.new", "smirk", ["New toy. Read the card, then ignore th
 legendLines("legend.pick.max", "smirk", ["Maxed out. Nothing left to buy, which terrifies the market.", "That's the ceiling. Now find out how hard it hits."]);
 legendLines("legend.pick.heal", "neutral", ["Patched. Not fixed, patched. Story of this city.", "Repair kit. Duct tape for the soul. And the ribs."]);
 legendLines("legend.pick.signature", "smirk", ["Your signature, sharper. They can't license that.", "Good. Never let them sell you a better version of yourself."]);
+// Your own IC's primary / special (nobody else's kit has them)
+legendLines("legend.pick.own.paine.zap", "smirk", ["Bow tuned. It tracks your aim, so aim at the ones who wrote the rules.", "Sharper arrows. Their drones just filed for early retirement."]);
+legendLines("legend.pick.own.paine.flame", "smirk", ["Hotter Flame On. Black coat, red trim, burning bullets. Very on-brand.", "More heat. Personal space, now with a fire code violation."]);
+legendLines("legend.pick.own.tetsu.zap", "smirk", ["Both blades sharper. Same verdict, delivered faster.", "Twin Monoblades, upgraded. Electric blue looks good on a parry."]);
+legendLines("legend.pick.own.tetsu.flame", "smirk", ["Faster draw. The hat stays put. Everything else gets cut.", "Iaido upgraded. You're through them before the mask even moves."]);
+legendLines("legend.pick.own.sudo.zap", "smirk", ["Blaster tuned. Point-blank it's a verdict; far off it's a weather report.", "More static per shot. Up close is still your love language."]);
+legendLines("legend.pick.own.sudo.flame", "smirk", ["Slow-mo patched. Their whole quarter just got longer.", "More bullet time. The leather jacket makes it look planned."]);
+// The first pick of a session explains what happens next; a milestone's surge is bigger
+legendLines("legend.pick.surge", "smirk", ["Installed. Every level patches you 20% and drops you in with a surge. Enjoy the shove.", ["Installed. Back in with a surge: 20% patched, crowd shoved, their bullets burned.", "neutral"]]);
+legendLines("legend.pick.milestone", "smirk", ["Milestone installed. Bigger surge on the way in. Stand clear. Not you, them.", "That's a milestone. They'll feel this surge in the quarterly report."]);
 legendLines("legend.hint.hold", "neutral", ["Hold a card and I'll explain it. Tap a card to install it."]);
 
 // Pre-drop loadout and respec
@@ -122,6 +146,9 @@ legendLines("legend.loadout.open", "smirk", [
   "Pick your two. I'll judge you either way. Professionally.",
 ]);
 legendLines("legend.loadout.add", "smirk", ["Slotted. Good instinct.", "Noted. I'd have picked it too. Probably.", "In the slot. Now give it a partner."]);
+legendLines("legend.loadout.own.paine", "smirk", ["Your own gear first. Nobody else in this city gets to draw that bow.", "Bow and heat. The coat's for style; those are for Goldhorn."]);
+legendLines("legend.loadout.own.tetsu", "neutral", ["Your own steel first. Nobody else can carry those blades. Nobody should.", ["The blades you brought. The mask, the hat and the patience too, I hope.", "smirk"]]);
+legendLines("legend.loadout.own.sudo", "smirk", ["Your own toys first. Only you could build a shotgun out of static and spite.", "Blaster or slow-mo, the jacket stays on. Regulations."]);
 legendLines("legend.loadout.ready", "smirk", ["Two picked. Drop in before you start overthinking it.", "Loadout set. The street's waiting. So are the cameras."]);
 legendLines("legend.loadout.swap", "skeptic", ["Your first pick just got laid off. Loyalty is for corporations.", "Two slots, three ideas. The oldest one walks."]);
 legendLines("legend.loadout.remove", "skeptic", ["Unslotted. Second thoughts are allowed. Thirds get judged."]);
@@ -132,7 +159,7 @@ legendLines("legend.respec.apply", "smirk", ["Rebuilt. Same you, better architec
 // Skills: what each level really does (js/kits.js, js/player.js), a tip, a
 // jab. Line n explains level n; line 1 is the overview (loadout, new cards).
 legendLines("legend.skill.paine.zap", "neutral", [
-  "Cyber Bow: hold to draw, release one heavy arrow. Knocks back, pierces, drops flyers.",
+  "Cyber Bow: it follows your aim. Hold to draw, loose one heavy arrow: pierces, drops flyers.",
   "+5 damage: twenty an arrow. Persuasion, but pointier.",
   "Arrows fly 25% faster. Less time for them to read the room.",
   "Draws in 0.4s instead of 0.5, and pierces more. Faster than their legal team.",
@@ -430,11 +457,25 @@ const narrator = {
     return owned ? Math.min(upgradeInfo(c.u).max, owned + (c.steps || cardSteps(c.u, c.rare))) : 1;
   },
 
-  // He reacts to the offer: a rare card, a heal, what's missing...
+  // The first level-up after a boss went down is the one its DATA CORE paid
+  // for: the boss's type (the Overseer, then NULL), "" for another, or null.
+  // (game.boss is cleared when a boss dies, so the count says which.)
+  coreBoss() {
+    const n = game.bossesDefeated || 0;
+    if (n < this.bossesSeen) this.bossesSeen = 0; // a new run
+    const core = n > this.bossesSeen;
+    this.bossesSeen = n;
+    return core ? ["", "overseer", "nullptr"][n] || "" : null;
+  },
+  bossesSeen: 0,
+
+  // He reacts to the offer: a boss's data core, a rare card, a heal, what's missing...
   offerLine(choices) {
     const roles = choices.map((c) => skillRole(c.u));
     const hurt = somePlayer(() => player.hp < stats.maxHp * 0.5);
+    const core = this.coreBoss();
     if (choices.length === 1 && choices[0].id === "_heal") return this.variant("legend.open.heal");
+    if (core !== null) return this.variant(this.group("legend.open.core." + core).length ? "legend.open.core." + core : "legend.open.core");
     if (isMilestone() && choices.some((c) => c.rare)) return this.variant("legend.open.milestone");
     if (choices.some((c) => c.rare)) return this.variant("legend.open.rare");
     if (hurt && !roles.includes("DEFENSE")) return this.variant("legend.open.hurt");
@@ -493,14 +534,22 @@ const narrator = {
     clearTimeout(this.focusTimer);
     const max = c.id !== "_heal" && lv(c.id) >= upgradeInfo(c.u).max;
     const fresh = c.id !== "_heal" && lv(c.id) === (c.steps || cardSteps(c.u, c.rare));
+    const own = c.id === "zap" || c.id === "flame" ? `legend.pick.own.${skillIC()}.${c.id}` : "";
+    // The first pick of a session says what a level-up does when the game
+    // resumes (the heal and the SURGE): it lands as a note, where it's read
+    const surge = c.id !== "_heal" && !this.surgeTold;
     let group = "legend.pick";
     if (c.id === "_heal") group = "legend.pick.heal";
+    else if (surge) group = "legend.pick.surge";
+    else if (isMilestone()) group = "legend.pick.milestone";
     else if (c.rare) group = "legend.pick.rare";
     else if (max) group = "legend.pick.max";
     else if (fresh) group = "legend.pick.new";
-    else if ((c.id === "zap" || c.id === "flame") && Math.random() < 0.5) group = "legend.pick.signature";
-    this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, note: c.rare || max, context: { screen: "levelup", event: "pick", card: c.id, rare: c.rare, level: lv(c.id) } });
+    else if (own && Math.random() < 0.6) group = this.group(own).length && Math.random() < 0.7 ? own : "legend.pick.signature";
+    if (surge) this.surgeTold = true;
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, note: c.rare || max || surge, context: { screen: "levelup", event: "pick", card: c.id, rare: c.rare, level: lv(c.id) } });
   },
+  surgeTold: false,
 
   reroll(denied) {
     clearTimeout(this.focusTimer);
@@ -537,7 +586,10 @@ const narrator = {
   // kind: add / swap (the third pick pushed the oldest out) / remove
   loadoutToggle(id, kind, count) {
     clearTimeout(this.focusTimer);
-    const group = kind === "remove" ? "legend.loadout.remove" : kind === "swap" ? "legend.loadout.swap" : count >= 2 ? "legend.loadout.ready" : "legend.loadout.add";
+    // (the IC's own primary / special get a line about that IC)
+    const own = (id === "zap" || id === "flame") && "legend.loadout.own." + skillIC();
+    let group = kind === "remove" ? "legend.loadout.remove" : kind === "swap" ? "legend.loadout.swap" : count >= 2 ? "legend.loadout.ready" : "legend.loadout.add";
+    if (group === "legend.loadout.add" && own && this.group(own).length) group = own;
     this.say(this.variant(group), null, { el: loadoutLegend, priority: 2, hold: 700, force: true, context: { screen: "loadout", event: kind, card: id, slots: count } });
   },
 
@@ -557,12 +609,199 @@ const narrator = {
   // ----------------------------------------------------------- The world --
   menuIntro(el) {
     this.say("legend.intro.menu.1", null, { el, context: { screen: "menu", event: "intro" } });
+    legendIntro.maybePlay(); // the first menu of a session: the cold open over the city
   },
-  // Once player 1's hero has landed (lives.js)
+  // Once player 1's hero has landed (lives.js): a line for the run, or for the IC
   runStart() {
-    this.say(this.variant("legend.run"), null, { note: true, context: { screen: "game", event: "run-start" } });
+    this.bossesSeen = 0;
+    const own = "legend.run." + skillIC();
+    const group = this.group(own).length && Math.random() < 0.5 ? own : "legend.run";
+    this.say(this.variant(group), null, { note: true, context: { screen: "game", event: "run-start" } });
   },
 };
+
+// ------------------------------------------------------------- Cold open ---
+// The first time a player opens the game (once a session), THE LEGEND hails
+// them over the city: his bust, a LEGEND // LINK panel and three short beats
+// of backstory while the menu waits, dimmed, underneath. It never takes
+// input: any key, click, tap, wheel or pad button skips it AND still does
+// what it would have done, and it steps aside the moment anything else opens.
+const LEGEND_INTRO = {
+  key: "cp2d77-legend-intro", // sessionStorage: played this session
+  delay: 350, // ms after the menu first shows
+  hold: (text) => 600 + text.length * 28, // ms a beat stays after it's typed
+  fade: 450, // ms to fade out (a skip is quicker)
+};
+const legendIntro = {
+  el: document.getElementById("legend-intro"),
+  bust: document.querySelector("#legend-intro .li-bust"),
+  active: false,
+  played: false,
+  beat: 0,
+  timer: 0,
+  raf: 0,
+
+  maybePlay() {
+    if (this.played) return;
+    this.played = true;
+    try {
+      if (sessionStorage.getItem(LEGEND_INTRO.key)) return;
+      sessionStorage.setItem(LEGEND_INTRO.key, "1");
+    } catch (err) {
+      /* storage unavailable: once per page load */
+    }
+    this.timer = setTimeout(() => this.play(), LEGEND_INTRO.delay);
+  },
+
+  // The menu must still be the only thing up: anything else ends the show
+  menuUp() {
+    return game.state === "menu" && !overlay.hidden && !document.querySelector(".overlay:not(#overlay):not([hidden])");
+  },
+
+  play() {
+    if (!this.el || !this.menuUp()) return;
+    this.active = true;
+    this.beat = 0;
+    this.fitArt();
+    narrator.fresh(this.el);
+    this.el.classList.remove("li-out", "li-quick");
+    this.el.hidden = false;
+    document.body.classList.add("legend-intro-on");
+    void this.el.offsetWidth; // (so the fade in runs)
+    this.el.classList.add("li-in");
+    ["keydown", "pointerdown", "wheel"].forEach((t) => window.addEventListener(t, this.onInput, { capture: true, passive: true }));
+    this.raf = requestAnimationFrame(this.tick);
+    this.next();
+  },
+
+  next() {
+    const ids = narrator.group("legend.intro.cold");
+    if (!this.active) return;
+    if (this.beat >= ids.length) return this.end(false);
+    const id = ids[this.beat++];
+    const text = narrator.text(id);
+    narrator.say(id, null, { el: this.el, priority: 2, force: true, hold: LEGEND_INTRO.hold(text), context: { screen: "menu", event: "cold-open", beat: this.beat } });
+    this.timer = setTimeout(() => this.next(), Math.max(0, narrator.state(this.el).holdUntil - performance.now()));
+  },
+
+  // quick: a skip (a short fade) rather than the end of the last beat
+  end(quick) {
+    if (!this.active) return;
+    this.active = false;
+    clearTimeout(this.timer);
+    cancelAnimationFrame(this.raf);
+    ["keydown", "pointerdown", "wheel"].forEach((t) => window.removeEventListener(t, this.onInput, { capture: true }));
+    if (this.el._finish) this.el._finish();
+    document.body.classList.remove("legend-intro-on");
+    this.el.classList.remove("li-in");
+    this.el.classList.add("li-out");
+    this.el.classList.toggle("li-quick", !!quick);
+    this.timer = setTimeout(() => {
+      if (!this.active) this.el.hidden = true;
+    }, quick ? 200 : LEGEND_INTRO.fade);
+  },
+  skip(instant) {
+    this.end(true);
+    if (instant && this.el) this.el.hidden = true;
+  },
+
+  onInput: () => legendIntro.skip(),
+  // Every frame while it plays: a pad button or a screen opening ends it
+  tick: () => {
+    const self = legendIntro;
+    if (!self.active) return;
+    if (!self.menuUp() || padTouched()) return self.skip();
+    self.raf = requestAnimationFrame(self.tick);
+  },
+
+  // His bust (192x240) at a whole number of device pixels per art pixel,
+  // about two thirds of the stage's height (upright: under half, the panel
+  // goes above); if it failed to load, his talking head (96x96) instead
+  fitArt() {
+    const img = this.bust;
+    const broken = !img || (img.complete && !img.naturalWidth);
+    this.el.classList.toggle("no-bust", broken);
+    const [w, h] = broken ? [96, 96] : [192, 240];
+    const art = broken ? this.el.querySelector(".li-art .legend-sprite") : img;
+    const dpr = window.devicePixelRatio || 1;
+    const stage = document.getElementById("game").getBoundingClientRect();
+    const room = document.body.classList.contains("portrait") ? Math.min(stage.height * 0.4, stage.width * 0.8 * (h / w)) : stage.height * (broken ? 0.45 : 0.7);
+    const k = Math.max(1, Math.floor((room / h) * dpr)) / dpr;
+    art.style.width = w * k + "px";
+    art.style.height = h * k + "px";
+    this.el.style.setProperty("--li-art-w", w * k + "px");
+    this.el.style.setProperty("--li-art-h", h * k + "px");
+  },
+};
+if (legendIntro.bust)
+  legendIntro.bust.addEventListener("error", () => {
+    if (legendIntro.active) legendIntro.fitArt(); // the talking head stands in
+    else legendIntro.el.classList.add("no-bust");
+  });
+
+// Any button (or a stick pushed) on any pad
+function padTouched() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const p of pads) {
+    if (!p) continue;
+    if (p.buttons.some((b) => b.pressed || b.value > 0.5)) return true;
+    // (only a standard pad's sticks: other pads may rest an axis at -1)
+    if (p.mapping === "standard" && p.axes.slice(0, 4).some((a) => Math.abs(a) > 0.6)) return true;
+  }
+  return false;
+}
+
+// ------------------------------------------------- The city's height bands --
+// Going up should feel like entering a place: the first time this session a
+// player stands on something in a higher band (CITY_ZONES, database.js), a
+// small neon note names it. Never during a landing or a boss's entrance,
+// never more than one note's worth of clutter.
+function cityZoneAt(y) {
+  const h = (GROUND_Y - y) / Math.max(1, GROUND_Y - WORLD_TOP);
+  let zone = CITY_ZONES[0];
+  for (const z of CITY_ZONES) if (h >= z.from) zone = z;
+  return zone;
+}
+const cityZones = {
+  key: "cp2d77-zones", // sessionStorage: the bands already named this session
+  seen: null,
+
+  load() {
+    let ids = [];
+    try {
+      ids = JSON.parse(sessionStorage.getItem(this.key) || "[]");
+    } catch (err) {
+      /* storage unavailable: once per page load */
+    }
+    this.seen = new Set(Array.isArray(ids) ? ids : []);
+  },
+  // (main.js update, every frame)
+  update() {
+    if (game.state !== "playing" || bossLocked() || neonNotes.length > 1) return;
+    if (!this.seen) this.load();
+    forEachPlayer((pc) => {
+      if (!inWorld(pc) || intro.active || !player.onGround || player.standingOn === GROUND) return;
+      const z = cityZoneAt(player.y + player.h);
+      if (!z.note || this.seen.has(z.id)) return;
+      this.seen.add(z.id);
+      try {
+        sessionStorage.setItem(this.key, JSON.stringify([...this.seen]));
+      } catch (err) {
+        /* storage unavailable */
+      }
+      neonNote(`${z.name} // ${z.note}`, z.color, 4);
+      neonNotes[neonNotes.length - 1].zone = z.id;
+    });
+  },
+};
+
+// THE LEGEND's talking head (img/legend2.png) failed: the older 5-frame sheet
+// (img/legend.png) stands in (style.css, body.legend-v1)
+function legendSheetFailed() {
+  document.body.classList.add("legend-v1");
+}
+if (IMG.legend2.complete && !IMG.legend2.naturalWidth) legendSheetFailed();
+else IMG.legend2.addEventListener("error", legendSheetFailed);
 
 // ---------------------------------------------------------------- Wiring ---
 const respecLegend = document.getElementById("legend-respec");

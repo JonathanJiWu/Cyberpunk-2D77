@@ -1278,11 +1278,60 @@ body.touch .reroll-key:not(.reroll-pad) {
 }
 
 /* ------------------------------------------------- THE LEGEND hologram */
+/* A LEGEND // LINK comm panel, in the look of the card posters and the
+   select stage: a cam feed of his face (scanlines, a sweeping scan band, a
+   LIVE light) next to a terminal panel (neon edge, circuit traces, a corner
+   bracket, gold edge-connector pins). */
 .legend {
   display: flex;
   align-items: center;
   gap: 0.8em;
   min-width: 0;
+}
+.legend-cam {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(25, 245, 255, 0.75);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(25, 245, 255, 0.26), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(25, 245, 255, 0.07) 9px 10px),
+    linear-gradient(180deg, #06303d, #020a11);
+  box-shadow: 0 0 12px rgba(25, 245, 255, 0.35), inset 0 0 10px rgba(0, 0, 0, 0.7);
+}
+/* a scan band sweeping down the feed */
+.legend-cam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 44%, rgba(25, 245, 255, 0.16) 49%, rgba(255, 255, 255, 0.2) 50%, transparent 52%) 0 100% / 100% 300% no-repeat;
+  animation: legend-scan 3.8s linear infinite;
+  pointer-events: none;
+}
+@keyframes legend-scan {
+  to { background-position: 0 0; }
+}
+/* the LIVE light: red while he talks, steady green once the line is out */
+.legend-cam::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5aff7a;
+  box-shadow: 0 0 6px #5aff7a;
+}
+.legend.talking .legend-cam::before {
+  background: #ff2457;
+  box-shadow: 0 0 6px #ff2457;
+  animation: led 0.5s steps(2) infinite;
 }
 /* img/legend2.png: one row of 6 frames of 96x96 (0 idle, 1 blink, 2 talk
    open, 3 talk half, 4 smirk, 5 eyebrow raised). Frame n sits at
@@ -1320,21 +1369,89 @@ body.touch .reroll-key:not(.reroll-pad) {
 .legend-bubble {
   position: relative;
   min-width: 0;
-  padding: 0.6em 0.8em;
-  border: 1px solid rgba(25, 245, 255, 0.6);
-  border-radius: 6px;
-  background: rgba(4, 30, 40, 0.75);
+  padding: 0.55em 1.1em 0.7em 0.9em;
+  border: 1px solid rgba(25, 245, 255, 0.5);
+  border-left: 3px solid var(--neon-cyan);
+  border-radius: 2px 10px 2px 2px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(25, 245, 255, 0.05) 22px 23px),
+    linear-gradient(100deg, rgba(5, 40, 52, 0.92), rgba(7, 12, 30, 0.9));
   color: #c9fbff;
   font-size: 0.68em;
   line-height: 1.6;
-  box-shadow: 0 0 12px rgba(25, 245, 255, 0.3);
+  box-shadow: 0 0 14px rgba(25, 245, 255, 0.28), inset 0 0 18px rgba(25, 245, 255, 0.08);
 }
+/* a corner bracket, like the select stage's */
+.legend-bubble::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 0.9em;
+  height: 0.9em;
+  border-top: 2px solid var(--neon-pink);
+  border-right: 2px solid var(--neon-pink);
+  pointer-events: none;
+}
+/* gold edge-connector pins, like the cards' */
+.legend-bubble::after {
+  content: "";
+  position: absolute;
+  right: 1.4em;
+  bottom: -1px;
+  width: min(28%, 9em);
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(90deg, #ffd166 0 5px, #a87a12 5px 6px, transparent 6px 9px);
+  box-shadow: 0 0 6px rgba(255, 209, 102, 0.45);
+  pointer-events: none;
+}
+/* THE LEGEND // LINK, and the signal bars */
 .legend-bubble b {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
   margin-bottom: 0.2em;
   color: var(--neon-cyan);
   font-weight: 400;
   font-size: 0.85em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.legend-link {
+  font-style: normal;
+  color: rgba(25, 245, 255, 0.55);
+}
+.legend-bubble b::after {
+  content: "";
+  flex: none;
+  width: 1.3em;
+  height: 0.9em;
+  background:
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) 0 100% / 22% 40% no-repeat,
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) 50% 100% / 22% 70% no-repeat,
+    linear-gradient(var(--neon-cyan), var(--neon-cyan)) 100% 100% / 22% 100% no-repeat;
+  opacity: 0.8;
+}
+.legend.talking .legend-bubble b::after {
+  animation: led 0.7s steps(2) infinite;
+}
+/* a milestone: the panel runs hot */
+.levelup.milestone .legend-cam,
+.levelup.milestone .legend-bubble {
+  border-color: rgba(255, 47, 214, 0.6);
+  box-shadow: 0 0 14px rgba(255, 47, 214, 0.35), inset 0 0 18px rgba(255, 47, 214, 0.1);
+}
+.levelup.milestone .legend-bubble {
+  border-left-color: var(--neon-pink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-cam::after,
+  .legend.talking .legend-cam::before,
+  .legend.talking .legend-bubble b::after {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------- Pre-drop loadout */
@@ -3973,5 +4090,176 @@ body.touch .cards .card {
   }
   body.touch .loadout-side .levelup-foot {
     justify-content: flex-end;
+  }
+}
+
+/* The header never pushes a narrow bubble wider: "// LINK" gives way first */
+.legend-bubble b {
+  overflow: hidden;
+}
+.legend-link {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* img/legend2.png didn't load (narrator.js): the older sheet stands in,
+   img/legend.png (5 frames of 64x64: 0 and 1 talk, 2 at rest), tinted cyan
+   the way it used to be */
+body.legend-v1 .legend-sprite,
+body.legend-v1 .legend.done .legend-sprite {
+  background-image: url("img/legend.png");
+  background-size: 500% 100%;
+  background-position: 50% 0;
+  filter: sepia(1) hue-rotate(140deg) saturate(2.5) brightness(1.15) drop-shadow(0 0 8px #19f5ff);
+  animation: holo-flicker 4s infinite;
+}
+body.legend-v1 .legend.talking .legend-sprite {
+  animation: holo-flicker 4s infinite, legend-talk-v1 0.24s steps(1) infinite;
+}
+@keyframes legend-talk-v1 {
+  0% { background-position: 0 0; }
+  50% { background-position: 25% 0; }
+}
+
+/* ============================== THE LEGEND's cold open (narrator.js legendIntro) */
+/* Once a session, over the city: his bust (img/legend-bust.png at a whole
+   number of pixels per art pixel, set by narrator.js) and a big LEGEND //
+   LINK panel, while the menu waits, dimmed, underneath. It never takes
+   input (pointer-events: none): any key, click or tap skips it and still
+   reaches the menu. */
+.legend-intro {
+  --li-art-w: 192px;
+  --li-art-h: 240px;
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(4, 1, 12, 0.88), rgba(4, 1, 12, 0.6) 48%, rgba(4, 1, 12, 0.2)),
+    linear-gradient(0deg, rgba(25, 245, 255, 0.12), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.legend-intro.li-in {
+  opacity: 1;
+}
+.legend-intro.li-quick {
+  transition-duration: 0.18s;
+}
+body.legend-intro-on #overlay > .panel {
+  opacity: 0.08;
+}
+#overlay > .panel {
+  transition: opacity 0.35s;
+}
+
+.li-art {
+  position: absolute;
+  left: 4%;
+  bottom: 0;
+  display: block;
+  width: var(--li-art-w);
+  height: var(--li-art-h);
+}
+.li-bust,
+.li-art .legend-sprite {
+  display: block;
+  image-rendering: pixelated;
+  opacity: 0;
+  transform: translateY(8%);
+  transition: transform 0.7s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.45s;
+}
+.li-bust {
+  filter: drop-shadow(0 0 12px rgba(25, 245, 255, 0.45));
+}
+.li-art .legend-sprite {
+  display: none;
+}
+.legend-intro.no-bust .li-bust {
+  display: none;
+}
+.legend-intro.no-bust .li-art .legend-sprite {
+  display: block;
+  position: absolute;
+  bottom: 0;
+}
+.legend-intro.li-in .li-bust {
+  opacity: 1;
+  transform: none;
+  animation: holo-flicker 4s 1s infinite;
+}
+.legend-intro.li-in .li-art .legend-sprite {
+  opacity: 0.9;
+  transform: none;
+}
+/* a scan band sweeping down him, like the select stage's busts */
+.li-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 46%, rgba(25, 245, 255, 0.14) 49%, rgba(255, 255, 255, 0.16) 50%, transparent 51.5%) 0 100% / 100% 300% no-repeat;
+  animation: legend-scan 4.2s linear infinite;
+}
+
+.legend-intro .legend-bubble {
+  position: absolute;
+  left: calc(4% + var(--li-art-w) + 1.4em);
+  right: 5%;
+  bottom: 14%;
+  max-width: 40em;
+  padding: 0.8em 1.8em 1em 1.2em;
+  font-size: 0.9em;
+  opacity: 0;
+  transform: translateX(-1.2em);
+  transition: transform 0.5s 0.15s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.4s 0.15s;
+}
+.legend-intro.li-in .legend-bubble {
+  opacity: 1;
+  transform: none;
+}
+.legend-intro .legend-line {
+  --legend-rows: 3;
+  --legend-font: 2em;
+  text-shadow: 0 0 10px rgba(25, 245, 255, 0.35);
+}
+.li-skip {
+  position: absolute;
+  right: max(2.5%, var(--safe-right));
+  bottom: max(3%, var(--safe-bottom));
+  font-size: 0.58em;
+  letter-spacing: 0.12em;
+  color: rgba(25, 245, 255, 0.75);
+  text-transform: uppercase;
+  animation: li-pulse 1.6s ease-in-out infinite;
+}
+@keyframes li-pulse {
+  50% { opacity: 0.4; }
+}
+
+/* Upright phones: him at the bottom, his panel above */
+body.portrait .li-art {
+  left: 50%;
+  margin-left: calc(var(--li-art-w) / -2);
+}
+body.portrait .legend-intro .legend-bubble {
+  left: 5%;
+  right: 5%;
+  bottom: calc(var(--li-art-h) + 1.5em);
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-intro,
+  .li-bust,
+  .li-art .legend-sprite,
+  .legend-intro .legend-bubble {
+    transition: opacity 0.3s;
+    transform: none;
+  }
+  .legend-intro.li-in .li-bust,
+  .li-art::after,
+  .li-skip {
+    animation: none;
   }
 }

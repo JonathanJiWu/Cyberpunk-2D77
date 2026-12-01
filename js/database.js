@@ -654,6 +654,30 @@ const HUMOR = {
   ],
 };
 
+// ------------------------------------------------------------- The city -----
+// Cyber City's height bands, from the street up. `from`: where a band starts,
+// as a share of the height from the street (GROUND_Y) up to the top of the
+// world (WORLD_TOP), so the bands follow the city if its ceiling moves. The
+// first time in a session a player stands in a band with a `note`, a small
+// neon note names the place (narrator.js cityZones). `signs`: copy for the
+// neon signs at that height (short: signs are drawn big).
+const CITY_ZONES = [
+  { id: "street", name: "THE STREET", from: 0, color: "#ff9b21", signs: ["NOODLES", "RIPPERDOC", "RAMEN", "24H CLINIC", "PAWN // CHROME", "KARAOKE", "VERITY NEWS", "2D77"] },
+  { id: "stacks", name: "THE MID STACKS", from: 0.25, color: "#ffe14d", note: "Fire escapes, laundry, loose wiring.", signs: ["LAUNDRY", "CAPSULE HOTEL", "COFFIN BEDS", "OPEN 25H", "SOLDER & SONS", "DATA RECOVERY", "NO CAMERAS", "RENT DUE"] },
+  { id: "rooftops", name: "THE ROOFTOPS", from: 0.5, color: "#ff2fd6", note: "Billboards, wind and the drones' beat.", signs: ["GOLDHORN", "VERITY", "CLEAN AIR+", "STAY CALM", "TO THE MOON", "HOTEL"] },
+  { id: "skylanes", name: "THE SKYLANES", from: 0.75, color: "#19f5ff", note: "Goldhorn's airspace. No sidewalks.", signs: ["GOLDHORN AIRSPACE", "PRIVATE SKY", "SKYLANE 7", "NO FLY: CITIZENS"] },
+];
+
+// The city's other voices, as copy for its billboards, tickers and drones:
+// Goldhorn's and Verity's slogans, Verity's headlines, and what the Bureau
+// of Public Calm's drones announce over the street.
+const CITY_TEXT = {
+  billboards: ["GOLDHORN // WE OWN TOMORROW", "GOLDHORN // SAFETY IS A SUBSCRIPTION", "VERITY // THE TRUTH, ON SUBSCRIPTION", "VERITY // NEWS YOU'RE ALLOWED TO KNOW", "STAY CALM. STAY VISIBLE.", "THE DEMON GOAT IS COMING // INSURE YOUR SOUL", "CLEAN AIR+ // BREATHE PREMIUM"],
+  headlines: ["DEMON GOAT BLAMED FOR RENT HIKE", "GOLDHORN STOCK UP 7% ON FEAR", "BUREAU: CRIME DOWN, CAMERAS UP", "LEAKS RECLASSIFIED AS SECURITY INCIDENTS", "BOARD: NO ASSASSIN ON PAYROLL", "OVERSEER REQUESTS PARKING SPOT"],
+  calm: ["REMAIN CALM. REMAIN VISIBLE.", "THIS AREA IS SAFE. DO NOT VERIFY.", "LOITERING REQUIRES A SUBSCRIPTION.", "SMILE. YOU ARE A STAKEHOLDER.", "CURFEW IS FOR YOUR PROTECTION."],
+  vertical: ["BAR", "RAMEN", "CHROME", "HOTEL", "NEON", "2D77", "OPEN", "SOBA", "CLINIC", "JACK IN"],
+};
+
 // ------------------------------------------------------------ Discovery -----
 // Which database entries the player has unlocked (remembered between visits)
 const discovered = new Set(["paine", "tetsu", "sudo"]);
