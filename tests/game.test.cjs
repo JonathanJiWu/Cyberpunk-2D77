@@ -5267,6 +5267,8 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
     const t = await page.evaluate(() => {
       player.heat = 100;
+      // (no crates: from the v3.3 start the dash breaks one, and its +HEAT drop can refill the meter)
+      crates.forEach((c) => Object.assign(c, { alive: false, respawn: 1e9 }));
       __padButton(0, "LT", 1);
       gamepads.poll();
       update(1 / 60);
