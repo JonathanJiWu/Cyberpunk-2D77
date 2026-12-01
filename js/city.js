@@ -659,6 +659,7 @@ function cityMast(x, y, self) {
 function cityBuild() {
   if (cityStruct.built || !isReady(IMG.cityProps)) return cityStruct.built;
   cityStruct.lamp = cityLampSprite();
+  cityStruct.ventGlow = cityVentGlow();
   cityStruct.poleSigns = LEVEL.signs.map((s) => cityPoleSprite(s.text, s.color));
   cityStruct.ticker = cityText(CITY_TICKER, "#ffe9a8", true);
   cityMastStrip = cityOutline(cityStrip("mast", CITY_MAST_LEN));
@@ -759,6 +760,18 @@ function drawDecor(time) {
   });
 }
 
+// The light over a vent: cyan, fading upward (baked once)
+function cityVentGlow() {
+  const c = cityCanvas(24, 75);
+  const g = c.getContext("2d");
+  const fade = g.createLinearGradient(0, 0, 0, 75); // (once, at build time)
+  fade.addColorStop(0, "rgba(159,252,255,0)");
+  fade.addColorStop(1, "rgba(159,252,255,0.3)");
+  g.fillStyle = fade;
+  g.fillRect(2, 0, 20, 75);
+  return c;
+}
+
 // A street lamp: pole, arm, a warm head and the cone of light under it
 function cityLampSprite() {
   const c = cityCanvas(64, 170);
@@ -839,6 +852,7 @@ function drawVents(time) {
   for (const v of vents) {
     const fy = v.floor.ground ? GROUND_Y : v.floor.y;
     if (!cityVisible(v.x - 40, fy - 400, v.w + 80, 420)) continue;
+    ctx.drawImage(cityStruct.ventGlow, v.x, fy - 150, v.w, 150); // the column of warm air
     prop2(ctx, "vent", v.x, fy - 4);
     if (!perfMode()) {
       // rising streaks of hot air
@@ -856,7 +870,10 @@ function drawVents(time) {
       ctx.fillRect(v.x + 6, fy - 520 * (1 - v.gust * 0.5), v.w - 12, 520 * (1 - v.gust * 0.5));
     }
     // the sign: UP arrows on a post beside the grate
-    prop2(ctx, "chevron", v.x + v.w + 6, fy - 64);
+    ctx.fillStyle = "#241040";
+    ctx.fillRect(v.x + v.w + 13, fy - 70, 4, 70);
+    prop2(ctx, "chevron", v.x + v.w + 6, fy - 100);
+    prop2(ctx, "chevron", v.x + v.w + 6, fy - 82);
   }
 }
 
