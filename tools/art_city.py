@@ -212,6 +212,7 @@ TINY = {
     " ": "000000000000000", "/": "001001010100100", "+": "000010111010000", "%": "101001010100101",
     ":": "000010000010000", "!": "010010010000010", "?": "110001010000010", "-": "000000111000000",
     ".": "000000000000010", "#": "101111101111101", "'": "010010000000000", "&": "010101010101011",
+    ",": "000000000010100",
 }
 
 
@@ -1145,7 +1146,7 @@ def make_canyon():
 # ------------------------------------------------------------- world props ---
 # The world layer (what you stand on) is composed in js/city.js from these
 # pieces, so any platform size works. One source pixel = 2x2 game pixels.
-FONT_CHARS = " !#%&'+-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+FONT_CHARS = " !#%&'+,-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 WALK_HI = hexc("#e9fdff")  # the top edge of everything you can stand on...
 WALK = hexc("#19f5ff")  # ...always these two rows, so floors read at a glance
 M0, M1, M2, M3, M4 = hexc("#120c22"), hexc("#1c1630"), hexc("#2a2244"), hexc("#3a3160"), hexc("#5a4f86")
@@ -1402,6 +1403,45 @@ def make_props():
             cv.rect(1, y, 6, y + 1, M2)
         cv.rect(2, 1, 5, 4, NEON["red"])
     at.add("antenna", tile(7, 34, antenna))
+
+    # flying traffic (facing right; the game mirrors them)
+    def car(body, shade, extra):
+        def fn(cv):
+            cv.rect(4, 4, 28, 9, body)  # hull
+            cv.rect(2, 6, 31, 9, body)
+            cv.rect(8, 1, 22, 4, shade)  # cabin
+            cv.rect(10, 2, 20, 4, hexc("#3a6a9a"))  # glass
+            cv.rect(15, 2, 16, 4, shade)
+            cv.rect(2, 9, 31, 10, shade)
+            cv.rect(6, 10, 12, 12, M2)  # thrusters
+            cv.rect(20, 10, 26, 12, M2)
+            cv.rect(30, 6, 32, 8, hexc("#e9fdff"))  # headlight
+            cv.rect(1, 6, 3, 8, NEON["red"])  # tail light
+            extra(cv)
+        return fn
+    at.add("car_taxi", tile(32, 12, car(hexc("#ffcf3a"), hexc("#b8861e"), lambda cv: cv.rect(12, 6, 20, 7, hexc("#1a1206")))))
+    for f in range(2):
+        def bar(cv, f=f):
+            cv.rect(4, 6, 28, 7, hexc("#e9e6ff"))  # the stripe
+            cv.rect(11, 0, 15, 1, NEON["red"] if f == 0 else hexc("#3a1020"))
+            cv.rect(15, 0, 19, 1, NEON["blue"] if f == 1 else hexc("#10183a"))
+        at.add("car_police%d" % f, tile(32, 12, car(hexc("#1c1c3e"), hexc("#10102a"), bar)))
+
+    def hauler(cv):
+        box = hexc("#b8501e")
+        cv.rect(2, 2, 40, 14, box)  # the container
+        cv.rect(2, 2, 40, 3, lift(box, 30))
+        for x in range(6, 40, 5):
+            cv.rect(x, 3, x + 1, 14, lift(box, -30))
+        cv.bitmap(8, 6, tiny_bits("GOLDHORN"), hexc("#ffcf4d"))
+        cv.rect(40, 5, 54, 14, hexc("#2a2244"))  # the cab
+        cv.rect(46, 6, 53, 9, hexc("#3a6a9a"))
+        cv.rect(53, 9, 56, 11, hexc("#e9fdff"))
+        cv.rect(0, 12, 3, 14, NEON["red"])
+        cv.rect(4, 14, 54, 15, M1)
+        for x in (8, 22, 36, 48):
+            cv.rect(x, 15, x + 5, 17, M2)
+    at.add("car_hauler", tile(56, 17, hauler))
     return at
 
 

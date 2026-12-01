@@ -10,7 +10,7 @@ const W = 1920;
 const H = 1080;
 const WORLD_W = 6400;
 const GROUND_Y = 990; // top surface of the street
-const WORLD_TOP = -1000; // the city goes this high above the screen; the camera follows
+const WORLD_TOP = -1200; // the city goes this high above the screen; the camera follows
 
 const TUNING = {
   player: {

@@ -115,7 +115,8 @@ function drawCityAnim(L, at, time) {
         if (x > -s && x < cw && y > -s && y < ch) ctx.fillRect(x, y, s, s);
       }
     }
-    // Screens: a bright bar sweeps down each picture, the ticker crawls
+    // Screens: a bright bar sweeps down each picture, the news crawls along the bottom
+    const ticker = cityStruct.ticker;
     for (let i = 0; i < art.screens.length; i++) {
       const r = art.screens[i];
       const x = ox + r[0] * s;
@@ -125,65 +126,117 @@ function drawCityAnim(L, at, time) {
       if (x > cw || y > ch || x + w < 0 || y + h < 0) continue;
       const t = (time * 0.35 + i * 0.37) % 1;
       ctx.fillStyle = "rgba(255,255,255,0.13)";
-      ctx.fillRect(x, y + Math.floor(t * (h - 7 * s) / s) * s, w, 2 * s);
-      // the ticker band: a moving gap of light
+      ctx.fillRect(x, y + Math.floor((t * (h - 7 * s)) / s) * s, w, 2 * s);
+      if (!ticker) continue;
       const band = y + h - 6 * s;
-      const p = ((time * 22 + i * 40) % (r[2] + 24)) - 12;
-      ctx.fillStyle = "rgba(255,255,255,0.22)";
-      ctx.fillRect(x + Math.max(0, p) * s, band, Math.max(0, Math.min(10, r[2] - Math.max(0, p))) * s, 5 * s);
+      ctx.fillStyle = "#0a0618";
+      ctx.fillRect(x, band, w, 6 * s);
+      let sx = Math.floor(time * 16 + i * 97) % ticker.width;
+      let dx = x;
+      for (let left = r[2]; left > 0; ) {
+        const n = Math.min(left, ticker.width - sx);
+        ctx.drawImage(ticker, sx, 0, n, 6, dx, band + s, n * s, 6 * s);
+        dx += n * s;
+        left -= n;
+        sx = 0;
+      }
     }
   }
 }
 
+// What the screens' tickers say
+const CITY_TICKER = " VERITY NEWS: ALL IS WELL // GOLDHORN +12% // STAY CALM. STAY INSIDE. // CURFEW AT 22:00 // CLEAN AIR, NOW 20% OFF // WAKE UP // THE BOARD THANKS YOU // ";
+
 // -------------------------------------------------------------- Backdrop ----
+// Flying traffic lanes between the layers. y: the lane's height on screen
+// while you're on the street (it sinks with the layers as you climb);
+// parallax: how fast it moves with the camera; kind: aero (img/aerodyne.png),
+// taxi, police or hauler (city-props.png). Lanes 0-2 fly behind the towers,
+// 3-5 between the towers and the canyon, 6 in front of the canyon.
 const TRAFFIC = [
-  { y: 300, speed: 230, parallax: 0.2, scale: 1, count: 3, alpha: 0.7 },
-  { y: 170, speed: -300, parallax: 0.2, scale: 1.2, count: 2, alpha: 0.8 },
-  { y: 520, speed: 380, parallax: 0.45, scale: 1.7, count: 2, alpha: 0.9 },
-  { y: 380, speed: -330, parallax: 0.45, scale: 1.5, count: 2, alpha: 0.9 },
+  { y: 150, speed: 170, parallax: 0.18, scale: 0.7, count: 3, kind: "aero", alpha: 0.6 },
+  { y: 300, speed: -210, parallax: 0.18, scale: 0.6, count: 3, kind: "taxi", alpha: 0.55 },
+  { y: -170, speed: 150, parallax: 0.2, scale: 0.7, count: 2, kind: "hauler", alpha: 0.6 },
+  { y: 460, speed: 320, parallax: 0.45, scale: 1.2, count: 2, kind: "aero", alpha: 0.9 },
+  { y: 330, speed: -280, parallax: 0.45, scale: 1.1, count: 2, kind: "police", alpha: 0.9 },
+  { y: -80, speed: 240, parallax: 0.45, scale: 1.2, count: 2, kind: "hauler", alpha: 0.85 },
+  { y: 120, speed: -420, parallax: 0.8, scale: 1.6, count: 1, kind: "taxi", alpha: 1 },
 ];
+// where a car's headlight and tail light are (share of its width / height)
+const TRAFFIC_LIGHTS = { aero: [0.95, 0.45, 0.02, 0.5], taxi: [0.98, 0.58, 0.04, 0.58], police: [0.98, 0.58, 0.04, 0.58], hauler: [0.99, 0.62, 0.02, 0.76] };
 
 function drawParallax(time) {
-  const lite = perfMode(); // Performance mode: no traffic or animated bits
+  const lite = perfMode(); // Performance mode: no traffic, drizzle or animated bits
   const m = ctx.getTransform();
   // (above the far layer's sky, if the camera ever goes higher than it reaches)
   ctx.fillStyle = "#05021a";
   ctx.fillRect(0, 0, W, H);
   drawCityLayer(CITY_LAYERS[0], m, time, lite);
   drawMoon(); // easter egg: Edgerunners
-  if (!lite) drawTraffic(time, 0, 2);
+  if (!lite) drawTraffic(time, 0, 3);
   drawCityLayer(CITY_LAYERS[1], m, time, lite);
-  if (!lite) drawTraffic(time, 2, 4);
+  if (!lite) drawTraffic(time, 3, 6);
   drawCityLayer(CITY_LAYERS[2], m, time, lite);
+  if (!lite) {
+    drawTraffic(time, 6, 7);
+    drawDrizzle(time);
+  }
 }
 
 // Flying cars on traffic lanes between the backdrop layers
 function drawTraffic(time, from, to) {
-  const img = IMG.aerodyne;
   for (let l = from; l < to; l++) {
     const lane = TRAFFIC[l];
     const span = W + 800;
     const y = lane.y - camera.y * lane.parallax;
-    const w = 64 * lane.scale;
-    const h = 24 * lane.scale;
+    const big = lane.kind === "hauler";
+    const w = (big ? 112 : 64) * lane.scale;
+    const h = (big ? 34 : 24) * lane.scale;
+    if (y > H || y + h < 0) continue;
+    const lights = TRAFFIC_LIGHTS[lane.kind];
     for (let i = 0; i < lane.count; i++) {
       let pos = (i * span) / lane.count + time * lane.speed - camera.x * lane.parallax + l * 377;
       pos = ((pos % span) + span) % span;
       const x = pos - 400;
       const dir = lane.speed > 0 ? 1 : -1;
       ctx.globalAlpha = lane.alpha;
-      // light trail
+      // light trail, headlight and tail light
       ctx.fillStyle = "rgba(255,47,214,0.25)";
       ctx.fillRect(dir > 0 ? x - w * 1.6 : x + w, y + h * 0.55, w * 1.6, Math.max(2, h * 0.12));
-      glow(x + (dir > 0 ? w : 0), y + h * 0.45, 22 * lane.scale, "rgba(160,250,255,0.7)");
-      glow(x + (dir > 0 ? 0 : w), y + h * 0.5, 14 * lane.scale, "rgba(255,40,60,0.7)");
-      if (!drawFrame(img, (Math.floor(time * 3 + i) % 2) * 64, 0, 64, 24, x, y, w, h, null, dir < 0)) {
+      glow(x + (dir > 0 ? w * lights[0] : w * (1 - lights[0])), y + h * lights[1], 22 * lane.scale, "rgba(160,250,255,0.7)");
+      glow(x + (dir > 0 ? w * lights[2] : w * (1 - lights[2])), y + h * lights[3], 14 * lane.scale, "rgba(255,40,60,0.7)");
+      let drawn;
+      if (lane.kind === "aero") drawn = drawFrame(IMG.aerodyne, (Math.floor(time * 3 + i) % 2) * 64, 0, 64, 24, x, y, w, h, null, dir < 0);
+      else {
+        const r = CITY_PROPS[lane.kind === "police" ? "car_police" + (Math.floor(time * 6) % 2) : "car_" + lane.kind];
+        drawn = !!r && drawFrame(IMG.cityProps, r[0], r[1], r[2], r[3], x, y, w, h, null, dir < 0);
+      }
+      if (!drawn) {
         ctx.fillStyle = "#2a2440";
         ctx.fillRect(x, y, w, h);
       }
     }
   }
   ctx.globalAlpha = 1;
+}
+
+// A light drizzle in front of the canyon (Performance mode: none; the acid
+// rain has its own drops)
+const DRIZZLE = Array.from({ length: 70 }, (_, i) => ({ x: (i * 977) % W, y: (i * 613) % H, v: 900 + ((i * 131) % 500), len: 14 + ((i * 37) % 22) }));
+function drawDrizzle(time) {
+  if (weather.amount > 0.5) return;
+  ctx.strokeStyle = "rgba(190,215,255,0.16)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const ox = -camera.x * 0.7;
+  const oy = -camera.y * 0.7;
+  for (const d of DRIZZLE) {
+    const y = ((((d.y + time * d.v + oy) % (H + 60)) + H + 60) % (H + 60)) - 30;
+    const x = (((d.x - (time * d.v) / 5 + ox) % W) + W) % W;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - d.len * 0.2, y + d.len);
+  }
+  ctx.stroke();
 }
 
 // ------------------------------------------------------------ The world ----
@@ -605,6 +658,9 @@ function cityMast(x, y, self) {
 
 function cityBuild() {
   if (cityStruct.built || !isReady(IMG.cityProps)) return cityStruct.built;
+  cityStruct.lamp = cityLampSprite();
+  cityStruct.poleSigns = LEVEL.signs.map((s) => cityPoleSprite(s.text, s.color));
+  cityStruct.ticker = cityText(CITY_TICKER, "#ffe9a8", true);
   cityMastStrip = cityOutline(cityStrip("mast", CITY_MAST_LEN));
   cityRailStrip = cityOutline(cityStrip("railv", CITY_MAST_LEN));
   let n = 0;
@@ -685,29 +741,65 @@ function drawDecor(time) {
   drawMasts();
   const left = camera.x - 200;
   const right = camera.x + W + 200;
-  // Street lamps
+  if (camera.y + H < GROUND_Y - 480) return; // (the street is out of view)
+  // Street lamps (their light baked into the sprite)
   for (let x = 160; x < WORLD_W; x += 640) {
     if (x < left || x > right) continue;
-    ctx.fillStyle = "#241040";
-    ctx.fillRect(x - 6, GROUND_Y - 330, 12, 330);
-    ctx.fillRect(x - 6, GROUND_Y - 330, 70, 10);
-    ctx.fillStyle = "#ffe9a8";
-    ctx.fillRect(x + 44, GROUND_Y - 322, 26, 8);
-    decorGlow(x + 57, GROUND_Y - 300, 120, "rgba(255,200,120,0.35)");
+    ctx.drawImage(cityStruct.lamp, x - 8, GROUND_Y - 340, cityStruct.lamp.width * 2, cityStruct.lamp.height * 2);
   }
   // Signs on poles
   LEVEL.signs.forEach((s, i) => {
     if (s.x < left - 300 || s.x > right) return;
-    const sprite = signSprite(s.text, s.color);
-    const flicker = Math.sin(time * 3 + i * 7) > 0.97 ? 0.4 : 1;
+    const sprite = cityStruct.poleSigns[i];
     ctx.fillStyle = "#1d0d36";
-    ctx.fillRect(s.x - 5, GROUND_Y - 420, 10, 420);
-    ctx.globalAlpha = flicker;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(sprite, s.x - sprite.width / 2, GROUND_Y - 470);
-    decorGlow(s.x, GROUND_Y - 425, 160, s.color, 0.35 * flicker);
+    ctx.fillRect(s.x - 5, GROUND_Y - 440, 10, 440);
+    ctx.globalAlpha = Math.sin(time * 3 + i * 7) > 0.97 ? 0.4 : 1; // (a flicker now and then)
+    ctx.drawImage(sprite, s.x - sprite.width, GROUND_Y - 470, sprite.width * 2, sprite.height * 2);
     ctx.globalAlpha = 1;
   });
+}
+
+// A street lamp: pole, arm, a warm head and the cone of light under it
+function cityLampSprite() {
+  const c = cityCanvas(64, 170);
+  const g = c.getContext("2d");
+  const cone = g.createLinearGradient(0, 12, 0, 170); // (once, at build time)
+  cone.addColorStop(0, "rgba(255,214,140,0.34)");
+  cone.addColorStop(1, "rgba(255,214,140,0)");
+  g.fillStyle = cone;
+  g.beginPath();
+  g.moveTo(27, 11);
+  g.lineTo(37, 11);
+  g.lineTo(62, 170);
+  g.lineTo(4, 170);
+  g.closePath();
+  g.fill();
+  g.fillStyle = "#241040";
+  g.fillRect(2, 5, 4, 165);
+  g.fillRect(2, 5, 34, 3);
+  g.fillRect(0, 166, 8, 4);
+  g.fillStyle = "#3a2a5e";
+  g.fillRect(2, 5, 1, 165);
+  g.fillStyle = "#2a1a48";
+  g.fillRect(25, 8, 13, 3);
+  g.fillStyle = "#ffe9a8";
+  g.fillRect(26, 11, 11, 2);
+  g.fillStyle = "rgba(255,233,168,0.5)";
+  g.fillRect(24, 10, 15, 4);
+  return c;
+}
+
+// A street sign on a pole (LEVEL.signs): the pixel font in a neon box
+function cityPoleSprite(text, color) {
+  const t = cityText(text, color, false);
+  const c = cityCanvas(t.width + 16, 24);
+  citySignBox(c.getContext("2d"), 4, 4, t.width + 8, 16, color, text);
+  const g = c.getContext("2d");
+  g.strokeStyle = color; // a second, inner tube
+  g.globalAlpha = 0.45;
+  g.strokeRect(5.5, 5.5, t.width + 5, 13);
+  g.globalAlpha = 1;
+  return c;
 }
 
 // (before the props sheet has loaded)
