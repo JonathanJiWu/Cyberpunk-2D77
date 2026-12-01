@@ -144,8 +144,9 @@ function drawCityAnim(L, at, time) {
   }
 }
 
-// What the screens' tickers say
-const CITY_TICKER = " VERITY NEWS: ALL IS WELL // GOLDHORN +12% // STAY CALM. STAY INSIDE. // CURFEW AT 22:00 // CLEAN AIR, NOW 20% OFF // WAKE UP // THE BOARD THANKS YOU // ";
+// What the screens' tickers say (then Verity's headlines and the Bureau's
+// announcements: CITY_TEXT in database.js)
+const CITY_TICKER = " VERITY NEWS: ALL IS WELL // GOLDHORN +12% // STAY CALM. STAY INSIDE. // CURFEW AT 22:00 // CLEAN AIR, NOW 20% OFF // WAKE UP // THE BOARD THANKS YOU // " + CITY_TEXT.headlines.concat(CITY_TEXT.calm).join(" // ") + " // ";
 
 // -------------------------------------------------------------- Backdrop ----
 // Flying traffic lanes between the layers. y: the lane's height on screen

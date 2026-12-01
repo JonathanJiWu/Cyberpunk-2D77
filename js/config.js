@@ -250,7 +250,7 @@ const LEVEL = {
     { x: 1640, text: "NOODLES", color: "#19f5ff" },
     { x: 2700, text: "GOLDHORN", color: "#ffe14d" },
     { x: 4250, text: "VERITY NEWS", color: "#ff9b21" },
-    { x: 5150, text: "WAKE UP, SAMURAI", color: "#ff2457" },
+    { x: 5150, text: "WAKE UP, SAMURAI", color: "#ff2457" }, // (the owner's homage easter egg: keep it)
     { x: 6250, text: "TO THE MOON", color: "#19f5ff" },
   ],
 };

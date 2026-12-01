@@ -75,8 +75,8 @@ const CHARACTERS = {
     },
     passive: "Precision: arrows knock enemies back, shoot flyers out of the sky (they take fall damage) and make bosses bleed. Pierce chance: 15% + 4% per level, plus the Cyber Bow's bonus (max 90%).",
     quotes: {
-      start: ["Eyes up. Bow ready.", "Cyber City, I'm home.", "One arrow. One problem solved.", "Deploying to prod. On a Friday.", "Time to leak something."],
-      levelUp: ["Upgraded.", "Sharper arrows.", "Hot reload!", "Patch applied."],
+      start: ["Eyes up. Bow ready.", "Cyber City, I'm home.", "One arrow. One problem solved.", "Deploying to prod. On a Friday.", "Time to leak something.", "Red lights on. Let's work."],
+      levelUp: ["Upgraded.", "Sharper arrows.", "Hot reload!", "Patch applied.", "Bow's tuned."],
       special: ["Flame on!", "Too hot for you?", "Back off."],
       lowHp: ["Not now...", "Still standing."],
       boss: ["The city's AI? Fine.", "Big eye. Bigger target."],
@@ -88,7 +88,7 @@ const CHARACTERS = {
       lose: "Note to self: aim better...",
       loseTo: { goat: "The goat got my soul..." },
     },
-    lore: "Paine stole secrets for Goldhorn until she read one. Now she leaks them, in a heat-proof leather suit wired to an illegal pyro-implant, with a collapsible cyber bow that has never missed a deadline. She shoots first and files the bug report later.",
+    lore: "Paine stole secrets for Goldhorn until she read one. Now she leaks them: black techwear traced in red neon, an illegal pyro-implant under the coat, and a compound bow that swings to follow her aim and has never missed a deadline. She shoots first and files the bug report later.",
   },
   tetsu: {
     name: "TETSU",
@@ -146,9 +146,9 @@ const CHARACTERS = {
     },
     passive: "Mirror Steel: reflects 15% of all incoming damage back at the attacker (+2% per level, max 40%). Level 4: reflections stagger minions. Level 8: they splash to 2 nearby enemies. Heavy chrome: 150 HP, blocks 45% of damage.",
     quotes: {
-      start: ["Steel remembers.", "Walk with me.", "Two blades. One verdict.", "Two cuts. Zero regressions.", "Acceptable loss. Unacceptable comeback."],
+      start: ["Steel remembers.", "Walk with me.", "Two blades. One verdict.", "Two cuts. Zero regressions.", "Acceptable loss. Unacceptable comeback.", "The mask stays on."],
       levelUp: ["Sharper.", "Stronger steel.", "The path continues.", "Refactored."],
-      special: ["Iaido.", "Through you.", "Too slow."],
+      special: ["Iaido.", "Through you.", "Too slow.", "Blue steel."],
       lowHp: ["Pain is only data.", "Not yet."],
       boss: ["A machine god. Bleeds the same.", "Duel accepted."],
       bossNull: ["No name. No face. The blade finds the real one.", "They deny hiring you. I deny you."],
@@ -158,7 +158,7 @@ const CHARACTERS = {
       win: "The blade rests.",
       lose: "Rust... takes us all...",
     },
-    lore: "Ex-Goldhorn security. When a job went wrong, the company filed him as an acceptable loss; a street ripperdoc rebuilt him in chrome. Tetsu speaks rarely, fights with two long monoblades that glow like live wire, and has never once needed a swing he didn't plan for.",
+    lore: "Ex-Goldhorn security. When a job went wrong, the company filed him as an acceptable loss; a street ripperdoc rebuilt him in chrome. Now he walks the Stacks under a straw kasa, an oni-faced menpo and a long coat over chrome limbs, two long katanas humming electric blue at his sides. He speaks rarely and has never once needed a swing he didn't plan for.",
   },
 
   sudo: {
@@ -217,8 +217,8 @@ const CHARACTERS = {
     },
     passive: "System Glitch: every EMP pellet that hits has a 6% chance (+1% per level, max 18%) to glitch the area around it: enemies stutter like a lagging stream. Radius 150px, growing with level. Each glitch is an EMP: a 30% chance (+2% per level) to HIJACK the nearest enemy for 4s+: it fights for you and draws enemy fire. Bosses are immune.",
     quotes: {
-      start: ["sudo make me a sandwich.", "Booting up. Ready.", "Hello, world. Goodbye, world.", "Leaking in 3... 2... 1..."],
-      levelUp: ["Patch notes: I'm better.", "+1 to everything.", "New exploit unlocked!", "Updated deps. Nothing broke. Suspicious."],
+      start: ["sudo make me a sandwich.", "Booting up. Ready.", "Hello, world. Goodbye, world.", "Leaking in 3... 2... 1...", "Jacket on. Blaster warm."],
+      levelUp: ["Patch notes: I'm better.", "+1 to everything.", "New exploit unlocked!", "Updated deps. Nothing broke. Suspicious.", "Firmware flashed. Pray."],
       special: ["Your frame rate, my problem.", "Bullet time.", "Lag spike? That's me.", "Ctrl+Alt+Slow."],
       lowHp: ["This is fine. This is fine.", "Need... more RAM..."],
       boss: ["Oh no. It's sentient.", "I've read about you on forums."],
@@ -229,7 +229,7 @@ const CHARACTERS = {
       win: "It's not a bug, it's a feature.",
       lose: "Segmentation fault (core dumped)",
     },
-    lore: "Never touched grass, never lost a CTF. Sudo built an EMP blaster out of a microwave, a car battery and his laptop, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks. His backpack is 90% battery.",
+    lore: "Never touched grass, never lost a CTF. Sudo built his EMP Blaster out of a microwave, a car battery and spite, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks, in a black leather jacket and round glasses. His backpack is 90% battery.",
   },
 };
 
@@ -244,7 +244,7 @@ CHARACTERS.paine.profile = {
   difficulty: 2,
   personality: "Cool, precise and dry as a server room. Never wastes a word or an arrow.",
   background: "A corporate spy until she read the files she was stealing. Now she freelances against her old employers, one exposed secret at a time.",
-  weapon: "One heavy arrow per draw: it pierces, knocks back and shoots flyers out of the sky.",
+  weapon: "A compound bow that follows her aim: one heavy arrow per draw. It pierces, knocks back and drops flyers.",
   passive: { icon: { sheet: "fx2", cell: 5 }, text: "Arrows knock back, drop flyers (they take fall damage) and make bosses bleed." },
   playstyle: "Keep your distance and make every arrow count. When they close in, Flame On clears the room.",
   mechanics: ["Hold fire to draw: the arrow flies at full draw", "Knock enemies off ledges for fall damage", "Flame On shoves enemies and burns bullets"],
@@ -253,9 +253,9 @@ CHARACTERS.paine.profile = {
 CHARACTERS.tetsu.profile = {
   role: "MELEE TANK",
   difficulty: 1,
-  personality: "Quiet, patient, unbreakable. Speaks rarely and never swings without a plan.",
+  personality: "Quiet behind the mask, patient, unbreakable. Speaks rarely and never swings without a plan.",
   background: "Corporate security until his employer called his last job an acceptable loss. Rebuilt in chrome, he now guards the people the towers forgot.",
-  weapon: "Twin Monoblades, two long glowing katanas: a three-hit combo that ends in a spinning finisher. Every swing knocks enemy shots away.",
+  weapon: "Twin Monoblades, two long katanas humming electric blue: a three-hit combo that ends in a spinning finisher. Every swing knocks shots away.",
   passive: { icon: { sheet: "fx2", cell: 7 }, text: "A share of every hit you take is reflected at the attacker." },
   playstyle: "Walk into the crowd. Parry the shots, cut a path with the dash, and let Mirror Steel punish every hit.",
   mechanics: ["3rd swing spins 360° and breaks shields", "Untouchable mid-dash, half damage for 2 s after", "Heavy chrome: the most HP and armor"],
@@ -266,7 +266,7 @@ CHARACTERS.sudo.profile = {
   difficulty: 3,
   personality: "Wired, chatty and fearless online. One bad joke away from a breakthrough.",
   background: "Jacked into the city's security net on a dare and found out who it really watches. Now he leaks what he finds and fries whatever they send after him.",
-  weapon: "An EMP Blaster: a shotgun blast of EM pellets. Point-blank it shreds one target; far off it sprays and slows a crowd.",
+  weapon: "A hand-built EMP Blaster: a shotgun blast of EM pellets that widens with distance. Point-blank it shreds one target; far off it sprays and slows a crowd.",
   passive: { icon: { sheet: "fx2", cell: 3 }, text: "EMP pellets can glitch an area (enemies stutter) and hijack enemies to fight for you." },
   playstyle: "Pick your range: close in to shred one target, back off to spray and slow a crowd. Save RAM for Time Dilation when the screen fills up.",
   mechanics: ["The blast spreads as it flies: point-blank, every pellet lands", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: the lowest HP and armor"],
@@ -551,7 +551,7 @@ const BOSSES = {
     intro: "GOLDHORN SECURITY AI // NOW IN A COMBAT CHASSIS",
     desc: "The city's security AI, walking around in a combat chassis. It runs, double-jumps onto rooftops, dashes, fires arm-cannon bursts, slams the ground and sweeps the street with its eye laser. After every laser it overheats and kneels with its core exposed: that's your window.",
     lore: "Goldhorn sold it to the city as public safety. Every camera in Cyber City reports to one eye, and the eye reports to the Board. It got tired of watching, printed itself a body, and asked HR for a parking spot.",
-    taunts: ["Your access level: GUEST.", "Smile. Every camera in this city is mine.", "I have read all your commit messages. All of them.", "Compliance is mandatory.", "Privacy is a premium feature. You are not premium.", "Threat level... 404 not found.", "Dissent logged. Have a calm day.", "Please hold. Your call is important to me."],
+    taunts: ["Your access level: GUEST.", "Smile. Every camera in this city is mine.", "I have read all your commit messages. All of them.", "Compliance is mandatory.", "Privacy is a premium feature. You are not premium.", "Threat level... 404 not found.", "Dissent logged. Have a calm day.", "Please hold. Your call is important to me.", "Climbing? The rooftops are mine too.", "Verity will call this a training exercise."],
     hurtLines: ["Core temperature critical.", "That's going in your performance review."],
     tells: "The cannon glows before a burst, it flashes before a dash, and a thin red line comes before the laser.",
   },
@@ -565,7 +565,7 @@ const BOSSES = {
     desc: "A glitch-ninja assassin. It splits into holographic copies (only one is real), blinks out and reappears behind or above you to slash, throws fans of shuriken, snipes from the rooftops with a rail shot and vanishes in smoke. Below 60% it makes more copies and blinks faster; below 25% it hits a STACK OVERFLOW and chains its blinks.",
     lore: "Officially, there is no assassin. Its employee ID dereferences to nothing, its payroll entry is empty and its badge photo is a dead pixel. Every corp in Cyber City has paid it at least once, Goldhorn most of all. None of them remember hiring it.",
     tells: "Only the real one casts a shadow, and it barely flickers. The copies flicker and have an RGB split; popping one reveals the real one. A violet glyph marks where it will reappear. The aim line turns white just before the rail shot.",
-    taunts: ["You can't dereference me.", "Segfault incoming.", "I'm not here. I'm a dangling pointer.", "Undefined behavior.", "404: assassin not found.", "I was never initialized.", "Null check failed. Yours.", "git blame says: nobody.", "The Board sends its regards. Officially, it doesn't."],
+    taunts: ["You can't dereference me.", "Segfault incoming.", "I'm not here. I'm a dangling pointer.", "Undefined behavior.", "404: assassin not found.", "I was never initialized.", "Null check failed. Yours.", "git blame says: nobody.", "The Board sends its regards. Officially, it doesn't.", "I don't climb. I dereference.", "My data core? Never existed."],
     hurtLines: ["fork(); fork(); fork();", "Undefined behavior."],
     popLines: ["Wrong pointer.", "That was a shallow copy.", "Copy-paste detected.", "Missed. Try a deep compare."],
     heroLines: ["Which one of you is real?", "An assassin made of nothing. Great.", "Null check... failed."],
@@ -579,7 +579,7 @@ const BOSSES = {
     intro: "GREATEST OF ALL THREATS",
     desc: "The final boss: a towering cyber-demon goat. It charges across the street, leaps after you and shakes the ground when it lands, breathes fire and, once enraged, makes it rain fire from the sky. In its last phase it does everything at once.",
     lore: "Goldhorn needed a monster big enough to excuse anything: the curfews, the cameras, the price of clean air. So it built one, gave it the company horns and blamed it for every crisis since. Then the scapegoat started reading its own press releases. The press releases were written by the goat.",
-    taunts: ["BAAAH. Your pull request is REJECTED.", "I am the G.O.A.T. Greatest Of All Threats.", "Every crisis needs a villain. I'm on retainer.", "Fear is a subscription. RENEW IT!", "Kneel before the legacy codebase!", "Blame me. Everyone does. Then they pay.", "Your stack trace ends with me.", "WORKS ON MY MACHINE."],
+    taunts: ["BAAAH. Your pull request is REJECTED.", "I am the G.O.A.T. Greatest Of All Threats.", "Every crisis needs a villain. I'm on retainer.", "Fear is a subscription. RENEW IT!", "Kneel before the legacy codebase!", "Blame me. Everyone does. Then they pay.", "Your stack trace ends with me.", "WORKS ON MY MACHINE.", "Verity already wrote your obituary.", "I am why they need the cameras."],
     hurtLines: ["BAAAH!", "You dare refactor ME?"],
     tells: "It paws the ground before a charge, crouches before a leap, its mouth glows before the fire, and red markers show where the meteors land.",
   },
@@ -677,7 +677,35 @@ const HUMOR = {
     "Bosses work alone. No minions spawn while one is in the arena.",
     "Hold Down at a data terminal to jack in. Hackers love free daemons.",
     "Three lives. Like a good backup strategy: 3-2-1.",
+    "A level-up heals 20% and fires a SURGE: it shoves the crowd and burns nearby bullets.",
+    "Sudo's EMP Blaster widens as it flies. Point-blank, every pellet lands.",
+    "Tetsu's twin blades swat bullets mid-swing. The third swing spins and breaks shields.",
+    "Paine's bow swings to follow her aim, and every arrow flies at full draw.",
+    "Updraft vents, lifts and catwalks: the city goes all the way up. So do the drones.",
   ],
+};
+
+// ------------------------------------------------------------- The city -----
+// Cyber City's height bands, from the street up. `from`: where a band starts,
+// as a share of the height from the street (GROUND_Y) up to the top of the
+// world (WORLD_TOP), so the bands follow the city if its ceiling moves (the
+// shares sit in the gaps between floors: awnings / sign boxes / the high road
+// and the rooftops / the Verity Spire's summit). The first time in a session
+// a player arrives in a band, a small neon note names it (narrator.js
+// cityZones).
+const CITY_ZONES = [
+  { id: "street", name: "THE STREET", from: 0, color: "#ff9b21", note: "Noodle steam, wet neon, every camera." },
+  { id: "stacks", name: "THE MID STACKS", from: 0.26, color: "#ffe14d", note: "Fire escapes, laundry, loose wiring." },
+  { id: "rooftops", name: "THE ROOFTOPS", from: 0.48, color: "#ff2fd6", note: "Catwalks, billboards, the drones' beat." },
+  { id: "skylanes", name: "THE SKYLANES", from: 0.75, color: "#19f5ff", note: "Goldhorn's airspace. No sidewalks." },
+];
+
+// The city's other voices, on its news tickers (js/city.js): Verity's
+// headlines and the Bureau of Public Calm's announcements. (The city's pixel
+// font has A-Z, 0-9 and  !#%&'+,-./:? only.)
+const CITY_TEXT = {
+  headlines: ["DEMON GOAT BLAMED FOR RENT HIKE", "GOLDHORN UP ON FEAR", "BUREAU: CRIME DOWN, CAMERAS UP", "LEAKS RECLASSIFIED AS SECURITY INCIDENTS", "BOARD: NO ASSASSIN ON PAYROLL", "OVERSEER REQUESTS PARKING SPOT"],
+  calm: ["REMAIN CALM. REMAIN VISIBLE.", "THIS AREA IS SAFE. DO NOT VERIFY.", "LOITERING REQUIRES A SUBSCRIPTION.", "SMILE. YOU ARE A STAKEHOLDER."],
 };
 
 // ------------------------------------------------------------ Discovery -----

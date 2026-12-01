@@ -1017,7 +1017,8 @@ const fastForward = (page, seconds, bot) =>
     });
     // the pick: a reaction, and the manifest decides what gets voiced
     const pick = await page.evaluate(() => {
-      NARRATOR_VOICE.manifest = new Set(narrator.group("legend.pick").concat(narrator.group("legend.pick.new"), narrator.group("legend.pick.rare"), narrator.group("legend.pick.max"), narrator.group("legend.pick.signature")));
+      // (every pick line: the first pick of a session is the surge's)
+      NARRATOR_VOICE.manifest = new Set(Object.keys(LEGEND_LINES).filter((id) => id.startsWith("legend.pick.")));
       SoundSystem.volume.sfx = 0.5;
       levelUpShownAt = -1e9;
       chooseUpgrade(1);
@@ -1194,6 +1195,330 @@ const fastForward = (page, seconds, bot) =>
     assert(!drop.intro && drop.note && drop.line === 1, "run start line: " + JSON.stringify(drop));
     assert(/^legend\.respec\.open\.\d$/.test(respec.opened) && /^legend\.respec\.apply\.\d$/.test(respec.applied) && respec.shown, "respec lines: " + JSON.stringify(respec));
     assert(!/goat/i.test(lose.overseer) && !/goat/i.test(lose.none) && /goat/i.test(lose.goat), "lose lines: " + JSON.stringify(lose));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("THE LEGEND // LINK: his cam feed and the LINK panel on the level-up, loadout and respec, sized and on screen on desktop and phones; the older sheet stands in if legend2.png fails", async () => {
+    const views = [
+      ["desktop", { viewport: { width: 1280, height: 720 } }, 60],
+      ["phone landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, 30],
+      ["phone portrait", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 30],
+    ];
+    for (const [name, opts, minCam] of views) {
+      const { context, page, problems } = await open(browser, url, opts);
+      await startRun(page);
+      const panel = (screen) =>
+        page.evaluate((screen) => {
+          const el = { levelup: levelUpLegend, loadout: loadoutLegend, respec: respecLegend }[screen];
+          const cam = el.querySelector(".legend-cam");
+          const sprite = cam && cam.querySelector(".legend-sprite");
+          const bubble = el.querySelector(".legend-bubble");
+          const r = (x) => x.getBoundingClientRect();
+          const c = r(cam);
+          const s = r(sprite);
+          const b = r(bubble);
+          const inside = (a, o) => a.left >= o.left - 1 && a.right <= o.right + 1 && a.top >= o.top - 1 && a.bottom <= o.bottom + 1;
+          const view = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+          return {
+            cam: [Math.round(c.width), Math.round(c.height)],
+            spriteInCam: inside(s, c) && s.width > 0,
+            onScreen: inside(c, view) && inside(b, view),
+            side: c.right <= b.left + 1 || c.bottom <= b.top + 1, // the feed beside (or above) the panel
+            head: bubble.querySelector("b").textContent,
+            link: getComputedStyle(bubble.querySelector(".legend-link")).display !== "none",
+            pins: /repeating-linear-gradient/.test(getComputedStyle(bubble, "::after").backgroundImage),
+            scan: /linear-gradient/.test(getComputedStyle(cam, "::after").backgroundImage),
+            image: getComputedStyle(sprite).backgroundImage,
+          };
+        }, screen);
+      await page.evaluate(() => {
+        progress.pending = 1;
+        openLevelUp();
+      });
+      const levelup = await panel("levelup");
+      await page.evaluate(() => {
+        levelUpEl.hidden = true;
+        setState("menu");
+        openLoadout();
+      });
+      const loadout = await panel("loadout");
+      await page.evaluate(() => {
+        loadoutEl.hidden = true;
+        startGame();
+        skipIntro();
+        pauseGame();
+        openRespec();
+      });
+      const respec = await panel("respec");
+      // legend2.png fails: the older 5-frame sheet (legend.png) stands in
+      const old = await page.evaluate(() => {
+        IMG.legend2.dispatchEvent(new Event("error"));
+        const cs = getComputedStyle(respecLegend.querySelector(".legend-sprite"));
+        return { v1: document.body.classList.contains("legend-v1"), image: cs.backgroundImage, size: cs.backgroundSize };
+      });
+      Object.entries({ levelup, loadout, respec }).forEach(([screen, p]) => {
+        assert(p.cam[0] >= minCam && p.cam[1] >= minCam && p.spriteInCam && p.onScreen && p.side, `${name} ${screen}: the cam feed: ` + JSON.stringify(p));
+        assert(/^THE LEGEND/.test(p.head) && /\/\/ LINK/.test(p.head) && p.link && p.pins && p.scan && /legend2\.png/.test(p.image), `${name} ${screen}: the LINK panel: ` + JSON.stringify(p));
+      });
+      assert(old.v1 && /img\/legend\.png/.test(old.image) && old.size === "500% 100%", `${name}: the older sheet should stand in: ` + JSON.stringify(old));
+      assert(!problems.length, problems.join("; "));
+      await context.close();
+    }
+  });
+
+  await test("THE LEGEND's cold open: once a session his bust hails you over the city (three short beats, the menu keeps its one-liner); any key, click or tap skips it and still works; it fits phones and falls back to his talking head", async () => {
+    // desktop: it plays over the dimmed menu without taking focus or input
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => legendIntro.active && document.querySelector("#legend-intro .legend-line").textContent.length > 0, null, { timeout: 3000 });
+    await page.waitForTimeout(900); // (he slides in)
+    const shown = await page.evaluate(() => {
+      const el = document.getElementById("legend-intro");
+      const bust = el.querySelector(".li-bust");
+      const b = bust.getBoundingClientRect();
+      const stage = document.getElementById("game").getBoundingClientRect();
+      return {
+        visible: !el.hidden && el.classList.contains("li-in"),
+        dimmed: document.body.classList.contains("legend-intro-on"),
+        bust: [bust.naturalWidth, bust.naturalHeight, Math.round(b.width), Math.round(b.height)],
+        bustIn: b.left >= stage.left - 1 && b.right <= stage.right + 1 && b.bottom <= stage.bottom + 1 && b.top >= stage.top - 1,
+        line: el.querySelector(".legend-line").textContent,
+        beat1: narrator.text("legend.intro.cold.1"),
+        menu: document.getElementById("overlay-text").textContent === narrator.text("legend.intro.menu.1"),
+        focus: document.activeElement === overlayBtn,
+        inert: getComputedStyle(el).pointerEvents === "none",
+        beats: narrator.group("legend.intro.cold").map((id) => narrator.text(id)),
+      };
+    });
+    // a real click on Start goes through it: the loadout opens and the show stops
+    await page.click("#overlay-btn");
+    await page.waitForTimeout(600);
+    const clicked = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden, dimmed: document.body.classList.contains("legend-intro-on") }));
+    // the same session: a reload doesn't play it again
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(900);
+    const again = await page.evaluate(() => ({ played: legendIntro.played, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden }));
+    assert(shown.visible && shown.dimmed && shown.inert && shown.menu && shown.focus, "the cold open: " + JSON.stringify(shown));
+    assert(shown.bust.join() === "192,240,384,480" && shown.bustIn, "his bust at 2x on a 720p stage: " + JSON.stringify(shown.bust));
+    assert(shown.beats.length === 3 && shown.beats.every((t) => t.length <= 80) && shown.line.includes(shown.beat1), "three short beats: " + JSON.stringify(shown));
+    assert(clicked.loadout && !clicked.active && clicked.hidden && !clicked.dimmed, "a click goes through and ends it: " + JSON.stringify(clicked));
+    assert(again.played && !again.active && again.hidden, "once a session: " + JSON.stringify(again));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+
+    // a key skips it and still does its job (Enter on the focused Start); left alone it plays all three beats and ends by itself
+    {
+      const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+      await page.waitForFunction(() => legendIntro.active, null, { timeout: 3000 });
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(500);
+      const keyed = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden }));
+      assert(keyed.loadout && !keyed.active && keyed.hidden, "a key skips it and still works: " + JSON.stringify(keyed));
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+      await page.evaluate(() => {
+        window.__lines = [];
+        document.addEventListener("narrator:line", (e) => __lines.push(e.detail));
+        LEGEND_INTRO.hold = () => 40; // (fast beats)
+      });
+      await page.waitForFunction(() => document.getElementById("legend-intro").hidden && !legendIntro.active, null, { timeout: 9000 });
+      const ended = await page.evaluate(() => ({ ids: __lines.map((l) => l.id), events: __lines.map((l) => l.context.event), state: game.state, overlay: !overlay.hidden, dimmed: document.body.classList.contains("legend-intro-on") }));
+      assert(ended.ids.includes("legend.intro.cold.3") && ended.events.every((e) => e === "cold-open") && ended.state === "menu" && ended.overlay && !ended.dimmed, "it ends by itself: " + JSON.stringify(ended));
+      await context.close();
+    }
+
+    // phones: every beat fits his panel, on screen; a tap skips it and reaches the menu; the talking head stands in for a missing bust
+    for (const [name, viewport] of [["phone landscape", { width: 844, height: 390 }], ["phone portrait", { width: 390, height: 844 }]]) {
+      const { context, page, problems } = await open(browser, url, { viewport, isMobile: true, hasTouch: true });
+      await page.waitForFunction(() => legendIntro.active, null, { timeout: 3000 });
+      await page.waitForTimeout(900);
+      const fit = await page.evaluate(() => {
+        const el = document.getElementById("legend-intro");
+        const bubble = el.querySelector(".legend-bubble");
+        const art = el.querySelector(".li-bust").getBoundingClientRect();
+        const inView = (r) => r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+        const over = narrator.group("legend.intro.cold").filter((id) => {
+          narrator.type(el, narrator.text(id), "smirk", true);
+          return bubble.scrollHeight > bubble.clientHeight + 1 || bubble.scrollWidth > bubble.clientWidth + 1 || !inView(bubble.getBoundingClientRect());
+        });
+        const b = bubble.getBoundingClientRect();
+        const apart = b.bottom <= art.top + 1 || b.left >= art.right - 1; // the panel doesn't cover his face
+        return { over, art: inView(art) && art.width >= 192, apart, scroll: document.documentElement.scrollWidth <= innerWidth };
+      });
+      const fallback = await page.evaluate(() => {
+        legendIntro.bust.dispatchEvent(new Event("error"));
+        const el = document.getElementById("legend-intro");
+        const head = el.querySelector(".li-art .legend-sprite");
+        const r = head.getBoundingClientRect();
+        return { noBust: el.classList.contains("no-bust"), bustShown: getComputedStyle(el.querySelector(".li-bust")).display !== "none", head: [Math.round(r.width), Math.round(r.height)], image: getComputedStyle(head).backgroundImage };
+      });
+      const tile = await page.locator(".char-card").nth(1).boundingBox();
+      await page.touchscreen.tap(tile.x + tile.width / 2, tile.y + tile.height / 2);
+      await page.waitForTimeout(500);
+      const tapped = await page.evaluate(() => ({ active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden, picked: settings.character, want: CHARACTER_ORDER[1] }));
+      assert(!fit.over.length && fit.art && fit.apart && fit.scroll, `${name}: the cold open fits: ` + JSON.stringify(fit));
+      assert(fallback.noBust && !fallback.bustShown && fallback.head[0] >= 96 && fallback.head[0] === fallback.head[1] && /legend2\.png/.test(fallback.image), `${name}: his talking head stands in: ` + JSON.stringify(fallback));
+      assert(!tapped.active && tapped.hidden && tapped.picked === tapped.want, `${name}: a tap skips it and picks the IC: ` + JSON.stringify(tapped));
+      assert(!problems.length, problems.join("; "));
+      await context.close();
+    }
+  });
+
+  await test("THE LEGEND's v3.3 lines: data cores, the surge, milestones, each IC's own kit (level-up and loadout) and run lines; nothing describes the old looks", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const out = { groups: {} };
+      const lines = [];
+      document.addEventListener("narrator:line", (e) => lines.push(e.detail));
+      const last = () => lines[lines.length - 1];
+      const groups = ["legend.intro.cold", "legend.open.core", "legend.open.core.overseer", "legend.open.core.nullptr", "legend.pick.surge", "legend.pick.milestone"];
+      CHARACTER_ORDER.forEach((ch) => groups.push(`legend.run.${ch}`, `legend.loadout.own.${ch}`, `legend.pick.own.${ch}.zap`, `legend.pick.own.${ch}.flame`));
+      groups.forEach((g) => (out.groups[g] = narrator.group(g).length));
+      const open = () => {
+        progress.pending = 1;
+        openLevelUp();
+        return last();
+      };
+      const pick = (c) => {
+        currentChoices[0] = c;
+        chooseUpgrade(0, true);
+        return last();
+      };
+      const card = (id) => {
+        const u = UPGRADES.find((x) => x.id === id);
+        return { id, u, rare: false, steps: cardSteps(u, false) };
+      };
+      // the first pick of a session explains the surge (as a note too); later ones don't
+      upg.orbit = 1;
+      open();
+      out.first = pick(card("orbit"));
+      out.firstNote = neonNotes.some((n) => n.legend && n.text.includes(out.first.text));
+      open();
+      out.second = pick(card("orbit"));
+      // a boss down: the next offer is its data core's; the one after isn't
+      game.bossesDefeated = 1;
+      out.coreOverseer = open().id;
+      pick(card("legs"));
+      out.after = open().id;
+      pick(card("legs"));
+      game.bossesDefeated = 2;
+      out.coreNull = open().id;
+      pick(card("magnet"));
+      // a milestone's pick
+      progress.level = MILESTONE_EVERY * 3 - 1;
+      open();
+      out.milestone = pick(card("magnet")).id;
+      // the IC's own kit: Tetsu's blades (no new / max / rare reaction in the way)
+      const random = Math.random;
+      Math.random = () => 0;
+      try {
+        switchCharacter("tetsu");
+        upg.zap = 2;
+        progress.level = 5;
+        open();
+        out.own = pick(card("zap")).id;
+        // ...and each IC's run line
+        out.run = CHARACTER_ORDER.map((ch) => {
+          switchCharacter(ch);
+          narrator.runStart();
+          return last().id;
+        });
+      } finally {
+        Math.random = random;
+      }
+      // the loadout: slotting your own kit gets a line about that IC
+      levelUpEl.hidden = true;
+      setState("menu");
+      settings.character = "sudo";
+      settings.loadout = [];
+      openLoadout();
+      [...loadoutGrid.children].find((c) => c.dataset.id === "zap").click();
+      out.loadout = last().id;
+      // no text the player sees describes the old looks
+      const texts = [
+        ...Object.values(LEGEND_LINES).map((l) => l.text),
+        ...Object.values(CHARACTERS).flatMap((ch) => [ch.name, ch.title || "", ch.lore, ch.passive, JSON.stringify(ch.profile), JSON.stringify(ch.quotes), ch.primary.name, ...ch.primary.desc, ch.special.name, ...ch.special.desc]),
+        ...Object.values(BOSSES).flatMap((b) => [b.intro, b.desc, b.lore, ...b.taunts]),
+        ...Object.values(ENEMY_TYPES).flatMap((e) => [e.desc, e.lore]),
+        ...HUMOR.tips,
+        ...LEVEL.signs.filter((s) => s.text !== "WAKE UP, SAMURAI").map((s) => s.text), // (that sign is the owner's homage easter egg)
+        CITY_TICKER,
+        document.body.innerText,
+      ];
+      out.old = texts.filter((t) => /widow|hoodie|helmet|single optic|visor|EM projector|laptop|samurai|kiroshi/i.test(t)).map((t) => t.slice(0, 80));
+      // the level-up heal he and the tips quote is the game's
+      const heal = Math.round(LEVEL_UP_HEAL * 100) + "%";
+      out.heal = narrator.group("legend.pick.surge").every((id) => narrator.text(id).includes(heal)) && HUMOR.tips.some((t) => t.includes("heals " + heal));
+      return out;
+    });
+    assert(Object.values(r.groups).every((n) => n >= 2) && r.groups["legend.intro.cold"] === 3, "v3.3 line groups: " + JSON.stringify(r.groups));
+    assert(/^legend\.pick\.surge\.\d$/.test(r.first.id) && r.firstNote && !/surge/.test(r.second.id), "the surge line, once: " + JSON.stringify([r.first, r.second.id]));
+    assert(/^legend\.open\.core\.overseer\.\d$/.test(r.coreOverseer) && !/core/.test(r.after) && /^legend\.open\.core\.nullptr\.\d$/.test(r.coreNull), "data core lines: " + JSON.stringify(r));
+    assert(/^legend\.pick\.milestone\.\d$/.test(r.milestone) && /^legend\.pick\.own\.tetsu\.zap\.\d$/.test(r.own), "milestone and own-kit picks: " + JSON.stringify(r));
+    assert(r.run.every((id, i) => id === `legend.run.${["paine", "tetsu", "sudo"][i]}.1`) && /^legend\.loadout\.own\.sudo\.\d$/.test(r.loadout), "run and loadout lines: " + JSON.stringify(r));
+    assert(!r.old.length, "text describing the old looks: " + JSON.stringify(r.old));
+    assert(r.heal, "the surge lines and the tip should quote the level-up heal (LEVEL_UP_HEAL)");
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city height bands: arriving in a new band names it once a session in a small neon note (bands relative to GROUND_Y and WORLD_TOP); never where you land or during a landing", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const out = {};
+      const span = GROUND_Y - WORLD_TOP;
+      out.order = CITY_ZONES.every((z, i) => i === 0 || z.from > CITY_ZONES[i - 1].from) && CITY_ZONES[0].from === 0;
+      out.ends = [cityZoneAt(GROUND_Y).id, cityZoneAt(WORLD_TOP).id];
+      out.mid = CITY_ZONES.map((z) => cityZoneAt(GROUND_Y - (z.from + 0.01) * span).id).join();
+      out.ids = CITY_ZONES.map((z) => z.id).join();
+      out.fields = CITY_ZONES.every((z) => z.id && z.name && z.note && /^#/.test(z.color) && `${z.name} // ${z.note}`.length <= 60);
+      // every band has somewhere to stand (static platforms)
+      const still = platforms.filter((p) => !p.ax && !p.ay);
+      out.used = CITY_ZONES.map((z) => still.filter((p) => cityZoneAt(p.y).id === z.id).length);
+      const stand = (p) => {
+        neonNotes.length = 0;
+        player.x = p.x + Math.min(40, p.w / 3);
+        player.y = p.y - player.h - 1;
+        player.vy = 0;
+        for (let i = 0; i < 30; i++) update(1 / 60);
+        return neonNotes.filter((n) => n.zone).map((n) => n.zone);
+      };
+      const on = (id) => still.find((p) => cityZoneAt(p.y).id === id);
+      // where you are when the run starts (the street) is no news
+      neonNotes.length = 0;
+      for (let i = 0; i < 20; i++) update(1 / 60);
+      out.start = neonNotes.filter((n) => n.zone).length;
+      out.up = stand(on("rooftops"));
+      out.top = stand(on("skylanes"));
+      out.again = stand(on("rooftops"));
+      out.stacks = stand(on("stacks"));
+      out.street = stand({ x: player.x, y: GROUND_Y, w: 200 });
+      // a landing is never an arrival
+      startIntro("drop");
+      out.landing = stand(on("stacks"));
+      return out;
+    });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(500);
+    await startRun(page);
+    const session = await page.evaluate(() => {
+      for (let i = 0; i < 10; i++) update(1 / 60); // (on the street first: then the roof is an arrival)
+      neonNotes.length = 0;
+      const p = platforms.find((x) => !x.ax && !x.ay && cityZoneAt(x.y).id === "rooftops");
+      player.x = p.x + 40;
+      player.y = p.y - player.h - 1;
+      player.vy = 0;
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      return neonNotes.filter((n) => n.zone).length;
+    });
+    assert(r.order && r.ends.join() === "street,skylanes" && r.mid === r.ids && r.fields, "the bands: " + JSON.stringify(r));
+    assert(r.used.every((n) => n >= 1), "every band has floors: " + JSON.stringify(r.used));
+    assert(r.start === 0 && r.up.join() === "rooftops" && r.top.join() === "skylanes" && !r.again.length && r.stacks.join() === "stacks" && r.street.join() === "street", "arrivals: " + JSON.stringify(r));
+    assert(!r.landing.length && session === 0, "no notes for a landing or twice a session: " + JSON.stringify({ landing: r.landing, session }));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -4942,6 +5267,8 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
     const t = await page.evaluate(() => {
       player.heat = 100;
+      // (no crates: from the v3.3 start the dash breaks one, and its +HEAT drop can refill the meter)
+      crates.forEach((c) => Object.assign(c, { alive: false, respawn: 1e9 }));
       __padButton(0, "LT", 1);
       gamepads.poll();
       update(1 / 60);

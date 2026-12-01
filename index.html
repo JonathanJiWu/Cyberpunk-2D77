@@ -190,6 +190,16 @@
         </div>
       </div>
 
+      <!-- THE LEGEND's cold open: once a session, over the city (narrator.js legendIntro). Never takes input. -->
+      <div id="legend-intro" class="legend legend-intro" aria-live="polite" hidden>
+        <span class="li-art" aria-hidden="true">
+          <img class="li-bust" src="img/legend-bust.png" alt="" width="192" height="240" decoding="async" />
+          <span class="legend-sprite"></span>
+        </span>
+        <span class="legend-bubble"><b>INCOMING<i class="legend-link" aria-hidden="true">// LEGEND LINK</i></b><span class="legend-line"></span></span>
+        <span class="li-skip" aria-hidden="true"><span class="kb-only">Any key</span><span class="touch-only">Tap</span> to skip</span>
+      </div>
+
       <div id="levelup" class="overlay levelup" hidden>
         <div class="levelup-panel poster-panel" role="dialog" aria-labelledby="levelup-title">
           <h2 id="levelup-title">LEVEL UP!</h2>
@@ -197,8 +207,8 @@
           <div id="cards" class="cards"></div>
           <div class="levelup-foot">
             <div id="legend-levelup" class="legend" aria-live="polite">
-              <span class="legend-sprite" aria-hidden="true"></span>
-              <span class="legend-bubble"><b>THE LEGEND</b><span class="legend-line"></span></span>
+              <span class="legend-cam" aria-hidden="true"><span class="legend-sprite"></span></span>
+              <span class="legend-bubble"><b>THE LEGEND<i class="legend-link" aria-hidden="true">// LINK</i></b><span class="legend-line"></span></span>
             </div>
             <button id="reroll-btn" class="reroll-btn" type="button" aria-keyshortcuts="R">
               <svg class="reroll-icon" viewBox="0 0 32 32" aria-hidden="true">
@@ -223,8 +233,8 @@
             <div id="loadout-spec" class="loadout-spec"></div>
             <div class="levelup-foot">
               <div id="legend-loadout" class="legend" aria-live="polite">
-                <span class="legend-sprite" aria-hidden="true"></span>
-                <span class="legend-bubble"><b>THE LEGEND</b><span class="legend-line"></span></span>
+                <span class="legend-cam" aria-hidden="true"><span class="legend-sprite"></span></span>
+                <span class="legend-bubble"><b>THE LEGEND<i class="legend-link" aria-hidden="true">// LINK</i></b><span class="legend-line"></span></span>
               </div>
               <div class="loadout-actions">
                 <button id="loadout-back" class="secondary-btn" type="button">Back</button>
@@ -241,8 +251,8 @@
           <p id="respec-points">0 POINTS FREE</p>
           <div id="respec-list" class="respec-list"></div>
           <div id="legend-respec" class="legend respec-legend" aria-live="polite">
-            <span class="legend-sprite" aria-hidden="true"></span>
-            <span class="legend-bubble"><b>THE LEGEND</b><span class="legend-line"></span></span>
+            <span class="legend-cam" aria-hidden="true"><span class="legend-sprite"></span></span>
+            <span class="legend-bubble"><b>THE LEGEND<i class="legend-link" aria-hidden="true">// LINK</i></b><span class="legend-line"></span></span>
           </div>
           <div class="loadout-actions">
             <button id="respec-cancel" class="secondary-btn" type="button">Cancel</button>

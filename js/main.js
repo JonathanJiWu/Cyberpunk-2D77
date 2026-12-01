@@ -76,6 +76,7 @@ function update(dt) {
   });
   coopLeash(dt); // co-op: both stay on one screen
   if (!P1().out) updateSecrets(dt); // (player 1's)
+  cityZones.update(); // the first time up in a new height band, a note names it (narrator.js)
   if (game.state !== "playing") return; // jacked into a terminal
   const edt = dt * enemyTimeScale(); // Sandevistan / slow-mo
   withPlayer(coopLead(), () => updateDirector(dt));
