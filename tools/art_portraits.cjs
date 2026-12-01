@@ -896,7 +896,8 @@ function tetsuHat() {
 
 function tetsuMask() {
   const L = TETSU.lacq;
-  const hood = sm([[352, 240], [478, 240], [510, 296], [522, 374], [538, 446], [506, 482], [332, 484], [298, 446], [304, 364], [320, 290]]);
+  // the cowl hugs the back of his head, then falls into the scarf
+  const hood = sm([[372, 236], [470, 238], [504, 290], [516, 370], [534, 440], [506, 482], [332, 486], [290, 470], [300, 420], [296, 360], [308, 296], [336, 252]]);
   const mask = sm([[344, 262], [470, 256], [496, 278], [504, 306], [498, 326], [512, 352], [522, 380], [516, 408], [494, 434], [466, 452], [440, 458, 1], [400, 448], [368, 426], [346, 392], [336, 346], [336, 300]]);
   // the brows: heavy wedges sloping down to the nose (the oni's scowl)
   const brows = [sm([[342, 290, 1], [446, 302, 1], [442, 314, 1], [346, 304, 1]]), sm([[458, 304, 1], [506, 290, 1], [506, 302, 1], [462, 314, 1]])];
@@ -1119,7 +1120,7 @@ const SUDO = {
   ink: "#07080c",
   skin: { base: "#f1cbb5", sh: "#d39e9c", deep: "#a86a6e", hi: "#fff5ee", line: "#7a3a36", ink: "#3e1a18" },
   hair: { base: "#9c6f3c", sh: "#6c4824", deep: "#3f2913", hi: "#c99a5c", spec: "#f2d49c", line: "#2c1a0a", ink: "#2a180a" },
-  leather: { base: "#1d1d26", sh: "#0f0f15", deep: "#07070b", hi: "#40404f", spec: "#c4c7dc" },
+  leather: { base: "#1f1f29", sh: "#0f0f15", deep: "#07070b", hi: "#484859", spec: "#d4d7ec" },
   tee: { base: "#535866", sh: "#393d48", hi: "#6c7282" },
   metal: { base: "#4a4e5c", sh: "#2a2d36", hi: "#9aa0b4", spec: "#eef0ff" },
   copper: { base: "#c46f2e", sh: "#7c3d14", hi: "#f2a865", spec: "#ffe2bf" },
@@ -1290,6 +1291,11 @@ function sudoBody() {
         [brush([[530, 560], [560, 640], [566, 720]], 14, { a: 0.4, b: 0.5 }), L.hi, 0.7],
         [brush([[540, 580], [556, 640]], 4, { a: 0.4, b: 0.5 }), L.spec, 0.7],
         [brush([[230, 860], [270, 900], [330, 916]], 4, { a: 0.3, b: 0.5 }), L.deep],
+        // more of the leather's shine: creases catching the light
+        [brush([[196, 700], [214, 780], [222, 860]], 12, { a: 0.4, b: 0.5 }), L.hi, 0.8],
+        [brush([[200, 720], [214, 790]], 3.5, { a: 0.4, b: 0.5 }), L.spec, 0.8],
+        [brush([[256, 760], [300, 800], [330, 860]], 3, { a: 0.4, b: 0.5 }), L.spec, 0.55],
+        [brush([[520, 760], [536, 840], [540, 920]], 10, { a: 0.4, b: 0.5 }), L.hi, 0.6],
         [brush([[520, 860], [540, 920]], 4, { a: 0.3, b: 0.5 }), L.deep],
         tag("ellipse", { cx: 280, cy: 640, rx: 160, ry: 200, fill: "url(#litS)" }),
         tag("rect", { x: 130, y: 820, width: 500, height: 200, fill: "url(#lowS)" }),
