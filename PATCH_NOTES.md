@@ -1,5 +1,15 @@
 # Patch Notes
 
+## v3.3.1: New character portraits (2026-12-01)
+
+- **The character select cards are redrawn.** The old busts were low-poly 3D renders squeezed into pixel art. The new ones are 2D cel-shaded character art after the owner's reference pictures: clean line art, 2-3 tone shading per material, highlights and a rim light in each IC's color.
+  - **PAINE:** a cherry-red high ponytail, glowing red eyes, a glossy black suit with red neon lines, harness and shoulder plate, and her compound bow.
+  - **TETSU:** a kasa with a blue neon band over a black oni mask with a glowing slit, a scarf, a patched cloak, a chrome shoulder, and an electric-blue katana (its twin's hilt over his shoulder).
+  - **SUDO:** his own face, messy dark-blond hair, round glasses with a green screen glare, a black leather jacket over a terminal-print tee, headphones, and the EMP Blaster on his shoulder.
+- **Where they show:** big and smooth on the select stage (576x720 art), as face crops on the tiles and the DATABASE, in the co-op join panel, and as the 64px HUD portraits. The old art is still the fallback.
+- **Sudo's sprite** gets the dark-blond hair to match his portrait.
+- **The generator** is `tools/art_portraits.cjs`: curves and tapered strokes, rendered in Chromium, byte-identical on re-run.
+
 ## v3.3: The Neon Canyon Update (2026-12-01)
 
 > *"Patched. Not fixed, patched. Story of this city."* (THE LEGEND, still right)

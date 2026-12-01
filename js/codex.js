@@ -63,6 +63,29 @@ function portraitCanvas(ch, size) {
   return isReady(IMG[sheet]) ? spriteCanvas(sheet, ch.portrait * cell, 0, cell, cell, size) : spriteCanvas(CHARACTERS.paine.sprite.img, 0, 0, 32, 48, size);
 }
 
+// An IC's face cut from its painted bust (ch.bustFace: x, y, size as
+// fractions of the bust's width, height, width), cropped by CSS so it stays
+// sharp at any size and pixel ratio; `grow` widens the square round the face.
+// Its box (the parent) needs position: relative and overflow: hidden. The HUD
+// portrait stands in when there is no bust, or it fails to load.
+const BUST_ASPECT = 720 / 576; // the busts' height / width (tools/art_portraits.cjs)
+function bustFaceArt(ch, size, grow = 1) {
+  if (!ch.bust || !ch.bustFace) return portraitCanvas(ch, size);
+  const [x, y, s] = ch.bustFace;
+  const g = Math.min(1, s * grow);
+  const left = clamp(x + s / 2 - g / 2, 0, 1 - g);
+  const top = clamp(y + (s / BUST_ASPECT) / 2 - g / BUST_ASPECT / 2, 0, 1 - g / BUST_ASPECT);
+  const img = new Image();
+  img.className = "bust-face";
+  img.alt = "";
+  img.style.width = `${100 / g}%`;
+  img.style.left = `${(-left / g) * 100}%`;
+  img.style.top = `${((-top * BUST_ASPECT) / g) * 100}%`;
+  img.addEventListener("error", () => img.replaceWith(portraitCanvas(ch, size)));
+  img.src = ch.bust;
+  return img;
+}
+
 // ---------------------------------------------------------------- Codex -----
 const codexEl = document.getElementById("codex");
 const codexBody = document.getElementById("codex-body");
@@ -98,7 +121,9 @@ function renderCodex() {
       const ch = CHARACTERS[id];
       const card = entry(false);
       card.style.setProperty("--c", ch.color);
-      card.append(portraitCanvas(ch, 96));
+      const art = el("span", "codex-bust");
+      art.append(bustFaceArt(ch, 96, 1.7)); // head and shoulders
+      card.append(art);
       const info = el("div", "codex-info");
       info.append(el("h3", "", ch.title ? `${ch.name} // ${ch.title}` : ch.name));
       info.append(statBar("HP", icStatFrac(ch, "hp"), "#ff2f6d"), statBar("ARMOR", icStatFrac(ch, "armor"), "#19f5ff"), statBar("SPEED", icStatFrac(ch, "speed"), "#ffe14d"));

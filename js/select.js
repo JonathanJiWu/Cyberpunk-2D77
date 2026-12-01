@@ -9,15 +9,18 @@
 //   Stage:  a big bust, name and title, personality, background, weapon and
 //           abilities, playstyle, mechanics, base stats and a quote, themed
 //           in the IC's colour (ch.color) and resource colour.
-//   Busts:  img/bust-<id>.png (192x240) when the IC has one (ch.bust), else
-//           the HUD portrait cut out of its frame. Pixel art is always shown
-//           at a whole number of device pixels per art pixel, so it stays crisp.
+//   Busts:  img/bust-<id>.png when the IC has one (ch.bust), else the HUD
+//           portrait cut out of its frame. Painted art (576x720) scales
+//           smoothly to fill the frame; pixel art (a bust up to 256 px wide,
+//           the cut-out) stays at a whole number of device pixels per art
+//           pixel, so it stays crisp. Tiles show the bust's face (bustFaceArt).
 // =============================================================================
 
 const charSelectEl = document.getElementById("char-select");
 const charSel = { cards: [], stage: null, art: null, preview: null, shown: null };
 const DIFFICULTY = ["", "EASY", "MEDIUM", "HARD"];
-const IC_BUST = { w: 192, h: 240 }; // the bust contract (IC ART)
+const IC_BUST = { w: 576, h: 720 }; // the bust contract (tools/art_portraits.cjs)
+const PIXEL_ART_MAX = 256; // a bust this wide or narrower is pixel art
 
 // "#ff2457" -> "255, 36, 87", for rgba() in the CSS
 function hexRgb(hex) {
@@ -106,7 +109,7 @@ function stageArt(id) {
   const cut = portraitCutout(ch);
   if (!cut) return null;
   const c = document.createElement("canvas");
-  c.className = "cs-bust cs-cutout";
+  c.className = "cs-bust cs-cutout cs-pixel";
   c.width = cut.width;
   c.height = cut.height;
   c.getContext("2d").drawImage(cut, 0, 0);
@@ -123,6 +126,15 @@ function pixelFit(art, boxW, boxH, w, h, room) {
   return { w: w * k, h: h * k };
 }
 
+// Painted art: as tall as the frame, up to a little wider than it (a bust's
+// sides are only glow and the tips of props)
+function paintFit(art, boxW, boxH, w, h) {
+  const k = Math.min(boxH / h, (boxW / w) * 1.12);
+  art.style.width = w * k + "px";
+  art.style.height = h * k + "px";
+  return { w: w * k, h: h * k };
+}
+
 function fitStageArt() {
   const frame = charSel.art;
   const art = frame && frame.querySelector(".cs-bust");
@@ -132,12 +144,15 @@ function fitStageArt() {
   const cut = art.classList.contains("cs-cutout");
   const w = cut ? art.width : art.naturalWidth || IC_BUST.w;
   const h = cut ? art.height : art.naturalHeight || IC_BUST.h;
-  const s = pixelFit(art, fw, fh, w, h, cut ? 0.84 : 1.04);
+  const pixel = cut || w <= PIXEL_ART_MAX;
+  art.classList.toggle("cs-pixel", pixel);
+  const s = pixel ? pixelFit(art, fw, fh, w, h, cut ? 0.84 : 1.04) : paintFit(art, fw, fh, w, h);
   art.style.left = Math.round((fw - s.w) / 2) + "px";
   art.style.top = Math.round(Math.max(0, fh - s.h)) + "px";
 }
 
-// The tiles' little HUD portraits, at whole device-pixel scales too
+// The tiles' fallback HUD portraits, at whole device-pixel scales too (the
+// bust faces are sized by CSS)
 function fitTileArt() {
   charSel.cards.forEach((card) => {
     const box = card.querySelector(".cs-tile-art");
@@ -165,7 +180,9 @@ function buildCharSelect() {
     card.setAttribute("aria-label", [ch.name, ch.title, (icProfile(ch).role || "").toLowerCase()].filter(Boolean).join(", ")); // (an IC may have no title: Paine)
     icTheme(card, ch);
     const art = el("span", "cs-tile-art");
-    art.append(portraitCanvas(ch, 48));
+    const face = bustFaceArt(ch, 48);
+    face.addEventListener("error", () => requestAnimationFrame(fitTileArt)); // (the portrait stood in: fit it)
+    art.append(face);
     const info = el("span", "char-info");
     info.append(el("span", "char-name", ch.name));
     if (ch.title) info.append(el("span", "char-title", ch.title));

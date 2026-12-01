@@ -2732,6 +2732,7 @@ body.touch .char-select {
 }
 
 .cs-tile-art {
+  position: relative;
   display: grid;
   place-items: center;
   width: 7.2em;
@@ -2743,6 +2744,14 @@ body.touch .char-select {
 
 .cs-tile-art canvas {
   image-rendering: pixelated;
+}
+
+/* an IC's face cut from its painted bust (bustFaceArt in codex.js): the
+   inline width / left / top place the face square over the box */
+.bust-face {
+  position: absolute;
+  max-width: none;
+  height: auto;
 }
 
 .char-info {
@@ -2926,8 +2935,12 @@ body.touch .char-select {
 .cs-bust {
   position: absolute;
   z-index: 2;
-  image-rendering: pixelated;
   filter: drop-shadow(0 0 0.5em rgba(var(--c-rgb), 0.5));
+}
+
+/* (painted busts scale smoothly; pixel art stays crisp) */
+.cs-bust.cs-pixel {
+  image-rendering: pixelated;
 }
 
 /* scanlines, and a bright band sweeping down the art */
@@ -3542,6 +3555,22 @@ body.touch:not(.portrait) #overlay {
   width: 5em;
   height: 5em;
   image-rendering: pixelated;
+}
+
+/* an IC's head and shoulders, from the select bust */
+.codex-bust {
+  position: relative;
+  flex: none;
+  width: 6.5em;
+  height: 6.5em;
+  overflow: hidden;
+  border: 1px solid var(--c);
+  background: radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--c) 35%, transparent), rgba(5, 1, 12, 0.9) 72%);
+}
+
+.codex-bust .codex-sprite {
+  width: 100%;
+  height: 100%;
 }
 
 .codex-info {
