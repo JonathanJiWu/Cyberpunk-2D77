@@ -15,7 +15,7 @@ const CHARACTERS = {
   paine: {
     name: "PAINE",
     bust: "img/bust-paine.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
-    bustFace: [0.328, 0.14, 0.363], // its face: x, y, size (fractions of its width / height / width)
+    bustFace: [0.295, 0.106, 0.463], // its face: x, y, size (fractions of its width / height / width)
     // v3.3 sheet (tools/art_ics.py): 80x120 frames drawn 1:1, idle/air in cols 4/5,
     // effect anchors as [dx, dy] from the feet, facing right; `sprite` is the fallback.
     // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
@@ -94,7 +94,7 @@ const CHARACTERS = {
   tetsu: {
     name: "TETSU",
     bust: "img/bust-tetsu.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
-    bustFace: [0.335, 0.17, 0.363], // its face (see paine)
+    bustFace: [0.295, 0.15, 0.463], // its face (see paine)
     // v3.3 (tools/art_ics.py): twin katanas. swing.rows[k] = [facing left, facing
     // right] rows of the k-th blade's swing (0 main, 1 off-hand, 2 both: the
     // finisher), cols 0-3 = wind-up, cut, follow-through, recover; the Iaido Dash
@@ -165,7 +165,8 @@ const CHARACTERS = {
 
   sudo: {
     name: "SUDO",
-    bust: "img/bust-sudo.png", // 192x240 select-screen bust (tools/art_ics.py)
+    bust: "img/bust-sudo.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
+    bustFace: [0.282, 0.096, 0.465], // its face (see paine)
     // v3.3 (tools/art_ics.py): the EMP Blaster. Attack cols 0-3 = fire, recoil,
     // pump, recover; fx.muzzles[f] = the emitter's face in attack frame f
     // (fx.muzzle = frame 0, where the blast leaves; idleMuzzle when not

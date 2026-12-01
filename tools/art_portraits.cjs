@@ -307,7 +307,7 @@ const PAINE = {
   neon: "#ff2457",
   core: "#ffd9e2",
   // the HUD portrait's crop (the head), in design units: x, y, size
-  face: [262, 140, 290],
+  face: [236, 106, 370],
 };
 
 // A rectangle centred on (cx, cy), turned rot degrees (sharp corners)
@@ -792,7 +792,7 @@ const TETSU = {
   scarf: { base: "#1f2c48", sh: "#131c30", hi: "#3a4d78" },
   neon: "#4da6ff",
   core: "#e2f1ff",
-  face: [268, 170, 290],
+  face: [236, 150, 370],
 };
 
 function tetsuDefs() {
@@ -1105,10 +1105,302 @@ function tetsuArt() {
   );
 }
 
+// ================================================================= SUDO =====
+// Hackerman: a young hacker with messy dark-blond hair, round glasses
+// catching a screen's glare and a nervous-cocky grin; a glossy black leather
+// jacket over a tee with a terminal print, 80s headphones round his neck,
+// his battery pack on his back, and the hand-built EMP Blaster (copper
+// coils, a flared emitter glowing green) resting on his shoulder.
+const SUDO = {
+  id: "sudo",
+  color: "#5aff7a",
+  rim: "#a8ffba",
+  key: "#c8d0ff",
+  ink: "#07080c",
+  skin: { base: "#f1cbb5", sh: "#d39e9c", deep: "#a86a6e", hi: "#fff5ee", line: "#7a3a36", ink: "#3e1a18" },
+  hair: { base: "#9c6f3c", sh: "#6c4824", deep: "#3f2913", hi: "#c99a5c", spec: "#f2d49c", line: "#2c1a0a", ink: "#2a180a" },
+  leather: { base: "#1d1d26", sh: "#0f0f15", deep: "#07070b", hi: "#40404f", spec: "#c4c7dc" },
+  tee: { base: "#535866", sh: "#393d48", hi: "#6c7282" },
+  metal: { base: "#4a4e5c", sh: "#2a2d36", hi: "#9aa0b4", spec: "#eef0ff" },
+  copper: { base: "#c46f2e", sh: "#7c3d14", hi: "#f2a865", spec: "#ffe2bf" },
+  neon: "#5aff7a",
+  core: "#e4ffe9",
+  face: [226, 96, 372],
+};
+
+function sudoDefs() {
+  return tag("defs", {}, [
+    tag("linearGradient", { id: "irisS", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#1e2f55" }),
+      tag("stop", { offset: "0.5", "stop-color": "#4f78c4" }),
+      tag("stop", { offset: "1", "stop-color": "#a9c6f2" }),
+    ]),
+    tag("radialGradient", { id: "litS", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#c8d0ff", "stop-opacity": 0.28 }),
+      tag("stop", { offset: "1", "stop-color": "#c8d0ff", "stop-opacity": 0 }),
+    ]),
+    tag("radialGradient", { id: "greenS", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#5aff7a", "stop-opacity": 0.7 }),
+      tag("stop", { offset: "1", "stop-color": "#5aff7a", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "lowS", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#030405", "stop-opacity": 0 }),
+      tag("stop", { offset: "1", "stop-color": "#030405", "stop-opacity": 0.55 }),
+    ]),
+    // the lenses' glare: a monitor's light
+    tag("linearGradient", { id: "glareS", x1: 0, y1: 0, x2: 1, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#eafff0", "stop-opacity": 0.9 }),
+      tag("stop", { offset: "1", "stop-color": "#7dffa0", "stop-opacity": 0.35 }),
+    ]),
+  ]);
+}
+
+// Hair clumps: blunt at the crown, tips falling down and out (no spikes up)
+function sudoHair() {
+  const H = SUDO.hair;
+  // (leaf shapes: they taper into the crown too, so no blunt root shows)
+  const clump = (spine, w, o = {}) => {
+    const d = brush(spine, w, { a: 0.3, b: 0.6, w0: 0.25, bulge: 0.1, ...o });
+    return part(d, H.sh, [moved(d, -8, -4, H.base), [brush(spine.slice(0, 3).map((p) => [p[0] - w * 0.1, p[1] - 3]), w * 0.3, { a: 0.4, b: 0.5 }), H.hi, 0.8], [brush(spine.slice(1).map((p) => [p[0] + w * 0.12, p[1] + 2]), 2, { a: 0.3, b: 0.4 }), H.line, 0.5]], H.line, 1.6);
+  };
+  const back = [
+    part(sm([[302, 300], [290, 220], [314, 146], [390, 100], [470, 106], [524, 160], [534, 250], [520, 300], [420, 246], [340, 262]]), H.sh, [[sm([[320, 150], [390, 104], [460, 110], [400, 170], [330, 220]]), H.base]], null),
+    clump([[372, 160], [310, 178], [268, 226], [258, 276]], 70),
+    clump([[364, 176], [312, 230], [290, 290], [300, 330]], 58),
+    clump([[392, 134], [330, 122], [276, 150], [248, 200]], 60),
+    clump([[476, 170], [520, 212], [534, 256], [526, 296]], 42),
+    clump([[372, 150], [400, 96], [452, 80], [500, 96]], 64),
+  ];
+  const front = [
+    clump([[392, 146], [436, 104], [490, 108], [530, 146]], 70),
+    clump([[380, 150], [392, 100], [444, 78], [504, 90]], 52),
+    clump([[410, 150], [476, 142], [522, 186], [538, 238]], 64),
+    clump([[372, 170], [346, 220], [328, 270], [330, 318]], 44),
+    clump([[384, 160], [386, 222], [372, 270], [354, 298]], 50),
+    clump([[420, 156], [470, 200], [500, 254], [498, 296]], 52),
+    clump([[396, 164], [434, 214], [454, 262], [458, 304]], 56),
+    clump([[412, 170], [424, 230], [414, 280], [402, 304]], 40),
+  ];
+  return { back: inked(back, "inkHair"), front: inked(front, "inkHair") };
+}
+
+function sudoHead() {
+  const S = SUDO.skin;
+  const face = sm([[318, 236], [404, 216], [484, 238], [498, 296], [492, 326], [500, 352], [494, 390], [478, 420], [454, 446, 1], [424, 450], [392, 438], [360, 414], [338, 384], [322, 340], [314, 290]]);
+  const neck = sm([[336, 372], [350, 430], [352, 470, 1], [460, 476, 1], [458, 446], [424, 450], [392, 438]]);
+  const ear = sm([[340, 318], [318, 314], [306, 334], [310, 360], [326, 378], [344, 372]]);
+  const skin = inked(
+    [
+      part(neck, S.sh, [[sm([[330, 380], [380, 430], [376, 480], [330, 480]]), S.base, 0.5], [sm([[340, 396], [456, 436], [456, 458], [380, 452]]), S.deep, 0.7]], S.line, 1.6),
+      part(face, S.base, [
+        [sm([[540, 230], [486, 240], [478, 292], [482, 326], [478, 352], [482, 386], [468, 416], [452, 446], [540, 480]]), S.sh],
+        [sm([[300, 236], [540, 236], [540, 296], [500, 300], [468, 312], [440, 300], [404, 316], [372, 300], [340, 318], [330, 330]]), S.sh],
+        [sm([[318, 300], [346, 320], [350, 380], [370, 420], [340, 408], [312, 350]]), S.sh, 0.8],
+        tag("ellipse", { cx: 386, cy: 378, rx: 26, ry: 10, fill: "#ff8a8a", opacity: 0.28, filter: "url(#soft)" }),
+        // the blaster's glow on his near jaw
+        tag("ellipse", { cx: 318, cy: 420, rx: 44, ry: 50, fill: "url(#greenS)", opacity: 0.22 }),
+      ]),
+      part(ear, S.base, [[sm([[336, 326], [322, 328], [318, 350], [330, 366], [340, 360]]), S.sh], [brush([[330, 330], [322, 344], [328, 360]], 3, { a: 0.3, b: 0.3 }), S.deep]], S.line, 1.6),
+    ],
+    "inkSkin"
+  );
+  const eyes = group([
+    animeEye({
+      open: sm([[430, 344, 1], [420, 328], [398, 320], [374, 324], [358, 338, 1], [374, 350], [398, 355], [418, 351]]),
+      iris: [396, 339, 15, 17],
+      grad: "irisS",
+      pupil: "#0d1426",
+      ring: "#16213d",
+      lid: sm([[340, 300], [440, 300], [440, 334], [400, 328], [360, 338]]),
+      lidColor: "#5a3036",
+      upper: brush([[434, 346], [421, 327], [398, 318], [372, 322], [356, 338]], 7, { a: 0.4, b: 0.25, w0: 0.3, w1: 0.6 }),
+      lower: brush([[362, 343], [378, 352], [400, 356], [418, 352]], 2.2, { a: 0.4, b: 0.4 }),
+      lash: "#1a0e0c",
+      lowerColor: "#7a4a44",
+      white: "#fbf4ef",
+    }),
+    animeEye({
+      open: sm([[462, 344, 1], [467, 328], [480, 322], [494, 328, 1], [491, 342], [480, 350], [468, 348]]),
+      iris: [481, 338, 8.5, 16],
+      grad: "irisS",
+      pupil: "#0d1426",
+      ring: "#16213d",
+      lid: sm([[450, 300], [500, 300], [500, 332], [480, 328], [460, 336]]),
+      lidColor: "#5a3036",
+      upper: brush([[459, 346], [466, 328], [480, 320], [496, 327]], 6, { a: 0.3, b: 0.25, w0: 0.4, w1: 0.6 }),
+      lower: brush([[470, 350], [482, 351], [490, 345]], 2, { a: 0.4, b: 0.4 }),
+      lash: "#1a0e0c",
+      lowerColor: "#7a4a44",
+      white: "#fbf4ef",
+    }),
+  ]);
+  const features = group([
+    // brows: the far one cocked up
+    fill(brush([[434, 308], [406, 299], [376, 299], [354, 306]], 7.5, { a: 0.1, b: 0.5, w0: 0.85 }), "#4a2e16"),
+    fill(brush([[460, 300], [478, 288], [498, 290]], 6.5, { a: 0.1, b: 0.5, w0: 0.85 }), "#4a2e16"),
+    eyes,
+    fill(brush([[468, 350], [474, 368], [480, 382]], 5, { a: 0.4, b: 0.3 }), S.sh, { opacity: 0.8 }),
+    fill(sm([[470, 386, 1], [484, 383, 1], [476, 392]]), S.deep),
+    // the grin: lopsided, up at his far corner, teeth showing
+    part(sm([[420, 402, 1], [444, 410], [466, 406], [482, 392, 1], [480, 404], [466, 418], [444, 424], [426, 414]]), "#5a1a1e", [[sm([[420, 400], [444, 408], [466, 404], [482, 390], [482, 400], [466, 412], [444, 415], [422, 408]]), "#fbf6f0"], [sm([[430, 418], [460, 420], [470, 430], [430, 430]]), "#c0505a", 0.8]], "#4a1414", 2),
+    fill(brush([[414, 396], [420, 403]], 2.2, { a: 0.3, b: 0.3 }), "#7a3a36", { opacity: 0.8 }),
+    fill(lock([[440, 432], [456, 431]], 3, { b: 1 }), "#c88a84", { opacity: 0.7 }),
+  ]);
+  // round glasses: thin frames, lenses catching a screen's green glare
+  const lensN = ellipse(394, 338, 37, 35);
+  const lensF = ellipse(479, 336, 22, 33, 4);
+  const glasses = group([
+    clip(lensN, [fill(lensN, "#cfe8ff", { opacity: 0.1 }), fill(poly([[412, 296], [440, 304], [416, 352], [392, 346]]), "url(#glareS)", { opacity: 0.42 }), fill(poly([[420, 300], [428, 302], [406, 350], [400, 348]]), "#ffffff", { opacity: 0.55 })]),
+    clip(lensF, [fill(lensF, "#cfe8ff", { opacity: 0.1 }), fill(poly([[486, 298], [504, 302], [490, 350], [476, 346]]), "url(#glareS)", { opacity: 0.4 })]),
+    line(lensN, "#1c1d24", 4.2),
+    line(lensF, "#1c1d24", 3.6),
+    line(lensN, "#8f95ab", 1.2, { transform: "translate(-1.5 -1.5)", opacity: 0.8 }),
+    line(sm([[430, 330], [442, 324], [458, 330]], false), "#1c1d24", 3.6),
+    line(sm([[357, 334], [340, 330], [326, 334]], false), "#1c1d24", 3.6),
+  ]);
+  return { skin, features, glasses };
+}
+
+function sudoBody() {
+  const L = SUDO.leather;
+  const M = SUDO.metal;
+  const out = {};
+  // the battery pack on his back, its antenna, and the strap over his shoulder
+  out.pack = lit([
+    inked([
+      part(sm([[530, 462, 1], [652, 448, 1], [676, 600, 1], [570, 640, 1]]), "#2c3038", [[sm([[610, 450], [690, 450], [690, 640], [630, 640]]), "#1a1d24"], [brush([[538, 472], [640, 460]], 6, { a: 0.2, b: 0.2 }), "#5a606e"]], "#03040a", 2),
+      part(sm([[626, 454], [634, 454], [652, 318], [646, 318]]), M.base, [], "#03040a", 1.6),
+    ]),
+    ...[486, 506, 526].map((y) => neon(sm([[582, y + 10], [624, y + 4]], false), SUDO.neon, SUDO.core, 2)),
+    tag("circle", { cx: 649, cy: 316, r: 7, fill: SUDO.core, filter: "url(#glow)" }),
+  ]);
+  // the jacket: black leather, wide 80s lapels, open over the tee
+  const jacket = sm([[300, 486], [240, 500], [184, 524], [150, 560], [136, 640], [140, 760], [150, 880], [156, 1012, 1], [584, 1012, 1], [576, 900], [582, 780], [598, 660], [614, 590], [608, 548], [572, 520], [500, 498]]);
+  const tee = sm([[352, 500], [470, 500], [494, 600], [488, 760], [482, 1012, 1], [370, 1012, 1], [362, 760], [348, 600]]);
+  const lapelN = sm([[300, 480], [352, 498], [374, 560], [362, 640], [342, 712, 1], [312, 640], [278, 560], [262, 512]]);
+  const lapelF = sm([[478, 494], [532, 484], [564, 528], [544, 604], [504, 668, 1], [490, 600], [478, 540]]);
+  out.jacket = lit([
+    inked([
+      part(jacket, L.base, [
+        [sm([[500, 500], [640, 520], [640, 1012], [500, 1012], [520, 800]]), L.sh],
+        [sm([[150, 560], [210, 600], [220, 760], [230, 1012], [150, 1012]]), L.sh],
+        // glossy leather: broad light on his near chest, sharp highlights
+        [brush([[250, 560], [290, 640], [300, 740]], 30, { a: 0.4, b: 0.5 }), L.hi],
+        [brush([[262, 590], [290, 660]], 6, { a: 0.4, b: 0.5 }), L.spec, 0.9],
+        [brush([[530, 560], [560, 640], [566, 720]], 14, { a: 0.4, b: 0.5 }), L.hi, 0.7],
+        [brush([[540, 580], [556, 640]], 4, { a: 0.4, b: 0.5 }), L.spec, 0.7],
+        [brush([[230, 860], [270, 900], [330, 916]], 4, { a: 0.3, b: 0.5 }), L.deep],
+        [brush([[520, 860], [540, 920]], 4, { a: 0.3, b: 0.5 }), L.deep],
+        tag("ellipse", { cx: 280, cy: 640, rx: 160, ry: 200, fill: "url(#litS)" }),
+        tag("rect", { x: 130, y: 820, width: 500, height: 200, fill: "url(#lowS)" }),
+      ]),
+      // the tee and its print: a terminal window with a prompt
+      part(tee, SUDO.tee.base, [
+        [sm([[440, 500], [500, 500], [496, 1012], [450, 1012]]), SUDO.tee.sh],
+        [brush([[372, 540], [376, 640]], 10, { a: 0.3, b: 0.4 }), SUDO.tee.hi, 0.8],
+        tag("rect", { x: 384, y: 608, width: 84, height: 66, rx: 6, fill: "#16181d" }),
+        tag("rect", { x: 384, y: 608, width: 84, height: 13, rx: 4, fill: "#2b2f38" }),
+        ...[394, 404, 414].map((x) => tag("circle", { cx: x, cy: 614.5, r: 2.4, fill: SUDO.neon })),
+        line(poly([[396, 636], [408, 645], [396, 654]], false), SUDO.neon, 3.4),
+        fill(poly([[414, 652, 1], [432, 652, 1], [432, 657, 1], [414, 657, 1]]), SUDO.neon),
+        tag("rect", { x: 130, y: 820, width: 500, height: 200, fill: "url(#lowS)" }),
+      ], "#03040a", 2),
+      part(lapelN, "#25252f", [[brush([[296, 500], [320, 560], [334, 630]], 9, { a: 0.3, b: 0.4 }), L.spec, 0.85], [sm([[340, 520], [380, 540], [360, 700], [330, 640]]), L.sh]], "#03040a", 2),
+      part(lapelF, "#202029", [[brush([[490, 510], [520, 498], [548, 520]], 6, { a: 0.3, b: 0.4 }), L.hi], [sm([[500, 540], [560, 540], [530, 640], [500, 660]]), L.sh]], "#03040a", 2),
+      // the strap over his far shoulder, and its clip
+      part(brush([[548, 500], [536, 600], [530, 720]], 30, { a: 0, b: 0, n: 16 }), "#2a2c34", [[brush([[556, 500], [544, 600], [538, 720]], 10, { a: 0, b: 0 }), "#16181e"]], "#03040a", 2),
+      part(sm(box(532, 640, 40, 30, -4)), M.base, [[sm(box(534, 646, 40, 12, -4)), M.sh]], "#03040a", 2),
+    ]),
+    // the zip down the jacket's open edge
+    line(sm([[364, 720], [368, 860], [372, 1010]], false), "#9aa0b4", 4, { "stroke-dasharray": "3 4" }),
+    neon(sm([[520, 640], [544, 640]], false), SUDO.neon, SUDO.core, 2),
+    // a pin on his lapel: a prompt in a little green square
+    part(sm(box(312, 586, 26, 26, -14)), "#0f1a12", [], "#03040a", 1.6),
+    line(poly([[304, 582], [311, 588], [303, 593]], false), SUDO.neon, 2.4),
+  ]);
+  // 80s headphones round his neck: a thin band, foam pads
+  const cup = (cx, cy, rx, ry, rot) => [
+    part(ellipse(cx, cy, rx, ry, rot), "#ff8a2e", [[ellipse(cx + 5, cy + 5, rx, ry, rot), "#c45a14"], [ellipse(cx - 6, cy - 8, rx * 0.4, ry * 0.3, rot), "#ffc08a"]], "#03040a", 2),
+    part(ellipse(cx + rx * 0.5, cy, rx * 0.5, ry * 0.8, rot), M.base, [[ellipse(cx + rx * 0.6, cy + 4, rx * 0.4, ry * 0.6, rot), M.sh]], "#03040a", 1.6),
+  ];
+  out.phones = lit([inked([line(sm([[318, 486], [360, 462], [430, 468], [490, 488]], false), "#8a90a4", 6), ...cup(316, 504, 26, 34, -12), ...cup(494, 510, 20, 32, 8)])], "rimS");
+  return out;
+}
+
+function sudoBlaster() {
+  const M = SUDO.metal;
+  const Cu = SUDO.copper;
+  const L = SUDO.leather;
+  // the blaster lies on his near shoulder, emitter up and back
+  const back = [360, 690];
+  const dir = [-0.572, -0.82];
+  const nrm = [0.82, -0.572];
+  const at = (t, s) => [back[0] + dir[0] * t + nrm[0] * s, back[1] + dir[1] * t + nrm[1] * s];
+  const tube = (t0, t1, w0, w1) => poly([at(t0, -w0), at(t1, -w1), at(t1, w1), at(t0, w0)]);
+  // a coil of copper wire round the barrel: shade, a band of light, the turns
+  const coil = (t) =>
+    part(tube(t - 9, t + 9, 34, 34), Cu.base, [
+      [poly([at(t - 9, -34), at(t + 9, -34), at(t + 9, -14), at(t - 9, -14)]), Cu.sh],
+      [poly([at(t - 9, 6), at(t + 9, 6), at(t + 9, 18), at(t - 9, 18)]), Cu.hi],
+      [poly([at(t - 9, 10), at(t + 9, 10), at(t + 9, 13), at(t - 9, 13)]), Cu.spec],
+      ...[-6, 0, 6].map((k) => [brush([at(t + k, -34), at(t + k, 34)], 1.4, { a: 0, b: 0 }), Cu.sh, 0.8]),
+    ], "#03040a", 1.8);
+  // the near arm: sleeve down to the elbow, forearm up to the grip
+  const upper = brush([[196, 560], [178, 680], [180, 800]], 92, { a: 0, b: 0, w1: 0.9, n: 20 });
+  const fore = brush([[184, 812], [246, 752], [300, 690]], 76, { a: 0, b: 0, w1: 0.85, n: 20 });
+  const grip = poly([at(56, -6), at(86, -6), at(96, -76), at(64, -80)].map((p) => [p[0], p[1], 1]));
+  const fist = sm([[280, 650], [312, 632], [342, 648], [348, 690], [326, 716], [292, 714], [274, 690]]);
+  const dish = [at(318, 0), at(372, 0)];
+  return lit([
+    inked([
+      part(upper, L.base, [[brush([[214, 570], [206, 680], [210, 790]], 30, { a: 0.1, b: 0.1 }), L.sh], [brush([[166, 590], [152, 680], [156, 770]], 14, { a: 0.3, b: 0.4 }), L.hi], [brush([[162, 610], [154, 680]], 4, { a: 0.3, b: 0.4 }), L.spec, 0.9]]),
+      part(fore, L.base, [[brush([[200, 836], [260, 782], [316, 716]], 24, { a: 0.1, b: 0.1 }), L.sh], [brush([[176, 790], [232, 734], [284, 676]], 6, { a: 0.2, b: 0.3 }), L.spec, 0.8]]),
+    ]),
+    inked([
+      // body, coils, neck, the flared emitter
+      part(tube(-6, 210, 30, 30), M.base, [[poly([at(-6, -30), at(210, -30), at(210, -8), at(-6, -8)]), M.sh], [poly([at(-6, 12), at(210, 12), at(210, 20), at(-6, 20)]), M.hi]], "#03040a", 2),
+      part(grip, "#22252d", [], "#03040a", 2),
+      part(tube(210, 320, 20, 18), M.sh, [[poly([at(210, 6), at(320, 6), at(320, 12), at(210, 12)]), M.hi]], "#03040a", 2),
+      part(poly([at(196, -36), at(214, -36), at(214, 36), at(196, 36)]), "#8a8f9c", [[poly([at(196, -36), at(214, -36), at(214, -14), at(196, -14)]), "#5a5e6a"]], "#03040a", 1.6),
+      coil(70),
+      coil(110),
+      coil(150),
+      part(poly([at(316, -20), at(372, -58), at(380, -58), at(380, 58), at(372, 58), at(316, 20)]), "#3a3e4a", [[poly([at(316, -20), at(372, -58), at(380, -58), at(380, -20)]), "#22252d"], [brush([at(326, 14), at(370, 44)], 4, { a: 0.2, b: 0.2 }), M.hi]], "#03040a", 2),
+      part(ellipse(...at(378, 0), 14, 58, (Math.atan2(dir[1], dir[0]) * 180) / Math.PI), "#0d1a12", [], "#03040a", 2),
+      // a little meter on its side
+      part(poly([at(20, 10), at(50, 10), at(50, 28), at(20, 28)].map((p) => [p[0], p[1], 1])), "#0b120d", [], "#03040a", 1.4),
+    ]),
+    neon(ellipse(...at(378, 0), 9, 44, (Math.atan2(dir[1], dir[0]) * 180) / Math.PI), SUDO.neon, SUDO.core, 4),
+    tag("ellipse", { cx: at(380, 0)[0], cy: at(380, 0)[1], rx: 30, ry: 30, fill: SUDO.core, filter: "url(#glow)", opacity: 0.9 }),
+    fill(brush([dish[0], dish[1], at(470, 0)], 120, { a: 0.1, b: 0.6, w0: 0.3 }), SUDO.neon, { opacity: 0.18, filter: "url(#soft)" }),
+    neon(sm([at(28, 19), at(44, 19)], false), SUDO.neon, SUDO.core, 2),
+    // a coiled cable from its back to the pack
+    line(sm([at(-6, 0), [384, 740], [430, 760], [480, 740], [520, 700]], false), "#15171c", 7),
+    inked(part(fist, "#202128", [[sm([[320, 640], [356, 660], [350, 716], [320, 716]]), "#121318"], [brush([[288, 652], [312, 640]], 5, { a: 0.3, b: 0.3 }), "#4a4c5a"], ...[664, 682, 700].map((y) => [brush([[300, y], [334, y + 6]], 2.2, { a: 0, b: 0.3 }), "#07070a"])], "#03040a", 2)),
+  ]);
+}
+
+function sudoArt() {
+  const hair = sudoHair();
+  const head = sudoHead();
+  const body = sudoBody();
+  return (
+    fill(ellipse(410, 520, 350, 450), "url(#halo)") +
+    figure([
+      body.pack,
+      body.jacket,
+      lit([hair.back, head.skin, head.features, head.glasses, hair.front], "rimHair"),
+      body.phones,
+      sudoBlaster(),
+    ])
+  );
+}
+
 // ============================================================== Render =====
 const CAST = {
   paine: { ic: PAINE, art: () => paineDefs() + paineArt() },
   tetsu: { ic: TETSU, art: () => tetsuDefs() + tetsuArt() },
+  sudo: { ic: SUDO, art: () => sudoDefs() + sudoArt() },
 };
 
 // The page that turns SVG into PNG: render big, box it down (2x2 average)
@@ -1136,6 +1428,71 @@ async function renderPNG(page, svg, w, h, ss = 2) {
     },
     { svg, w, h, ss }
   );
+  return Buffer.from(url.split(",")[1], "base64");
+}
+
+// The HUD portraits: each IC's face square (ic.face) rendered at 4x, halved
+// twice, laid on the old portraits' striped backdrop, sharpened a little
+// (an unsharp mask, so the line art survives at 64px) and framed in the IC's
+// colour. One row of 64x64 cells.
+async function portraitSheetPNG(page, ids) {
+  const cells = ids.map((id) => {
+    const { ic, art } = CAST[id];
+    const [x, y, s] = ic.face;
+    return { svg: svgDoc(ic, art(), [x, y, s, s], [256, 256]), color: ic.color };
+  });
+  const url = await page.evaluate(async (cells) => {
+    const N = 64;
+    const sheet = document.createElement("canvas");
+    sheet.width = N * cells.length;
+    sheet.height = N;
+    const g = sheet.getContext("2d");
+    for (let i = 0; i < cells.length; i++) {
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(cells[i].svg);
+      await img.decode();
+      let c = document.createElement("canvas");
+      c.width = c.height = 256;
+      c.getContext("2d").drawImage(img, 0, 0);
+      while (c.width > N) {
+        const h = document.createElement("canvas");
+        h.width = h.height = c.width / 2;
+        const hg = h.getContext("2d");
+        hg.imageSmoothingQuality = "high";
+        hg.drawImage(c, 0, 0, h.width, h.height);
+        c = h;
+      }
+      const cell = document.createElement("canvas");
+      cell.width = cell.height = N;
+      const cg = cell.getContext("2d");
+      for (let y = 0; y < N; y++) {
+        const t = y / (N - 1);
+        const s = y % 3 === 2 ? [6, 3, 10] : [0, 0, 0];
+        cg.fillStyle = `rgb(${Math.round(26 - 14 * t) + s[0]},${Math.round(11 - 7 * t) + s[1]},${Math.round(46 - 24 * t) + s[2]})`;
+        cg.fillRect(0, y, N, 1);
+      }
+      cg.drawImage(c, 0, 0);
+      const d = cg.getImageData(0, 0, N, N);
+      const src = new Uint8ClampedArray(d.data);
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++)
+          for (let k = 0; k < 3; k++) {
+            let sum = 0;
+            for (let j = -1; j <= 1; j++)
+              for (let m = -1; m <= 1; m++) sum += src[(Math.min(N - 1, Math.max(0, y + j)) * N + Math.min(N - 1, Math.max(0, x + m))) * 4 + k];
+            const v = src[(y * N + x) * 4 + k];
+            d.data[(y * N + x) * 4 + k] = v + 0.55 * (v - sum / 9);
+          }
+      cg.putImageData(d, 0, 0);
+      cg.lineWidth = 1;
+      [["#0b0416", 0.5], [cells[i].color, 1.5], ["#0b0416", 2.5]].forEach(([col, o]) => {
+        cg.strokeStyle = col;
+        cg.strokeRect(o, o, N - 2 * o, N - 2 * o);
+      });
+      g.drawImage(cell, N * i, 0);
+    }
+    return sheet.toDataURL("image/png");
+  }, cells);
   return Buffer.from(url.split(",")[1], "base64");
 }
 
@@ -1214,6 +1571,18 @@ async function main() {
         fs.writeFileSync(path.join(preview, `zoom-${id}.png`), await previewPNG(page, zpng, ic.color, false));
       }
     }
+  }
+  // the HUD portraits come from all three, so only a full run writes them
+  if (only.length === Object.keys(CAST).length) {
+    const png = await portraitSheetPNG(page, Object.keys(CAST));
+    fs.writeFileSync(path.join(ROOT, "img", "portraits3.png"), png);
+    console.log(`wrote img/portraits3.png ${64 * only.length}x64`);
+    if (preview) fs.writeFileSync(path.join(preview, "portraits3.png"), png);
+  }
+  // where each face is, for CHARACTERS[id].bustFace in js/database.js
+  for (const id of only) {
+    const [x, y, s] = CAST[id].ic.face;
+    console.log(`${id}.bustFace = [${+(x / VW).toFixed(3)}, ${+(y / VH).toFixed(3)}, ${+(s / VW).toFixed(3)}]`);
   }
   await browser.close();
 }
