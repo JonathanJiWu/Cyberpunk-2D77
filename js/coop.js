@@ -661,7 +661,8 @@ function drawCoopJoin(VW, VH, time) {
     ctx.fillStyle = "rgba(8,2,20,0.92)";
     ctx.fillRect(cx, top + cardH - 92, cw, 92);
     hudText(ch.name, cx + 18, top + cardH - 80, 30, ch.color);
-    hudText(fitText(ch.title.toUpperCase(), cw - 36, 15), cx + 18, top + cardH - 40, 15, "#ffffff");
+    // (the title, or for an IC without one, Paine, the role: no empty line)
+    hudText(fitText((ch.title || (ch.profile && ch.profile.role) || "").toUpperCase(), cw - 36, 15), cx + 18, top + cardH - 40, 15, "#ffffff");
     ctx.lineWidth = on ? 5 : 2;
     ctx.strokeStyle = on ? ch.color : "rgba(255,255,255,0.25)";
     ctx.strokeRect(cx, top, cw, cardH);

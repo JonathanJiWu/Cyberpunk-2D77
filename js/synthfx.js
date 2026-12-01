@@ -374,7 +374,7 @@ const synth = (() => {
   // play while `max` voices still ring; loop: runs until stop() (len: how
   // long play() lets it run).
   const SOUNDS = {
-    // ---------------------------------------------------- CYBER WIDOW ---
+    // ---------------------------------------------------------- PAINE ---
     bowDraw: {
       gap: 0.2, max: 2, vary: 0.04, wet: 0.06, g: 1.6,
       fn(k) {
@@ -520,14 +520,19 @@ const synth = (() => {
 
     // ------------------------------------------------------ HACKERMAN ---
     emDischarge: {
-      gap: 0.1, max: 2, vary: 0.04, wet: 0.25, g: 1,
+      // v3.3: the EMP Blaster, a shotgun of EM pellets: a hard crack, a
+      // chest-thumping kick and a spray of static that fans out in stereo
+      gap: 0.1, max: 2, vary: 0.04, wet: 0.22, g: 0.8,
       fn(k) {
-        // the zap: a sawtooth with a fast FM snarl diving down
-        k.osc({ type: "sawtooth", f: [[0, 1400], [0.3, 90]], fm: { f: [[0, 230], [0.3, 40]], d: [[0, 900], [0.3, 60]] }, filt: { t: "lowpass", f: [[0, 6000], [0.35, 600]], q: 3 }, e: perc(0.22, 0.38, 0.004) });
-        // the wave pulse: a resonant filter "wub" over a low square
-        k.osc({ type: "square", f: 55, filt: { t: "lowpass", f: [[0, 180], [0.12, 2600], [0.5, 150]], q: 12 }, e: [[0, 0], [0.02, 0.22], [0.55, 0]] });
-        k.noise({ buf: "crackle", filt: { t: "highpass", f: 2500 }, e: hit(0.7, 0.4) });
-        k.thump(0, 120, 45, 0.25, 0.45);
+        const d = k.drive(3, 0.7);
+        k.click(0, 0.55, 2200, d); // the crack
+        k.noise({ filt: { t: "bandpass", f: [[0, 5200], [0.09, 900]], q: 0.8 }, e: [[0, 0], [0.003, 0.9], [0.1, 0]], to: d }); // the blast
+        k.thump(0, 150, 42, 0.22, 0.75, d); // the kick
+        // the EM snarl, diving down
+        k.osc({ type: "sawtooth", f: [[0, 1700], [0.2, 110]], fm: { f: [[0, 260], [0.2, 50]], d: [[0, 1100], [0.2, 80]] }, filt: { t: "lowpass", f: [[0, 7000], [0.24, 500]], q: 4 }, e: perc(0.16, 0.26, 0.002) });
+        // pellets of static spraying left and right
+        [-0.7, 0.7].forEach((p, i) => k.noise({ at: 0.015 + i * 0.012, buf: "crackle", filt: { t: "highpass", f: 2600 }, e: hit(0.75, 0.26), to: k.pan(p) }));
+        k.osc({ type: "square", f: 52, filt: { t: "lowpass", f: [[0, 160], [0.06, 1900], [0.32, 140]], q: 9 }, e: [[0, 0], [0.01, 0.16], [0.34, 0]] }); // the wavefront's wub
       },
     },
     glitch: {
@@ -915,6 +920,20 @@ const synth = (() => {
         k.noise({ buf: "pink", filt: { t: "lowpass", f: [[0, 3000], [0.6, 200]] }, e: hit(0.25, 0.6) });
       },
     },
+    levelSurge: {
+      // back into the fight after a level-up: a rising shimmer, a deep boom
+      // and a ring of light rolling out
+      gap: 0.25, max: 1, vary: 0.02, wet: 0.35, g: 0.9,
+      fn(k) {
+        const d = k.drive(2, 0.8);
+        k.osc({ type: "sawtooth", f: [[0, 220], [0.14, 1760]], filt: { t: "lowpass", f: [[0, 800], [0.14, 6000]], q: 5 }, e: [[0, 0], [0.03, 0.06], [0.14, 0.09], [0.18, 0]] });
+        k.thump(0.13, 120, 36, 0.5, 0.85, d);
+        k.noise({ at: 0.12, buf: "pink", filt: { t: "bandpass", f: [[0, 400], [0.15, 3600], [0.7, 700]], q: 1 }, e: [[0, 0], [0.04, 0.55], [0.75, 0]], to: d });
+        [-0.6, 0.6].forEach((p, i) => k.noise({ at: 0.14 + i * 0.03, filt: { t: "bandpass", f: [[0, 2500], [0.5, 800]], q: 2 }, e: [[0, 0], [0.05, 0.2], [0.55, 0]], to: k.pan(p) }));
+        [74, 78, 81, 86].forEach((m, i) => k.osc({ at: 0.14 + i * 0.02, type: "triangle", f: midi(m), e: perc(0.07, 0.6, 0.004) }));
+        k.chime(0.16, midi(93), 0.06, 0.6);
+      },
+    },
     levelUp: {
       gap: 0.3, max: 1, vary: 0.01, wet: 0.25, g: 3.4,
       fn(k) {
@@ -928,13 +947,13 @@ const synth = (() => {
   Object.keys(SOUNDS).forEach((name) => (SOUNDS[name] = Object.assign({ gap: 0.03, max: 4, vary: 0.03, wet: 0, g: 1, steal: true, loop: false, len: 2 }, SOUNDS[name])));
 
   const GROUPS = [
-    ["CYBER WIDOW", ["bowDraw", "bowRelease", "arrowHit", "arrowPierce", "enemyFall", "fallThud", "bleed", "flameOn", "heatWave"]],
+    ["PAINE", ["bowDraw", "bowRelease", "arrowHit", "arrowPierce", "enemyFall", "fallThud", "bleed", "flameOn", "heatWave"]],
     ["RONIN", ["bladeSwing", "bladeHeavy", "dash", "reflect", "parry"]],
     ["HACKERMAN", ["emDischarge", "glitch", "laptop", "dilationIn", "dilationOut", "dilationLoop"]],
     ["PICKUPS", ["pickupRam", "pickupSsd", "pickupCpu"]],
     ["NULL", ["nullBlink", "nullDecoy", "nullSlash", "nullShuriken", "nullCharge", "nullShot", "nullDeath"]],
     ["v3.2 ENEMIES", ["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"]],
-    ["GENERAL / UI", ["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp"]],
+    ["GENERAL / UI", ["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"]],
   ];
 
   // --------------------------------------------------------------- Voices ---

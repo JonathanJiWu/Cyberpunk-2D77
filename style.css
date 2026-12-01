@@ -787,22 +787,44 @@ body.touch .card-key {
   opacity: 0.85;
 }
 
-/* The poster image: the hardware art, with the skill icon as a badge */
+/* The poster image: the skill's art (img/cards.png, 2:1 cells of 112x56:
+   about 2x on a 1280x720 screen, 3x at 1920x1080), with the skill icon as a
+   badge on its corner. --art-w is the art's width. The fallback, the old
+   hardware art (64x40), is 1.6:1. Co-op cards for two ICs show both. */
 .poster-art {
+  --art-w: min(100cqw, 200cqh);
   container: art / size;
   position: relative;
-  flex: 0 1 26cqi;
+  flex: 0 1 30cqi;
   min-height: 14cqi;
+}
+.poster-art.is-fallback {
+  --art-w: min(100cqw, 160cqh);
+}
+.poster-art.is-duo {
+  --art-w: min(50cqw, 200cqh);
+}
+.poster-art.is-duo.is-fallback {
+  --art-w: min(50cqw, 160cqh);
 }
 .hw-art {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(100cqw, 160cqh);
-  aspect-ratio: 64 / 40;
+  width: var(--art-w);
+  aspect-ratio: 2 / 1;
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+.hw-art.is-fallback {
+  aspect-ratio: 64 / 40;
+}
+.is-duo .hw-art:first-child {
+  left: 25%;
+}
+.is-duo .hw-art:nth-child(2) {
+  left: 75%;
 }
 .card-icon {
   width: 3.4em;
@@ -815,11 +837,15 @@ body.touch .card-key {
 .poster-art .card-icon {
   position: absolute;
   bottom: 0;
-  width: min(42cqh, 24cqw);
+  width: min(36cqh, 20cqw);
   height: auto;
   aspect-ratio: 1;
-  left: calc(50% + min(100cqw, 160cqh) / 2 - min(42cqh, 24cqw) * 0.75);
+  left: calc(50% + var(--art-w) / 2 - min(36cqh, 20cqw) * 0.75);
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.poster-art.is-duo .card-icon {
+  left: auto;
+  right: 0;
 }
 
 /* The headline: always two lines tall so every card lines up */
@@ -965,6 +991,32 @@ body.touch .card-key {
   }
   .card-name {
     font-size: clamp(6px, 6.4cqi, 32px);
+  }
+  /* no guidance here: the art can take the room (it shrinks when it's tight) */
+  .poster-art {
+    flex-basis: 46cqi;
+  }
+}
+/* Art drawn smaller than its 56 px (in device pixels: small cards, small
+   phones): smooth it, so thin lines fade instead of dropping out */
+@media (max-resolution: 1.1dppx) {
+  @container art (height < 54px) {
+    .hw-art { image-rendering: auto; }
+  }
+}
+@media (min-resolution: 1.1dppx) and (max-resolution: 1.6dppx) {
+  @container art (height < 38px) {
+    .hw-art { image-rendering: auto; }
+  }
+}
+@media (min-resolution: 1.6dppx) and (max-resolution: 2.4dppx) {
+  @container art (height < 26px) {
+    .hw-art { image-rendering: auto; }
+  }
+}
+@media (min-resolution: 2.4dppx) {
+  @container art (height < 20px) {
+    .hw-art { image-rendering: auto; }
   }
 }
 @container poster (width < 90px) {
@@ -1313,6 +1365,10 @@ body.touch .reroll-key:not(.reroll-pad) {
   --desc-lines: 2;
   width: min(calc((100cqw - 3 * var(--wall-gap)) / 4), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
   animation: none;
+}
+/* every description takes two lines, so every picture on the wall is the same size */
+.loadout-grid .card-desc {
+  min-height: 2.44em;
 }
 /* one line per guide row keeps the wall aligned; the spec sheet has it all */
 .loadout-grid .guide-row span {
@@ -3883,4 +3939,17 @@ body.touch .cards .card {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* v3.3: a MILESTONE level-up (every 4th level: every card is rare) */
+.levelup.milestone .levelup-panel h2 {
+  color: #ff9cf2;
+  text-shadow: 0 0 14px #ff2fd6, 3px 3px 0 #19f5ff;
+  animation: milestone-pulse 1.2s ease-in-out infinite;
+}
+@keyframes milestone-pulse {
+  50% { text-shadow: 0 0 28px #ff2fd6, 3px 3px 0 #19f5ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup.milestone .levelup-panel h2 { animation: none; }
 }

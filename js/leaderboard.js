@@ -17,13 +17,14 @@ const LB_NAME_MAX = 16;
 // --------------------------------------------------------------- Scoring ---
 // score = kills x 10
 //       + whole seconds survived x 2
-//       + levels gained x 50       (everyone starts at level 1)
+//       + levels gained x 100      (everyone starts at level 1; v3.3 runs
+//                                   have half as many levels as v3.2's x 50)
 //       + bosses defeated x 1000
 //       + 5000 for winning the run
 //       - 250 per life lost
 // and never below 0. Killing and surviving drive it; a win is worth about
 // half of a typical winning score, so a win beats any loss of similar length.
-const LB_SCORE = { kill: 10, second: 2, level: 50, boss: 1000, win: 5000, lifeLost: 250 };
+const LB_SCORE = { kill: 10, second: 2, level: 100, boss: 1000, win: 5000, lifeLost: 250 };
 
 const lbNum = (v) => (Number.isFinite(+v) ? Math.max(0, +v) : 0);
 

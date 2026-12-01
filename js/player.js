@@ -384,11 +384,7 @@ function updatePlayerShots(dt) {
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     s.life -= dt;
-    if (s.kind === "em") {
-      // EM waves grow taller as they travel
-      s.age += dt;
-      s.r = 26 + (stats.em.height - 26) * Math.min(1, s.age / 0.4);
-    }
+    if (s.kind === "em") updateEmPellet(s, dt); // EMP Blaster pellets swell as they fly (kits.js)
     let gone = s.life <= 0 || s.y > GROUND_Y + 10 || s.y < camera.y - 200 || s.x < camera.x - 200 || s.x > camera.x + W + 200;
     if (!gone) {
       for (const e of enemies) {
@@ -418,7 +414,7 @@ function updatePlayerShots(dt) {
         if (c.alive && circleHitsBox(s.x, s.y, s.r, c) && !s.hit.has(c)) {
           damageCrate(c, s.damage);
           s.hit.add(c);
-          if (s.kind !== "em") gone = true; // EM waves pass through
+          if (s.kind !== "em") gone = true; // EMP pellets pass through
           break;
         }
       }
@@ -884,27 +880,7 @@ function drawPlayerProjectiles() {
       }
       return;
     }
-    if (s.kind === "em") {
-      // a crescent of electromagnetic interference
-      const h = s.r * 2.2;
-      glow(s.x, s.y, s.r * 1.6, "rgba(176,108,255,0.45)");
-      if (!drawCell("fx2", 2, 32, s.x, s.y, h * 0.8, h, s.angle)) {
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.angle);
-        ctx.globalCompositeOperation = "lighter";
-        [["rgba(176,108,255,0.7)", 8], ["rgba(25,245,255,0.8)", 3]].forEach(([c, w], k) => {
-          ctx.strokeStyle = c;
-          ctx.lineWidth = w;
-          ctx.beginPath();
-          ctx.arc(-s.r * 0.6 - k * 8, 0, s.r, -1.1, 1.1);
-          ctx.stroke();
-        });
-        ctx.restore();
-      }
-      if (Math.random() < 0.25) drawCell("fx2", 3, 32, s.x + rand(-10, 10), s.y + rand(-s.r, s.r), 28, 28, rand(0, 6));
-      return;
-    }
+    if (s.kind === "em") return drawEmPellet(s); // an EMP Blaster pellet (kits.js)
     // Enemy shots parried back (Monoblade / katana) keep the look they came in with
     if (s.kind === "shuriken") {
       if (s.spin === undefined) s.spin = 0; // (the parry copies no spin)

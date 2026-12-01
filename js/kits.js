@@ -1,13 +1,13 @@
 "use strict";
 // =============================================================================
 // Signature kits, and the status effects they put on enemies.
-//   CYBER WIDOW (paine)  Cyber Bow: draw, then release heavy arrows. They
+//   PAINE                Cyber Bow: draw, then release heavy arrows. They
 //                        knock enemies back, have a chance to pierce (grows
 //                        with level), shoot flyers out of the sky (fall
 //                        damage!) and make bosses bleed.
 //                        FLAME ON: a radial heat wave from her heat-proof suit.
 //   RONIN (tetsu)        Mirror Steel: reflects part of all incoming damage.
-//   HACKERMAN (sudo)     EM Projector: piercing electromagnetic waves.
+//   HACKERMAN (sudo)     EMP Blaster: a shotgun blast of EM pellets.
 //                        System Glitch: hits can glitch a whole area.
 //                        TIME DILATION: bullet time: the world slows, he doesn't.
 // Enemy side: downed flyers, fall damage, bleeding/burning, glitch stutter.
@@ -26,13 +26,17 @@ function resetKits() {
 
 // --------------------------------------------------------------- Stats ------
 const playerLevel = () => (typeof progress === "undefined" ? 1 : progress.level);
-// Values that grow with your level (shown on the HUD and in the DATABASE)
+// Values that grow with your level (shown on the HUD and in the DATABASE).
+// v3.3: a run has about half as many levels as in v3.2, so each one grows
+// them twice as much (same values at the same point of a run).
 // (cap raised 0.65 -> 0.9 so the balance sheet's +60-80% bow bonus still grows with level)
-const pierceChance = () => Math.min(0.9, 0.15 + 0.02 * (playerLevel() - 1) + (stats.bow ? stats.bow.pierceBonus : 0));
-const reflectPct = () => Math.min(0.4, 0.15 + 0.01 * (playerLevel() - 1));
-const glitchChance = () => Math.min(0.45, 0.15 + 0.012 * (playerLevel() - 1));
-const glitchRadius = () => Math.min(280, 150 + 5 * (playerLevel() - 1));
-const glitchTime = () => Math.min(1.1, 0.55 + 0.02 * (playerLevel() - 1));
+const pierceChance = () => Math.min(0.9, 0.15 + 0.04 * (playerLevel() - 1) + (stats.bow ? stats.bow.pierceBonus : 0));
+const reflectPct = () => Math.min(0.4, 0.15 + 0.02 * (playerLevel() - 1));
+const glitchChance = () => Math.min(0.18, 0.06 + 0.01 * (playerLevel() - 1)); // per EMP pellet that hits
+const glitchRadius = () => Math.min(280, 150 + 10 * (playerLevel() - 1));
+const glitchTime = () => Math.min(1.1, 0.55 + 0.04 * (playerLevel() - 1));
+const REFLECT_STAGGER_LEVEL = 4; // Mirror Edge: reflections stagger minions
+const REFLECT_SPLASH_LEVEL = 8; // Riposte: they splash to 2 more enemies
 
 // Called from computeStats(): z = primary level, f = special level
 function computeKitStats(z, f, cdMul, costMul) {
@@ -55,13 +59,21 @@ function computeKitStats(z, f, cdMul, costMul) {
     burn: f >= 4,
     echo: f >= 6,
   };
+  // v3.3 EMP Blaster, a shotgun (kits.js fireEmpBlast). The balance sheet
+  // (2026-11-19) mapped onto it: a pellet hits for half a wave (7/10/16 ->
+  // 4/5/8: a point-blank blast, every pellet on one target, is 25 at level 2
+  // and 72 at level 7); 1/2/3 waves -> 5/7/9 pellets; wave height 100-140 ->
+  // the cone's width and the pellets' size; the cooldown and range as they
+  // were. (bot sims: ~80% wins, like v3.2's waves)
+  const height = byLevel([100, 100, 100, 110, 120, 125, 130, 135, 140], z);
   stats.em = {
-    // (balance sheet, 2026-11-19: slower but much taller waves)
-    damage: 7 + (z >= 2 ? 3 : 0) + (z >= 7 ? 6 : 0),
+    pellets: 5 + (z >= 3 ? 2 : 0) + (z >= 6 ? 2 : 0),
+    damage: 4 + (z >= 2 ? 1 : 0) + (z >= 7 ? 3 : 0), // per pellet, up close
     cooldown: byLevel([0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0.6, 0.6], z) * cdMul,
-    waves: 1 + (z >= 3 ? 1 : 0) + (z >= 6 ? 1 : 0),
     range: 640 * (z >= 5 ? 1.25 : 1),
-    height: byLevel([100, 100, 100, 110, 120, 125, 130, 135, 140], z),
+    spread: height / 500, // rad each side of the aim: the cone
+    pellet: Math.round(height / 6), // px: a pellet's hit radius at full size
+    falloff: 0.45, // the damage a pellet keeps at full range
     slow: z >= 8 ? 0.45 : 0.6,
   };
   stats.dilation = {
@@ -83,7 +95,7 @@ function passiveLines() {
 }
 const passiveLine = () => passiveLines().join(" ");
 
-// ========================================================= CYBER WIDOW ======
+// =============================================================== PAINE ======
 // Cyber Bow: hold to draw (the aim keeps tracking), release at full draw
 // Like primaryAim(), but a queued tap is only peeked at: one tap = one arrow,
 // consumed on release (so quick taps aren't swallowed by a single draw)
@@ -277,8 +289,8 @@ function roninReflect(src, incoming) {
   const L = playerLevel();
   // Mirror Edge: staggers minions. Not bosses: any stun cancels the
   // Overseer's laser, and with it the vent window that rewards dodging it.
-  if (L >= 8 && !src.boss) src.stun = Math.max(src.stun || 0, 0.4);
-  if (L >= 16) {
+  if (L >= REFLECT_STAGGER_LEVEL && !src.boss) src.stun = Math.max(src.stun || 0, 0.4);
+  if (L >= REFLECT_SPLASH_LEVEL) {
     // Riposte: the reflection splashes to two more enemies nearby
     enemies
       .filter((e) => !e.dead && e !== src && Math.hypot(centerOf(e).x - c.x, centerOf(e).y - c.y) < 260)
@@ -292,38 +304,121 @@ function roninReflect(src, incoming) {
 }
 
 // ========================================================== HACKERMAN =======
-// EM Projector: waves that grow as they travel and pass through everything
+// EMP Blaster (v3.3): a shotgun. Each blast fans EM pellets out in a cone
+// that widens as they fly. Point-blank the whole blast lands on one target;
+// far off it covers a crowd, but fewer pellets find each enemy and each one
+// hits softer (the damage falls off with the distance flown). Pellets slow
+// what they hit, can System Glitch it and get the Time Dilation bonus.
+// Tuning (the per-level numbers are in computeKitStats):
+const EMP = {
+  speed: 1250, // px/s
+  near: 170, // px flown at full damage...
+  // (falloff: the share left at full range, stats.em.falloff)
+  pierce: 1, // enemies a pellet passes through (EM shrugs off the first; the next one stops it)
+  jitter: 0.05, // rad of random scatter per pellet: a shotgun, not a laser
+  grow: 0.3, // s for a pellet to swell to full size
+};
+
+// Where the blast leaves the EMP Blaster: the hero art's muzzle (or dish)
+// anchor, read live so a redrawn prop just works; the old sheets fire from
+// his chest
+function empMuzzle() {
+  const p = player;
+  const pc = centerOf(p);
+  const fx = (heroArt() || {}).fx || {};
+  const a = fx.muzzle || fx.dish || fx.blaster;
+  return a ? { x: pc.x + p.facing * a[0], y: p.y + p.h + a[1] } : { x: pc.x + p.facing * 30, y: pc.y - 10 };
+}
+
 function updateEmitter(dt) {
   const p = player;
   const M = stats.em;
   p.zapCd -= dt;
   if (p.zapCd > 0) return;
-  const aim = primaryAim(M.range + 200, 900);
+  const aim = primaryAim(M.range + 200, EMP.speed);
   if (!aim) return;
   const pc = centerOf(p);
   const sy = pc.y - 10;
-  let a = Math.atan2(aim.y, aim.x);
+  // aim is a point (mouse, tap, auto-aim: an offset from his chest) or a
+  // direction (keys, stick); keys and sticks get a little help finding a target
+  let tx = pc.x + aim.x;
+  let ty = sy + aim.y;
+  if (Math.hypot(aim.x, aim.y) < 40) {
+    tx = pc.x + aim.x * 400;
+    ty = sy + aim.y * 400;
+  }
   if (aim.assist) {
-    const t = nearestEnemy(pc.x, sy, M.range + 200, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - sy, centerOf(e).x - pc.x), a)) < (aim.cone || 0.4));
-    if (t) a = Math.atan2(centerOf(t).y - sy, centerOf(t).x - pc.x);
+    const want = Math.atan2(ty - sy, tx - pc.x);
+    const t = nearestEnemy(pc.x, sy, M.range + 200, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - sy, centerOf(e).x - pc.x), want)) < (aim.cone || 0.4));
+    if (t) ({ x: tx, y: ty } = centerOf(t));
   }
-  faceToward(Math.cos(a), a);
+  const a0 = Math.atan2(ty - sy, tx - pc.x);
+  faceToward(Math.cos(a0), a0);
+  const mz = empMuzzle();
+  // from the muzzle to the target (anything closer than the muzzle: from his chest)
+  const a = Math.hypot(tx - pc.x, ty - sy) > 70 ? Math.atan2(ty - mz.y, tx - mz.x) : Math.atan2(ty - sy, tx - pc.x);
+  p.fireAngle = a;
   startAttackAnim(0.26);
-  for (let i = 0; i < M.waves; i++) {
-    const aa = a + (i - (M.waves - 1) / 2) * 0.22;
-    playerShots.push({ x: pc.x + Math.cos(aa) * 40, y: sy + Math.sin(aa) * 40, vx: Math.cos(aa) * 900, vy: Math.sin(aa) * 900, r: 26, angle: aa, life: M.range / 900, damage: M.damage, pierce: 99, hit: new Set(), kind: "em", age: 0 });
-  }
+  fireEmpBlast(mz.x, mz.y, a);
   p.zapCd = M.cooldown * (p.overdrive > 0 ? 0.5 : 1);
+  p.vx -= Math.cos(a) * 90; // the kick
+  camera.shake = Math.max(camera.shake, 2);
   synth.play("emDischarge");
   if (Math.random() < 0.25) synth.play("laptop", { volume: 0.5 });
 }
 
+// One blast: the pellets fan evenly across the cone, a little scattered.
+// They share `blast` (one damage number per enemy, adding up as they land).
+function fireEmpBlast(x, y, a) {
+  const M = stats.em;
+  const n = M.pellets;
+  const blast = { hits: new Map() };
+  for (let i = 0; i < n; i++) {
+    const k = n > 1 ? (i / (n - 1)) * 2 - 1 : 0; // -1..1 across the fan
+    const aa = a + k * M.spread + rand(-EMP.jitter, EMP.jitter);
+    const sp = EMP.speed * rand(0.94, 1.06);
+    playerShots.push({ x, y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, r: M.pellet * 0.55, angle: aa, life: M.range / sp, damage: M.damage, pierce: EMP.pierce, hit: new Set(), kind: "em", age: 0, flown: 0, blast });
+  }
+  // the muzzle flash and the faint wavefront rolling out (drawKitFx)
+  kitFx.push({ type: "empFlash", x, y, a, spread: M.spread, life: 0.09, max: 0.09 });
+  kitFx.push({ type: "empArc", x, y, a, spread: M.spread, range: M.range, life: M.range / EMP.speed, max: M.range / EMP.speed });
+}
+
+// Called by updatePlayerShots (player.js): the pellet swells as it flies
+function updateEmPellet(s, dt) {
+  s.age += dt;
+  s.flown += Math.hypot(s.vx, s.vy) * dt;
+  s.r = stats.em.pellet * (0.55 + 0.45 * Math.min(1, s.age / EMP.grow));
+}
+
+// The damage a pellet deals after flying `flown` px: full up close, then
+// down to stats.em.falloff at full range
+const empDamage = (base, flown) => base * (1 - (1 - stats.em.falloff) * clamp((flown - EMP.near) / Math.max(1, stats.em.range - EMP.near), 0, 1));
+
 function emHit(s, e) {
-  damageEnemy(e, s.damage, { source: "em", fromX: s.x - s.vx });
+  const before = e.hp;
+  damageEnemy(e, empDamage(s.damage, s.flown), { source: "em", fromX: s.x - s.vx, quiet: true });
   slowEnemy(e, stats.em.slow, 1);
   const c = centerOf(e);
-  burst(c.x, c.y, 4, "#b06cff", 220);
-  if (Math.random() < glitchChance()) systemGlitch(c.x, c.y);
+  burst(s.x, s.y, 3, "#b06cff", 200);
+  // one damage number per enemy per blast that adds up (not a pellet's worth each)
+  const dealt = before - e.hp;
+  if (dealt > 0 && s.blast) {
+    let n = s.blast.hits.get(e);
+    if (!n || !(n.life > 0)) {
+      popup("", c.x + rand(-14, 14), e.y - 6, e.vulnT > 0 ? "#5aff7a" : "#ffffff", 22, 0.6);
+      n = popups[popups.length - 1];
+      n.total = 0;
+      n.pellets = 0;
+      s.blast.hits.set(e, n);
+    }
+    n.total += dealt;
+    n.pellets++;
+    n.text = String(n.total >= 1 ? Math.round(n.total) : Math.round(n.total * 10) / 10);
+    n.life = n.max;
+    if (n.pellets === 5) ring(c.x, c.y, 70, "#e9d9ff"); // most of a blast on one target: a point-blank BURST
+  }
+  if (Math.random() < glitchChance()) systemGlitch(c.x, c.y); // (each pellet: glitchChance is per pellet)
 }
 
 // System Glitch: everything near the hit stutters for a moment. The cooldown
@@ -550,6 +645,7 @@ function drawKitFx(time) {
   });
   kitFx.forEach((f) => {
     const k = f.life / f.max;
+    if (f.type === "empFlash" || f.type === "empArc") return drawEmpFx(f, k, lite);
     if (f.type === "tether") {
       // the hijack: a green line from the burst to its new pawn
       if (f.e.dead) return;
@@ -609,6 +705,69 @@ function drawKitFx(time) {
     ctx.restore();
     ctx.globalAlpha = 1;
   }
+}
+
+// EMP Blaster: a pellet is a white-hot streak in a violet glow; it dims as it
+// loses punch over distance
+function drawEmPellet(s) {
+  const fade = 1 - 0.5 * Math.min(1, s.flown / Math.max(1, stats.em.range));
+  glow(s.x, s.y, s.r * 2, "rgba(176,108,255,0.6)", fade);
+  const dx = Math.cos(s.angle);
+  const dy = Math.sin(s.angle);
+  const len = 8 + s.r;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  ctx.globalAlpha = fade;
+  if (!perfMode()) {
+    ctx.strokeStyle = "rgba(25,245,255,0.75)";
+    ctx.lineWidth = s.r * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(s.x - dx * len * 1.4, s.y - dy * len * 1.4);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#f4ecff";
+  ctx.lineWidth = Math.max(3, s.r * 0.28);
+  ctx.beginPath();
+  ctx.moveTo(s.x - dx * len, s.y - dy * len);
+  ctx.lineTo(s.x + dx * 2, s.y + dy * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The muzzle flash (a bright wedge down the cone) and the wavefront: a faint
+// arc that rolls out with the pellets, wider the farther it goes
+function drawEmpFx(f, k, lite) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  if (f.type === "empFlash") {
+    ctx.globalAlpha = k;
+    ctx.fillStyle = "rgba(214,190,255,0.75)";
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y);
+    ctx.arc(f.x, f.y, 96, f.a - f.spread * 1.3, f.a + f.spread * 1.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    glow(f.x, f.y, 52, "rgba(240,230,255,0.95)", k);
+    return;
+  }
+  const r = Math.min(f.range, 30 + EMP.speed * (f.max - f.life));
+  ctx.globalAlpha = 0.55 * k;
+  ctx.strokeStyle = "rgba(176,108,255,0.9)";
+  ctx.lineWidth = 3 + 7 * (1 - k);
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, r, f.a - f.spread * 1.15, f.a + f.spread * 1.15);
+  ctx.stroke();
+  if (!lite) {
+    ctx.strokeStyle = "rgba(25,245,255,0.8)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, Math.max(1, r - 10), f.a - f.spread, f.a + f.spread);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // Screen-space: the bullet-time tint and the in/out flash
