@@ -1,36 +1,45 @@
 #!/usr/bin/env python3
 """
-Individual Contributor art for Cyberpunk 2D77 (v3.2): Paine (Cyber Widow),
-Tetsu (Chrome Ronin) and Sudo (Hackerman).
+Individual Contributor art for Cyberpunk 2D77 (v3.3): PAINE (techwear archer,
+a compound bow that aims with the shot), TETSU (kasa, oni menpo, twin glowing
+katanas) and SUDO (leather jacket, battery pack, EMP Blaster).
 
 Each hero is a small 3D model made of signed-distance shapes (ellipsoids,
-round cones, rounded boxes, blended where flesh or cloth should flow) hung on
-a posable skeleton. A frame is ray-marched at 3-4x, cel-shaded with one fixed
-top-left key light, a rim light in the IC's colour and a little ambient
-occlusion, then turned into pixel art: majority-vote downsampling, cleanup of
-lone pixels, hand-placed face details and a 1px selective dark outline.
-One model for every pose keeps proportions consistent between frames, and
-the light stays top-left when a hero turns around (the left-facing rows are
-rendered, not mirrored).
+round cones, rounded boxes, capped cones, blended where flesh or cloth should
+flow) hung on a posable skeleton. A frame is ray-marched at 3-4x, cel-shaded
+with one fixed top-left key light, a rim light in the IC's colour and a little
+ambient occlusion, then turned into pixel art: majority-vote downsampling,
+cleanup of lone pixels, hand-placed face details, depth-tested 1px neon lines
+and a 1px selective dark outline. One model for every pose keeps proportions
+consistent between frames. Left-facing frames are the right-facing ones
+mirrored, shaded so the light still lands top-left: props stay in the same
+hand on screen and every effect anchor mirrors exactly.
 
-Deterministic (no randomness, integer hashes only): re-running writes
+Deterministic (no randomness, integer hashes only; frames render
+independently, so --jobs doesn't change a byte): re-running writes
 byte-identical PNGs. Needs Pillow and numpy.
 
 Usage:
     python3 tools/art_ics.py                    # writes the PNGs into img/
     python3 tools/art_ics.py --only busts       # some of them (busts, sheets, landing, portraits)
     python3 tools/art_ics.py --preview DIR      # also writes enlarged previews to DIR
+    python3 tools/art_ics.py --anchors          # prints CHARACTERS[id].art for js/database.js
 
 Writes:
     bust-paine.png, bust-tetsu.png, bust-sudo.png
                       192x240  select-screen busts, 3/4 view, rim-lit in the IC colour
-    widow3.png        480x720  PAINE  6 rows x 6 frames of 80x120
-    tetsu3.png        480x720  TETSU
-    hackerman3.png    480x720  SUDO
+    widow3.png        480x2880 PAINE  24 rows x 6 frames of 80x120
+    tetsu3.png        480x1200 TETSU  10 rows
+    hackerman3.png    480x720  SUDO    6 rows
         rows: 0 front, 1 facing left, 2 facing right, 3 back (frame 0 looks up),
               4 attack facing left, 5 attack facing right
         cols: 0-3 run cycle (contact, passing, contact, passing), 4 idle, 5 airborne;
-              attack rows: 0-3 (Paine: draw, full draw, release, recover)
+              attack rows: 0-3 (Paine: draw, full draw, release, recover at the
+              level aim; Tetsu: the main blade's wind-up, cut, follow-through,
+              recover, col 4 the Iaido Dash; Sudo: fire, recoil, pump, recover)
+        Paine rows 6-14 / 15-23: the bow at 9 angles (straight up to straight
+              down, 22.5 degrees apart), facing left / right
+        Tetsu rows 6/7: the off-hand blade's swing, 8/9: the finisher (both)
         soles on y=113, outline on y=114 (drawn at -40, -115 like the old 32x48 x2.5)
     hero-landing3.png 320x360  rows Paine / Tetsu / Sudo x 4 frames of 80x120:
                                leap, impact, hold, rise (facing right)
