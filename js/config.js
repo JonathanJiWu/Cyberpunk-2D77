@@ -10,7 +10,7 @@ const W = 1920;
 const H = 1080;
 const WORLD_W = 6400;
 const GROUND_Y = 990; // top surface of the street
-const WORLD_TOP = -600; // the city goes this high above the screen; the camera follows
+const WORLD_TOP = -1200; // the city goes this high above the screen; the camera follows
 
 const TUNING = {
   player: {
@@ -190,6 +190,35 @@ const LEVEL = {
     { x: 6050, y: 160, w: 256, roof: true },
     { x: 5650, y: 0, w: 256 },
     { x: 5200, y: -170, w: 320, roof: true },
+    // v3.3: the high road. Lifts at both ends of the city, catwalks between
+    // the towers, fire escapes and the Verity Spire up to the summit.
+    // "look" is only how it is drawn (js/city.js): lift, catwalk, fire
+    // (escape landing), balcony, sign (the top of a sign box). A lift is a
+    // moving platform like any other (ay / period).
+    { x: 24, y: 275, w: 128, ay: 605, period: 9, look: "lift" }, // 35: west lift, street to the high road
+    { x: 216, y: -390, w: 640, look: "catwalk" },
+    { x: 960, y: -390, w: 576, look: "catwalk" },
+    { x: 1600, y: -300, w: 128, look: "fire" },
+    { x: 1664, y: -480, w: 256, roof: true },
+    { x: 1984, y: -440, w: 640, look: "catwalk" }, // 40
+    { x: 2752, y: -440, w: 448, look: "catwalk" },
+    { x: 3264, y: -440, w: 448, look: "catwalk" },
+    { x: 3776, y: -420, w: 192, look: "balcony" }, // the Verity Spire
+    { x: 4064, y: -570, w: 192, look: "balcony" },
+    { x: 3872, y: -720, w: 256, roof: true, look: "summit" }, // 45: the summit
+    { x: 4320, y: -480, w: 384, look: "catwalk" },
+    { x: 4736, y: 230, w: 128, ay: 640, period: 9, look: "lift" }, // east lift
+    { x: 4928, y: -480, w: 448, look: "catwalk" },
+    { x: 5440, y: -330, w: 128, look: "fire" },
+    { x: 5824, y: -330, w: 256, look: "sign" }, // 50
+    { x: 6080, y: -170, w: 192, look: "sign" },
+  ],
+  // Updraft vents: jump while standing on one for a big boost (on: the
+  // platform it sits on, -1 = the street). Enemies use them too (nav.js).
+  vents: [
+    { x: 2304, w: 96, on: -1, power: 2140 }, // the plaza: street to the Goldhorn roof
+    { x: 2608, w: 96, on: 23, power: 1880 }, // the Goldhorn roof to the high road
+    { x: 4304, w: 96, on: 27, power: 1700 }, // up to the Spire's terrace
   ],
   // Breakable crates drop power-ups or XP; they come back after a while.
   crates: [
@@ -205,6 +234,13 @@ const LEVEL = {
     { x: 2500, platform: 23 },
     { x: 3960, platform: 30 },
     { x: 5320, platform: 34 },
+    // the high road
+    { x: 520, platform: 36 },
+    { x: 1760, platform: 39 },
+    { x: 2950, platform: 41 },
+    { x: 3960, platform: 45 },
+    { x: 5150, platform: 48 },
+    { x: 5950, platform: 50 },
   ],
   crateRespawn: 45,
   // Neon signs along the street (pure decoration)
@@ -285,6 +321,7 @@ const EASTER = {
   ripperdoc: { x: 1000 },
   hologram: { x: 3460 },
   terminals: [2150, 4380, 5820],
+  roofTerminals: [{ platform: 45, offset: 196 }], // v3.3: one more on the Verity Spire's summit
   katana: { platform: 14, offset: 96 }, // the high moving platform in the arena
   rain: { firstAt: 25, duration: 26, gap: [45, 75] },
   sandevistanKills: 77,

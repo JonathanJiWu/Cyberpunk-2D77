@@ -944,6 +944,26 @@ const synth = (() => {
       },
     },
   };
+  // ----------------------------------------------------------- v3.3 CITY ---
+  Object.assign(SOUNDS, {
+    ventGust: {
+      gap: 0.15, max: 3, vary: 0.06, wet: 0.12, g: 1.3,
+      fn(k) {
+        // a blast of hot air up the vent: a rising rush over a low whump
+        k.noise({ buf: "pink", filt: { t: "bandpass", f: [[0, 300], [0.12, 1800], [0.55, 650]], q: 1.2 }, e: [[0, 0], [0.04, 0.6], [0.55, 0]] });
+        k.noise({ filt: { t: "highpass", f: [[0, 2500], [0.3, 5200]] }, e: [[0, 0], [0.03, 0.1], [0.3, 0]] });
+        k.thump(0, 95, 42, 0.3, 0.35);
+      },
+    },
+    liftChime: {
+      gap: 0.5, max: 1, vary: 0, wet: 0.25, g: 0.8,
+      fn(k) {
+        // the lift arrives: two soft chimes
+        k.chime(0, 1046, 0.16, 0.5);
+        k.chime(0.16, 784, 0.16, 0.7);
+      },
+    },
+  });
   Object.keys(SOUNDS).forEach((name) => (SOUNDS[name] = Object.assign({ gap: 0.03, max: 4, vary: 0.03, wet: 0, g: 1, steal: true, loop: false, len: 2 }, SOUNDS[name])));
 
   const GROUPS = [
@@ -954,6 +974,7 @@ const synth = (() => {
     ["NULL", ["nullBlink", "nullDecoy", "nullSlash", "nullShuriken", "nullCharge", "nullShot", "nullDeath"]],
     ["v3.2 ENEMIES", ["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"]],
     ["GENERAL / UI", ["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"]],
+    ["CITY", ["ventGust", "liftChime"]],
   ];
 
   // --------------------------------------------------------------- Voices ---
