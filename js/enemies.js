@@ -324,9 +324,11 @@ function updateEnemy(e, dtAll) {
       // (spread out from each other: navSpread)
       const side = ec.x < pc.x ? -1 : 1;
       const high = e.type === "dragon" ? 330 : e.type === "sniper" ? 400 : 250;
-      const tx = blind ? tgt.x : pc.x + side * def.keepDistance;
+      // each one keeps its own station around that spot (from its bob phase),
+      // so a pack spreads out instead of bobbing through each other
+      const tx = blind ? tgt.x : pc.x + side * def.keepDistance + Math.cos(e.bob) * 110;
       // (near the top of the city it can't get above you: it hovers beside you)
-      const ty = blind ? tgt.y : Math.max(pc.y - high + Math.sin(game.time * 1.4 + e.bob) * 70, WORLD_TOP + 70 + e.h / 2);
+      const ty = blind ? tgt.y : Math.max(pc.y - high + Math.sin(e.bob) * 60 + Math.sin(game.time * 1.4 + e.bob) * 35, WORLD_TOP + 70 + e.h / 2);
       const ddx = tx - ec.x;
       const ddy = ty - ec.y;
       const dd = Math.hypot(ddx, ddy) || 1;

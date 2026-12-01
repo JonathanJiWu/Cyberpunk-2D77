@@ -73,6 +73,7 @@ loadImage("billboard", "img/billboard.png"); // 6 frames of 96x128
 loadImage("kiss", "img/kiss.png"); // 2 frames of 16x16
 loadImage("legend", "img/legend.png"); // 5 frames of 64x64
 loadImage("hardware", "img/hardware.png"); // 8 cells of 64x40
+loadImage("cards", "img/cards.png"); // v3.3 skill card art: 17 cells of 112x56 (tools/art_cards.py, CARD_ART)
 loadImage("overseerAvatar", "img/overseer-avatar.png"); // 14 frames of 64x96
 loadImage("goatFinal", "img/goat-final.png"); // 14 frames of 96x96
 // v3.1: the Cyber Widow, Hackerman, new landings/portraits, kit effects,

@@ -1,5 +1,97 @@
 # Patch Notes
 
+## v3.3: The Neon Canyon Update (2026-12-01)
+
+> *"Patched. Not fixed, patched. Story of this city."* (THE LEGEND, still right)
+
+### Levels that mean something
+- **A real curve:** each level needs more XP than the last: 12, 24, 38, 52, 68... (it was 4 more each time). A winning run has about 13 level-ups instead of about 29. The first comes at around 20 s; then they're about 20 s apart, with longer gaps across the boss fights.
+- **Bigger picks:** each card installs **2 levels** (a rare one 3). A rare card is a 12% roll, 35% for your loadout skills. A skill one step from its max takes the last level and says MAX.
+- **Milestones:** every 4th level is a milestone. Every card is rare, and THE LEGEND has something to say about it.
+- **A moment, not an interruption:**
+  - a level-up heals 20% of your max HP;
+  - when play resumes, a **surge** shoves enemies away, burns their bullets and gives a second of safety.
+- **Data cores:** the Overseer and NULL each drop a data core that completes your current level, so beating a boss is always a level-up.
+- **Rescaled to match:**
+  - loadout skills start 2 levels up;
+  - the level-scaled passives (pierce, reflect, glitch, hijack) grow twice as much per level, so they hit the same values at the same point in a run;
+  - the leaderboard counts levels ×100.
+
+### Signature skills stay signature
+- **The bug:** the pre-drop loadout opens before the run starts, so it described the previous run's IC. Pick Tetsu after a run as Paine and his wall offered Paine's Cyber Bow and Flame On.
+- **The fix:** skills are now described for the IC you picked everywhere: the loadout wall, its spec sheet, the card art, THE LEGEND, a mid-run hot-swap and co-op's shared card (which names each player's own skill). Only Paine gets the Cyber Bow, only Tetsu the Twin Monoblades, only Sudo the EMP Blaster.
+
+### Hackerman's EMP Blaster
+- **What it is:** the EM Projector is now the **EMP Blaster**, a shotgun.
+- **The blast:**
+  - 5, 7 or 9 pellets in a cone that widens as they fly;
+  - point-blank, most of them land on one target, for a 20-72 damage burst;
+  - at range they cover a crowd, but damage falls off to 45%;
+  - each pellet passes through one enemy.
+- **Kept:** it still slows, still triggers System Glitch (a 6%+ roll per pellet) and with it the hijack, and still takes Time Dilation's bonus.
+- **Looks and sound:** a muzzle flash from the blaster itself, streaking pellets, a faint wavefront, and a new crack-and-kick sound.
+
+### A new look for the cast
+- **PAINE (just Paine; "Cyber Widow" is gone):**
+  - an athletic neon archer with a cherry ponytail;
+  - black techwear with red trim and glowing eyes;
+  - a big glowing compound bow;
+  - **her bow aims where she shoots:** nine aim angles from straight up to straight down, and the arrow leaves from the drawn tip.
+- **TETSU:**
+  - a kasa straw hat and a black oni mask with a glowing slit, over chrome limbs and a flowing coat;
+  - **Twin Monoblades**, two long katanas with electric-blue blades;
+  - the combo alternates blades, and the finisher swings both, with matching arcs.
+- **SUDO:**
+  - a glossy black leather jacket, his round glasses and battery pack;
+  - a chunky **EMP Blaster** wired to the pack.
+- New busts, portraits and landings for all three. **THE LEGEND** is redrawn in the same style: an original weathered hologram mentor.
+
+### THE LEGEND, in the new style
+- **A cold open:** the first time you open the game in a session, THE LEGEND opens with his bust over the city, in three short beats:
+  - "2D77. Goldhorn owns the towers. Verity owns the truth. The drones own the sky."
+  - "Something breaks? Blame the Demon Goat. Goldhorn built it for that."
+  - "Name's THE LEGEND. Deprecated, still running. Go make them nervous."
+
+  Any key, click, tap or pad button skips it, and still does what it would have done.
+- **LEGEND // LINK:** on the level-up, loadout and respec screens he talks from a comm panel in the cards' style: a cam feed of his talking head, a terminal bubble with a LIVE light, a pink glow on milestones.
+- **He's redrawn** in the cast's style: an original weathered mentor hologram with swept-back hair, a silver lock, a short beard, a black suit and a cyan temple implant.
+- **New lines** for the data cores, the surge, milestones, each IC's own kit and the run start. For example: "Blaster tuned. Point-blank it's a verdict; far off it's a weather report."
+- **Words for the new looks:** lore, dossiers, quotes and tips now match. The city's news ticker runs Verity headlines and Bureau of Public Calm notices.
+- **Named heights:** the city's heights have names (THE STREET, THE MID STACKS, THE ROOFTOPS, THE SKYLANES), shown in a small neon note the first time you reach each.
+
+### The city
+- **A neon canyon:** four new parallax layers after the owner's references:
+  - a sky with the Goldhorn mega-tower;
+  - mid towers;
+  - canyon walls packed with signs at every height: TRUTH, FREE, WAKE UP, the city's own brands, hand-drawn kanji for freedom and truth.
+  - Animated touches: flickering signs, scrolling screens, a news ticker, seven lanes of flying traffic, drizzle. Performance mode keeps the layers and drops the animation, and normal mode got faster.
+- **Platforms that belong to the world:** awnings, sign ledges, balconies, fire escapes, catwalks, lift cars, hover pads, and buildings under the rooftops.
+- **More to climb:**
+  - the ceiling is twice as high, with 17 new places to stand:
+    - two lifts;
+    - a catwalk high road across the city;
+    - fire escapes;
+    - the glass **Verity Spire**, with balconies up to a summit terminal and crate;
+  - three **updraft vents** launch you to the upper city;
+  - every enemy type and boss plans routes through the lifts and vents, so nothing up there is a safe spot;
+  - flyers keep their own hover spots instead of stacking.
+
+### Skill cards and the website icon
+- **Card art:** every skill card shows what the skill is, built from PC parts. The Cyber Bow's limbs are GPU shrouds, Orbit Shards are RAM sticks around a fan hub, Seeker Missiles are finned NVMe drives, and so on. Each IC's primary and special has its own art.
+- **Website icon:** a cyan 2D over a magenta 77, drawn for each size from 16 px up, plus touch and manifest icons.
+
+### Fixes
+- On very short phones (an iPhone SE on its side), the pre-drop loadout's spec sheet ran under THE LEGEND's bubble. It no longer overlaps, and Drop In stays on screen.
+
+### The balance sheet
+`design/characters-and-skills.xlsx` is regenerated from the live game. It gains a **Progression** tab (the XP curve with editable numbers and a chart) and the EMP Blaster's pellets, spread and point-blank damage.
+
+### Balance
+Bot runs: Paine and Tetsu win every run and Sudo about 80%, at about level 14 by the end.
+
+### Tests
+133 browser tests (116 in v3.2), plus the desktop app's.
+
 ## v3.2: The Truth & Freedom Update (2026-11-20)
 
 > *"Patched. Not fixed, patched. Story of this city."* (THE LEGEND)

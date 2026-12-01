@@ -69,6 +69,8 @@ const holo = { x: EASTER.hologram.x, look: 0, done: false, pulse: 0, frame: 0, g
 const kisses = []; // hearts the billboard blows at you
 const ripper = { x: EASTER.ripperdoc.x, hold: 0, near: false };
 const terminals = EASTER.terminals.map((x) => ({ x, hold: 0, cooldown: 0, near: false }));
+// (v3.3: and up high, standing on a platform instead of the street)
+(EASTER.roofTerminals || []).forEach((t) => terminals.push({ x: platforms[t.platform].x + t.offset, floor: platforms[t.platform], hold: 0, cooldown: 0, near: false }));
 const katanaPickup = { taken: false };
 const moonState = { done: false, glow: 0 };
 const doves = [];
@@ -197,7 +199,8 @@ function updateSecrets(dt) {
   // Data terminals: hold down to jack in
   terminals.forEach((t) => {
     t.cooldown = Math.max(0, t.cooldown - dt);
-    t.near = t.cooldown <= 0 && onStreet && Math.abs(pc.x - t.x) < 80;
+    const there = t.floor ? player.onGround && player.standingOn === t.floor : onStreet;
+    t.near = t.cooldown <= 0 && there && Math.abs(pc.x - t.x) < 80;
     if (t.near && holdingDown()) {
       t.hold += dt;
       if (t.hold >= 0.8) {
@@ -725,7 +728,7 @@ function breachBoot() {
   BREACH_BANNER.forEach((row) => breachSay(0.04, row, "banner"));
   breachSay(0.1, "NETRUNNER OS v2.0.77 (kernel 7.7.7-neuro) on /dev/tty77", "dim");
   breachSay(0.12, "[ OK ] Mounted /dev/brain0 (neural link, 98% sync)", "ok");
-  breachSay(0.12, "[ OK ] Started kiroshi-optics.service", "ok");
+  breachSay(0.12, "[ OK ] Started calm-optics.service", "ok");
   breachSay(0.12, `[WARN] Black ICE "${b.ice}" guards ${b.host}. Stay quiet.`, "warn");
   breachSay(0.12, `Jacked into ${b.host} (${b.ip}).`);
   breachAfter(0.15, breachRecon);
@@ -1558,11 +1561,12 @@ function drawSecretsBack(time) {
   terminals.forEach((t) => {
     if (Math.abs(t.x - camera.x - W / 2) > W) return;
     const off = t.cooldown > 0 ? 1 : 0;
-    if (!drawFrame(IMG.terminal, off * 24, 0, 24, 40, t.x - 36, GROUND_Y - 120, 72, 120)) {
+    const fy = t.floor ? t.floor.y : GROUND_Y;
+    if (!drawFrame(IMG.terminal, off * 24, 0, 24, 40, t.x - 36, fy - 120, 72, 120)) {
       ctx.fillStyle = off ? "#7a1010" : "#19f5ff";
-      ctx.fillRect(t.x - 30, GROUND_Y - 120, 60, 120);
+      ctx.fillRect(t.x - 30, fy - 120, 60, 120);
     }
-    if (!off) decorGlow(t.x, GROUND_Y - 85, 60, "rgba(90,255,122,0.4)", 0.6 + 0.4 * Math.sin(time * 4 + t.x));
+    if (!off) decorGlow(t.x, fy - 85, 60, "rgba(90,255,122,0.4)", 0.6 + 0.4 * Math.sin(time * 4 + t.x));
   });
 
   // The katana waiting on its platform

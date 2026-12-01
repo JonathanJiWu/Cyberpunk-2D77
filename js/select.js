@@ -162,12 +162,14 @@ function buildCharSelect() {
     card.type = "button";
     card.dataset.ic = id;
     card.setAttribute("role", "radio");
-    card.setAttribute("aria-label", `${ch.name}, ${ch.title}${icProfile(ch).role ? ", " + icProfile(ch).role.toLowerCase() : ""}`);
+    card.setAttribute("aria-label", [ch.name, ch.title, (icProfile(ch).role || "").toLowerCase()].filter(Boolean).join(", ")); // (an IC may have no title: Paine)
     icTheme(card, ch);
     const art = el("span", "cs-tile-art");
     art.append(portraitCanvas(ch, 48));
     const info = el("span", "char-info");
-    info.append(el("span", "char-name", ch.name), el("span", "char-title", ch.title), el("span", "cs-tile-role", icProfile(ch).role || ""));
+    info.append(el("span", "char-name", ch.name));
+    if (ch.title) info.append(el("span", "char-title", ch.title));
+    info.append(el("span", "cs-tile-role", icProfile(ch).role || ""));
     card.append(art, info, el("span", "cs-tile-state"), el("span", "cs-badges"));
     card.addEventListener("click", () => pickIC(id));
     card.addEventListener("focus", () => previewIC(id));
@@ -201,6 +203,7 @@ function pickIC(id) {
   }
   padSound("uiSelect");
   renderCharSelect();
+  refreshLoadout(); // an open loadout wall shows the new IC's own skills (upgrades.js)
   const card = charSel.cards[CHARACTER_ORDER.indexOf(id)];
   if (card && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     card.classList.remove("cs-locked");
@@ -360,7 +363,8 @@ function renderStage(force) {
     for (let i = 1; i <= 3; i++) d.append(el("i", i <= pf.difficulty ? "on" : ""));
     tags.append(d);
   }
-  head.append(tags, el("div", "cs-name", ch.name), el("div", "cs-title", ch.title.toUpperCase()));
+  head.append(tags, el("div", "cs-name", ch.name));
+  if (ch.title) head.append(el("div", "cs-title", ch.title.toUpperCase()));
   if (pf.personality) head.append(el("div", "cs-personality", pf.personality));
   head.append(stageStatus(id));
   // the dossier: who they are and how they play...

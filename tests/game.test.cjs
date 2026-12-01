@@ -129,6 +129,49 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  await test("website icon: the favicon (16/32/48), touch icon and web manifest are linked by relative paths into img/ and load", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    const r = await page.evaluate(async () => {
+      const links = [...document.head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((l) => ({ rel: l.rel, href: l.getAttribute("href"), sizes: l.getAttribute("sizes") || "" }));
+      const size = async (src) => {
+        const res = await fetch(src);
+        const bmp = await createImageBitmap(await res.blob());
+        return `${res.status} ${bmp.width}x${bmp.height}`;
+      };
+      const out = { links, loaded: {} };
+      for (const l of links) if (l.rel !== "manifest") out.loaded[l.href] = await size(l.href);
+      // the .ico holds a 16, a 32 and a 48 px picture
+      const ico = new DataView(await (await fetch("img/favicon.ico")).arrayBuffer());
+      out.ico = [ico.getUint16(2, true), ...Array.from({ length: ico.getUint16(4, true) }, (_, i) => ico.getUint8(6 + i * 16) || 256)];
+      const href = document.head.querySelector('link[rel="manifest"]').href;
+      const m = await (await fetch(href)).json();
+      out.manifest = { name: m.name, start: new URL(m.start_url, href).href, scope: new URL(m.scope, href).href, theme: m.theme_color, icons: [] };
+      for (const i of m.icons) out.manifest.icons.push(`${i.sizes} ${await size(new URL(i.src, href).href)}`);
+      // the touch icon is opaque (iOS paints transparent corners black)
+      const c = document.createElement("canvas");
+      c.width = c.height = 180;
+      const g = c.getContext("2d");
+      g.drawImage(await createImageBitmap(await (await fetch("img/apple-touch-icon.png")).blob()), 0, 0);
+      out.opaque = g.getImageData(0, 0, 180, 180).data.every((v, k) => k % 4 !== 3 || v === 255);
+      return out;
+    });
+    const rels = r.links.map((l) => l.rel).join();
+    assert(rels.includes("icon") && rels.includes("apple-touch-icon") && rels.includes("manifest"), "icon links missing: " + rels);
+    // relative paths straight into img/: they work under /Cyberpunk-2D77/ on GitHub Pages, and the desktop app serves img/*
+    assert(r.links.every((l) => /^img\/[\w.-]+$/.test(l.href)), "icon links should be relative paths into img/: " + JSON.stringify(r.links));
+    const ico = r.links.find((l) => l.href.endsWith(".ico"));
+    assert(ico && ico.sizes === "16x16 32x32 48x48" && r.ico.join() === "1,16,32,48", "favicon.ico should hold 16, 32 and 48 px: " + JSON.stringify({ ico, dir: r.ico }));
+    for (const l of r.links.filter((x) => x.rel !== "manifest")) {
+      const want = l.sizes && !l.href.endsWith(".ico") ? l.sizes : l.rel === "apple-touch-icon" ? "180x180" : null;
+      assert(r.loaded[l.href].startsWith("200 ") && (!want || r.loaded[l.href] === `200 ${want}`), `${l.href} did not load at its size: ${r.loaded[l.href]}`);
+    }
+    assert(r.opaque, "the touch icon should be opaque");
+    assert(r.manifest.name === "Cyberpunk 2D77" && r.manifest.start === url && r.manifest.scope === url && r.manifest.theme === "#0b0416", "web manifest: " + JSON.stringify(r.manifest));
+    assert(r.manifest.icons.join() === "192x192 200 192x192,512x512 200 512x512", "manifest icons: " + JSON.stringify(r.manifest.icons));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("desktop: keyboard runs, jumps and fires", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.keyboard.press("Enter"); // menu -> pre-drop loadout
@@ -188,7 +231,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("auto special: the Widow's Flame On fires a heat wave when enemies close in", async () => {
+  await test("auto special: Paine's Flame On fires a heat wave when enemies close in", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "paine", autoFlame: true } });
     const r = await page.evaluate(() => {
@@ -223,7 +266,7 @@ const fastForward = (page, seconds, bot) =>
   });
 
   // ------------------------------------------- Loadout, level-ups, lives ----
-  await test("pre-drop loadout: Start opens it, two picks start a level up and drop you in with a hero landing", async () => {
+  await test("pre-drop loadout: Start opens it, two picks start a module (two levels) up and drop you in with a hero landing", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.click("#overlay-btn");
     await page.waitForTimeout(450);
@@ -240,13 +283,13 @@ const fastForward = (page, seconds, bot) =>
     const landed = await page.evaluate(() => ({ intro: intro.active, onGround: player.onGround, y: player.y + player.h }));
     assert(shown.open && shown.cards === 12 && shown.legend > 0, "loadout screen: " + JSON.stringify(shown));
     assert(chosen.includes("chain") && chosen.includes("legs") && chosen.length === 2, "loadout picks: " + chosen);
-    assert(drop.state === "playing" && drop.intro && drop.chain === 1 && drop.legs === 1 && drop.high, "drop: " + JSON.stringify(drop));
+    assert(drop.state === "playing" && drop.intro && drop.chain === 2 && drop.legs === 2 && drop.high, "drop: " + JSON.stringify(drop));
     assert(!landed.intro && landed.onGround && landed.y === 990, "did not land: " + JSON.stringify(landed));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
 
-  await test("level-up: loadout skills are weighted up, rare cards add 2 levels, 3 rerolls", async () => {
+  await test("level-up: loadout skills are weighted up, a card adds 2 levels (a rare one 3), 3 rerolls", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { loadout: ["missile", "magnet"] } });
     const r = await page.evaluate(() => {
@@ -258,16 +301,18 @@ const fastForward = (page, seconds, bot) =>
           counts[c.id] = (counts[c.id] || 0) + 1;
           if (c.rare) {
             rare++;
-            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 2;
-          }
+            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 3 && c.steps === 3;
+          } else rareOk = rareOk && c.steps === Math.min(2, upgradeInfo(c.u).max - lv(c.id));
         });
       }
       const others = UPGRADES.filter((u) => !["missile", "magnet"].includes(u.id)).map((u) => counts[u.id] || 0);
       const avgOther = others.reduce((a, b) => a + b, 0) / others.length;
-      // a rare pick really adds two levels
+      // a rare pick really adds three levels, a plain one two
       const before = lv("orbit");
       applyChoice({ id: "orbit", u: UPGRADES.find((u) => u.id === "orbit"), rare: true });
       const after = lv("orbit");
+      applyChoice({ id: "chain", u: UPGRADES.find((u) => u.id === "chain"), rare: false });
+      const plain = lv("chain");
       // rerolls
       gainXp(xpForLevel(2));
       update(1 / 60);
@@ -277,11 +322,11 @@ const fastForward = (page, seconds, bot) =>
         rerollChoices();
         changed = changed || currentChoices.map((c) => c.id).join() !== first;
       }
-      return { pref: (counts.missile + counts.magnet) / 2, avgOther, rare, rareOk, before, after, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
+      return { pref: (counts.missile + counts.magnet) / 2, avgOther, rare, rareOk, before, after, plain, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
     });
     assert(r.pref > r.avgOther * 2, "loadout skills not weighted up: " + JSON.stringify(r));
     assert(r.rare > 0 && r.rareOk, "rare cards wrong: " + JSON.stringify(r));
-    assert(r.after === r.before + 2, "rare pick did not add 2 levels: " + JSON.stringify(r));
+    assert(r.after === r.before + 3 && r.plain === 2, "a rare pick should add 3 levels, a plain one 2: " + JSON.stringify(r));
     assert(r.rerolls === 0 && r.disabled && r.changed && r.state === "levelup", "rerolls: " + JSON.stringify(r));
     await context.close();
   });
@@ -491,6 +536,95 @@ const fastForward = (page, seconds, bot) =>
     await ph.context.close();
   });
 
+  await test("skill card art: every skill (each IC's own primary and special, the Repair Kit) has its own picture on the loadout wall and the level-up; co-op shows both ICs'; hardware.png is the fallback", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(async () => {
+      await new Promise((ok) => (IMG.cards.complete ? ok() : IMG.cards.addEventListener("load", ok)));
+      const out = { sheet: [IMG.cards.naturalWidth, IMG.cards.naturalHeight], blank: [], edges: [], walls: {}, decks: {}, parts: {} };
+      // every cell of the sheet has a picture in it, and empty first / last
+      // columns (so a neighbouring cell never bleeds into a card's edge)
+      const c = document.createElement("canvas");
+      [c.width, c.height] = out.sheet;
+      const g = c.getContext("2d");
+      g.drawImage(IMG.cards, 0, 0);
+      for (let i = 0; i < out.sheet[0] / 112; i++) {
+        const d = g.getImageData(i * 112, 0, 112, 56).data;
+        let n = 0;
+        for (let k = 3; k < d.length; k += 4) n += d[k] > 200 ? 1 : 0;
+        if (n < 112 * 56 * 0.08) out.blank.push(i);
+        for (let y = 0; y < 56; y++) if (d[(y * 112) * 4 + 3] || d[(y * 112 + 111) * 4 + 3]) out.edges.push(`${i}@${y}`);
+      }
+      const art = (card) =>
+        [...card.querySelectorAll(".hw-art")]
+          .map((a) => {
+            const s = getComputedStyle(a);
+            return `${a.dataset.art} ${s.backgroundImage.split("/").pop().replace(/["')]/g, "")} ${s.backgroundPositionX} ${a.offsetWidth > 0 && a.offsetHeight > 0 ? "shown" : "hidden"}`;
+          })
+          .join(" + ");
+      const all = [...UPGRADES, HEAL_CARD];
+      for (const ch of CHARACTER_ORDER) {
+        player.char = ch;
+        openLoadout();
+        out.walls[ch] = Object.fromEntries([...loadoutGrid.children].map((card) => [card.dataset.id, art(card)]));
+        out.parts[ch] = [...loadoutGrid.children].map((card) => card.querySelector(".hw-part").textContent);
+        showLoadoutSpec("zap"); // the spec sheet names the same part as the card
+        out.parts[ch].push(loadoutSpec.querySelector(".spec-sub").textContent.startsWith(out.parts[ch][0] + " ·"));
+        closeLoadout();
+        levelUpEl.hidden = false; // (the deck is only laid out while a level-up is open)
+        currentChoices = all.map((u) => ({ id: u.id, u, rare: false }));
+        renderCards();
+        out.decks[ch] = Object.fromEntries([...cardsEl.children].map((card) => [card.dataset.id, art(card)]));
+        levelUpEl.hidden = true;
+      }
+      // co-op with two ICs: the primary / special cards show both ICs' pictures
+      player.char = "paine";
+      coop.seat = { char: "tetsu" };
+      coopAddPlayer(false);
+      currentChoices = all.slice(0, 3).map((u) => ({ id: u.id, u, rare: false }));
+      renderCards();
+      out.coop = [...cardsEl.children].map((card) => [...card.querySelectorAll(".hw-art")].map((a) => a.dataset.art).join("+"));
+      // the fallback: no sheet, or a sheet that failed to load
+      const sheet = IMG.cards;
+      delete IMG.cards;
+      openLoadout();
+      out.noSheet = [...loadoutGrid.children].map((card) => `${card.dataset.id}=${art(card)}${card.querySelector(".poster-art.is-fallback") ? " fallback" : ""}`);
+      IMG.cards = new Image();
+      await new Promise((ok) => {
+        IMG.cards.onerror = ok;
+        IMG.cards.src = "data:image/png;base64,AAAA";
+      });
+      renderLoadout();
+      out.broken = [...loadoutGrid.children].map((card) => card.querySelector(".hw-art").dataset.art);
+      IMG.cards = sheet;
+      renderLoadout();
+      out.restored = loadoutGrid.children[0].querySelector(".hw-art").dataset.art;
+      closeLoadout();
+      return out;
+    });
+    assert(r.sheet[0] === 17 * 112 && r.sheet[1] === 56 && !r.blank.length && !r.edges.length, "img/cards.png should be 17 filled cells of 112x56 with empty edge columns: " + JSON.stringify({ sheet: r.sheet, blank: r.blank, edges: r.edges.slice(0, 5) }));
+    const cells = new Set();
+    for (const ch of ["paine", "tetsu", "sudo"]) {
+      const wall = Object.entries(r.walls[ch]);
+      const deck = Object.entries(r.decks[ch]);
+      assert(wall.length === 12 && deck.length === 13, `${ch}: expected 12 loadout and 13 level-up cards: ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
+      for (const [id, a] of [...wall, ...deck]) assert(/^cards:\d+ cards\.png \S+ shown$/.test(a), `${ch} ${id}: not its card art: ${a}`);
+      assert(new Set(deck.map(([, a]) => a)).size === 13, `${ch}: two skills share a picture: ` + JSON.stringify(r.decks[ch]));
+      for (const [id, a] of wall) assert(r.decks[ch][id] === a, `${ch} ${id}: the level-up and the loadout show different art`);
+      deck.forEach(([, a]) => cells.add(a.split(" ")[0]));
+      assert(r.parts[ch].slice(0, 12).every((p) => p.length > 3) && r.parts[ch][12] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
+    }
+    for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
+    for (const id of ["orbit", "missile", "stomp", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
+    assert(cells.size === 17, "every cell of the sheet should be used once: " + [...cells].join());
+    assert(r.coop[0] === `${r.decks.paine.zap.split(" ")[0]}+${r.decks.tetsu.zap.split(" ")[0]}` && r.coop[1] === `${r.decks.paine.flame.split(" ")[0]}+${r.decks.tetsu.flame.split(" ")[0]}` && !r.coop[2].includes("+"), "co-op cards: " + JSON.stringify(r.coop));
+    assert(r.noSheet.every((s) => / hardware:\d+ hardware\.png \S+ shown fallback$/.test(s.replace(/^\w+=/, " "))), "no fallback to hardware.png: " + JSON.stringify(r.noSheet));
+    assert(r.noSheet[0].startsWith(`zap=hardware:${2} `), "the fallback should use the HARDWARE cell: " + r.noSheet[0]);
+    assert(r.broken.every((a) => a.startsWith("hardware:")) && r.restored === "cards:0", "a sheet that fails to load should fall back: " + JSON.stringify({ broken: r.broken, restored: r.restored }));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("XP pickups: RAM / NVMe / CPU by value, zip in with a stretch, sparkles, '+XP' and a combo-pitched, throttled chime", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page);
@@ -612,7 +746,7 @@ const fastForward = (page, seconds, bot) =>
     const before = await page.evaluate(() => ({ text: respecPoints.textContent, disabled: respecApply.disabled }));
     // put every point into Cyber Heart (max 5) and the rest into Servo Legs
     const ids = await page.evaluate(() => UPGRADES.map((u) => u.id));
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const plusHeart = `#respec-list .respec-row:nth-child(${ids.indexOf("heart") + 1}) .respec-btn[data-d="1"]`;
       const plusLegs = `#respec-list .respec-row:nth-child(${ids.indexOf("legs") + 1}) .respec-btn[data-d="1"]`;
       const heartFull = await page.evaluate((sel) => document.querySelector(sel).disabled, plusHeart);
@@ -622,7 +756,7 @@ const fastForward = (page, seconds, bot) =>
     }
     await page.click("#respec-apply");
     const r = await page.evaluate(() => ({ upg: { ...upg }, maxHp: stats.maxHp, hidden: respecEl.hidden, state: game.state }));
-    assert(before.text.startsWith("5 / 5") && before.disabled, "respec reset: " + JSON.stringify(before));
+    assert(before.text.startsWith("6 / 6") && before.disabled, "respec reset: " + JSON.stringify(before));
     assert(r.hidden && r.state === "paused", "respec did not close: " + JSON.stringify(r));
     assert(r.upg.heart === 5 && !r.upg.orbit && !r.upg.armor && r.upg.zap === 1 && r.upg.flame === 1, "points not redistributed: " + JSON.stringify(r.upg));
     await context.close();
@@ -784,7 +918,7 @@ const fastForward = (page, seconds, bot) =>
           const max = upgradeInfo(u).max;
           for (let owned = 0; owned < max; owned++) {
             [false, true].forEach((rare) => {
-              if (rare && max - owned < 2) return;
+              if (rare && max - owned < RARE_STEP) return;
               upg[u.id] = owned;
               const id = narrator.skillId(u.id, narrator.cardLevel({ id: u.id, u, rare }));
               if (!LEGEND_LINES[id]) missing.push(id);
@@ -799,7 +933,7 @@ const fastForward = (page, seconds, bot) =>
       upg.zap = upg.flame = 1;
       if (!LEGEND_LINES[narrator.skillId("_heal", 1)]) missing.push("heal");
       // the reactions: offers, rerolls, picks, loadout, respec, the world
-      const groups = ["legend.open", "legend.open.rare", "legend.open.heal", "legend.open.hurt", "legend.open.max", "legend.reroll", "legend.reroll.none", "legend.reroll.last", "legend.pick", "legend.pick.rare", "legend.pick.max", "legend.pick.new", "legend.pick.heal", "legend.loadout.open", "legend.loadout.add", "legend.loadout.swap", "legend.loadout.remove", "legend.loadout.ready", "legend.respec.open", "legend.respec.reset", "legend.respec.apply", "legend.hint.hold", "legend.run", "legend.intro.menu"];
+      const groups = ["legend.open", "legend.open.rare", "legend.open.milestone", "legend.open.heal", "legend.open.hurt", "legend.open.max", "legend.reroll", "legend.reroll.none", "legend.reroll.last", "legend.pick", "legend.pick.rare", "legend.pick.max", "legend.pick.new", "legend.pick.heal", "legend.loadout.open", "legend.loadout.add", "legend.loadout.swap", "legend.loadout.remove", "legend.loadout.ready", "legend.respec.open", "legend.respec.reset", "legend.respec.apply", "legend.hint.hold", "legend.run", "legend.intro.menu"];
       const sizes = {};
       groups.forEach((g) => (sizes[g] = narrator.group(g).length));
       const texts = ids.map((id) => LEGEND_LINES[id].text);
@@ -834,12 +968,12 @@ const fastForward = (page, seconds, bot) =>
         dilation: at("sudo", {}).dilation.duration === 1.5 && at("sudo", { flame: 4 }).dilation.duration === 2 && at("sudo", { flame: 6 }).dilation.duration === 2.5,
         dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 34 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 45,
         dilationHit: Math.abs(at("sudo", { flame: 5 }).dilation.dmgMul - 1.72) < 1e-9,
-        em: at("sudo", { zap: 7 }).em.damage === 16 && at("sudo", { zap: 2 }).em.damage === 10 && at("sudo", { zap: 6 }).em.waves === 3,
+        em: at("sudo", { zap: 7 }).em.damage === 8 && stats.em.pellets * stats.em.damage === 72 && at("sudo", { zap: 2 }).em.damage === 5 && stats.em.pellets * stats.em.damage === 25 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
         chain: at("paine", { chain: 6 }).chain.jumps + 1 === 7 && stats.chain.damage === 18 && stats.chain.cooldown === 1,
         missile: at("paine", { missile: 6 }).missile.damage === 24 && stats.missile.cooldown === 1.3,
         stomp: at("paine", { stomp: 5 }).stomp.damage === 34,
         maxed: at("paine", { armor: 5, legs: 5, magnet: 5, clock: 5, sink: 5 }) && Math.abs(stats.armorMul / (1 - CHARACTERS.paine.armor) - 0.6) < 1e-9 && Math.abs(stats.magnetMul - 3) < 1e-9 && Math.abs(stats.cdMul - 0.65) < 1e-9 && Math.abs(stats.heatGainMul - 2.25) < 1e-9,
-        heal: narrator.text("legend.skill.heal.1").includes(String(40 + LEVEL_UP_HEAL)) && HEAL_CARD.desc[0].includes(String(40 + LEVEL_UP_HEAL)),
+        heal: narrator.text("legend.skill.heal.1").includes(`${REPAIR_HEAL} HP`) && HEAL_CARD.desc[0].includes(`${REPAIR_HEAL} HP`),
       };
       at("paine", {});
       return { n: ids.length, missing, sizes, bad, long, dupes, unstable, checks };
@@ -883,7 +1017,8 @@ const fastForward = (page, seconds, bot) =>
     });
     // the pick: a reaction, and the manifest decides what gets voiced
     const pick = await page.evaluate(() => {
-      NARRATOR_VOICE.manifest = new Set(narrator.group("legend.pick").concat(narrator.group("legend.pick.new"), narrator.group("legend.pick.rare"), narrator.group("legend.pick.max"), narrator.group("legend.pick.signature")));
+      // (every pick line: the first pick of a session is the surge's)
+      NARRATOR_VOICE.manifest = new Set(Object.keys(LEGEND_LINES).filter((id) => id.startsWith("legend.pick.")));
       SoundSystem.volume.sfx = 0.5;
       levelUpShownAt = -1e9;
       chooseUpgrade(1);
@@ -1064,6 +1199,330 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  await test("THE LEGEND // LINK: his cam feed and the LINK panel on the level-up, loadout and respec, sized and on screen on desktop and phones; the older sheet stands in if legend2.png fails", async () => {
+    const views = [
+      ["desktop", { viewport: { width: 1280, height: 720 } }, 60],
+      ["phone landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, 30],
+      ["phone portrait", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 30],
+    ];
+    for (const [name, opts, minCam] of views) {
+      const { context, page, problems } = await open(browser, url, opts);
+      await startRun(page);
+      const panel = (screen) =>
+        page.evaluate((screen) => {
+          const el = { levelup: levelUpLegend, loadout: loadoutLegend, respec: respecLegend }[screen];
+          const cam = el.querySelector(".legend-cam");
+          const sprite = cam && cam.querySelector(".legend-sprite");
+          const bubble = el.querySelector(".legend-bubble");
+          const r = (x) => x.getBoundingClientRect();
+          const c = r(cam);
+          const s = r(sprite);
+          const b = r(bubble);
+          const inside = (a, o) => a.left >= o.left - 1 && a.right <= o.right + 1 && a.top >= o.top - 1 && a.bottom <= o.bottom + 1;
+          const view = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+          return {
+            cam: [Math.round(c.width), Math.round(c.height)],
+            spriteInCam: inside(s, c) && s.width > 0,
+            onScreen: inside(c, view) && inside(b, view),
+            side: c.right <= b.left + 1 || c.bottom <= b.top + 1, // the feed beside (or above) the panel
+            head: bubble.querySelector("b").textContent,
+            link: getComputedStyle(bubble.querySelector(".legend-link")).display !== "none",
+            pins: /repeating-linear-gradient/.test(getComputedStyle(bubble, "::after").backgroundImage),
+            scan: /linear-gradient/.test(getComputedStyle(cam, "::after").backgroundImage),
+            image: getComputedStyle(sprite).backgroundImage,
+          };
+        }, screen);
+      await page.evaluate(() => {
+        progress.pending = 1;
+        openLevelUp();
+      });
+      const levelup = await panel("levelup");
+      await page.evaluate(() => {
+        levelUpEl.hidden = true;
+        setState("menu");
+        openLoadout();
+      });
+      const loadout = await panel("loadout");
+      await page.evaluate(() => {
+        loadoutEl.hidden = true;
+        startGame();
+        skipIntro();
+        pauseGame();
+        openRespec();
+      });
+      const respec = await panel("respec");
+      // legend2.png fails: the older 5-frame sheet (legend.png) stands in
+      const old = await page.evaluate(() => {
+        IMG.legend2.dispatchEvent(new Event("error"));
+        const cs = getComputedStyle(respecLegend.querySelector(".legend-sprite"));
+        return { v1: document.body.classList.contains("legend-v1"), image: cs.backgroundImage, size: cs.backgroundSize };
+      });
+      Object.entries({ levelup, loadout, respec }).forEach(([screen, p]) => {
+        assert(p.cam[0] >= minCam && p.cam[1] >= minCam && p.spriteInCam && p.onScreen && p.side, `${name} ${screen}: the cam feed: ` + JSON.stringify(p));
+        assert(/^THE LEGEND/.test(p.head) && /\/\/ LINK/.test(p.head) && p.link && p.pins && p.scan && /legend2\.png/.test(p.image), `${name} ${screen}: the LINK panel: ` + JSON.stringify(p));
+      });
+      assert(old.v1 && /img\/legend\.png/.test(old.image) && old.size === "500% 100%", `${name}: the older sheet should stand in: ` + JSON.stringify(old));
+      assert(!problems.length, problems.join("; "));
+      await context.close();
+    }
+  });
+
+  await test("THE LEGEND's cold open: once a session his bust hails you over the city (three short beats, the menu keeps its one-liner); any key, click or tap skips it and still works; it fits phones and falls back to his talking head", async () => {
+    // desktop: it plays over the dimmed menu without taking focus or input
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => legendIntro.active && document.querySelector("#legend-intro .legend-line").textContent.length > 0, null, { timeout: 3000 });
+    await page.waitForTimeout(900); // (he slides in)
+    const shown = await page.evaluate(() => {
+      const el = document.getElementById("legend-intro");
+      const bust = el.querySelector(".li-bust");
+      const b = bust.getBoundingClientRect();
+      const stage = document.getElementById("game").getBoundingClientRect();
+      return {
+        visible: !el.hidden && el.classList.contains("li-in"),
+        dimmed: document.body.classList.contains("legend-intro-on"),
+        bust: [bust.naturalWidth, bust.naturalHeight, Math.round(b.width), Math.round(b.height)],
+        bustIn: b.left >= stage.left - 1 && b.right <= stage.right + 1 && b.bottom <= stage.bottom + 1 && b.top >= stage.top - 1,
+        line: el.querySelector(".legend-line").textContent,
+        beat1: narrator.text("legend.intro.cold.1"),
+        menu: document.getElementById("overlay-text").textContent === narrator.text("legend.intro.menu.1"),
+        focus: document.activeElement === overlayBtn,
+        inert: getComputedStyle(el).pointerEvents === "none",
+        beats: narrator.group("legend.intro.cold").map((id) => narrator.text(id)),
+      };
+    });
+    // a real click on Start goes through it: the loadout opens and the show stops
+    await page.click("#overlay-btn");
+    await page.waitForTimeout(600);
+    const clicked = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden, dimmed: document.body.classList.contains("legend-intro-on") }));
+    // the same session: a reload doesn't play it again
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(900);
+    const again = await page.evaluate(() => ({ played: legendIntro.played, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden }));
+    assert(shown.visible && shown.dimmed && shown.inert && shown.menu && shown.focus, "the cold open: " + JSON.stringify(shown));
+    assert(shown.bust.join() === "192,240,384,480" && shown.bustIn, "his bust at 2x on a 720p stage: " + JSON.stringify(shown.bust));
+    assert(shown.beats.length === 3 && shown.beats.every((t) => t.length <= 80) && shown.line.includes(shown.beat1), "three short beats: " + JSON.stringify(shown));
+    assert(clicked.loadout && !clicked.active && clicked.hidden && !clicked.dimmed, "a click goes through and ends it: " + JSON.stringify(clicked));
+    assert(again.played && !again.active && again.hidden, "once a session: " + JSON.stringify(again));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+
+    // a key skips it and still does its job (Enter on the focused Start); left alone it plays all three beats and ends by itself
+    {
+      const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+      await page.waitForFunction(() => legendIntro.active, null, { timeout: 3000 });
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(500);
+      const keyed = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden }));
+      assert(keyed.loadout && !keyed.active && keyed.hidden, "a key skips it and still works: " + JSON.stringify(keyed));
+      await context.close();
+    }
+    {
+      const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+      await page.evaluate(() => {
+        window.__lines = [];
+        document.addEventListener("narrator:line", (e) => __lines.push(e.detail));
+        LEGEND_INTRO.hold = () => 40; // (fast beats)
+      });
+      await page.waitForFunction(() => document.getElementById("legend-intro").hidden && !legendIntro.active, null, { timeout: 9000 });
+      const ended = await page.evaluate(() => ({ ids: __lines.map((l) => l.id), events: __lines.map((l) => l.context.event), state: game.state, overlay: !overlay.hidden, dimmed: document.body.classList.contains("legend-intro-on") }));
+      assert(ended.ids.includes("legend.intro.cold.3") && ended.events.every((e) => e === "cold-open") && ended.state === "menu" && ended.overlay && !ended.dimmed, "it ends by itself: " + JSON.stringify(ended));
+      await context.close();
+    }
+
+    // phones: every beat fits his panel, on screen; a tap skips it and reaches the menu; the talking head stands in for a missing bust
+    for (const [name, viewport] of [["phone landscape", { width: 844, height: 390 }], ["phone portrait", { width: 390, height: 844 }]]) {
+      const { context, page, problems } = await open(browser, url, { viewport, isMobile: true, hasTouch: true });
+      await page.waitForFunction(() => legendIntro.active, null, { timeout: 3000 });
+      await page.waitForTimeout(900);
+      const fit = await page.evaluate(() => {
+        const el = document.getElementById("legend-intro");
+        const bubble = el.querySelector(".legend-bubble");
+        const art = el.querySelector(".li-bust").getBoundingClientRect();
+        const inView = (r) => r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+        const over = narrator.group("legend.intro.cold").filter((id) => {
+          narrator.type(el, narrator.text(id), "smirk", true);
+          return bubble.scrollHeight > bubble.clientHeight + 1 || bubble.scrollWidth > bubble.clientWidth + 1 || !inView(bubble.getBoundingClientRect());
+        });
+        const b = bubble.getBoundingClientRect();
+        const apart = b.bottom <= art.top + 1 || b.left >= art.right - 1; // the panel doesn't cover his face
+        return { over, art: inView(art) && art.width >= 192, apart, scroll: document.documentElement.scrollWidth <= innerWidth };
+      });
+      const fallback = await page.evaluate(() => {
+        legendIntro.bust.dispatchEvent(new Event("error"));
+        const el = document.getElementById("legend-intro");
+        const head = el.querySelector(".li-art .legend-sprite");
+        const r = head.getBoundingClientRect();
+        return { noBust: el.classList.contains("no-bust"), bustShown: getComputedStyle(el.querySelector(".li-bust")).display !== "none", head: [Math.round(r.width), Math.round(r.height)], image: getComputedStyle(head).backgroundImage };
+      });
+      const tile = await page.locator(".char-card").nth(1).boundingBox();
+      await page.touchscreen.tap(tile.x + tile.width / 2, tile.y + tile.height / 2);
+      await page.waitForTimeout(500);
+      const tapped = await page.evaluate(() => ({ active: legendIntro.active, hidden: document.getElementById("legend-intro").hidden, picked: settings.character, want: CHARACTER_ORDER[1] }));
+      assert(!fit.over.length && fit.art && fit.apart && fit.scroll, `${name}: the cold open fits: ` + JSON.stringify(fit));
+      assert(fallback.noBust && !fallback.bustShown && fallback.head[0] >= 96 && fallback.head[0] === fallback.head[1] && /legend2\.png/.test(fallback.image), `${name}: his talking head stands in: ` + JSON.stringify(fallback));
+      assert(!tapped.active && tapped.hidden && tapped.picked === tapped.want, `${name}: a tap skips it and picks the IC: ` + JSON.stringify(tapped));
+      assert(!problems.length, problems.join("; "));
+      await context.close();
+    }
+  });
+
+  await test("THE LEGEND's v3.3 lines: data cores, the surge, milestones, each IC's own kit (level-up and loadout) and run lines; nothing describes the old looks", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const out = { groups: {} };
+      const lines = [];
+      document.addEventListener("narrator:line", (e) => lines.push(e.detail));
+      const last = () => lines[lines.length - 1];
+      const groups = ["legend.intro.cold", "legend.open.core", "legend.open.core.overseer", "legend.open.core.nullptr", "legend.pick.surge", "legend.pick.milestone"];
+      CHARACTER_ORDER.forEach((ch) => groups.push(`legend.run.${ch}`, `legend.loadout.own.${ch}`, `legend.pick.own.${ch}.zap`, `legend.pick.own.${ch}.flame`));
+      groups.forEach((g) => (out.groups[g] = narrator.group(g).length));
+      const open = () => {
+        progress.pending = 1;
+        openLevelUp();
+        return last();
+      };
+      const pick = (c) => {
+        currentChoices[0] = c;
+        chooseUpgrade(0, true);
+        return last();
+      };
+      const card = (id) => {
+        const u = UPGRADES.find((x) => x.id === id);
+        return { id, u, rare: false, steps: cardSteps(u, false) };
+      };
+      // the first pick of a session explains the surge (as a note too); later ones don't
+      upg.orbit = 1;
+      open();
+      out.first = pick(card("orbit"));
+      out.firstNote = neonNotes.some((n) => n.legend && n.text.includes(out.first.text));
+      open();
+      out.second = pick(card("orbit"));
+      // a boss down: the next offer is its data core's; the one after isn't
+      game.bossesDefeated = 1;
+      out.coreOverseer = open().id;
+      pick(card("legs"));
+      out.after = open().id;
+      pick(card("legs"));
+      game.bossesDefeated = 2;
+      out.coreNull = open().id;
+      pick(card("magnet"));
+      // a milestone's pick
+      progress.level = MILESTONE_EVERY * 3 - 1;
+      open();
+      out.milestone = pick(card("magnet")).id;
+      // the IC's own kit: Tetsu's blades (no new / max / rare reaction in the way)
+      const random = Math.random;
+      Math.random = () => 0;
+      try {
+        switchCharacter("tetsu");
+        upg.zap = 2;
+        progress.level = 5;
+        open();
+        out.own = pick(card("zap")).id;
+        // ...and each IC's run line
+        out.run = CHARACTER_ORDER.map((ch) => {
+          switchCharacter(ch);
+          narrator.runStart();
+          return last().id;
+        });
+      } finally {
+        Math.random = random;
+      }
+      // the loadout: slotting your own kit gets a line about that IC
+      levelUpEl.hidden = true;
+      setState("menu");
+      settings.character = "sudo";
+      settings.loadout = [];
+      openLoadout();
+      [...loadoutGrid.children].find((c) => c.dataset.id === "zap").click();
+      out.loadout = last().id;
+      // no text the player sees describes the old looks
+      const texts = [
+        ...Object.values(LEGEND_LINES).map((l) => l.text),
+        ...Object.values(CHARACTERS).flatMap((ch) => [ch.name, ch.title || "", ch.lore, ch.passive, JSON.stringify(ch.profile), JSON.stringify(ch.quotes), ch.primary.name, ...ch.primary.desc, ch.special.name, ...ch.special.desc]),
+        ...Object.values(BOSSES).flatMap((b) => [b.intro, b.desc, b.lore, ...b.taunts]),
+        ...Object.values(ENEMY_TYPES).flatMap((e) => [e.desc, e.lore]),
+        ...HUMOR.tips,
+        ...LEVEL.signs.filter((s) => s.text !== "WAKE UP, SAMURAI").map((s) => s.text), // (that sign is the owner's homage easter egg)
+        CITY_TICKER,
+        document.body.innerText,
+      ];
+      out.old = texts.filter((t) => /widow|hoodie|helmet|single optic|visor|EM projector|laptop|samurai|kiroshi/i.test(t)).map((t) => t.slice(0, 80));
+      // the level-up heal he and the tips quote is the game's
+      const heal = Math.round(LEVEL_UP_HEAL * 100) + "%";
+      out.heal = narrator.group("legend.pick.surge").every((id) => narrator.text(id).includes(heal)) && HUMOR.tips.some((t) => t.includes("heals " + heal));
+      return out;
+    });
+    assert(Object.values(r.groups).every((n) => n >= 2) && r.groups["legend.intro.cold"] === 3, "v3.3 line groups: " + JSON.stringify(r.groups));
+    assert(/^legend\.pick\.surge\.\d$/.test(r.first.id) && r.firstNote && !/surge/.test(r.second.id), "the surge line, once: " + JSON.stringify([r.first, r.second.id]));
+    assert(/^legend\.open\.core\.overseer\.\d$/.test(r.coreOverseer) && !/core/.test(r.after) && /^legend\.open\.core\.nullptr\.\d$/.test(r.coreNull), "data core lines: " + JSON.stringify(r));
+    assert(/^legend\.pick\.milestone\.\d$/.test(r.milestone) && /^legend\.pick\.own\.tetsu\.zap\.\d$/.test(r.own), "milestone and own-kit picks: " + JSON.stringify(r));
+    assert(r.run.every((id, i) => id === `legend.run.${["paine", "tetsu", "sudo"][i]}.1`) && /^legend\.loadout\.own\.sudo\.\d$/.test(r.loadout), "run and loadout lines: " + JSON.stringify(r));
+    assert(!r.old.length, "text describing the old looks: " + JSON.stringify(r.old));
+    assert(r.heal, "the surge lines and the tip should quote the level-up heal (LEVEL_UP_HEAL)");
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city height bands: arriving in a new band names it once a session in a small neon note (bands relative to GROUND_Y and WORLD_TOP); never where you land or during a landing", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const out = {};
+      const span = GROUND_Y - WORLD_TOP;
+      out.order = CITY_ZONES.every((z, i) => i === 0 || z.from > CITY_ZONES[i - 1].from) && CITY_ZONES[0].from === 0;
+      out.ends = [cityZoneAt(GROUND_Y).id, cityZoneAt(WORLD_TOP).id];
+      out.mid = CITY_ZONES.map((z) => cityZoneAt(GROUND_Y - (z.from + 0.01) * span).id).join();
+      out.ids = CITY_ZONES.map((z) => z.id).join();
+      out.fields = CITY_ZONES.every((z) => z.id && z.name && z.note && /^#/.test(z.color) && `${z.name} // ${z.note}`.length <= 60);
+      // every band has somewhere to stand (static platforms)
+      const still = platforms.filter((p) => !p.ax && !p.ay);
+      out.used = CITY_ZONES.map((z) => still.filter((p) => cityZoneAt(p.y).id === z.id).length);
+      const stand = (p) => {
+        neonNotes.length = 0;
+        player.x = p.x + Math.min(40, p.w / 3);
+        player.y = p.y - player.h - 1;
+        player.vy = 0;
+        for (let i = 0; i < 30; i++) update(1 / 60);
+        return neonNotes.filter((n) => n.zone).map((n) => n.zone);
+      };
+      const on = (id) => still.find((p) => cityZoneAt(p.y).id === id);
+      // where you are when the run starts (the street) is no news
+      neonNotes.length = 0;
+      for (let i = 0; i < 20; i++) update(1 / 60);
+      out.start = neonNotes.filter((n) => n.zone).length;
+      out.up = stand(on("rooftops"));
+      out.top = stand(on("skylanes"));
+      out.again = stand(on("rooftops"));
+      out.stacks = stand(on("stacks"));
+      out.street = stand({ x: player.x, y: GROUND_Y, w: 200 });
+      // a landing is never an arrival
+      startIntro("drop");
+      out.landing = stand(on("stacks"));
+      return out;
+    });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(500);
+    await startRun(page);
+    const session = await page.evaluate(() => {
+      for (let i = 0; i < 10; i++) update(1 / 60); // (on the street first: then the roof is an arrival)
+      neonNotes.length = 0;
+      const p = platforms.find((x) => !x.ax && !x.ay && cityZoneAt(x.y).id === "rooftops");
+      player.x = p.x + 40;
+      player.y = p.y - player.h - 1;
+      player.vy = 0;
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      return neonNotes.filter((n) => n.zone).length;
+    });
+    assert(r.order && r.ends.join() === "street,skylanes" && r.mid === r.ids && r.fields, "the bands: " + JSON.stringify(r));
+    assert(r.used.every((n) => n >= 1), "every band has floors: " + JSON.stringify(r.used));
+    assert(r.start === 0 && r.up.join() === "rooftops" && r.top.join() === "skylanes" && !r.again.length && r.stacks.join() === "stacks" && r.street.join() === "street", "arrivals: " + JSON.stringify(r));
+    assert(!r.landing.length && session === 0, "no notes for a landing or twice a session: " + JSON.stringify({ landing: r.landing, session }));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("level-up text: rare one-line passives add up both levels; co-op's primary card describes both ICs", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page);
@@ -1072,7 +1531,7 @@ const fastForward = (page, seconds, bot) =>
       const out = { armor: describe(u("armor"), 2), heart: describe(u("heart"), 2), sink: describe(u("sink"), 2), orbit: describe(u("orbit"), 2) };
       coop.seat = { char: "tetsu" };
       coopAddPlayer(false);
-      currentChoices = [{ id: "zap", u: u("zap"), rare: false }];
+      currentChoices = [{ id: "zap", u: u("zap"), rare: false, steps: 1 }];
       renderCards();
       out.name = cardsEl.children[0].querySelector(".card-name").textContent;
       out.desc = cardsEl.children[0].querySelector(".card-desc").textContent;
@@ -1080,7 +1539,7 @@ const fastForward = (page, seconds, bot) =>
     });
     assert(r.armor === "Take 16% less damage." && r.heart === "Max HP +40 and heal 40." && r.sink === "Earn 50% more heat; your special costs less.", "rare passives: " + JSON.stringify(r));
     assert(r.orbit === "A neon shard circles you, slicing enemies. + +1 shard.", "multi-line skills keep both lines: " + JSON.stringify(r));
-    assert(r.name === "Cyber Bow + Monoblade" && /^PAINE: \+5 arrow damage\. TETSU: \+3 slash damage\.$/.test(r.desc), "co-op primary card: " + JSON.stringify(r));
+    assert(r.name === "Cyber Bow + Twin Monoblades" && /^PAINE: \+5 arrow damage\. TETSU: \+3 slash damage\.$/.test(r.desc), "co-op primary card: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
     // the loadout wall: every IC's guide lines fit on one line, on a laptop and a 1080p screen
@@ -1089,19 +1548,214 @@ const fastForward = (page, seconds, bot) =>
       const cut = await v.page.evaluate(() => {
         const out = [];
         CHARACTER_ORDER.forEach((ch) => {
-          player.char = ch;
+          settings.character = ch; // (the loadout shows the IC picked for the next run)
           openLoadout();
           loadoutGrid.querySelectorAll(".guide-row span").forEach((s) => {
             if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) out.push(`${ch} ${s.closest(".card").dataset.id}: ${s.textContent}`);
           });
           closeLoadout();
         });
-        player.char = "paine";
+        settings.character = "paine";
         return out;
       });
       assert(!cut.length, `guide lines cut off at ${viewport.width}px: ` + JSON.stringify(cut));
       await v.context.close();
     }
+  });
+
+  // ------------------------------------------- v3.3 progression ----
+  await test("level-up pacing: a growing XP curve (about a dozen level-ups a run), every 4th level a milestone of rare cards, a 20% heal and a surge on every level-up, a boss's DATA CORE is one more level", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", loadout: ["legs", "magnet"] } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      // the curve: each level needs more XP than the last, and the step keeps growing a little (a curve, not a wall)
+      const need = [];
+      for (let n = 1; n <= 20; n++) need.push(xpForLevel(n));
+      const steps = need.slice(1).map((x, i) => x - need[i]);
+      out.curve = { first: need[0], growing: steps.every((d, i) => d > 0 && (!i || d >= steps[i - 1])), gentle: Math.max(...steps) <= 3 * Math.min(...steps) };
+      // the XP of a v3.2-sized winning run (~1400) buys about a dozen level-ups (v3.2: ~28)
+      let level = 1;
+      for (let xp = 1400; xp >= xpForLevel(level); level++) xp -= xpForLevel(level);
+      out.levelAt1400 = level;
+      // level 4 is a milestone: every card rare (+3 levels), the title and THE LEGEND say so
+      // (NULL's RARE CACHE, picked up just before, keeps for the next level-up: this one was all rare anyway)
+      window.__lines = [];
+      document.addEventListener("narrator:line", (e) => __lines.push(e.detail.id));
+      progress.rareCache = true;
+      progress.level = 3;
+      progress.xp = 0;
+      gainXp(xpForLevel(3));
+      update(1 / 60);
+      out.milestone = { state: game.state, level: progress.level, title: document.getElementById("levelup-title").textContent, rare: currentChoices.length === 3 && currentChoices.every((c) => c.rare && c.steps === 3), line: __lines[__lines.length - 1] };
+      // the pick: back in the fight with a surge (the crowd shoved off, bullets burned, a moment untouchable) and a 20% heal
+      const pc = centerOf(player);
+      const e = spawnEnemy("crawler", player.x + 140, GROUND_Y - ENEMY_TYPES.crawler.h);
+      e.hp = e.maxHp = 999;
+      enemyShots.push({ x: pc.x - 150, y: pc.y, vx: 50, vy: 0, r: 10, damage: 10, kind: "laser", angle: 0, life: 4 });
+      player.hp = 30;
+      player.invuln = 0;
+      const id = currentChoices[0].id;
+      chooseUpgrade(0, true);
+      out.pick = { state: game.state, level: lv(id), hp: player.hp, max: stats.maxHp, shoved: e.kbX > 300 && e.knockT > 0, dmg: 999 - e.hp, shots: enemyShots.length, invuln: player.invuln, banner: game.banner && game.banner.text, cacheKept: progress.rareCache };
+      // level 5: the cache makes every card rare, and is spent
+      gainXp(xpForLevel(progress.level));
+      update(1 / 60);
+      out.cache = { level: progress.level, rare: currentChoices.every((c) => c.rare) };
+      chooseUpgrade(0, true);
+      out.cache.spent = !progress.rareCache;
+      // the Overseer's DATA CORE: one chip worth the rest of the level
+      const left = xpForLevel(progress.level) - progress.xp;
+      const gems0 = gems.length;
+      overseerDefeated({ x: player.x + 300, y: GROUND_Y - 300, w: 200, h: 200 });
+      const core = gems[gems.length - 1];
+      out.core = { dropped: gems.length === gems0 + 1, value: core && core.value, left };
+      const level0 = progress.level;
+      Object.assign(core, { x: player.x, y: player.y + 40, vx: 0, vy: 0 });
+      for (let i = 0; i < 30 && game.state === "playing"; i++) update(1 / 60);
+      out.core.levelUp = game.state === "levelup" && progress.level === level0 + 1;
+      return out;
+    });
+    assert(r.curve.first >= 10 && r.curve.growing && r.curve.gentle, "the XP curve should grow steadily: " + JSON.stringify(r.curve));
+    assert(r.levelAt1400 >= 12 && r.levelAt1400 <= 16, "a v3.2-sized run should reach about level 14: " + r.levelAt1400);
+    assert(r.milestone.state === "levelup" && r.milestone.level === 4 && /MILESTONE/.test(r.milestone.title) && r.milestone.rare && /^legend\.open\.milestone\.\d$/.test(r.milestone.line), "milestone: " + JSON.stringify(r.milestone));
+    assert(r.pick.state === "playing" && r.pick.level >= 3 && r.pick.hp >= 30 + Math.round(r.pick.max * 0.2), "pick / heal: " + JSON.stringify(r.pick));
+    assert(r.pick.shoved && r.pick.dmg === 0 && r.pick.shots === 0 && r.pick.invuln >= 0.9 && /MILESTONE/.test(r.pick.banner), "surge: " + JSON.stringify(r.pick));
+    assert(r.pick.cacheKept && r.cache.level === 5 && r.cache.rare && r.cache.spent, "rare cache: " + JSON.stringify({ pick: r.pick, cache: r.cache }));
+    assert(r.core.dropped && r.core.value === r.core.left && r.core.levelUp, "the Overseer's data core: " + JSON.stringify(r.core));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  // ------------------------------------------ IC-exclusive skills ----
+  // Each IC's primary and special belong to that IC only: no other IC may ever
+  // see them on a card, the loadout wall, the respec or in THE LEGEND's lines.
+  const OWN_SKILLS = `
+    window.__own = (ic) => [CHARACTERS[ic].primary.name, CHARACTERS[ic].special.name];
+    window.__foreign = (ic, text) => CHARACTER_ORDER.filter((x) => x !== ic).flatMap(__own).filter((name) => text.includes(name));
+  `;
+
+  await test("IC-exclusive skills on the menu: the loadout wall, its spec sheet and THE LEGEND show the picked IC's own primary and special (also right after a run as another IC), and re-render when the pick changes", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(OWN_SKILLS);
+    const r = await page.evaluate(() => {
+      const out = {};
+      // the bug: the last run was Paine's (player.char), the menu has another IC picked
+      player.char = "paine";
+      CHARACTER_ORDER.forEach((ic) => {
+        pickIC(ic);
+        openLoadout();
+        const card = (id) => loadoutGrid.querySelector(`.card[data-id="${id}"]`);
+        showLoadoutSpec("zap");
+        out[ic] = {
+          zap: card("zap").querySelector(".card-name").textContent,
+          flame: card("flame").querySelector(".card-name").textContent,
+          spec: loadoutSpec.querySelector(".spec-name").textContent,
+          foreign: __foreign(ic, loadoutEl.textContent),
+          legend: narrator.text(narrator.skillId("zap", 1)),
+          legendFlame: narrator.text(narrator.skillId("flame", 1)),
+          sink: card("sink").querySelector(".card-desc").textContent,
+          // the card's picture is the picked IC's own too (img/cards.png cell)
+          zapArt: [card("zap").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.zap[ic].art}`],
+          flameArt: [card("flame").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.flame[ic].art}`],
+        };
+        closeLoadout();
+      });
+      // the wall follows a pick made while it's open
+      pickIC("paine");
+      openLoadout();
+      pickIC("sudo");
+      out.live = { zap: loadoutGrid.querySelector('.card[data-id="zap"] .card-name').textContent, foreign: __foreign("sudo", loadoutEl.textContent) };
+      closeLoadout();
+      pickIC("paine");
+      return out;
+    });
+    for (const ic of ["paine", "tetsu", "sudo"]) {
+      const x = r[ic];
+      const own = await page.evaluate((ic) => __own(ic), ic);
+      assert(x.zap === own[0] && x.flame === own[1] && x.spec === own[0].toUpperCase(), `${ic}'s loadout shows another IC's skills: ` + JSON.stringify(x));
+      assert(!x.foreign.length, `${ic}'s loadout mentions: ` + x.foreign.join(", "));
+      assert(x.legend.startsWith(own[0]) && x.legendFlame.startsWith(own[1]), `THE LEGEND explains another IC's skill to ${ic}: ` + JSON.stringify(x));
+      assert(x.sink.includes({ paine: "heat", tetsu: "focus", sudo: "RAM" }[ic]), `${ic}'s Heat Sink names another resource: ` + x.sink);
+      assert(x.zapArt[0] === x.zapArt[1] && x.flameArt[0] === x.flameArt[1], `${ic}'s loadout cards show another IC's art: ` + JSON.stringify([x.zapArt, x.flameArt]));
+    }
+    assert(r.live.zap === "EMP Blaster" && !r.live.foreign.length, "the open loadout did not follow the pick: " + JSON.stringify(r.live));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC-exclusive skills in a run: every level-up offer, a hot-swap, the respec and co-op's shared card describe each player's own IC's skills", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(OWN_SKILLS);
+    const solo = {};
+    for (const ic of ["paine", "tetsu", "sudo"]) {
+      await startRun(page, { settings: { character: ic, loadout: ["legs", "magnet"] } });
+      solo[ic] = await page.evaluate((ic) => {
+        const bad = [];
+        // many offers, rare ones too (NULL's cache), each rendered as the level-up shows it
+        for (let i = 0; i < 150; i++) {
+          progress.rareCache = i % 3 === 0;
+          currentChoices = rollChoices();
+          renderCards();
+          const text = cardsEl.textContent;
+          bad.push(...__foreign(ic, text));
+          currentChoices.forEach((c, k) => {
+            const name = cardsEl.children[k].querySelector(".card-name").textContent;
+            if (c.id === "zap" && name !== __own(ic)[0]) bad.push(name);
+            if (c.id === "flame" && name !== __own(ic)[1]) bad.push(name);
+          });
+        }
+        progress.rareCache = false;
+        return bad;
+      }, ic);
+    }
+    // hot-swap mid-run (Paine -> Sudo): the next cards, THE LEGEND and the respec are Sudo's
+    await startRun(page, { settings: { character: "paine", loadout: ["legs", "magnet"] } });
+    const swap = await page.evaluate(() => {
+      pauseGame();
+      switchCharacter("sudo");
+      openRespec();
+      const respec = respecList.textContent;
+      closeRespec();
+      resumeGame();
+      gainXp(xpForLevel(progress.level));
+      update(1 / 60);
+      currentChoices = ["zap", "flame"].map((id) => ({ id, u: UPGRADES.find((u) => u.id === id), rare: false, steps: 2 }));
+      renderCards();
+      return { char: player.char, names: [...cardsEl.querySelectorAll(".card-name")].map((n) => n.textContent), foreign: __foreign("sudo", cardsEl.textContent + respec), respecOwn: respec.includes("EMP Blaster") && respec.includes("Time Dilation"), legend: narrator.text(narrator.skillId("zap", 3)) };
+    });
+    // co-op: Paine and Tetsu share one card that names each player's own skill; player 2 swaps to Sudo
+    const coopR = await page.evaluate(() => {
+      chooseUpgrade(0, true);
+      switchCharacter("paine"); // (player 1 back to Paine)
+      coop.seat = { char: "tetsu" };
+      coopAddPlayer(false);
+      const card = () => {
+        currentChoices = [{ id: "zap", u: UPGRADES.find((u) => u.id === "zap"), rare: false, steps: 2 }];
+        renderCards();
+        const c = cardsEl.children[0];
+        return { name: c.querySelector(".card-name").textContent, desc: c.querySelector(".card-desc").textContent, tag: c.querySelector(".hw-tag").textContent };
+      };
+      const out = { both: card() };
+      withPlayer(coop.players[1], () => switchCharacter("sudo"));
+      out.swapped = card();
+      out.respec = (openRespec(), respecList.children[0].querySelector(".respec-name").textContent);
+      closeRespec();
+      // the install: each player sees their own skill's name over their head
+      game.state = "levelup";
+      popups.length = 0;
+      chooseUpgrade(0, true);
+      out.popups = popups.map((p) => p.text);
+      return out;
+    });
+    for (const ic of ["paine", "tetsu", "sudo"]) assert(!solo[ic].length, `${ic}'s level-up offered another IC's skill: ` + [...new Set(solo[ic])].join(", "));
+    assert(swap.char === "sudo" && swap.names.join() === "EMP Blaster,Time Dilation" && !swap.foreign.length && swap.respecOwn && swap.legend.startsWith("Seven pellets"), "after a hot-swap: " + JSON.stringify(swap));
+    assert(coopR.both.name === "Cyber Bow + Twin Monoblades" && /^PAINE: .*TETSU: /.test(coopR.both.desc) && coopR.both.tag === "BOTH ICs", "co-op card: " + JSON.stringify(coopR.both));
+    assert(coopR.swapped.name === "Cyber Bow + EMP Blaster" && /^PAINE: .*SUDO: /.test(coopR.swapped.desc) && !/Monoblade/.test(coopR.swapped.desc), "co-op card after player 2's hot-swap: " + JSON.stringify(coopR.swapped));
+    assert(coopR.respec === "Cyber Bow + EMP Blaster", "co-op respec row: " + coopR.respec);
+    assert(coopR.popups.includes("CYBER BOW +2") && coopR.popups.includes("EMP BLASTER +2"), "each player's own install popup: " + JSON.stringify(coopR.popups));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
   });
 
   await test("the camera follows the player up to the rooftops", async () => {
@@ -1887,7 +2541,8 @@ const fastForward = (page, seconds, bot) =>
     ...["pickupRam", "pickupSsd", "pickupCpu"],
     ...["nullBlink", "nullDecoy", "nullSlash", "nullShuriken", "nullCharge", "nullShot", "nullDeath"],
     ...["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"],
-    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp"],
+    ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"],
+    ...["ventGust", "liftChime"], // v3.3 city
   ];
 
   await test("synth: play/loop/stop never throw before audio unlocks or while the context is suspended", async () => {
@@ -2107,7 +2762,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("Cyber Widow: drawn arrows knock back, pierce, shoot down flyers (fall damage), bosses bleed; Flame On shoves and burns bullets", async () => {
+  await test("Paine: drawn arrows knock back, pierce, shoot down flyers (fall damage), bosses bleed; Flame On shoves and burns bullets", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate(() => {
@@ -2227,17 +2882,17 @@ const fastForward = (page, seconds, bot) =>
       };
       progress.level = 1;
       const l1 = hit();
-      progress.level = 11;
-      const l11 = hit();
+      progress.level = 6;
+      const l6 = hit();
       progress.level = 30;
       const l30 = hit();
       // reflected damage never comes back: enemies don't reflect
       const hp = player.hp;
       player.invuln = 0;
       damageEnemy(e, 50, { source: "reflect" });
-      return { l1, l11, l30, line: passiveLine(), playerUnhurt: player.hp === hp };
+      return { l1, l6, l30, line: passiveLine(), playerUnhurt: player.hp === hp };
     });
-    assert(r.l1 === 6 && r.l11 === 10 && r.l30 === 16, "reflection does not scale 15% -> 25% -> 40% cap: " + JSON.stringify(r));
+    assert(r.l1 === 6 && r.l6 === 10 && r.l30 === 16, "reflection does not scale 15% -> 25% (level 6: +2% a level) -> 40% cap: " + JSON.stringify(r));
     assert(/REFLECT 40%/.test(r.line) && r.playerUnhurt, "HUD line / loop: " + JSON.stringify(r));
     await context.close();
   });
@@ -2341,24 +2996,84 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("Hackerman: EM waves pierce and slow, System Glitch stutters an area, Time Dilation slows the world", async () => {
+  await test("Hackerman's EMP Blaster: a shotgun from the art's muzzle whose cone widens with distance (a point-blank burst, a far crowd sprayed softer), pellets slow and System Glitch; Time Dilation slows the world", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await startRun(page, { settings: { character: "sudo", autoFire: true, autoFlame: false } });
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
     const r = await page.evaluate(() => {
-      const pack = [0, 1, 2].map((i) => {
-        const e = spawnEnemy("enforcer", player.x + 300 + i * 90, GROUND_Y - 116);
-        e.hp = e.maxHp = 9999;
-        e.facing = 1;
-        e.patchT = 1e9; // (no hijacks here: a hijacked enemy is friendly, so the damage probes would pass through it)
-        return e;
-      });
-      const hold = () => pack.forEach((e, i) => ((e.x = player.x + 300 + i * 90), (e.vx = 0)));
-      for (let i = 0; i < 40; i++) {
-        hold();
+      const out = {};
+      upg.zap = 6; // 9 pellets
+      computeStats();
+      Object.assign(player, { x: 1500, y: GROUND_Y - player.h, vx: 0, facing: 1 });
+      update(1 / 60);
+      const mob = (type, dx, y) => Object.assign(spawnEnemy(type, player.x + dx, y === undefined ? GROUND_Y - ENEMY_TYPES[type].h : y, { elite: false }), { hp: 9999, maxHp: 9999, patchT: 1e9 }); // (patched: no hijacks in the probes)
+      const pinned = [];
+      const pin = () => pinned.forEach(([e, x, y]) => Object.assign(e, { x, y, vx: 0, vy: 0, kbX: 0, kbY: 0 }));
+      const step = (n) => {
+        for (let i = 0; i < n; i++) {
+          pin();
+          player.glitchCd = 1; // (no System Glitch stutter in the damage probes)
+          update(1 / 60);
+        }
+      };
+      const fire = (tx, ty) => {
+        Object.assign(player, { x: 1500, vx: 0, facing: 1, zapCd: 0 });
+        kitFx.length = 0;
+        input.shots.push({ x: tx, y: ty });
         update(1 / 60);
-      }
-      const out = { hurt: pack.filter((e) => e.hp < 9999).length, slowed: pack.filter((e) => e.slowT > 0).length };
+        return playerShots.filter((s) => s.kind === "em");
+      };
+      // it fires from the hero art's muzzle anchor (CHARACTERS.sudo.art.fx), read live
+      const fx = CHARACTERS.sudo.art.fx;
+      const anchor = fx.muzzle || fx.dish || fx.blaster;
+      const first = fire(player.x + 700, GROUND_Y - 500);
+      const flash = kitFx.find((f) => f.type === "empFlash");
+      const mz = empMuzzle();
+      out.muzzle = { flash: !!flash && Math.hypot(flash.x - mz.x, flash.y - mz.y) < 1, x: mz.x - (player.x + player.w / 2), y: mz.y - (player.y + player.h), anchor, arc: kitFx.some((f) => f.type === "empArc") };
+      out.pellets = first.length;
+      // the cone widens with distance (measured on the flying pellets)
+      const span = () => {
+        const ys = first.filter((s) => playerShots.includes(s)).map((s) => s.y);
+        return Math.max(...ys) - Math.min(...ys);
+      };
+      step(3);
+      out.spanNear = span();
+      step(20);
+      out.spanFar = span();
+      step(30);
+      // point-blank: a target 150px away takes nearly the whole blast
+      const near = mob("reaper", 150);
+      pinned.push([near, near.x, near.y]);
+      fire(centerOf(near).x, centerOf(near).y);
+      step(40);
+      out.near = 9999 - near.hp;
+      out.slowed = near.slowT > 0 && near.slowMul < 1;
+      out.full = stats.em.pellets * stats.em.damage;
+      near.dead = true;
+      pinned.length = 0;
+      // far away the same target takes far less: fewer pellets land, each one weaker
+      const far = mob("reaper", 640);
+      pinned.push([far, far.x, far.y]);
+      fire(centerOf(far).x, centerOf(far).y);
+      step(50);
+      out.far = 9999 - far.hp;
+      far.dead = true;
+      pinned.length = 0;
+      // ...but the spreading blast covers a crowd: a stack of three flyers far off all get hit,
+      // each with one damage number that adds up its pellets
+      const crowd = [-150, -40, 70].map((dy) => mob("drone", 600, GROUND_Y - 260 + dy));
+      crowd.forEach((e) => pinned.push([e, e.x, e.y]));
+      popups.length = 0;
+      fire(player.x + 620, GROUND_Y - 220);
+      step(32);
+      out.crowd = crowd.filter((e) => e.hp < 9999).length;
+      const numbers = popups.filter((p) => /^\d+$/.test(p.text));
+      out.numbers = { n: numbers.length, sum: numbers.reduce((a, p) => a + Number(p.text), 0), dealt: Math.round(crowd.reduce((a, e) => a + 9999 - e.hp, 0)) };
+      crowd.forEach((e) => (e.dead = true));
+      pinned.length = 0;
+      // the falloff: full damage up close, stats.em.falloff at full range
+      out.falloff = [empDamage(10, 50), Math.round(empDamage(10, stats.em.range) * 100) / 100, stats.em.falloff];
       // System Glitch: force a proc and check the area stutters (the cooldown is per Hackerman)
+      const pack = [0, 1, 2].map((i) => mob("enforcer", 300 + i * 90));
       player.glitchCd = 0;
       systemGlitch(centerOf(pack[1]).x, centerOf(pack[1]).y);
       out.glitched = pack.filter((e) => e.glitchT > 0).length;
@@ -2370,7 +3085,6 @@ const fastForward = (page, seconds, bot) =>
       }
       out.stutters = steps.includes(true) && steps.includes(false);
       // Time Dilation
-      settings.autoFire = false;
       player.heat = 100;
       input.specialQueued = true;
       update(1 / 60);
@@ -2387,11 +3101,20 @@ const fastForward = (page, seconds, bot) =>
       out.ended = player.dilation <= 0 && enemyTimeScale() === 1;
       return out;
     });
-    assert(r.hurt >= 2 && r.slowed >= 2, "EM waves did not pierce and slow: " + JSON.stringify(r));
-    assert(r.glitched === 3 && r.stutters, "System Glitch: " + JSON.stringify(r));
-    assert(r.dilation.on && r.dilation.scale <= 0.25 && r.dilation.ram < 100, "Time Dilation did not start: " + JSON.stringify(r.dilation));
-    assert(r.dilation.playerMoved > 150, "Hackerman should keep full speed: " + JSON.stringify(r.dilation));
-    assert(r.dilation.bonus >= 14, "no damage bonus during dilation: " + JSON.stringify(r.dilation));
+    const j = JSON.stringify;
+    const m = r.muzzle;
+    assert(m.anchor && m.flash && m.arc && Math.abs(m.x - m.anchor[0]) < 1e-6 && Math.abs(m.y - m.anchor[1]) < 1e-6, "the blast should leave the art's muzzle anchor (with a flash and a wavefront): " + j(m));
+    assert(r.pellets === 9, "a blast of 9 pellets: " + j(r));
+    assert(r.spanFar >= r.spanNear * 3 && r.spanFar > 150, "the cone should widen with distance: " + j(r));
+    assert(r.near >= r.full * 0.7 && r.slowed, "point-blank, most of the blast should land (and slow): " + j(r));
+    assert(r.far > 0 && r.far <= r.near * 0.5, "far off, the same target should take far less: " + j(r));
+    assert(r.crowd === 3, "the spread should cover a crowd far off: " + j(r));
+    assert(r.numbers.n === 3 && Math.abs(r.numbers.sum - r.numbers.dealt) <= 3, "one adding-up damage number per enemy per blast: " + j(r.numbers));
+    assert(r.falloff[0] === 10 && Math.abs(r.falloff[1] - 10 * r.falloff[2]) < 0.01, "damage falloff: " + j(r.falloff));
+    assert(r.glitched === 3 && r.stutters, "System Glitch: " + j(r));
+    assert(r.dilation.on && r.dilation.scale <= 0.25 && r.dilation.ram < 100, "Time Dilation did not start: " + j(r.dilation));
+    assert(r.dilation.playerMoved > 150, "Hackerman should keep full speed: " + j(r.dilation));
+    assert(r.dilation.bonus >= 14, "no damage bonus during dilation: " + j(r.dilation));
     assert(r.ended, "Time Dilation never ended");
     await context.close();
   });
@@ -2425,7 +3148,7 @@ const fastForward = (page, seconds, bot) =>
     await page.evaluate(HIJACK_HELPERS);
     const r = await page.evaluate(() => {
       const out = {};
-      progress.level = 12; // 2 per burst, 3 at once, 5.1s
+      progress.level = 6; // 2 per burst, 3 at once, 5s
       Object.assign(player, { x: 600, y: GROUND_Y - player.h, vx: 0, onGround: true, standingOn: GROUND });
       const [a, b, c] = [1400, 1450, 1700].map((x) => __mob("crawler", x));
       out.numbers = { chance: hijackChance(), per: hijackPerBurst(), cap: hijackCap(), time: hijackTime(), taunt: tauntRadius() };
@@ -2498,7 +3221,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     const j = JSON.stringify;
-    assert(r.numbers.per === 2 && r.numbers.cap === 3 && Math.abs(r.numbers.chance - 0.41) < 1e-9, "hijack numbers at level 12: " + j(r.numbers));
+    assert(r.numbers.per === 2 && r.numbers.cap === 3 && Math.abs(r.numbers.chance - 0.4) < 1e-9 && Math.abs(r.numbers.time - 5) < 1e-9, "hijack numbers at level 6: " + j(r.numbers));
     assert(r.n === 2 && r.who[0] && r.who[1] && !r.who[2] && Math.abs(r.time - r.numbers.time) < 0.01, "the burst did not take the 2 nearest: " + j(r));
     assert(r.targets.a && r.targets.b && r.targets.c, "pawns and taunt targets: " + j(r.targets));
     assert(r.friendly, "player attacks hit a hijacked enemy (or auto-aim picks it)");
@@ -2816,7 +3539,9 @@ const fastForward = (page, seconds, bot) =>
     await page.evaluate(NAV_HELPERS);
     const r = await page.evaluate(() => {
       const out = {};
-      const top = __navPut(30);
+      // (the highest one: the summit of the Verity Spire since v3.3, up under the ceiling)
+      const highest = platforms.reduce((a, b) => (b.y < a.y ? b : a));
+      const top = __navPut(platforms.indexOf(highest));
       const px = top.x + top.w / 2;
       __navUntil(() => false, 2); // the camera climbs up with the player
       const flyer = (type, x, y) => Object.assign(spawnEnemy(type, x, y, { elite: false }), { hp: 1e9, maxHp: 1e9 });
@@ -2956,6 +3681,257 @@ const fastForward = (page, seconds, bot) =>
       return { on: navDebug.on, walkers: enemies.filter((e) => e.nav).length };
     });
     assert(r.on && r.walkers === 3, "navdebug: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  // --------------------------------------------------------- v3.3 city ----
+  await test("city: an updraft vent launches a jump from its grate (no short hop), a jump beside it doesn't; the prompt shows until two launches", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const v = vents[0]; // the plaza: from the street up to the Goldhorn roof
+      const sounds = [];
+      const play = synth.play;
+      synth.play = (name, o) => (sounds.push(name), play(name, o));
+      const hop = (x) => {
+        Object.assign(player, { x: x - player.w / 2, y: GROUND_Y - player.h, vx: 0, vy: 0, onGround: true, standingOn: GROUND, invuln: 99 });
+        update(1 / 60);
+        const on = ventUnder(player) === v;
+        let said = "";
+        const hud = window.hudText;
+        window.hudText = (text, ...rest) => {
+          if (/UPDRAFT/.test(text)) said = text;
+          return hud(text, ...rest);
+        };
+        render(game.time);
+        window.hudText = hud;
+        input.jumpQueued = true; // (a tap: the jump key is not held)
+        let top = GROUND_Y;
+        for (let i = 0; i < 200; i++) {
+          update(1 / 60);
+          top = Math.min(top, player.y + player.h);
+          if (i > 5 && player.onGround) break;
+        }
+        return { on, said, rise: Math.round(GROUND_Y - top), gust: v.gust > 0 || sounds.includes("ventGust") };
+      };
+      const out = { plain: hop(v.x - 260) };
+      out.first = hop(v.x + v.w / 2);
+      out.second = hop(v.x + v.w / 2);
+      out.third = hop(v.x + v.w / 2);
+      out.uses = game.ventUses;
+      synth.play = play;
+      return out;
+    });
+    // Paine's own jump, cut short by letting go, rises ~130 px; the vent's ~850
+    assert(!r.plain.on && !r.plain.said && r.plain.rise < 300, "a jump beside the vent was boosted: " + JSON.stringify(r));
+    assert(r.first.on && /UPDRAFT/.test(r.first.said) && r.first.rise > 750 && r.first.gust, "the vent did not launch the player: " + JSON.stringify(r));
+    assert(r.second.said && !r.third.said && r.third.rise > 750 && r.uses === 3, "the prompt should stop after two launches: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: walkers and the Overseer plan vent launches (nav edges) and ride them from the Goldhorn roof up to the high road", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    await page.evaluate(NAV_HELPERS);
+    const r = await page.evaluate(() => {
+      const out = { edges: {} };
+      const roof = platforms[23];
+      const high = 41; // a catwalk 610 px above the roof: out of reach of any jump
+      // every mover has vent moves in its graph
+      for (const type of Object.keys(ENEMY_TYPES).filter((k) => ENEMY_TYPES[k].walker)) {
+        const G = navGraph(navMoverFor({ type, def: ENEMY_TYPES[type] }));
+        out.edges[type] = G.kind.filter((k) => k === NAV_VENT).length;
+      }
+      const rode = (e) => e.nav && e.nav.edge >= 0 && e.nav.phase === NAV_AIR && e.nav.m.graph.kind[e.nav.edge] === NAV_VENT;
+      for (const type of ["crawler", "ninja", "enforcer"]) {
+        enemies.length = 0;
+        __navPut(high);
+        const e = __navWalker(type, roof.x + 40);
+        Object.assign(e, { y: roof.y - e.h, vy: 0, onGround: true, standingOn: roof });
+        let vented = false;
+        const t = __navUntil(() => {
+          vented = vented || rode(e);
+          return __navReached(e);
+        }, 40);
+        out[type] = { t: Math.round(t * 10) / 10, vented };
+      }
+      // the Overseer chases you up the same way
+      enemies.length = 0;
+      game.time = 10;
+      spawnOverseer();
+      const b = game.boss;
+      __navUntil(() => !bossLocked() && b.state !== "intro", 6);
+      __navPut(high);
+      Object.assign(b, { x: roof.x + 60, y: roof.y - b.h, vx: 0, vy: 0, onGround: true, standingOn: roof });
+      let vented = false;
+      const t = __navUntil(() => {
+        vented = vented || rode(b);
+        return !b.parked && ((b.onGround && b.standingOn === platforms[high]) || overlaps(b, player));
+      }, 40);
+      out.overseer = { t: Math.round(t * 10) / 10, vented };
+      return out;
+    });
+    for (const [type, n] of Object.entries(r.edges)) assert(n > 0, `${type} has no vent moves: ` + JSON.stringify(r.edges));
+    for (const k of ["crawler", "ninja", "enforcer", "overseer"]) assert(r[k].t >= 0 && r[k].vented, `${k} did not ride the vent up: ` + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the lifts carry the player between the street and the high road (with a chime at the top), and walkers ride them too", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    await page.evaluate(NAV_HELPERS);
+    const r = await page.evaluate(() => {
+      const out = {};
+      const lifts = platforms.filter((p) => p.look === "lift");
+      out.count = lifts.length;
+      const lift = lifts[0];
+      const sounds = [];
+      const play = synth.play;
+      synth.play = (name, o) => (sounds.push(name), play(name, o));
+      // at the bottom of its run (y = baseY + ay), step on
+      game.time = lift.period / 4 - 1 / 60;
+      update(1 / 60);
+      out.bottom = Math.round(lift.y);
+      Object.assign(player, { x: lift.x + lift.w / 2 - player.w / 2, y: lift.y - player.h, vx: 0, vy: 0, onGround: true, standingOn: lift, invuln: 99 });
+      __navUntil(() => false, lift.period / 2 + 0.1);
+      out.top = Math.round(player.y + player.h);
+      out.riding = player.standingOn === lift;
+      out.chime = sounds.includes("liftChime");
+      synth.play = play;
+      // walkers aboard the east lift at the bottom of its run, you on the
+      // catwalk by its top: they ride it up and step off there
+      const east = lifts[1];
+      const deck = platforms.find((p) => p.look === "catwalk" && Math.abs(p.x + p.w - east.x) < 80);
+      out.walkers = {};
+      for (const type of ["crawler", "ninja", "enforcer"]) {
+        game.time = Math.ceil(game.time / east.period) * east.period + east.period / 4; // (at the bottom)
+        update(1 / 60);
+        __navPut(platforms.indexOf(deck));
+        enemies.length = 0;
+        const e = __navWalker(type, east.x + east.w / 2 - ENEMY_TYPES[type].w / 2);
+        Object.assign(e, { y: east.y - e.h, vy: 0, onGround: true, standingOn: east });
+        let high = GROUND_Y;
+        const t = __navUntil(() => {
+          if (e.onGround && e.standingOn === east) high = Math.min(high, east.y);
+          return __navReached(e);
+        }, 30);
+        out.walkers[type] = { t: Math.round(t * 10) / 10, rodeTo: Math.round(high) };
+      }
+      // and from the street they board a lift you ride
+      __navPut(platforms.indexOf(east));
+      enemies.length = 0;
+      const e = __navWalker("crawler", east.x + 500);
+      out.board = Math.round(__navUntil(() => __navReached(e), 30) * 10) / 10;
+      return out;
+    });
+    assert(r.count === 2, "two lifts: " + JSON.stringify(r));
+    assert(r.bottom > 850 && r.top < -300 && r.riding && r.chime, "the lift did not carry the player up: " + JSON.stringify(r));
+    // (each rides up until the catwalk is in its reach: a jump, a double jump or the grapple)
+    for (const [type, w] of Object.entries(r.walkers)) assert(w.t >= 0 && w.rodeTo < 0, `the ${type} did not ride the lift up: ` + JSON.stringify(r));
+    assert(r.board >= 0, "a walker never boarded the lift: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the Verity Spire's summit has a data terminal (hold down on it to jack in) and a crate", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const summit = platforms.reduce((a, b) => (b.y < a.y ? b : a));
+      const t = terminals.find((x) => x.floor === summit);
+      const out = { look: summit.look, terminal: !!t, crate: crates.some((c) => c.platform === summit) };
+      Object.assign(player, { x: t.x - player.w / 2, y: summit.y - player.h, vx: 0, vy: 0, onGround: true, standingOn: summit });
+      input.keys.add("KeyS");
+      for (let i = 0; i < 70 && game.state === "playing"; i++) update(1 / 60);
+      input.keys.clear();
+      out.state = game.state;
+      return out;
+    });
+    assert(r.look === "summit" && r.terminal && r.crate, "the summit is missing its terminal or crate: " + JSON.stringify(r));
+    assert(r.state === "breach", "the summit terminal did not open the breach: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("city: the canyon backdrop and the world's structures draw at street, mid and top heights in both modes, without per-frame gradients or new canvases", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = { ready: ["cityFar", "cityTowers", "cityCanyon", "cityProps"].every((k) => isReady(IMG[k])) };
+      const spots = [-1, 23, platforms.indexOf(platforms.reduce((a, b) => (b.y < a.y ? b : a)))];
+      const put = (i) => {
+        const p = i >= 0 ? platforms[i] : null;
+        Object.assign(player, { x: (p ? p.x + p.w / 2 : 900) - player.w / 2, y: (p ? p.y : GROUND_Y) - player.h, vx: 0, vy: 0, onGround: true, standingOn: p || GROUND, invuln: 99 });
+        for (let k = 0; k < 120; k++) update(1 / 60); // the camera settles
+      };
+      const P = CanvasRenderingContext2D.prototype;
+      for (const perf of [false, true]) {
+        setPerfMode(perf);
+        const m = { radial: 0, linear: 0, canvases: 0, cityCanvases: 0, anim: 0, colours: [] };
+        for (const i of spots) {
+          put(i);
+          for (let k = 0; k < 20; k++) {
+            update(1 / 60);
+            render(game.time); // (the caches warm up: glows and tints seen for the first time)
+          }
+          const radial = P.createRadialGradient;
+          const linear = P.createLinearGradient;
+          const createEl = document.createElement;
+          const anim = window.drawCityAnim;
+          const cityMade = window.cityCanvas;
+          window.cityCanvas = function () {
+            m.cityCanvases++;
+            return cityMade.apply(this, arguments);
+          };
+          P.createRadialGradient = function () {
+            m.radial++;
+            return radial.apply(this, arguments);
+          };
+          P.createLinearGradient = function () {
+            m.linear++;
+            return linear.apply(this, arguments);
+          };
+          document.createElement = function (tag) {
+            if (String(tag).toLowerCase() === "canvas") m.canvases++;
+            return createEl.apply(this, arguments);
+          };
+          window.drawCityAnim = function () {
+            m.anim++;
+            return anim.apply(this, arguments);
+          };
+          for (let k = 0; k < 10; k++) {
+            update(1 / 60);
+            render(game.time);
+          }
+          P.createRadialGradient = radial;
+          P.createLinearGradient = linear;
+          document.createElement = createEl;
+          window.drawCityAnim = anim;
+          window.cityCanvas = cityMade;
+          // the backdrop really drew: lots of different colours across the screen
+          const row = ctx.getImageData(0, Math.floor(canvas.height * 0.35), canvas.width, 1).data;
+          const seen = new Set();
+          for (let x = 0; x < row.length; x += 4) seen.add((row[x] >> 3) * 1024 + (row[x + 1] >> 3) * 32 + (row[x + 2] >> 3));
+          m.colours.push(seen.size);
+        }
+        out[perf ? "perf" : "normal"] = m;
+      }
+      out.built = cityStruct.built && platforms.every((p) => p.city && p.city.c.width >= p.w / 2);
+      out.camTop = Math.round(camera.y);
+      return out;
+    });
+    assert(r.ready && r.built, "city art not loaded / built: " + JSON.stringify(r));
+    assert(r.camTop <= -900, "the camera did not climb to the summit: " + JSON.stringify(r));
+    for (const k of ["normal", "perf"]) {
+      const m = r[k];
+      assert(m.colours.every((n) => n > 40), `${k}: the backdrop looks empty: ` + JSON.stringify(m));
+      // (other caches may still fill for a colour seen for the first time: a glow, a tint)
+      assert(m.linear === 0 && m.cityCanvases === 0 && m.canvases <= 6, `${k}: gradients or canvases made every frame: ` + JSON.stringify(m));
+    }
+    assert(r.perf.radial === 0 && r.perf.anim === 0 && r.normal.anim > 0, "Performance mode should skip the animated bits (and normal mode draw them): " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -3549,6 +4525,7 @@ const fastForward = (page, seconds, bot) =>
       director.nextBossAt = game.time;
       step(2);
       const n = game.boss;
+      gems.length = 0; // (no XP lying around while NULL is measured: a level-up's surge burns the shots being counted)
       out.order.push(n.type);
       out.entrance = { stage: director.stage, locked: bossLocked(), card: game.cinematic.style, title: game.cinematic.title, minions: minions(), parked: n.parked, cloaked: n.cloaked };
       step(30);
@@ -3651,20 +4628,22 @@ const fastForward = (page, seconds, bot) =>
       out.phase2.exposed = n.vulnT > 0;
       draw();
 
-      // ---- Rewards: +1 life (a heal when full) and the RARE CACHE
+      // ---- Rewards: +1 life (a heal when full), the RARE CACHE and a DATA CORE (one more level)
       director.firstSpawn = 1e9; // no XP from here on: the next level-up is ours
       gems.length = 0;
       game.lives = 2;
       until(() => !n.parked && !bossLocked());
+      // (far from NULL: the core it drops stays where it fell until we pick it up)
+      Object.assign(player, { x: clamp(n.x + (n.x > WORLD_W / 2 ? -1000 : 1000), 100, WORLD_W - 200), y: GROUND_Y - player.h, vx: 0, vy: 0 });
       damageEnemy(n, n.hp + 1, { source: "test" });
       step(2);
       out.killed = { dead: n.dead, stage: director.stage, copies: figures().length, defeated: game.bossesDefeated };
       step(60 * 3);
       draw();
-      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time) };
-      progress.pending = 1;
+      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time), core: gems.length, level: progress.level };
+      gems.forEach((g) => Object.assign(g, { x: player.x, y: player.y + 40, vx: 0, vy: 0 }));
       update(1 / 60);
-      out.cache = { state: game.state, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
+      out.cache = { state: game.state, level: progress.level, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
       chooseUpgrade(0, true);
       out.cache.spent = !progress.rareCache;
 
@@ -3703,8 +4682,8 @@ const fastForward = (page, seconds, bot) =>
     const p2 = r.phase2;
     assert(p2.phase === 2 && p2.banner === "STACK OVERFLOW" && p2.state === "blink" && p2.chain === 2 && p2.coredump && p2.exposed, "STACK OVERFLOW: " + j(p2));
     assert(r.killed.dead && r.killed.stage === 4 && r.killed.copies === 0 && r.killed.defeated === 2, "NULL's defeat: " + j(r.killed));
-    assert(r.reward.lives === 3 && r.reward.cache && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
-    assert(r.cache.state === "levelup" && r.cache.allRare && r.cache.spent, "the RARE CACHE level-up: " + j(r.cache));
+    assert(r.reward.lives === 3 && r.reward.cache && r.reward.core >= 1 && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
+    assert(r.cache.state === "levelup" && r.cache.level === r.reward.level + 1 && r.cache.allRare && r.cache.spent, "the DATA CORE's level-up with the RARE CACHE: " + j(r.cache));
     assert(r.goatStage && r.won && r.bossesDefeated === 3, "no win after all three bosses: " + j(r));
     // With all 3 lives, the reward is a big heal instead
     const heal = await page.evaluate(() => {
@@ -3769,8 +4748,8 @@ const fastForward = (page, seconds, bot) =>
       blank: lbCleanName("   \n "),
       anon: lbFallbackName("tetsu"),
     }));
-    assert(r.base === 40 * 10 + 95 * 2 + 3 * 50, "base score: " + r.base);
-    assert(r.full === 3000 + 720 + 750 + 2000 + 5000 - 500, "winning score: " + r.full);
+    assert(r.base === 40 * 10 + 95 * 2 + 3 * 100, "base score: " + r.base);
+    assert(r.full === 3000 + 720 + 1500 + 2000 + 5000 - 500, "winning score: " + r.full);
     assert(r.floor === 0 && r.junk === 0, "score went negative or NaN: " + JSON.stringify(r));
     assert(r.name === "Night City Legen", "name not trimmed / cut to 16: " + JSON.stringify(r.name));
     assert(r.blank === "" && r.anon === "ANON-TETSU", "fallback: " + JSON.stringify(r));
@@ -3784,7 +4763,7 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "paine" } });
     await finishRun(page, { time: 95.5, kills: 40, level: 4, won: false });
     const shown = await page.evaluate(() => ({ visible: !!document.getElementById("lb-entry").offsetParent, score: document.getElementById("lb-score").textContent }));
-    assert(shown.visible && shown.score === "740", "name entry not shown with the score: " + JSON.stringify(shown));
+    assert(shown.visible && shown.score === "890", "name entry not shown with the score: " + JSON.stringify(shown));
     await page.fill("#lb-name", "Night City Legend 2077"); // the field stops at 16
     await page.click("#lb-save");
     const r = await page.evaluate(() => {
@@ -3808,10 +4787,10 @@ const fastForward = (page, seconds, bot) =>
     assert(r.again === 0, "saved twice");
     assert(JSON.stringify(r.names) === JSON.stringify(["TOP", "Night City Legen", "LOW"]), "wrong order: " + r.names.join(","));
     const e = r.entry;
-    assert(e.score === 740 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
+    assert(e.score === 890 && e.char === "paine" && e.kills === 40 && e.level === 4 && e.time === 95.5, "stats not stored: " + JSON.stringify(e));
     assert(e.won === false && e.bossesDefeated === 0 && e.livesLost === 0 && !isNaN(Date.parse(e.date)), "fields missing: " + JSON.stringify(e));
     assert(r.open && r.rows === 3, "board not shown after saving: " + JSON.stringify(r));
-    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "740", "new row not highlighted: " + JSON.stringify(r.row));
+    assert(r.row && r.row[0] === "2" && r.row[1].startsWith("Night City Legen") && r.row[2] === "PAINE" && r.row[3] === "890", "new row not highlighted: " + JSON.stringify(r.row));
     assert(r.row[4] === "01:35" && r.row[5] === "40" && r.row[6] === "4" && r.row[7] === "KIA", "columns: " + JSON.stringify(r.row));
     assert(r.sub.includes("RANK #2 OF 3") && r.saved.includes("RANK #2"), "rank not shown: " + r.sub + " / " + r.saved);
     assert(r.formHidden && r.remembered === "Night City Legen" && r.state === "over", JSON.stringify(r));
@@ -4031,7 +5010,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("phone: the FLAME ON button fires the Widow's heat wave; there is no JUMP button", async () => {
+  await test("phone: the FLAME ON button fires Paine's heat wave; there is no JUMP button", async () => {
     const { context, page } = await open(browser, url, phone);
     await startRun(page, { settings: { character: "paine", autoFlame: false } });
     await page.evaluate(() => (player.heat = 100));
@@ -4058,6 +5037,8 @@ const fastForward = (page, seconds, bot) =>
       await page.evaluate(() => {
         player.heat = 100;
         window.__used = 0;
+        // (no crates: a dash into one can drop a +HEAT pickup that refills the meter)
+        crates.forEach((c) => Object.assign(c, { alive: false, respawn: 1e9 }));
       });
       const btn = await page.$(".btn-flame");
       const box = await btn.boundingBox();
@@ -4286,6 +5267,8 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
     const t = await page.evaluate(() => {
       player.heat = 100;
+      // (no crates: from the v3.3 start the dash breaks one, and its +HEAT drop can refill the meter)
+      crates.forEach((c) => Object.assign(c, { alive: false, respawn: 1e9 }));
       __padButton(0, "LT", 1);
       gamepads.poll();
       update(1 / 60);
@@ -4322,6 +5305,8 @@ const fastForward = (page, seconds, bot) =>
           update(1 / 60);
         }
       };
+      upg.legs = 1; // (the run speed this was timed for: v3.3's loadout picks start two levels up)
+      computeStats();
       player.x = 3000;
       camera.x = player.x - W / 2;
       const e = spawnEnemy("drone", player.x - 500, player.y - 320, { elite: false });
@@ -4960,7 +5945,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("co-op: shots, contact and bomber blasts hit the right player; Ronin reflects, Hackerman's Time Dilation and Widow's Flame On work per player", async () => {
+  await test("co-op: shots, contact and bomber blasts hit the right player; Ronin reflects, Hackerman's Time Dilation and Paine's Flame On work per player", async () => {
     const { context, page, problems } = await coopRun({ p1: "paine", p2: "tetsu" });
     const r = await page.evaluate(() => {
       const [c1, c2] = coop.players;
@@ -5148,11 +6133,12 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     await page.waitForFunction(() => game.state === "playing", null, { timeout: 3000 });
-    const after = await page.evaluate(() => ({ heart: upg.heart || 0, max: coop.players.map((c) => c.stats.maxHp), hp: coop.players.map((c) => c.player.hp), heal: LEVEL_UP_HEAL, level: progress.level }));
+    const after = await page.evaluate(() => ({ heart: upg.heart || 0, max: coop.players.map((c) => c.stats.maxHp), hp: coop.players.map((c) => c.player.hp), level: progress.level }));
     assert(before.state === "levelup" && before.level === 2, "no level-up: " + JSON.stringify(before));
     assert(before.rerolled === before.rerolls - 1, "player 2's pad did not reroll: " + JSON.stringify(before));
-    assert(after.heart === 1 && after.max[0] === before.max[0] + 20 && after.max[1] === before.max[1] + 20, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
-    assert(after.hp.every((hp) => hp === 40 + 20 + after.heal), "both players were not healed: " + JSON.stringify(after));
+    // a card installs two levels: +40 max HP and a 40 HP heal, plus the level-up's 20% of max HP
+    assert(after.heart === 2 && after.max[0] === before.max[0] + 40 && after.max[1] === before.max[1] + 40, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
+    assert(after.hp.every((hp, i) => hp === 40 + 40 + Math.round(after.max[i] * 0.2)), "both players were not healed: " + JSON.stringify(after));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -5370,7 +6356,8 @@ const fastForward = (page, seconds, bot) =>
       ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     assert(files.busts.every((b) => b[1] === 192 && b[2] === 240), "busts: " + JSON.stringify(files.busts));
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 720], ["tetsu3", 480, 720], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -5405,7 +6392,8 @@ const fastForward = (page, seconds, bot) =>
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
       assert(all.every((x) => x.sheet === sheets[id] && x.fw === 80 && x.fh === 120), `${id} sheet/frame size: ` + JSON.stringify(f));
       assert(f.idle.fx === 4 && f.idle.row === 2 && f.run.fx === 2 && f.air.fx === 5 && f.left.row === 1 && f.look.row === 3 && f.look.fx === 0, `${id} frames: ` + JSON.stringify(f));
-      assert(f.attack.row === 5 && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
+      // (Paine's bow uses the aim row for the shot's angle: level, facing right = 15 + 4)
+      assert(f.attack.row === (id === "paine" ? 19 : 5) && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
     }
     assert(r.landing.sheet === "hero-landing3.png" && r.landing.row === 1 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
     assert(r.fallback.idle.sheet === "tetsu.png" && r.fallback.idle.fw === 32 && r.fallback.idle.fh === 48 && r.fallback.drawn === true, "fallback: " + JSON.stringify(r.fallback.idle));
@@ -5431,6 +6419,171 @@ const fastForward = (page, seconds, bot) =>
     assert(r.length === 2 && r[0].char === "paine" && r[1].char === "tetsu", "players: " + JSON.stringify(r.map((x) => x.char)));
     assert(r[0].f.idle.sheet === "widow3.png" && r[1].f.idle.sheet === "tetsu3.png", "sheets: " + JSON.stringify(r.map((x) => x.f.idle)));
     assert(r.every((x) => x.f.idle.fw === 80 && x.f.idle.fh === 120 && x.f.drawn === true), "frame sizes: " + JSON.stringify(r.map((x) => x.f.idle)));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Paine's bow follows the aim (up / forward / down, both facings): the drawn row turns with the angle and the arrow leaves from the drawn tip; an older sheet falls back to the level rows", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.widow3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = [];
+      for (const facing of [1, -1]) {
+        for (const deg of [-90, -45, 0, 45, 90]) {
+          // the screen angle of the shot: straight up ... straight down, toward the facing
+          const a = facing > 0 ? (deg * Math.PI) / 180 : Math.PI - (deg * Math.PI) / 180;
+          Object.assign(p, { facing, onGround: true, vx: 0, vy: 0, sx: 1, sy: 1, fireAnim: 0, releaseT: 0, zapCd: 0, lookUp: false });
+          p.draw = { t: stats.bow.draw * 0.9, aim: { x: Math.cos(a), y: Math.sin(a) } };
+          p.fireAngle = a;
+          const drawn = heroFrame();
+          const glowAt = bowTip(a);
+          p.draw = null;
+          playerShots.length = 0;
+          releaseArrows(Math.cos(a) * 600, Math.sin(a) * 600, false);
+          const s = playerShots[0];
+          const rel = heroFrame();
+          const cx = p.x + p.w / 2;
+          const feet = p.y + p.h;
+          out.push({ facing, deg, row: drawn.row, fx: drawn.fx, relRow: rel.row, relFx: rel.fx, facingAfter: p.facing, shot: { x: s.x - cx, y: s.y - feet, angle: s.angle, vx: s.vx, vy: s.vy }, tip: glowAt && { x: glowAt.x - cx, y: glowAt.y - feet }, a });
+        }
+      }
+      // an older sheet without the aim rows (a 480x720 stand-in): the level rows, the old spawn
+      const keep = IMG.widow3;
+      const old = document.createElement("canvas");
+      old.width = 480;
+      old.height = 720;
+      IMG.widow3 = old;
+      Object.assign(p, { facing: 1, fireAngle: -Math.PI / 4, draw: { t: 0.4, aim: { x: 1, y: -1 } } });
+      const fallback = { row: heroFrame().row, tip: bowTip(-Math.PI / 4) };
+      p.draw = null;
+      playerShots.length = 0;
+      releaseArrows(1, -1, false);
+      const pc = centerOf(p);
+      fallback.shot = { dx: playerShots[0].x - pc.x, dy: playerShots[0].y - (pc.y - 14) };
+      IMG.widow3 = keep;
+      render(performance.now() / 1000);
+      return { out, fallback, rows: CHARACTERS.paine.art.aim.rows };
+    });
+    const step = { "-90": 0, "-45": 2, 0: 4, 45: 6, 90: 8 };
+    for (const o of r.out) {
+      const want = r.rows[o.facing > 0 ? 1 : 0] + step[o.deg];
+      assert(o.row === want && o.fx === 1, `drawing at ${o.deg} (facing ${o.facing}): row ${o.row} fx ${o.fx}, want row ${want} fx 1`);
+      assert(o.relRow === want && o.relFx === 2 && o.facingAfter === o.facing, `release at ${o.deg} (facing ${o.facing}): ` + JSON.stringify(o));
+      assert(o.tip && Math.abs(o.shot.x - o.tip.x) < 0.01 && Math.abs(o.shot.y - o.tip.y) < 0.01, `the arrow leaves from the drawn tip at ${o.deg}: ` + JSON.stringify(o));
+      const off = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y))); // (angles wrap)
+      assert(off(o.shot.angle, o.a) < 1e-6 && off(Math.atan2(o.shot.vy, o.shot.vx), o.a) < 1e-6, `the arrow flies along the aim at ${o.deg}: ` + JSON.stringify(o));
+    }
+    const at = (facing, deg) => r.out.find((o) => o.facing === facing && o.deg === deg).tip;
+    for (const facing of [1, -1]) {
+      // up is high, down is low, forward is in front of her
+      assert(at(facing, -90).y < at(facing, 0).y && at(facing, 0).y < at(facing, 90).y, "tips by height: " + JSON.stringify([-90, 0, 90].map((d) => at(facing, d))));
+      assert(at(facing, 0).x * facing > 20, "the level tip is in front of her: " + JSON.stringify(at(facing, 0)));
+    }
+    for (const deg of [-90, -45, 0, 45, 90]) {
+      const a = at(1, deg);
+      const b = at(-1, deg);
+      assert(Math.abs(a.x + b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01, `facing left mirrors facing right at ${deg}: ` + JSON.stringify([a, b]));
+    }
+    assert(r.fallback.row === 5 && r.fallback.tip === null, "fallback frame: " + JSON.stringify(r.fallback));
+    assert(Math.abs(r.fallback.shot.dx - 40 * Math.SQRT1_2) < 0.01 && Math.abs(r.fallback.shot.dy + 40 * Math.SQRT1_2) < 0.01, "fallback spawn: " + JSON.stringify(r.fallback.shot));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Tetsu's twin katanas: the combo alternates blades (each with its rows), the finisher swings both and draws both blades' arcs; the dash has its own pose; a short sheet falls back", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.tetsu3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = [];
+      const origArc = ctx.arc;
+      for (const facing of [1, -1]) {
+        p.combo = 0;
+        for (let i = 0; i < stats.blade.finisherEvery; i++) {
+          slashFx.length = 0;
+          Object.assign(p, { facing, fireAnim: 0, zapCd: 0 });
+          bladeSwing(facing > 0 ? 0 : Math.PI);
+          const f = heroFrame();
+          const s = slashFx[0];
+          updateHeroFx(0.09); // mid-sweep
+          let arcs = 0; // count the arcs the slash draws
+          ctx.arc = function (...args) {
+            arcs++;
+            return origArc.apply(this, args);
+          };
+          drawHeroFx(0);
+          ctx.arc = origArc;
+          out.push({ facing, swing: p.swing, row: f.row, fx: f.fx, blade: s.blade, arcs, parts: slashArcs(s).map((c) => ({ from: c.from, dir: c.dir })) });
+        }
+      }
+      // the Iaido Dash pose
+      Object.assign(p, { facing: 1, fireAnim: 0, heat: 100, specialCd: 0, dash: null });
+      input.specialQueued = true;
+      update(1 / 60);
+      const dash = p.dash ? heroFrame() : null;
+      // a sheet without the swing rows: every swing uses the level attack rows
+      const keep = IMG.tetsu3;
+      const old = document.createElement("canvas");
+      old.width = 480;
+      old.height = 720;
+      IMG.tetsu3 = old;
+      Object.assign(p, { dash: null, swing: 2, fireAnim: 0.1, fireAnimMax: 0.32 });
+      const fallback = heroFrame().row;
+      IMG.tetsu3 = keep;
+      render(performance.now() / 1000);
+      return { out, dash: dash && { row: dash.row, fx: dash.fx }, fallback, art: CHARACTERS.tetsu.art.swing };
+    });
+    assert(r.out.length === 6, "swings: " + JSON.stringify(r.out));
+    for (const o of r.out) {
+      const k = r.out.filter((x) => x.facing === o.facing).indexOf(o);
+      assert(o.swing === k && o.blade === k && o.row === r.art.rows[k][o.facing > 0 ? 1 : 0] && o.fx === 0, "rows per blade: " + JSON.stringify(o));
+    }
+    const right = r.out.filter((o) => o.facing > 0);
+    const left = r.out.filter((o) => o.facing < 0);
+    // the main blade cuts down, the off-hand blade rises: opposite sweeps; facing left mirrors
+    assert(right[0].parts.length === 1 && right[1].parts.length === 1 && right[0].parts[0].dir === -right[1].parts[0].dir, "combo sweeps: " + JSON.stringify(right));
+    assert(left[0].parts[0].dir === -right[0].parts[0].dir, "facing left mirrors the sweep: " + JSON.stringify([left[0], right[0]]));
+    // the finisher: both blades, two arcs half a turn apart, twice the strokes of a single swing
+    for (const fin of [right[2], left[2]]) {
+      const [a, b] = fin.parts;
+      const apart = Math.abs(Math.atan2(Math.sin(b.from - a.from), Math.cos(b.from - a.from)));
+      assert(fin.parts.length === 2 && Math.abs(apart - Math.PI) < 1e-6 && a.dir === b.dir, "finisher arcs: " + JSON.stringify(fin));
+      assert(fin.arcs === 2 * right[0].arcs && right[0].arcs > 0, "the finisher draws both blades' arcs: " + JSON.stringify(r.out.map((o) => o.arcs)));
+    }
+    assert(r.dash && r.dash.row === r.art.rows[0][1] && r.dash.fx === r.art.dash, "dash pose: " + JSON.stringify(r.dash));
+    assert(r.fallback === 5, "fallback row: " + r.fallback);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("IC art: Sudo's EMP Blaster: muzzle anchors per attack frame, mirrored with the facing (heroAnchor)", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.waitForFunction(() => isReady(IMG.hackerman3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const fx = CHARACTERS.sudo.art.fx;
+      Object.assign(p, { facing: 1, onGround: true, vx: 0, vy: 0, sx: 1, sy: 1, fireAngle: Math.PI / 2 }); // (aimed down: no recoil kick)
+      const cx = p.x + p.w / 2;
+      const feet = p.y + p.h;
+      const rel = (q) => q && [Math.round((q.x - cx) * 10) / 10, Math.round((q.y - feet) * 10) / 10];
+      startAttackAnim(0.26);
+      const first = rel(heroAnchor("muzzle"));
+      p.fireAnim = 0.26 * 0.4; // the pump frame
+      const pump = rel(heroAnchor("muzzle"));
+      p.fireAnim = 0;
+      const idle = rel(heroAnchor("muzzle"));
+      p.facing = -1;
+      const left = rel(heroAnchor("muzzle", 0));
+      return { first, pump, idle, left, fx };
+    });
+    const same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 0.11 && Math.abs(a[1] - b[1]) < 0.11;
+    assert(same(r.first, r.fx.muzzles[0]) && same(r.fx.muzzle, r.fx.muzzles[0]), "firing frame muzzle: " + JSON.stringify(r));
+    assert(same(r.pump, r.fx.muzzles[2]) && same(r.idle, r.fx.idleMuzzle), "pump / idle muzzle: " + JSON.stringify(r));
+    assert(same(r.left, [-r.fx.muzzles[0][0], r.fx.muzzles[0][1]]) && r.first[0] > 10, "facing left mirrors it: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

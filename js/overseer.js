@@ -57,6 +57,7 @@ function overseerDefeated(e) {
     popup("+30 HP", player.x + player.w / 2, player.y - 30, "#ff2f6d", 26, 1.4);
   });
   spawnPowerup(player.x + player.w / 2, player.y - 200);
+  dropDataCore(e.x + e.w / 2, e.y + e.h / 2); // one more level (upgrades.js)
 }
 
 function chooseOverseerAttack(e) {

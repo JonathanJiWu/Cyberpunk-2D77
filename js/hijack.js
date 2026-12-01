@@ -26,16 +26,17 @@
 // =============================================================================
 
 // Every number in one place, for balancing (bot sims). [base, per level, max]
+// (v3.3: half as many levels in a run as v3.2, so twice the growth per level)
 const HIJACK = {
-  chance: [0.3, 0.01, 0.55], // per System Glitch burst
-  perBurst: [10, 20], // 1 enemy per burst, +1 at each of these levels
-  cap: [2, 8, 4], // hijacked at once: 2, +1 every 8 levels, at most 4 (shared in co-op)
-  duration: [4, 0.1, 7], // s
+  chance: [0.3, 0.02, 0.55], // per System Glitch burst
+  perBurst: [5, 10], // 1 enemy per burst, +1 at each of these levels
+  cap: [2, 4, 4], // hijacked at once: 2, +1 every 4 levels, at most 4 (shared in co-op)
+  duration: [4, 0.2, 7], // s
   resist: 0.5, // elites and `compromise: "resist"`: chance and time x this
   patched: 8, // s immune once it's over
   reboot: 0.4, // s stunned as it goes back to its old side
   seek: 900, // px: a pawn goes after enemies this close (else it trails you)
-  taunt: [260, 4, 380], // px: enemies this close to a pawn go after it
+  taunt: [260, 8, 380], // px: enemies this close to a pawn go after it
   bossGlitchCd: 2.5, // s between two System Glitch stutters on a boss (it used to stutter ~38% of a fight)
 };
 const HIJACK_COLOR = "#5aff7a";

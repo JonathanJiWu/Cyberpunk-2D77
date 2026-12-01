@@ -35,6 +35,7 @@ function render(time) {
   drawEnemyShots();
   drawEffects();
   drawSecretsFront(time);
+  drawCityFront(); // v3.3: the updraft vent prompt
   if (game.debug) drawDebug();
   ctx.restore();
   ctx.restore();
