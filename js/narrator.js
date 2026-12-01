@@ -662,10 +662,10 @@ const legendIntro = {
     if (!this.el || !this.menuUp()) return;
     this.active = true;
     this.beat = 0;
-    this.fitArt();
     narrator.fresh(this.el);
     this.el.classList.remove("li-out", "li-quick");
     this.el.hidden = false;
+    this.fitArt(); // (once it has a size)
     document.body.classList.add("legend-intro-on");
     void this.el.offsetWidth; // (so the fade in runs)
     this.el.classList.add("li-in");
@@ -724,7 +724,7 @@ const legendIntro = {
     const [w, h] = broken ? [96, 96] : [192, 240];
     const art = broken ? this.el.querySelector(".li-art .legend-sprite") : img;
     const dpr = window.devicePixelRatio || 1;
-    const stage = document.getElementById("game").getBoundingClientRect();
+    const stage = this.el.getBoundingClientRect(); // (the game's box, or the whole screen on a phone)
     const room = document.body.classList.contains("portrait") ? Math.min(stage.height * 0.4, stage.width * 0.8 * (h / w)) : stage.height * (broken ? 0.45 : 0.7);
     const k = Math.max(1, Math.floor((room / h) * dpr)) / dpr;
     art.style.width = w * k + "px";

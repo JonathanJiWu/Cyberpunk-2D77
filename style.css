@@ -4208,8 +4208,8 @@ body.legend-intro-on #overlay > .panel {
   position: absolute;
   left: calc(4% + var(--li-art-w) + 1.4em);
   right: 5%;
-  bottom: 14%;
-  max-width: 40em;
+  bottom: calc(var(--li-art-h) * 0.4);
+  max-width: 44em;
   padding: 0.8em 1.8em 1em 1.2em;
   font-size: 0.9em;
   opacity: 0;
@@ -4239,7 +4239,12 @@ body.legend-intro-on #overlay > .panel {
   50% { opacity: 0.4; }
 }
 
-/* Upright phones: him at the bottom, his panel above */
+/* Phones (and upright windows) give the menu the whole screen: so does he */
+body.touch .legend-intro,
+body.portrait .legend-intro {
+  position: fixed;
+}
+/* Upright: him at the bottom, his panel above */
 body.portrait .li-art {
   left: 50%;
   margin-left: calc(var(--li-art-w) / -2);
