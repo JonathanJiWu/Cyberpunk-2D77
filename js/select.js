@@ -180,7 +180,9 @@ function buildCharSelect() {
     card.setAttribute("aria-label", [ch.name, ch.title, (icProfile(ch).role || "").toLowerCase()].filter(Boolean).join(", ")); // (an IC may have no title: Paine)
     icTheme(card, ch);
     const art = el("span", "cs-tile-art");
-    art.append(bustFaceArt(ch, 48));
+    const face = bustFaceArt(ch, 48);
+    face.addEventListener("error", () => requestAnimationFrame(fitTileArt)); // (the portrait stood in: fit it)
+    art.append(face);
     const info = el("span", "char-info");
     info.append(el("span", "char-name", ch.name));
     if (ch.title) info.append(el("span", "char-title", ch.title));

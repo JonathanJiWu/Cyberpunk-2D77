@@ -18,7 +18,11 @@
 //   node tools/art_portraits.cjs --only paine     some of them
 //   node tools/art_portraits.cjs --preview DIR    also writes previews (on a
 //                                                 dark stage, --grid adds a
-//                                                 coordinate grid) to DIR
+//                                                 coordinate grid) to DIR;
+//                                                 --zoom x,y,size a close-up
+//                                                 of that square, --svg the SVG
+// (portraits3.png only on a full run; it prints CHARACTERS[id].bustFace, the
+// face squares the select tiles and the DATABASE crop, for js/database.js)
 // Writes:
 //   bust-paine.png, bust-tetsu.png, bust-sudo.png   576x720, transparent, a
 //       waist-up 3/4 view rim-lit in the IC's colour (the select stage, the
@@ -236,7 +240,6 @@ function defs(ic) {
       tag("feMerge", {}, [tag("feMergeNode", { in: "b2" }), tag("feMergeNode", { in: "b1" }), tag("feMergeNode", { in: "SourceGraphic" })]),
     ]),
     tag("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, [tag("feGaussianBlur", { stdDeviation: 6 })]),
-    tag("filter", { id: "soft2", x: "-50%", y: "-50%", width: "200%", height: "200%" }, [tag("feGaussianBlur", { stdDeviation: 2 })]),
     tag("filter", { id: "aura", x: "-30%", y: "-30%", width: "160%", height: "160%" }, [
       tag("feGaussianBlur", { in: "SourceAlpha", stdDeviation: 20, result: "b" }),
       tag("feFlood", { "flood-color": ic.color, "flood-opacity": 0.5 }),
@@ -1544,6 +1547,16 @@ async function previewPNG(page, png, color, grid) {
   return Buffer.from(url.split(",")[1], "base64");
 }
 
+// Chromium writes lightly compressed PNGs: re-save them losslessly with
+// Pillow's optimizer when it's there (the other art tools need it anyway).
+// The pixels don't change; the busts get about a quarter smaller.
+function optimizePNGs(files) {
+  const code = "import sys\nfrom PIL import Image\nfor f in sys.argv[1:]:\n    im = Image.open(f)\n    im.load()\n    im.save(f, optimize=True)\n";
+  const r = require("child_process").spawnSync("python3", ["-c", code, ...files], { encoding: "utf8" });
+  if (r.status !== 0) console.log("(no Pillow: the PNGs stay as Chromium wrote them)");
+  else files.forEach((f) => console.log(`optimized img/${path.basename(f)} (${Math.round(fs.statSync(f).size / 1024)} KB)`));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (name) => {
@@ -1551,6 +1564,7 @@ async function main() {
     return i >= 0 ? args[i + 1] : null;
   };
   const only = (opt("--only") || Object.keys(CAST).join(",")).split(",");
+  const written = [];
   const preview = opt("--preview");
   const grid = args.includes("--grid");
   const { chromium } = require("playwright");
@@ -1563,6 +1577,7 @@ async function main() {
     const png = await renderPNG(page, svg, OUT_W, OUT_H);
     const file = path.join(ROOT, "img", `bust-${id}.png`);
     fs.writeFileSync(file, png);
+    written.push(file);
     console.log(`wrote img/bust-${id}.png ${OUT_W}x${OUT_H} (${Math.round(png.length / 1024)} KB)`);
     if (preview) {
       fs.mkdirSync(preview, { recursive: true });
@@ -1582,9 +1597,11 @@ async function main() {
   if (only.length === Object.keys(CAST).length) {
     const png = await portraitSheetPNG(page, Object.keys(CAST));
     fs.writeFileSync(path.join(ROOT, "img", "portraits3.png"), png);
+    written.push(path.join(ROOT, "img", "portraits3.png"));
     console.log(`wrote img/portraits3.png ${64 * only.length}x64`);
     if (preview) fs.writeFileSync(path.join(preview, "portraits3.png"), png);
   }
+  optimizePNGs(written);
   // where each face is, for CHARACTERS[id].bustFace in js/database.js
   for (const id of only) {
     const [x, y, s] = CAST[id].ic.face;
