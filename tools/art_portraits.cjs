@@ -771,9 +771,344 @@ function paineArt() {
   );
 }
 
+// ================================================================ TETSU =====
+// The Chrome Ronin: a wide straw kasa with a blue neon band, a black
+// cyber-oni menpo with one glowing visor slit and chrome fangs, a scarf, a
+// patched cloak, a chrome pauldron and arm. One of his twin katanas rests
+// drawn on his chrome shoulder, its blade glowing; the other's hilt rises
+// over his far shoulder.
+const TETSU = {
+  id: "tetsu",
+  color: "#4da6ff",
+  rim: "#8cc8ff",
+  key: "#b8c8ff",
+  ink: "#060912",
+  skin: { ink: "#060912" },
+  hair: { ink: "#060912" },
+  straw: { base: "#b39a63", sh: "#7d673c", deep: "#463920", hi: "#dcc58e", line: "#3a2d15", under: "#241c11" },
+  lacq: { base: "#191b26", sh: "#0c0d14", hi: "#3b4260", spec: "#c9d8ff" },
+  chrome: { base: "#9aa7bf", sh: "#5d6883", deep: "#30374a", hi: "#dbe5f6", spec: "#ffffff" },
+  cloth: { base: "#2a303f", sh: "#1a1e29", deep: "#10131a", hi: "#424b62", patch: "#333b4f", patch2: "#252a36", stitch: "#7a86a6" },
+  scarf: { base: "#1f2c48", sh: "#131c30", hi: "#3a4d78" },
+  neon: "#4da6ff",
+  core: "#e2f1ff",
+  face: [268, 170, 290],
+};
+
+function tetsuDefs() {
+  return tag("defs", {}, [
+    tag("radialGradient", { id: "litT", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#c4d4ff", "stop-opacity": 0.3 }),
+      tag("stop", { offset: "1", "stop-color": "#c4d4ff", "stop-opacity": 0 }),
+    ]),
+    tag("radialGradient", { id: "blueT", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#4da6ff", "stop-opacity": 0.75 }),
+      tag("stop", { offset: "1", "stop-color": "#4da6ff", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "lowT", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#03050a", "stop-opacity": 0 }),
+      tag("stop", { offset: "1", "stop-color": "#03050a", "stop-opacity": 0.55 }),
+    ]),
+    // chrome: banded reflections of a bright sky and a dark street
+    tag("linearGradient", { id: "chromeT", x1: 0, y1: 0, x2: 0.35, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#eef4ff" }),
+      tag("stop", { offset: "0.32", "stop-color": "#a7b4cc" }),
+      tag("stop", { offset: "0.48", "stop-color": "#3b4358" }),
+      tag("stop", { offset: "0.62", "stop-color": "#7f8ca8" }),
+      tag("stop", { offset: "1", "stop-color": "#c5d0e6" }),
+    ]),
+  ]);
+}
+
+// A point along a straight line, and a hilt / blade between two points
+const lerpPt = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+// A katana's hilt from its guard to its pommel: wrapped grip (dark braid
+// with light diamonds), a disc guard, a metal cap; and the glowing blade
+// showing below the guard
+function katanaHilt(guard, pommel, bladeLen) {
+  const T = TETSU;
+  const dx = pommel[0] - guard[0];
+  const dy = pommel[1] - guard[1];
+  const L = Math.hypot(dx, dy);
+  const ux = dx / L;
+  const uy = dy / L;
+  const nx = -uy;
+  const ny = ux;
+  const at = (t, s) => [guard[0] + ux * t + nx * s, guard[1] + uy * t + ny * s];
+  const out = [];
+  // the blade showing below the guard (a sheathed one: before its scabbard)
+  if (bladeLen) {
+    out.push(neon(poly([at(-4, -9), at(-bladeLen, -7), at(-bladeLen, 7), at(-4, 9)]), T.neon, T.core, 5));
+    out.push(fill(poly([at(-6, -3), at(-bladeLen, 0), at(-6, 4)]), "#ffffff", { opacity: 0.9 }));
+  }
+  // grip: braid diamonds along it
+  const grip = poly([at(14, -15), at(L - 16, -13), at(L - 16, 13), at(14, 15)]);
+  const diamonds = [];
+  for (let t = 24; t < L - 24; t += 22) diamonds.push(fill(poly([at(t - 9, 0), at(t, -9), at(t + 9, 0), at(t, 9)]), "#c8d2e8", { opacity: 0.85 }));
+  out.push(
+    inked(
+      [
+        part(grip, "#121726", [...diamonds, [poly([at(0, 4), at(L, 4), at(L, 20), at(0, 20)]), "#05070d", 0.45]], "#03050a", 2),
+        part(poly([at(L - 18, -15), at(L + 4, -13), at(L + 8, -6, 1), at(L + 8, 6, 1), at(L + 4, 13), at(L - 18, 15)].map((p) => [p[0], p[1], 1])), T.chrome.base, [[poly([at(L - 18, 2), at(L + 8, 2), at(L + 8, 16), at(L - 18, 16)]), T.chrome.sh]], "#03050a", 2),
+        part(ellipse(...at(6, 0), 26, 9, (Math.atan2(uy, ux) * 180) / Math.PI + 90), "#262b3a", [[ellipse(...at(8, 4), 24, 6, (Math.atan2(uy, ux) * 180) / Math.PI + 90), "#121520"]], "#03050a", 2),
+        part(poly([at(10, -12), at(16, -12), at(16, 12), at(10, 12)]), T.chrome.hi, [], "#03050a", 1.4),
+      ],
+      "inkThin"
+    )
+  );
+  return out.join("");
+}
+
+function tetsuHat() {
+  const T = TETSU.straw;
+  // the kasa: a shallow cone seen from just below its rim, so the rim's
+  // near half is its upper edge and the dark underside shows round his head
+  const C = [398, 252];
+  const RX = 292;
+  const RY = 40;
+  const apex = [388, 58];
+  const E = (th, k = 1) => [C[0] + (Math.cos(th) * RX) * k + (apex[0] - C[0]) * (1 - k), C[1] + Math.sin(th) * RY * k + (apex[1] - C[1]) * (1 - k)];
+  const arc = (k, a0 = Math.PI, a1 = 2 * Math.PI, n = 24) => Array.from({ length: n + 1 }, (_, i) => E(a0 + ((a1 - a0) * i) / n, k));
+  const top = sm([apex.concat(1), ...arc(1).map((p, i, a) => (i === 0 || i === a.length - 1 ? [p[0], p[1], 1] : p))]);
+  const under = ellipse(C[0], C[1], RX, RY);
+  const rings = [0.3, 0.42, 0.53, 0.63, 0.72, 0.8, 0.87, 0.935].map((k) => [brush(arc(k, Math.PI * 1.03, Math.PI * 1.97, 20), 2.4, { a: 0.05, b: 0.05, w0: 0.6, w1: 0.6, n: 40 }), T.line, 0.55]);
+  const ribs = [];
+  for (let i = 1; i < 18; i++) {
+    const th = Math.PI + (Math.PI * i) / 18;
+    ribs.push([brush([lerpPt(apex, E(th), 0.12), E(th, 0.99)], 1.6, { a: 0.1, b: 0.05, w1: 1 }), T.line, 0.35]);
+  }
+  const hat = part(top, T.base, [
+    // the key lights its left flank; the right flank turns away
+    [sm([[388, 50], [480, 120], [600, 200], [700, 270], [420, 300]]), T.sh],
+    [sm([[388, 50], [560, 170], [700, 262], [700, 300], [560, 260]]), T.deep, 0.5],
+    [sm([[384, 60], [300, 130], [150, 230], [200, 236], [330, 160]]), T.hi, 0.8],
+    ...ribs,
+    ...rings,
+    tag("ellipse", { cx: 300, cy: 170, rx: 120, ry: 50, fill: "url(#litT)" }),
+  ], T.line, 2);
+  const band = arc(0.52, Math.PI * 1.02, Math.PI * 1.98, 30);
+  return {
+    under: inked(part(under, T.under, [[ellipse(C[0] + 10, C[1] + 14, RX * 0.94, RY * 0.8), "#120e09"], tag("ellipse", { cx: 424, cy: 262, rx: 120, ry: 26, fill: "url(#blueT)", opacity: 0.6 })], T.line, 2), "inkThin"),
+    top: lit([inked(hat), neon(sm(band, false), TETSU.neon, TETSU.core, 3.2)], "rimHair"),
+  };
+}
+
+function tetsuMask() {
+  const L = TETSU.lacq;
+  const hood = sm([[352, 240], [478, 240], [510, 296], [522, 374], [538, 446], [506, 482], [332, 484], [298, 446], [304, 364], [320, 290]]);
+  const mask = sm([[344, 262], [470, 256], [496, 278], [504, 306], [498, 326], [512, 352], [522, 380], [516, 408], [494, 434], [466, 452], [440, 458, 1], [400, 448], [368, 426], [346, 392], [336, 346], [336, 300]]);
+  // the brows: heavy wedges sloping down to the nose (the oni's scowl)
+  const brows = [sm([[342, 290, 1], [446, 302, 1], [442, 314, 1], [346, 304, 1]]), sm([[458, 304, 1], [506, 290, 1], [506, 302, 1], [462, 314, 1]])];
+  const slit = sm([[348, 312, 1], [446, 318], [460, 320], [500, 314, 1], [498, 325, 1], [460, 331], [446, 329], [348, 323, 1]]);
+  const nose = sm([[466, 332], [480, 334], [508, 358], [512, 370, 1], [494, 374], [480, 364], [470, 348]]);
+  const mouth = sm([[392, 394, 1], [430, 404], [472, 402], [512, 386, 1], [508, 406], [486, 424], [450, 430], [414, 420]]);
+  const fang = (a, b, c) => part(poly([a, b, c]), TETSU.chrome.hi, [[poly([b, c, lerpPt(a, c, 0.5)]), TETSU.chrome.sh]], "#03050a", 1.4);
+  return [
+    inked(
+      part(hood, "#232a3c", [
+        [sm([[296, 250], [362, 250], [350, 490], [296, 490]]), "#323b54"],
+        [sm([[486, 240], [550, 240], [550, 490], [470, 490]]), "#141824"],
+        // folds of the cowl
+        [brush([[326, 300], [316, 380], [326, 456]], 3, { a: 0.2, b: 0.3 }), "#0c0e15"],
+        [brush([[318, 420], [340, 466], [372, 480]], 3, { a: 0.2, b: 0.3 }), "#0c0e15"],
+        [brush([[512, 330], [524, 410], [520, 460]], 3, { a: 0.2, b: 0.3 }), "#05060a"],
+      ])
+    ),
+    inked(
+      [
+        part(mask, L.base, [
+          [sm([[480, 250], [540, 260], [540, 470], [440, 470], [492, 420], [508, 380], [496, 340]]), L.sh],
+          // the lit planes of his near cheek and brow
+          [sm([[340, 330], [380, 332], [400, 390], [386, 430], [356, 410], [340, 370]]), "#2c3350"],
+          [sm([[344, 300], [444, 306], [444, 314], [344, 312]]), "#2c3350"],
+          // the hat's shadow across his brow
+          [sm([[320, 250], [520, 250], [520, 296], [420, 288], [320, 298]]), "#06070c", 0.7],
+          // gloss on the lacquer: brow, cheekbone, chin
+          [brush([[350, 340], [366, 380], [390, 410]], 14, { a: 0.4, b: 0.4 }), L.hi],
+          [brush([[356, 352], [370, 380]], 4, { a: 0.4, b: 0.4 }), L.spec, 0.85],
+          [brush([[420, 438], [446, 446]], 4, { a: 0.4, b: 0.4 }), L.spec, 0.7],
+          // the visor's light on the plates round it
+          tag("ellipse", { cx: 424, cy: 318, rx: 110, ry: 30, fill: "url(#blueT)" }),
+          // cheek grooves
+          [brush([[372, 334], [384, 362], [400, 388]], 3.4, { a: 0.2, b: 0.3 }), "#05060a"],
+          [brush([[376, 334], [388, 362], [404, 386]], 1.6, { a: 0.2, b: 0.3 }), L.hi],
+          [brush([[456, 336], [462, 362], [470, 386]], 3, { a: 0.2, b: 0.3 }), "#05060a"],
+          // its near edge catches the light, apart from the cowl
+          [brush([[344, 290], [338, 346], [348, 392], [370, 426], [404, 448]], 4, { a: 0.2, b: 0.3 }), "#6a77a0"],
+        ], "#03050a", 2),
+        ...brows.map((d) => part(d, "#252a3e", [[brush([[346, 292], [444, 304]], 3, { a: 0.1, b: 0.2 }), L.spec, 0.9], [brush([[460, 306], [504, 292]], 3, { a: 0.1, b: 0.2 }), L.spec, 0.9]], "#03050a", 2)),
+        part(nose, "#202435", [[brush([[470, 336], [492, 352], [506, 364]], 3, { a: 0.2, b: 0.3 }), L.spec, 0.85]], "#03050a", 2),
+        part(mouth, "#04050a", [tag("ellipse", { cx: 452, cy: 414, rx: 46, ry: 12, fill: "url(#blueT)", opacity: 0.6 })], "#03050a", 2),
+        // fangs and teeth
+        part(sm([[398, 398, 1], [430, 406], [472, 404], [508, 390, 1], [506, 398, 1], [472, 412], [430, 414], [400, 406, 1]]), TETSU.chrome.base, [[brush([[404, 402], [470, 408]], 2, { a: 0.2, b: 0.2 }), TETSU.chrome.spec]], "#03050a", 1.4),
+        fang([408, 404], [424, 408], [418, 428]),
+        fang([480, 404], [494, 398], [490, 420]),
+        fang([432, 426], [446, 428], [436, 410]),
+        fang([462, 426], [476, 422], [472, 406]),
+        // the visor slit
+        part(slit, "#081226", [], "#03050a", 2),
+      ],
+      "ink"
+    ),
+    neon(sm([[352, 318], [446, 324], [460, 325], [496, 320]], false), TETSU.neon, TETSU.core, 4.2),
+    tag("circle", { cx: 404, cy: 321, r: 4, fill: "#ffffff", filter: "url(#glow)" }),
+    tag("circle", { cx: 476, cy: 323, r: 3.4, fill: "#ffffff", filter: "url(#glow)" }),
+    // a thin neon line down each cheek
+    neon(sm([[360, 334], [370, 372], [388, 398]], false), TETSU.neon, TETSU.core, 1.6),
+  ].join("");
+}
+
+function tetsuBody() {
+  const C = TETSU.cloth;
+  const S = TETSU.scarf;
+  const out = {};
+  // the cloak's back falling behind his chrome shoulder, and the scarf's
+  // end blowing back
+  out.back = lit([
+    inked([
+      part(sm([[96, 500], [190, 470], [250, 486], [214, 600], [168, 760], [138, 1012, 1], [30, 1012, 1], [50, 820], [64, 640]]), C.sh, [[sm([[60, 600], [120, 560], [100, 1012], [40, 1012]]), C.deep]], null),
+      part(sm([[318, 470], [256, 438], [190, 418], [112, 424, 1], [150, 446], [96, 470, 1], [164, 476], [118, 506, 1], [196, 496], [250, 498], [306, 508]]), S.sh, [[brush([[300, 480], [220, 456], [150, 450]], 8, { a: 0.3, b: 0.4 }), S.hi, 0.7]], null),
+    ]),
+  ]);
+  // the torso: a dark kimono with a crossed collar and armoured lames,
+  // the cloak hanging off his far shoulder
+  const torso = sm([[240, 500], [560, 498], [624, 560], [640, 700], [642, 1012, 1], [170, 1012, 1], [164, 820], [160, 640], [196, 540]]);
+  const lameAt = (y) => sm([[200, y, 1], [440, y + 10], [620, y - 4, 1], [622, y + 30, 1], [440, y + 44], [200, y + 34, 1]]);
+  out.torso = lit([
+    inked([
+      part(torso, "#1b1f2c", [
+        [sm([[480, 500], [660, 520], [660, 1012], [470, 1012], [500, 800]]), "#11141d"],
+        tag("ellipse", { cx: 300, cy: 640, rx: 160, ry: 200, fill: "url(#litT)" }),
+      ]),
+      // the crossed collar: his left lapel over his right
+      part(sm([[520, 520], [474, 600], [432, 720], [404, 780], [374, 770], [410, 690], [470, 560], [500, 506]]), "#2b3754", [[brush([[506, 520], [462, 600], [420, 720]], 6, { a: 0.2, b: 0.2 }), "#4a5f8e"]], "#03050a", 2),
+      part(sm([[330, 520], [372, 580], [420, 690], [440, 760], [410, 772], [386, 700], [340, 600], [304, 530]]), "#25304a", [], "#03050a", 2),
+      // armoured lames over his belly
+      ...[800, 846, 892, 938].map((y) => part(lameAt(y), "#232838", [[brush([[220, y + 8], [440, y + 18], [600, y + 4]], 5, { a: 0.1, b: 0.1 }), "#4a5370"], [sm([[200, y + 22], [620, y + 18], [620, y + 40], [200, y + 40]]), "#141824"]], "#03050a", 2)),
+      tag("rect", { x: 150, y: 820, width: 520, height: 200, fill: "url(#lowT)" }),
+    ]),
+    ...[808, 854, 900, 946].map((y) => neon(sm([[214, y + 2], [440, y + 12], [606, y - 2]], false), TETSU.neon, TETSU.core, 1.6)),
+  ]);
+  // the cloak's front, patched and stitched, off his far shoulder
+  const cloak = sm([[512, 468], [600, 452], [684, 492], [724, 590], [742, 760], [758, 1012, 1], [548, 1012, 1], [562, 860], [578, 720], [566, 600], [540, 520]]);
+  const stitches = (pts) => line(sm(pts, false), C.stitch, 2, { "stroke-dasharray": "6 6", opacity: 0.8 });
+  out.cloak = lit([
+    inked(
+      part(cloak, C.base, [
+        [sm([[640, 470], [760, 560], [780, 1012], [660, 1012], [680, 760], [660, 600]]), C.sh],
+        [sm([[566, 600], [600, 720], [596, 900], [580, 1012], [548, 1012], [562, 860], [578, 720]]), C.deep, 0.7],
+        [brush([[560, 500], [610, 492], [660, 512]], 14, { a: 0.3, b: 0.4 }), C.hi],
+        // patches
+        [sm([[600, 640, 1], [668, 630, 1], [676, 716, 1], [606, 724, 1]]), C.patch],
+        [sm([[620, 820, 1], [700, 812, 1], [706, 880, 1], [626, 890, 1]]), C.patch2],
+        // folds
+        [brush([[610, 560], [640, 700], [660, 860], [668, 1000]], 5, { a: 0.2, b: 0.3 }), C.deep],
+        [brush([[690, 600], [712, 760], [728, 940]], 4, { a: 0.2, b: 0.3 }), C.deep],
+        [brush([[586, 760], [600, 900]], 4, { a: 0.2, b: 0.3 }), C.hi, 0.7],
+        stitches([[600, 640], [668, 630], [676, 716], [606, 724], [600, 640]]),
+        stitches([[620, 820], [700, 812], [706, 880], [626, 890], [620, 820]]),
+      ])
+    ),
+  ]);
+  // the scarf, wrapped round his neck, one end hanging down his chest
+  const wrap = sm([[318, 424], [372, 444], [440, 456], [502, 444], [532, 432], [550, 472], [542, 520], [500, 550], [420, 558], [340, 550], [298, 520], [296, 470]]);
+  out.scarf = lit([
+    inked([
+      part(sm([[334, 520], [378, 530], [388, 600], [380, 680], [362, 724, 1], [350, 700], [344, 730, 1], [330, 694], [320, 640], [316, 580]]), S.base, [[sm([[360, 520], [400, 530], [400, 730], [350, 730]]), S.sh], [brush([[332, 550], [328, 620], [334, 680]], 8, { a: 0.3, b: 0.4 }), S.hi, 0.8]], null),
+      part(wrap, S.base, [
+        [sm([[470, 430], [560, 430], [560, 560], [460, 560], [500, 500]]), S.sh],
+        [brush([[306, 478], [380, 496], [460, 494], [536, 474]], 5, { a: 0.2, b: 0.2 }), S.sh],
+        [brush([[306, 512], [380, 530], [460, 528], [530, 506]], 5, { a: 0.2, b: 0.2 }), S.sh],
+        [brush([[320, 462], [380, 480], [440, 482]], 10, { a: 0.3, b: 0.4 }), S.hi],
+        [brush([[316, 496], [380, 514], [440, 516]], 8, { a: 0.3, b: 0.4 }), S.hi, 0.8],
+      ]),
+    ]),
+  ]);
+  return out;
+}
+
+// A drawn katana blade from its guard along dir (a unit vector): a long,
+// slightly curved, glowing edge with a white core
+function katanaBlade(guard, dir, len, w) {
+  const n = [-dir[1], dir[0]];
+  const spine = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const sag = 14 * Math.sin(Math.PI * t * 0.9);
+    spine.push([guard[0] + dir[0] * len * t + n[0] * sag, guard[1] + dir[1] * len * t + n[1] * sag]);
+  }
+  const blade = brush(spine, w, { a: 0, b: 0.07, w0: 1, n: 40 });
+  const core = brush(spine.map((p) => [p[0] - n[0] * 2, p[1] - n[1] * 2]), w * 0.34, { a: 0, b: 0.09, w0: 1, n: 40 });
+  return (
+    fill(brush(spine, w * 4, { a: 0.02, b: 0.12, w0: 1, n: 30 }), TETSU.neon, { opacity: 0.35, filter: "url(#soft)" }) +
+    group([fill(blade, "#6fb9ff"), fill(core, "#ffffff")], { filter: "url(#glow)" })
+  );
+}
+
+function tetsuArm() {
+  const M = TETSU.chrome;
+  const chrome = (d, extra = []) => part(d, "url(#chromeT)", extra, "#03050a", 2);
+  // the shoulder: three angular chrome plates, the top one widest
+  const pauldron = [
+    sm([[96, 610, 1], [150, 628], [222, 630], [270, 612, 1], [262, 650, 1], [214, 668], [146, 664], [104, 640, 1]]),
+    sm([[92, 562, 1], [150, 590], [226, 592], [286, 566, 1], [276, 610, 1], [222, 630], [148, 626], [98, 602, 1]]),
+    sm([[90, 548, 1], [120, 500], [180, 470], [250, 468], [300, 494, 1], [290, 562, 1], [226, 590], [150, 588], [92, 562, 1]]),
+  ];
+  // the arm hangs from it, the forearm comes up to the hilt in his fist
+  const upper = brush([[176, 620], [172, 720], [184, 812]], 86, { a: 0, b: 0, w1: 0.9, n: 20 });
+  const fore = brush([[190, 820], [262, 760], [330, 706]], 74, { a: 0, b: 0, w1: 0.85, n: 20 });
+  const dir = [-0.62, -0.785]; // the blade, up and back over his shoulder
+  const guard = [300, 610];
+  const hilt = katanaHilt(guard, [guard[0] - dir[0] * 165, guard[1] - dir[1] * 165], 0);
+  const fist = sm([[312, 640], [344, 620], [378, 640], [392, 680], [380, 716], [346, 730], [314, 712], [302, 676]]);
+  return lit([
+    inked([
+      chrome(upper, [[brush([[196, 630], [196, 720], [206, 800]], 26, { a: 0.1, b: 0.1 }), M.deep, 0.7], [brush([[150, 640], [146, 720], [156, 790]], 7, { a: 0.2, b: 0.2 }), M.spec, 0.9]]),
+      part(ellipse(186, 816, 42, 38), "#262c3c", [[ellipse(194, 824, 36, 32), "#141824"], [ellipse(176, 804, 14, 10), "#6c7894"]], "#03050a", 2),
+      chrome(fore, [[brush([[206, 846], [270, 790], [336, 736]], 22, { a: 0.1, b: 0.1 }), M.deep, 0.6], [brush([[180, 800], [246, 744], [312, 690]], 6, { a: 0.2, b: 0.2 }), M.spec, 0.9]]),
+      ...pauldron.map((d) => chrome(d, [[brush([[112, 520], [184, 482], [270, 486]], 6, { a: 0.2, b: 0.3 }), M.spec, 0.9], [sm([[200, 560], [320, 540], [320, 680], [200, 680]]), M.deep, 0.45]])),
+    ]),
+    neon(sm([[104, 600], [180, 616], [276, 600]], false), TETSU.neon, TETSU.core, 1.8),
+    neon(sm([[106, 646], [180, 660], [256, 646]], false), TETSU.neon, TETSU.core, 1.6),
+    neon(sm([[214, 640], [218, 720], [226, 790]], false), TETSU.neon, TETSU.core, 1.8),
+    tag("circle", { cx: 186, cy: 816, r: 8, fill: TETSU.core, filter: "url(#glow)" }),
+    hilt,
+    katanaBlade(guard, dir, 640, 17),
+    inked(
+      chrome(fist, [
+        [sm([[350, 700], [400, 660], [400, 740], [340, 740]]), M.deep, 0.6],
+        ...[[[322, 650], [372, 690]], [[316, 670], [364, 708]], [[318, 692], [352, 722]]].map((s) => [brush(s, 2.6, { a: 0, b: 0 }), "#151a26"]),
+        [brush([[318, 648], [344, 630]], 4, { a: 0.2, b: 0.2 }), M.spec],
+      ])
+    ),
+  ]);
+}
+
+function tetsuArt() {
+  const hat = tetsuHat();
+  const body = tetsuBody();
+  return (
+    fill(ellipse(410, 520, 350, 450), "url(#halo)") +
+    figure([
+      body.back,
+      // the other katana's hilt over his far shoulder
+      lit([katanaHilt([622, 452], [702, 300], 60)], "rimS"),
+      body.torso,
+      body.cloak,
+      body.scarf,
+      group(hat.under, { transform: "translate(0 16)" }),
+      lit([tetsuMask()], "rim"),
+      group(hat.top, { transform: "translate(0 16)" }),
+      tetsuArm(),
+    ])
+  );
+}
+
 // ============================================================== Render =====
 const CAST = {
   paine: { ic: PAINE, art: () => paineDefs() + paineArt() },
+  tetsu: { ic: TETSU, art: () => tetsuDefs() + tetsuArt() },
 };
 
 // The page that turns SVG into PNG: render big, box it down (2x2 average)

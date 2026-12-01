@@ -93,7 +93,8 @@ const CHARACTERS = {
   },
   tetsu: {
     name: "TETSU",
-    bust: "img/bust-tetsu.png", // 192x240 select-screen bust (tools/art_ics.py)
+    bust: "img/bust-tetsu.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
+    bustFace: [0.335, 0.17, 0.363], // its face (see paine)
     // v3.3 (tools/art_ics.py): twin katanas. swing.rows[k] = [facing left, facing
     // right] rows of the k-th blade's swing (0 main, 1 off-hand, 2 both: the
     // finisher), cols 0-3 = wind-up, cut, follow-through, recover; the Iaido Dash
