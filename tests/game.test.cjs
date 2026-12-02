@@ -984,7 +984,7 @@ const fastForward = (page, seconds, bot) =>
         guard: at("tetsu", { flame: 4 }).dash.guard === 3.2,
         reflect: at("tetsu", { zap: 5 }).blade.reflect && !at("tetsu", { zap: 4 }).blade.reflect,
         dilation: at("sudo", {}).dilation.duration === 2 && at("sudo", { flame: 4 }).dilation.duration === 2.5 && at("sudo", { flame: 6 }).dilation.duration === 3,
-        dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 26 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 35,
+        dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 22 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 30,
         dilationHit: Math.abs(at("sudo", { flame: 5 }).dilation.dmgMul - 1.72) < 1e-9,
         em: at("sudo", { zap: 7 }).em.damage === 9 && stats.em.pellets * stats.em.damage === 81 && at("sudo", { zap: 2 }).em.damage === 6 && stats.em.pellets * stats.em.damage === 30 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
         chain: at("paine", { chain: 6 }).chain.jumps + 1 === 7 && stats.chain.damage === 18 && stats.chain.cooldown === 1,

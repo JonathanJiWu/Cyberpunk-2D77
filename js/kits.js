@@ -82,12 +82,13 @@ function computeKitStats(z, f, cdMul, costMul) {
     falloff: 0.6, // the damage a pellet keeps at full range
     slow: z >= 8 ? 0.45 : 0.6,
   };
-  // v3.4: half a second longer at every level and cheaper (35 RAM, 26 from
-  // level 3; was 45 / 34): the glass cannon's only shield in a boss fight
-  // (bot sims at 1 life: 25/17% -> 58/67%)
+  // v3.4: half a second longer at every level and a lot cheaper (30 RAM, 22
+  // from level 3; was 45 / 34): the glass cannon's only shield in a boss
+  // fight, so it has to come round often (bot sims at 1 life, 32 runs:
+  // ~31/38% -> 50/66%; 3 lives stays 100%)
   stats.dilation = {
     duration: byLevel([2, 2, 2, 2, 2.5, 2.5, 3], f),
-    cost: (f >= 3 ? 26 : 35) * costMul,
+    cost: (f >= 3 ? 22 : 30) * costMul,
     scale: f >= 4 ? 0.18 : 0.25,
     dmgMul: 1.4 + 0.08 * (f - 1),
     freezeShots: f >= 6,
