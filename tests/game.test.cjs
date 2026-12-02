@@ -7061,7 +7061,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives untouchable and slams (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd", async () => {
+  await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives and slams, untouchable all the way (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd and rides out a laser", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "flyer", autoFire: false, autoFlame: false } });
     await page.evaluate(DUMMY);
@@ -7082,10 +7082,8 @@ const fastForward = (page, seconds, bot) =>
       for (let i = 0; i < 120 && p.stomp; i++) {
         update(1 / 60);
         top = Math.min(top, p.y);
-        if (p.stomp && p.stomp.phase === "dive") {
-          dive++;
-          guarded = guarded && p.invuln > 0;
-        }
+        if (p.stomp && p.stomp.phase === "dive") dive++;
+        if (p.stomp) guarded = guarded && p.invuln > 0; // (untouchable from the hop to the slam)
       }
       p.invuln = 0;
       out.slam = { rose: Math.round(GROUND_Y - p.h - top), dive, guarded, landed: !p.stomp && p.onGround, hit: ring.map((e) => Math.round(500 - e.hp)), far: Math.round(500 - far.hp), want: Math.round(stats.slam.damage), fx: kitFx.some((f) => f.type === "slam"), pose: [heroFrame().row, heroArt().stomp.rows[1]] };
@@ -7125,6 +7123,15 @@ const fastForward = (page, seconds, bot) =>
       [-90, -40, 60].forEach((dx) => __dummy("crawler", pc.x + dx - 36, { stun: 99 }));
       for (let i = 0; i < 5 && !p.stomp; i++) update(1 / 60);
       out.auto = !!p.stomp;
+      // ...and rides out a boss's laser, untouchable
+      for (let i = 0; i < 90 && p.stomp; i++) update(1 / 60);
+      enemies.forEach((e) => (e.dead = true));
+      spawnOverseer();
+      game.cinematic = null;
+      Object.assign(game.boss, { x: p.x + 900, beam: { on: false, angle: 0, from: 0, to: 0 } });
+      out.laser = [stompWanted(stats.slam)];
+      game.boss.beam.on = true;
+      out.laser.push(stompWanted(stats.slam));
       return out;
     });
     assert(r.label === "STOMP" && r.name === "Shock Stomp", "Flyer's special weapon: " + JSON.stringify(r));
@@ -7134,6 +7141,7 @@ const fastForward = (page, seconds, bot) =>
     assert(!r.empty.stomp && r.empty.popup, "no fuel, no stomp: " + JSON.stringify(r.empty));
     assert(r.waves === 2 && r.waveHit > 0, "level 4's floor shockwaves: " + JSON.stringify(r));
     assert(r.auto, "auto special did not stomp the crowd");
+    assert(r.laser.join() === "false,true", "auto special and the laser: " + JSON.stringify(r.laser));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

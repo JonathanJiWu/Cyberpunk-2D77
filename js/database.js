@@ -352,14 +352,14 @@ const CHARACTERS = {
       icon: { sheet: "icons", cell: 4 },
       max: 6,
       desc: [
-        "The craft hops up and slams down on its burners: a shockwave that hurts and shoves enemies. Untouchable in the dive. Uses fuel.",
+        "The craft hops up and slams down on its burners: a shockwave that hurts and shoves enemies. Untouchable from hop to slam. Uses fuel.",
         "30% more damage; a wider blast.",
         "Cheaper: costs less fuel.",
         "The slam sends two shockwaves rolling along the floor.",
         "30% more damage; a wider blast.",
         "The burners scorch everything the blast hits: it burns.",
       ],
-      guide: { role: "OFFENSE", what: "Burner dive, then a slam", edge: "Untouchable in the dive", mechanic: "Shockwave where you land", note: "Costs fuel" },
+      guide: { role: "OFFENSE", what: "Burner dive, then a slam", edge: "Untouchable hop to slam", mechanic: "Shockwave where you land", note: "Costs fuel" },
     },
     passive: "Ricochet: every drone round has a 12% chance (+2% per level, max 40%) to bounce on to a second enemy. Light craft: 90 HP, blocks 25% of damage, the highest jump.",
     quotes: {
@@ -437,7 +437,7 @@ CHARACTERS.flyer.profile = {
   weapon: "Three mini drones that fly with her and shoot on their own, draw enemy attacks and dock to repair.",
   passive: { icon: { sheet: "fx", cell: 0 }, text: "Ricochet: drone rounds can bounce on to a second enemy. The chance grows with your level." },
   playstyle: "Stay fast and stay high. Let the drones soak the crowd's attention, keep them shooting, and slam down with Shock Stomp when the crowd bunches up.",
-  mechanics: ["The highest jump: the craft's burners", "Drones taunt nearby enemies, then dock to repair", "Shock Stomp: untouchable in the dive"],
+  mechanics: ["The highest jump: the craft's burners", "Drones taunt nearby enemies, then dock to repair", "Shock Stomp: untouchable from hop to slam"],
   resource: "Builds as you deal and take damage. Shock Stomp spends it.",
 };
 

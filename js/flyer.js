@@ -524,16 +524,16 @@ function updateStomp(dt) {
   const st = p.stomp;
   if (!st) return;
   st.t += dt;
+  p.invuln = Math.max(p.invuln, 0.08); // untouchable from the hop to the slam (her way out of a laser or a volley)
   if (st.phase === "hop") {
     if (p.vy <= -160 && st.t <= STOMP.hopTime) return;
     st.phase = "dive"; // (untouchable from its first frame, below)
     st.t = 0;
     synth.play("stompDive");
   }
-  // the dive: straight down, untouchable, scorching what it passes through
+  // the dive: straight down, scorching what it passes through
   p.vy = STOMP.dive;
   p.vx *= Math.exp(-6 * dt);
-  p.invuln = Math.max(p.invuln, 0.08);
   const sweep = { x: p.x - 16, y: p.y, w: p.w + 32, h: p.h + 20 };
   for (const e of enemies) {
     if (e.dead || e.hijackT > 0 || st.hit.has(e) || !overlaps(sweep, e)) continue;
@@ -575,8 +575,16 @@ function stompSlam() {
 }
 
 // Auto special: slam a crowd around her (on or below her floor), or a boss
-// right next to her, or anything on top of her when she's hurt
+// right next to her, or anything on top of her when she's hurt; or ride out
+// a laser or a volley untouchable
 function stompWanted(S) {
+  const p = player;
+  const boss = game.boss;
+  if (boss && boss.beam && boss.beam.on) return true;
+  if (enemyShots.reduce((n, s) => n + (s.kind !== "meteor" && Math.hypot(s.x - p.x - p.w / 2, s.y - p.y - p.h / 2) < 260 ? 1 : 0), 0) >= 3) return true;
+  return stompCrowd(S);
+}
+function stompCrowd(S) {
   const p = player;
   const pc = centerOf(p);
   const feet = p.y + p.h;

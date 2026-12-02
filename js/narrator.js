@@ -253,7 +253,7 @@ legendLines("legend.skill.flyer.zap", "neutral", [
   "+3 round damage: twelve a round. The swarm has entered its villain era.",
 ]);
 legendLines("legend.skill.flyer.flame", "neutral", [
-  "Shock Stomp: hop, dive, slam. Untouchable in the dive. Costs fuel. Gravity does the rest.",
+  "Shock Stomp: hop, dive, slam, untouchable the whole way. Costs fuel. Gravity does the rest.",
   "30% more damage, a wider blast. Land like you own the block.",
   "Cheaper: 26 fuel instead of 32. Stomp more, file less paperwork.",
   "The slam sends two shockwaves rolling along the floor. The ground files a complaint.",
