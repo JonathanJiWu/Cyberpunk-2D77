@@ -196,7 +196,8 @@ function renderCodex() {
       const ch = CHARACTERS[id];
       [ch.primary, ch.special].forEach((u) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name} ONLY`, ch.color)));
     });
-    UPGRADES.filter((u) => u.id !== "zap" && u.id !== "flame").forEach((u) => {
+    // (v3.4: Shock Stomp is listed above, as Flyer's; the old shared card is never offered)
+    UPGRADES.filter((u) => u.id !== "zap" && u.id !== "flame" && u.id !== "stomp").forEach((u) => {
       const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", "heat/focus/RAM")];
       codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, u.weapon ? "WEAPON" : `PASSIVE, UP TO LV ${u.max}`, "#ffe14d"));
     });
