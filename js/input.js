@@ -53,6 +53,8 @@ const settings = {
   touchAim: "twin", // touch, when auto-fire is off: "twin" (right stick) or "tap"
   character: "paine",
   perfMode: false, // Performance mode (js/display.js, perfMode() in core.js)
+  lives: 1, // v3.4: lives per run, 1 or 3 (read when a run starts: lives.js)
+  gameSpeed: 60, // v3.4: GAME SPEED in %, 60 / 80 / 100 (main.js frame())
 };
 try {
   Object.assign(settings, JSON.parse(localStorage.getItem("cp2d77-settings") || "{}"));
@@ -78,7 +80,8 @@ function applySettings() {
 document.querySelectorAll("[data-setting]").forEach((b) =>
   b.addEventListener("click", () => {
     const key = b.dataset.setting;
-    settings[key] = typeof settings[key] === "boolean" ? b.dataset.value === "true" : b.dataset.value;
+    const old = settings[key];
+    settings[key] = typeof old === "boolean" ? b.dataset.value === "true" : typeof old === "number" ? Number(b.dataset.value) : b.dataset.value;
     applySettings();
     clearInput();
   })

@@ -255,8 +255,8 @@ function drawHUD(time) {
   const down = coopStatus(coop.players[0]);
   drawBar(44, 70, 440, 34, down ? 0 : p.hp / stats.maxHp, down ? 0 : p.ghostHp / stats.maxHp, hpColor);
   hudText(down || `${Math.ceil(p.hp)}/${stats.maxHp}`, 58, 77, 22, "#ffffff");
-  // Lives: one chip per backup
-  for (let i = 0; i < MAX_LIVES; i++) {
+  // Lives: one chip per backup (v3.4: as many as the LIVES setting gave this run)
+  for (let i = 0; i < Math.max(MAX_LIVES, game.lives); i++) {
     const on = i < game.lives;
     const lx = livesX + i * 34 * chip;
     const cy = livesY + 15 * chip;

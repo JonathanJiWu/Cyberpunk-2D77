@@ -4348,3 +4348,75 @@ body.portrait .legend-intro .legend-bubble {
   left: auto;
   right: 0;
 }
+/* The LIVES setting is read when a run starts: the pause menu says so */
+body:not(.state-paused) .next-run {
+  display: none;
+}
+/* The score's breakdown on the game-over screen (leaderboard.js
+   renderBreakdown): what the run did, what each part is worth, the MODE
+   multiplier and the total, above the name entry */
+.lb-breakdown {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 34em;
+  margin: 0 auto 0.2em;
+  border-collapse: collapse;
+  font-size: 0.6em;
+  line-height: 1.5;
+}
+.lb-breakdown th,
+.lb-breakdown td {
+  padding: 0.15em 0.5em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lb-breakdown th {
+  color: var(--neon-orange);
+  text-align: left;
+}
+.lb-breakdown td {
+  color: #c9b6ff;
+  text-align: left;
+}
+.lb-breakdown td:last-child {
+  color: #fff;
+  text-align: right;
+}
+.lb-breakdown td:nth-child(2) {
+  overflow: hidden;
+  max-width: 24em;
+  text-overflow: ellipsis;
+}
+.lb-breakdown .lb-bd-mode td:last-child {
+  color: var(--neon-cyan);
+}
+.lb-breakdown .lb-bd-total th,
+.lb-breakdown .lb-bd-total td {
+  border-top: 1px solid rgba(25, 245, 255, 0.45);
+  padding-top: 0.35em;
+}
+.lb-breakdown .lb-bd-total td:last-child {
+  color: #ffe14d;
+}
+/* (the total is the big SCORE right under it on narrow screens) */
+body.portrait .lb-breakdown td:nth-child(2) {
+  display: none;
+}
+.lb-mode {
+  color: #9ffcff;
+}
+/* Runs saved under the v3.3 rules: their own table, folded away */
+.lb-legacy {
+  margin-top: 1em;
+  padding-top: 0.6em;
+  border-top: 1px dashed rgba(169, 144, 214, 0.4);
+}
+.lb-legacy-head {
+  cursor: pointer;
+  color: #a990d6;
+  font-size: 0.6em;
+  letter-spacing: 0.05em;
+}
+.lb-legacy .lb-table {
+  opacity: 0.8;
+}

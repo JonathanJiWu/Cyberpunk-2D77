@@ -56,6 +56,7 @@
           <p id="overlay-text">It's 2D77. The corps own the city, the cameras and the truth, and they rent all three back to you. Stop paying. Don't kiss the Demon Goat.</p>
           <dl id="overlay-stats" class="stats" hidden></dl>
           <div id="lb-entry" class="lb-entry" hidden>
+            <table id="lb-breakdown" class="lb-breakdown" aria-label="How the score adds up"></table>
             <div class="lb-score">SCORE <b id="lb-score">0</b></div>
             <div id="lb-form" class="lb-form">
               <input id="lb-name" class="lb-name" type="text" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your name for the leaderboard" />
@@ -77,6 +78,17 @@
           </div>
           <p id="overlay-tip" class="overlay-tip"></p>
           <div id="settings" class="settings">
+            <span class="setting-label">Lives <small class="next-run">(next run)</small></span>
+            <span class="seg">
+              <button type="button" data-setting="lives" data-value="1">1</button>
+              <button type="button" data-setting="lives" data-value="3">3</button>
+            </span>
+            <span class="setting-label">Game speed <small>(faster scores more)</small></span>
+            <span class="seg">
+              <button type="button" data-setting="gameSpeed" data-value="60">60%</button>
+              <button type="button" data-setting="gameSpeed" data-value="80">80%</button>
+              <button type="button" data-setting="gameSpeed" data-value="100">100%</button>
+            </span>
             <span class="setting-label">Auto-fire <small>(assisted aim)</small></span>
             <span class="seg">
               <button type="button" data-setting="autoFire" data-value="true">On</button>

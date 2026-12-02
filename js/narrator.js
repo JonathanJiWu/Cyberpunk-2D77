@@ -299,6 +299,7 @@ legendLines("legend.weapon.both", "neutral", [`Both weapons, ${WEAPON_UP.both} l
 legendLines("legend.weapon.cache", "neutral", [`Supply cache: ${Math.round(WEAPON_UP.cacheHeal * 100)}% patched and half a level of XP. Maxed weapons can wait.`]);
 legendLines("legend.weapon.pick", "smirk", ["Upgraded. Weapons are the one thing in this city you don't rent.", "Locked in. Your gear, your rules.", "That's a weapon level they'll never invoice you for."]);
 legendLines("legend.crate.first", "smirk", ["A WEAPON CRATE. Rare. Grab it: weapons only level up from these and from bosses.", ["Weapon crate down. Your weapons level up from bosses and these. Go get it.", "neutral"]]);
+legendLines("legend.lives.null", "neutral", ["One life, no backups to give. NULL's patch: a full restore and +1 to each weapon."]);
 
 // ---------------------------------------------------------------- Engine ---
 const narrator = {
