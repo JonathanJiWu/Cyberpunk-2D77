@@ -568,12 +568,18 @@ const narrator = {
   surgeTold: false,
 
   // ------------------------------------------- v3.4: the weapon screen --
-  // It opens: a line for where it came from (a maxed weapon gets its own)
+  // It opens: a line for where it came from (a maxed weapon gets its own),
+  // now and then one about the IC's own gear (the v3.3 loadout lines for
+  // slotting your own kit: since v3.4 the weapons are only upgraded here)
   weaponOpen(source, choices) {
     this.fresh(levelUpLegend);
-    let group = choices.some((c) => c.id === "_cache") ? "legend.weapon.open.maxed" : `legend.weapon.open.${source}`;
+    const maxed = choices.some((c) => c.id === "_cache");
+    let group = maxed ? "legend.weapon.open.maxed" : `legend.weapon.open.${source}`;
     if (!this.group(group).length) group = "legend.weapon.open.crate";
-    if (group !== "legend.weapon.open.maxed" && Math.random() < 0.3) group = "legend.open.signature"; // (your own gear's on the table)
+    const own = `legend.loadout.own.${skillIC()}`;
+    const r = Math.random();
+    if (!maxed && r < 0.2 && this.group(own).length) group = own;
+    else if (!maxed && r < 0.35) group = "legend.open.signature";
     this.say(this.variant(group), null, { el: levelUpLegend, priority: 2, hold: 900, force: true, context: { screen: "weapon", event: "open", source, cards: choices.map((c) => c.id) } });
   },
   // The pick: the IC's own line for that weapon, a maxed one, or a generic one
