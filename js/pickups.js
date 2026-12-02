@@ -224,7 +224,7 @@ function applyPowerup(type) {
 // glow loop) once it's registered in core.js; until then it's painted here.
 const weaponCrates = [];
 const crateLog = { last: 0, dropped: 0, taken: 0 }; // this run: game time of the last drop, how many
-const CRATE_SIZE = 72; // drawn size (the 48px art at 1.5x)
+const CRATE_SIZE = 96; // drawn size (the 48px art at 2x)
 
 function resetWeaponCrates() {
   weaponCrates.length = 0;
@@ -306,21 +306,23 @@ function crateSprites() {
       g.fillStyle = color;
       g.fillRect(x, y, w, h);
     };
-    px(5, 12, 38, 32, "#07060d"); // outline
-    px(6, 13, 36, 8, "#3a4462"); // the lid (top face)
-    px(6, 13, 36, 2, "#56638a");
-    px(6, 21, 36, 22, "#1d2234"); // the front
-    px(6, 21, 36, 1, "#0b0d16");
-    px(6, 27, 36, 4, f % 2 ? "#ff5be3" : "#ff2fd6"); // the neon band (it flickers)
-    px(6, 27, 36, 1, "#ffc2f4");
-    [[6, 13], [38, 13], [6, 39], [38, 39]].forEach(([x, y]) => px(x, y, 4, 4, "#ffd166")); // gold corners
-    px(19, 22, 10, 14, "#07060d"); // the badge: a gold crosshair
-    px(20, 23, 8, 12, "#ffd166");
-    px(21, 24, 6, 10, "#3a2a08");
-    px(23, 24, 2, 10, "#ffe9a8");
-    px(21, 28, 6, 2, "#ffe9a8");
-    px(12, 34, 6, 2, "#56638a"); // stencil marks
-    px(30, 34, 6, 2, "#56638a");
+    px(3, 10, 42, 36, "#ffd166"); // a bright gold rim: it reads against the dark street
+    px(4, 11, 40, 34, "#07060d");
+    px(5, 12, 38, 9, "#8a9cc8"); // the lid (top face)
+    px(5, 12, 38, 2, "#c9d6f5");
+    px(5, 21, 38, 23, "#4b5a86"); // the front, steel blue
+    px(5, 21, 38, 1, "#202842");
+    px(5, 41, 38, 3, "#2f3a5c");
+    px(5, 28, 38, 5, f % 2 ? "#ff6ae6" : "#ff2fd6"); // the neon band (it flickers)
+    px(5, 28, 38, 1, "#ffd0f6");
+    [[5, 12], [39, 12], [5, 40], [39, 40]].forEach(([x, y]) => px(x, y, 4, 4, "#ffd166")); // gold corners
+    px(17, 20, 14, 18, "#07060d"); // the badge: a gold crosshair
+    px(18, 21, 12, 16, "#ffd166");
+    px(20, 23, 8, 12, "#5c3d00");
+    px(23, 22, 2, 14, "#fff3c4");
+    px(19, 28, 10, 2, "#fff3c4");
+    px(10, 36, 5, 2, "#c9d6f5"); // stencil marks
+    px(33, 36, 5, 2, "#c9d6f5");
     // the shine: a bright diagonal band, further across each frame
     g.globalCompositeOperation = "source-atop";
     g.fillStyle = "rgba(255,255,255,0.35)";
@@ -363,18 +365,43 @@ function drawWeaponCrates(time) {
   for (const c of weaponCrates) {
     if (c.life < 8 && Math.floor(c.life * 6) % 2 === 0) continue; // blinking: about to fade
     const cx = c.x + c.w / 2;
-    const bottom = c.y + c.h - (c.onGround ? 6 + 4 * Math.sin(time * 3) : 0); // it hovers a little
+    const floor = c.y + c.h;
+    const bottom = floor - (c.onGround ? 6 + 4 * Math.sin(time * 3) : 0); // it hovers a little
     const pulse = 0.5 + 0.5 * Math.sin(time * 5);
     const prevOp = ctx.globalCompositeOperation;
     if (!perfMode()) {
+      // a wide beam of gold light up the screen, and a bright core
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 0.45 + 0.25 * pulse;
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(art.beam, cx - 22, bottom - 420, 44, 420);
+      ctx.globalAlpha = 0.55 + 0.3 * pulse;
+      ctx.drawImage(art.beam, cx - 45, bottom - 560, 90, 560);
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(art.beam, cx - 10, bottom - 520, 20, 520);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = prevOp;
     }
-    glow(cx, bottom - CRATE_SIZE / 2, 90 + 14 * pulse, "rgba(255,190,70,0.85)", 0.8);
+    // a ring of light on the floor under it
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = `rgba(255,209,102,${0.5 + 0.4 * pulse})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(cx, floor - 2, 56 + 10 * pulse, 12 + 3 * pulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    glow(cx, bottom - CRATE_SIZE / 2, 110 + 18 * pulse, "rgba(255,190,70,0.9)", 0.9);
+    // a gold chevron bobbing over it: this one's for you
+    const ay = bottom - CRATE_SIZE - 34 - 8 * Math.abs(Math.sin(time * 4));
+    ctx.fillStyle = "#ffd166";
+    ctx.strokeStyle = "#07060d";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, ay - 12);
+    ctx.lineTo(cx + 16, ay - 12);
+    ctx.lineTo(cx, ay + 6);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
     ctx.imageSmoothingEnabled = false;
     const frame = Math.floor(time * 6) % 4;
     if (sheet) ctx.drawImage(sheet, frame * 48, 0, 48, 48, cx - CRATE_SIZE / 2, bottom - CRATE_SIZE, CRATE_SIZE, CRATE_SIZE);
