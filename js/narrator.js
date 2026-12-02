@@ -171,7 +171,7 @@ legendLines("legend.skill.paine.zap", "neutral", [
 legendLines("legend.skill.paine.flame", "neutral", [
   "Flame On: a ring of heat that burns, shoves foes away and melts bullets. Costs heat.",
   "Bigger, hotter wave: 12% wider, 25% more damage. Personal space, enforced.",
-  "Bigger, hotter and cheaper: 36 heat instead of 44. Rebellion on a budget.",
+  "Bigger, hotter and cheaper: 30 heat instead of 36. Rebellion on a budget.",
   "Bigger, hotter, and it leaves them burning. Finally, heating this city can afford.",
   "Bigger and hotter again. Melts bullets in a wider circle than their excuses.",
   "A second wave follows the first. Always have a follow-up. They do.",
@@ -196,21 +196,21 @@ legendLines("legend.skill.tetsu.flame", "neutral", [
 ]);
 legendLines("legend.skill.sudo.zap", "neutral", [
   "EMP Blaster: a shotgun of EM pellets. Point-blank it all lands; far off it sprays a crowd.",
-  "+1 pellet damage: five a pellet, 25 point-blank. Bulk pricing.",
+  "+1 pellet damage: six a pellet, 30 point-blank. Bulk pricing.",
   "Seven pellets and a wider blast. Broadcast, not narrowcast.",
   "Wider blast, bigger pellets. Catches the flyers sneaking over your head.",
   "25% more range, a wider blast. Reach the cheap seats.",
   "Nine pellets, fired faster. Now it's a protest.",
-  "+3 pellet damage: eight a pellet, 72 point-blank. Customer service, Sudo style.",
+  "+3 pellet damage: nine a pellet, 81 point-blank. Customer service, Sudo style.",
   "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
-  "Time Dilation: 1.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
+  "Time Dilation: 2s of bullet time. The world crawls, you don't, and you hit 40% harder.",
   "Hits harder in slow-mo. Their clocks, your schedule.",
-  "34 RAM instead of 45, and it hits harder. Same miracle, discount price.",
-  "Lasts 2s and the world crawls even slower. Everyone at support-ticket speed.",
+  "26 RAM instead of 35, and it hits harder. Same miracle, discount price.",
+  "Lasts 2.5s and the world crawls even slower. Everyone at support-ticket speed.",
   "Hits harder: +72% damage in slow-mo. Time is money. Steal theirs.",
-  "Lasts 2.5s, and bullets right next to you freeze mid-air. Physics, overruled.",
+  "Lasts 3s, and bullets right next to you freeze mid-air. Physics, overruled.",
 ]);
 legendLines("legend.skill.orbit", "neutral", [
   "Orbit Shards: a neon shard circles you and cuts anything that gets close.",

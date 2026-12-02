@@ -962,7 +962,7 @@ const fastForward = (page, seconds, bot) =>
       const stable = {
         "legend.skill.paine.zap.3": "25% faster",
         "legend.skill.tetsu.zap.7": "Every second swing",
-        "legend.skill.sudo.flame.6": "2.5s",
+        "legend.skill.sudo.flame.6": "3s", // (v3.4: 0.5 s longer at every level; the id stays)
         "legend.skill.armor.5": "40%",
         "legend.open.rare.1": "rare card",
         "legend.intro.menu.1": "The corps own the city",
@@ -979,14 +979,14 @@ const fastForward = (page, seconds, bot) =>
       const checks = {
         bowDraw: at("paine", { zap: 4 }).bow.draw === 0.4 && at("paine", { zap: 3 }).bow.draw === 0.5,
         bowBleed: at("paine", { zap: 6 }).bow.bleedTime === 6 && at("paine", { zap: 5 }).bow.bleedTime === 4,
-        flameCost: Math.round(at("paine", { flame: 3 }).heatwave.cost) === 36 && Math.round(at("paine", { flame: 2 }).heatwave.cost) === 44,
+        flameCost: Math.round(at("paine", { flame: 3 }).heatwave.cost) === 30 && Math.round(at("paine", { flame: 2 }).heatwave.cost) === 36,
         dashCost: Math.round(at("tetsu", { flame: 3 }).dash.cost) === 26 && Math.round(at("tetsu", { flame: 2 }).dash.cost) === 35,
         guard: at("tetsu", { flame: 4 }).dash.guard === 3.2,
         reflect: at("tetsu", { zap: 5 }).blade.reflect && !at("tetsu", { zap: 4 }).blade.reflect,
-        dilation: at("sudo", {}).dilation.duration === 1.5 && at("sudo", { flame: 4 }).dilation.duration === 2 && at("sudo", { flame: 6 }).dilation.duration === 2.5,
-        dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 34 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 45,
+        dilation: at("sudo", {}).dilation.duration === 2 && at("sudo", { flame: 4 }).dilation.duration === 2.5 && at("sudo", { flame: 6 }).dilation.duration === 3,
+        dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 26 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 35,
         dilationHit: Math.abs(at("sudo", { flame: 5 }).dilation.dmgMul - 1.72) < 1e-9,
-        em: at("sudo", { zap: 7 }).em.damage === 8 && stats.em.pellets * stats.em.damage === 72 && at("sudo", { zap: 2 }).em.damage === 5 && stats.em.pellets * stats.em.damage === 25 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
+        em: at("sudo", { zap: 7 }).em.damage === 9 && stats.em.pellets * stats.em.damage === 81 && at("sudo", { zap: 2 }).em.damage === 6 && stats.em.pellets * stats.em.damage === 30 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
         chain: at("paine", { chain: 6 }).chain.jumps + 1 === 7 && stats.chain.damage === 18 && stats.chain.cooldown === 1,
         missile: at("paine", { missile: 6 }).missile.damage === 24 && stats.missile.cooldown === 1.3,
         stomp: at("paine", { stomp: 5 }).stomp.damage === 34,
