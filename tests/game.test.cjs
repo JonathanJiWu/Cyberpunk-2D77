@@ -5653,7 +5653,7 @@ const fastForward = (page, seconds, bot) =>
   };
   async function coopRun(opts = {}) {
     const { context, page, problems } = await openPad();
-    await startRun(page, { settings: { character: opts.p1 || "paine", autoFire: false, autoFlame: false } });
+    await startRun(page, { settings: { character: opts.p1 || "paine", autoFire: false, autoFlame: false, ...(opts.settings || {}) } });
     await page.evaluate(COOP_HELPERS);
     const joined = await page.evaluate(
       ([xbox, ds, p2]) => {
@@ -6092,7 +6092,7 @@ const fastForward = (page, seconds, bot) =>
   });
 
   await test("co-op: damage, deaths and respawns spend the shared lives; a player with no life left is out until one comes back; game over only when both are down", async () => {
-    const { context, page, problems } = await coopRun({ p2: "tetsu" });
+    const { context, page, problems } = await coopRun({ p2: "tetsu", settings: { lives: 3 } }); // (v3.4: the 3-lives pool; 1 life: the v3.4 SYSTEMS tests)
     const r = await page.evaluate(() => {
       const [c1, c2] = coop.players;
       const [a, b] = [c1.player, c2.player];
