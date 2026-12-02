@@ -6941,6 +6941,7 @@ const fastForward = (page, seconds, bot) =>
       const p = player;
       const out = { hp: stats.maxHp, speed: CH().speed, jump: CH().jump, line: passiveLine(), res: CH().resource.name };
       Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, facing: 1 });
+      resetFlyerKit(); // (the page's own frames may have deployed them back at the start: fresh ones here)
       for (let i = 0; i < 60; i++) update(1 / 60);
       const ds = p.drones;
       const pc = centerOf(p);
@@ -7040,6 +7041,10 @@ const fastForward = (page, seconds, bot) =>
       while (front.state !== "fly" && t < 15) (update(1 / 60), (t += 1 / 60));
       out.down.back = Math.round(t * 10) / 10;
       out.down.want = DRONE.rebuild + stats.drones.repair;
+      // left far behind (a vent launch, a co-op warp), they rejoin her
+      p.x += 2400;
+      update(1 / 60);
+      out.leash = ds.every((d) => d.state !== "fly" || Math.abs(centerOf(d).x - centerOf(p).x) < 200);
       return out;
     });
     assert(r.hp === 90 && r.speed === 540 && r.jump === 1500 && r.res === "FUEL" && r.line === "RICOCHET 12%", "Flyer's stats: " + JSON.stringify(r));
@@ -7051,6 +7056,7 @@ const fastForward = (page, seconds, bot) =>
     assert(r.home === "home" && r.docked.state === "dock" && r.docked.t < 1, "a hurt drone flies home and docks: " + JSON.stringify(r));
     assert(r.repaired.state === "fly" && r.repaired.hp && Math.abs(r.repaired.t - r.repaired.want) <= 0.2, "it repairs in the dock, then redeploys: " + JSON.stringify(r.repaired));
     assert(r.down.state === "dock" && r.down.wreck && r.down.wait === 6 && Math.abs(r.down.back - r.down.want) <= 0.3, "a drone shot down is rebuilt: " + JSON.stringify(r.down));
+    assert(r.leash, "drones left far behind did not rejoin her");
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

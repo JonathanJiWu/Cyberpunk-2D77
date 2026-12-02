@@ -36,6 +36,7 @@ const DRONE = {
   ],
   speed: 1300, // px/s it flies at, at most (much faster on the way home)
   homeSpeed: 1700,
+  leash: 1100, // px: a drone this far from its slot (off screen) rejoins her at once
   homeAt: 0.34, // below this share of its HP it flies home to repair
   deploy: 0.4, // s untouchable after it redeploys
   rebuild: 6, // s a drone shot down waits in the dock before it starts repairing
@@ -207,7 +208,8 @@ function dronePark(d, dt) {
   d.face = player.facing;
 }
 
-// Formation: each drone springs toward its slot round her, bobbing a little
+// Formation: each drone springs toward its slot round her, bobbing a little.
+// Left far behind (off screen: a vent launch, a co-op warp) it rejoins her.
 function droneFollow(d, dt) {
   const p = player;
   const pc = centerOf(p);
@@ -215,6 +217,10 @@ function droneFollow(d, dt) {
   const t = game.time * 2.2 + d.bob;
   const tx = pc.x + s[0] * p.facing + Math.cos(t) * 10 - d.w / 2;
   const ty = pc.y + s[1] + Math.sin(t * 1.4) * 9 - d.h / 2;
+  if (Math.abs(tx - d.x) > DRONE.leash || Math.abs(ty - d.y) > DRONE.leash) {
+    Object.assign(d, { x: tx, y: ty, vx: p.vx, vy: p.vy });
+    burst(d.x + d.w / 2, d.y + d.h / 2, 6, "#ffb02e", 200);
+  }
   steerDrone(d, tx, ty, DRONE.speed, dt);
   if (d.flash <= 0) d.face = p.facing;
 }
