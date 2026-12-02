@@ -245,8 +245,9 @@ const CHARACTERS = {
   chrome: {
     name: "CHROME",
     // attack rows 4/5: wind-up, overhead, SMASH, recover; fx.hammer: the
-    // hammer's head on the smash frame (the impact's centre)
-    art: { img: "chrome3", fw: 80, fh: 120, idle: 4, air: 5, fx: { hammer: [62, -6] } },
+    // hammer's head on the smash frame, the impact's centre (kits.js
+    // hammerImpact keeps it 60-110 px ahead: set it from the art)
+    art: { img: "chrome3", fw: 80, fh: 120, idle: 4, air: 5, fx: { hammer: [64, -8] } },
     title: "Ironclad",
     color: "#ff4fd8",
     portrait: 3,
@@ -422,7 +423,7 @@ CHARACTERS.chrome.profile = {
   difficulty: 1,
   personality: "Loud, blunt and impossible to knock over. Laughs when she gets hit, then hits back harder.",
   background: "Demolition crew until Goldhorn's towers needed her block cleared. Rebuilt in chrome, she now demolishes whatever they build on top of people.",
-  weapon: "Piledriver, a hydraulic hammer: a slow wind-up, then a smash that hits everything near the impact. It can stun minions for a second.",
+  weapon: "A hydraulic hammer: a slow wind-up, then a smash that hits everything near the impact and can stun.",
   passive: { icon: { sheet: "fx", cell: 6 }, text: "Concussion: smashes can stun minions for 1 s. The chance grows with your level." },
   playstyle: "Wade in and plant your feet. Start the swing before they arrive, let Mirror Steel punish every hit you take, and flatten the crowd.",
   mechanics: ["Slow swing, big area: smash where they'll be", "Mirror Steel is always on: no button, no meter", "Heavy chrome: the most HP, the slowest feet"],
@@ -433,7 +434,7 @@ CHARACTERS.flyer.profile = {
   difficulty: 2,
   personality: "Fast-talking, fearless and always moving. Treats gravity as a suggestion and her drones as family.",
   background: "A rooftop courier who kept flying after Goldhorn closed the skylanes. Her burners and three salvaged drones keep the deliveries, and the resistance, moving.",
-  weapon: "Hornet Drones: three mini drones fly with her and shoot on their own. They draw enemy attacks, and a hurt one docks on her craft to repair.",
+  weapon: "Three mini drones that fly with her and shoot on their own, draw enemy attacks and dock to repair.",
   passive: { icon: { sheet: "fx", cell: 0 }, text: "Ricochet: drone rounds can bounce on to a second enemy. The chance grows with your level." },
   playstyle: "Stay fast and stay high. Let the drones soak the crowd's attention, keep them shooting, and slam down with Shock Stomp when the crowd bunches up.",
   mechanics: ["The highest jump: the craft's burners", "Drones taunt nearby enemies, then dock to repair", "Shock Stomp: untouchable in the dive"],

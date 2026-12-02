@@ -807,7 +807,7 @@ const fastForward = (page, seconds, bot) =>
     const label = await page.evaluate(() => ({ text: document.getElementById("ic-label").textContent, cards: document.querySelectorAll(".char-card").length }));
     await page.click(".char-card:nth-child(2)");
     const r = await page.evaluate(() => ({ char: player.char, zap: lv("zap"), lives: game.lives, ratio: player.hp / stats.maxHp, max: stats.maxHp, saved: settings.character, state: game.state }));
-    assert(label.cards === 3 && /INDIVIDUAL CONTRIBUTOR/.test(label.text), "no IC picker in pause: " + JSON.stringify(label));
+    assert(label.cards === 5 && /INDIVIDUAL CONTRIBUTOR/.test(label.text), "no IC picker in pause (five ICs since v3.4): " + JSON.stringify(label));
     assert(r.char === "tetsu" && r.saved === "tetsu" && r.max === 150 && r.zap === 3 && r.lives === 2 && Math.abs(r.ratio - 0.5) < 0.02 && r.state === "paused", "hot-swap: " + JSON.stringify(r));
     await context.close();
   });

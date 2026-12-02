@@ -314,7 +314,7 @@ function updateHeatWaves(dt) {
 // stun cancels the Overseer's laser and the vent window that rewards dodging
 // it (the same rule as Mirror Steel's stagger).
 const HAMMER = {
-  reach: 90, // px from her chest to the impact (where the art's hammer head lands: fx.hammer)
+  reach: 90, // px from her chest to the impact, when the art has no fx.hammer anchor
   pitch: [-1.2, 1.25], // rad: how far up / down from level she can aim it
   ground: 110, // an impact this close above a floor lands on it
   bossMul: 0.6, // bosses are huge melee targets (Tetsu's blade: 0.55)
@@ -386,15 +386,19 @@ function hammerFrame() {
   return p.smashT > HAMMER.pose * 0.45 ? 2 : 3;
 }
 
-// Where a smash toward `aim` lands: { x, y, a, grounded }
+// Where a smash toward `aim` lands: { x, y, a, grounded }. How far ahead:
+// where the art's hammer head lands on the smash frame (the art contract's
+// fx.hammer, kept to a sane range), else HAMMER.reach.
 function hammerImpact(aim) {
   const p = player;
   const pc = centerOf(p);
   const dir = p.facing;
+  const fx = (heroArt() || {}).fx || {};
+  const reach = fx.hammer ? clamp(fx.hammer[0], 60, 110) : HAMMER.reach;
   // the front half only: level, tipped up or down by the aim
   const pitch = clamp(Math.atan2(aim.y, Math.abs(aim.x) < 1e-3 ? 1e-3 : Math.abs(aim.x)), HAMMER.pitch[0], HAMMER.pitch[1]);
-  const x = pc.x + dir * Math.cos(pitch) * HAMMER.reach;
-  let y = pc.y - 6 + Math.sin(pitch) * HAMMER.reach;
+  const x = pc.x + dir * Math.cos(pitch) * reach;
+  let y = pc.y - 6 + Math.sin(pitch) * reach;
   const floor = surfaceBelow(x, Math.min(y, p.y + p.h) - 4);
   const grounded = floor - y < HAMMER.ground;
   if (grounded) y = floor - 14;

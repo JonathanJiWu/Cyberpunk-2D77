@@ -442,14 +442,20 @@ function droneContact(e, dmg) {
   return overlaps(e, reach) && hurtDrone(d, dmg);
 }
 
-// An enemy shot (updateEnemyShots): the first drone in its way stops it
+// An enemy shot (updateEnemyShots): the first drone in its way stops it.
+// (Every shot, every frame: plain loops, no closures)
 function droneShotHit(s) {
   if (!droneFoe(s.owner)) return false;
-  let hit = false;
-  forEachDrone((d) => {
-    if (!hit && circleHitsBox(s.x, s.y, s.r, d) && hurtDrone(d, s.damage)) hit = true;
-  });
-  return hit;
+  for (let i = 0; i < coop.players.length; i++) {
+    const c = coop.players[i];
+    const ds = c.player.drones;
+    if (!ds || !inWorld(c)) continue;
+    for (let j = 0; j < ds.length; j++) {
+      const d = ds[j];
+      if (droneHittable(d) && circleHitsBox(s.x, s.y, s.r, d) && hurtDrone(d, s.damage)) return true;
+    }
+  }
+  return false;
 }
 
 // A shockwave rolling along a floor (bosses.js updateShockwaves): drones low
