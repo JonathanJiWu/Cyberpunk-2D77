@@ -711,11 +711,15 @@ function renderRespec() {
   respecApply.disabled = left !== 0;
   respecApply.textContent = left ? `Spend ${left} more` : "Apply";
   respecList.textContent = "";
-  UPGRADES.forEach((u) => {
+  // (v3.4: a skill that isn't offered any more, kits.js skillUseful, is only
+  // listed while you own levels of it, so they can be refunded)
+  const rows = UPGRADES.filter((u) => skillUseful(u) || lv(u.id) > 0);
+  rows.forEach((u) => {
     const info = upgradeInfo(u);
     const level = respec.draft[u.id];
     const row = document.createElement("div");
     row.className = "respec-row";
+    row.dataset.id = u.id;
     row.innerHTML = `<span class="card-icon" style="${iconStyle(info.icon)}"></span><span class="respec-name"></span><span class="respec-pips"></span><button type="button" class="respec-btn" data-d="-1" aria-label="Remove a point">-</button><button type="button" class="respec-btn" data-d="1" aria-label="Add a point">+</button>`;
     row.querySelector(".respec-name").textContent = skillName(u); // (co-op: both ICs' own)
     row.querySelector(".respec-pips").textContent = "■".repeat(level) + "□".repeat(info.max - level);
@@ -726,7 +730,7 @@ function renderRespec() {
       b.addEventListener("click", () => {
         respec.draft[u.id] = clamp(level + Number(b.dataset.d), baseLevel(u.id), info.max);
         renderRespec();
-        const again = respecList.children[UPGRADES.indexOf(u)].querySelectorAll("button")[b.dataset.d === "1" ? 1 : 0];
+        const again = respecList.children[rows.indexOf(u)].querySelectorAll("button")[b.dataset.d === "1" ? 1 : 0];
         if (!again.disabled) again.focus({ preventScroll: true });
       })
     );

@@ -532,9 +532,11 @@ function kitResourcePickup() {
   return true;
 }
 
-// Is a skill worth offering the team? Heat Sink fills a resource and
-// cheapens a special: no use to a team with nothing but passive specials
-const skillUseful = (u) => u.id !== "sink" || teamICs().some((ic) => !passiveSpecialIC(ic));
+// Is a skill offered at all (level-ups, the loadout wall)? Shock Stomp is
+// Flyer's special weapon now: the old shared card never is (its UPGRADES
+// entry is the weapons rework's to remove). Heat Sink fills a resource and
+// cheapens a special: no use to a team with nothing but passive specials.
+const skillUseful = (u) => u.id !== "stomp" && (u.id !== "sink" || teamICs().some((ic) => !passiveSpecialIC(ic)));
 
 // THE LEGEND's line for an IC's moment, once a session (a neon note)
 const legendSaid = new Set();

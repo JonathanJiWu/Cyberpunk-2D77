@@ -272,16 +272,15 @@ const fastForward = (page, seconds, bot) =>
     await page.waitForTimeout(450);
     const shown = await page.evaluate(() => ({ open: !loadoutEl.hidden, cards: loadoutGrid.children.length, legend: document.querySelector("#legend-loadout .legend-line").textContent.length }));
     // pick Chain Lightning and Servo Legs (replacing the defaults)
-    const ids = await page.evaluate(() => UPGRADES.map((u) => u.id));
-    await page.click(`#loadout-grid .card:nth-child(${ids.indexOf("chain") + 1})`);
-    await page.click(`#loadout-grid .card:nth-child(${ids.indexOf("legs") + 1})`);
+    await page.click(`#loadout-grid .card[data-id="chain"]`);
+    await page.click(`#loadout-grid .card[data-id="legs"]`);
     const chosen = await page.evaluate(() => [...settings.loadout]);
     await page.click("#drop-btn");
     await page.waitForTimeout(200);
     const drop = await page.evaluate(() => ({ state: game.state, intro: intro.active, phase: intro.phase, chain: lv("chain"), legs: lv("legs"), high: player.y < GROUND_Y - 300 }));
     await page.waitForTimeout(2600);
     const landed = await page.evaluate(() => ({ intro: intro.active, onGround: player.onGround, y: player.y + player.h }));
-    assert(shown.open && shown.cards === 12 && shown.legend > 0, "loadout screen: " + JSON.stringify(shown));
+    assert(shown.open && shown.cards === 11 && shown.legend > 0, "loadout screen (v3.4: Shock Stomp is Flyer's weapon, not a card): " + JSON.stringify(shown));
     assert(chosen.includes("chain") && chosen.includes("legs") && chosen.length === 2, "loadout picks: " + chosen);
     assert(drop.state === "playing" && drop.intro && drop.chain === 2 && drop.legs === 2 && drop.high, "drop: " + JSON.stringify(drop));
     assert(!landed.intro && landed.onGround && landed.y === 990, "did not land: " + JSON.stringify(landed));
@@ -406,7 +405,7 @@ const fastForward = (page, seconds, bot) =>
       await page.waitForTimeout(600);
       const deck = await measureCards(page, "#cards .card");
       const tag = `${name}: `;
-      assert(wall.n === 12 && wall.cols === 4 && wall.rows === 3, tag + "loadout is not 4 x 3: " + JSON.stringify(wall));
+      assert(wall.n === 11 && wall.cols === 4 && wall.rows === 3, tag + "loadout is not 4 x 3 (11 cards since v3.4's Shock Stomp went to Flyer): " + JSON.stringify(wall));
       assert(wall.ratios.every((k) => Math.abs(k - 0.75) < 0.02) && wall.sizes.length === 1, tag + "loadout cards are not equal 3:4 posters: " + JSON.stringify(wall));
       assert(!wall.outside && wall.spill <= 1 && wall.scrollX <= 0 && panel.x <= 0 && panel.y <= 1, tag + "loadout overflows: " + JSON.stringify({ wall, panel }));
       assert(deck.n === 3 && deck.rows === 1 && deck.ratios.every((k) => Math.abs(k - 0.75) < 0.02), tag + "level-up cards are not one row of 3:4 posters: " + JSON.stringify(deck));
@@ -532,7 +531,7 @@ const fastForward = (page, seconds, bot) =>
         onScreen: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth,
       };
     });
-    assert(p.roles === 12 && p.name === "SERVO LEGS" && p.role === "MOBILITY" && p.rows === 4 && p.onScreen, "phone spec sheet: " + JSON.stringify(p));
+    assert(p.roles === 11 && p.name === "SERVO LEGS" && p.role === "MOBILITY" && p.rows === 4 && p.onScreen, "phone spec sheet: " + JSON.stringify(p));
     await ph.context.close();
   });
 
@@ -607,12 +606,12 @@ const fastForward = (page, seconds, bot) =>
     for (const ch of ["paine", "tetsu", "sudo"]) {
       const wall = Object.entries(r.walls[ch]);
       const deck = Object.entries(r.decks[ch]);
-      assert(wall.length === 12 && deck.length === 13, `${ch}: expected 12 loadout and 13 level-up cards: ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
+      assert(wall.length === 11 && deck.length === 13, `${ch}: expected 11 loadout (v3.4: no Shock Stomp card) and 13 level-up cards: ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
       for (const [id, a] of [...wall, ...deck]) assert(/^cards:\d+ cards\.png \S+ shown$/.test(a), `${ch} ${id}: not its card art: ${a}`);
       assert(new Set(deck.map(([, a]) => a)).size === 13, `${ch}: two skills share a picture: ` + JSON.stringify(r.decks[ch]));
       for (const [id, a] of wall) assert(r.decks[ch][id] === a, `${ch} ${id}: the level-up and the loadout show different art`);
       deck.forEach(([, a]) => cells.add(a.split(" ")[0]));
-      assert(r.parts[ch].slice(0, 12).every((p) => p.length > 3) && r.parts[ch][12] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
+      assert(r.parts[ch].slice(0, 11).every((p) => p.length > 3) && r.parts[ch][11] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
     }
     for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
     for (const id of ["orbit", "missile", "stomp", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
@@ -745,10 +744,10 @@ const fastForward = (page, seconds, bot) =>
     await page.click("#respec-reset");
     const before = await page.evaluate(() => ({ text: respecPoints.textContent, disabled: respecApply.disabled }));
     // put every point into Cyber Heart (max 5) and the rest into Servo Legs
-    const ids = await page.evaluate(() => UPGRADES.map((u) => u.id));
+    // (rows by skill: v3.4's respec lists only the skills on offer, and any you own)
     for (let i = 0; i < 7; i++) {
-      const plusHeart = `#respec-list .respec-row:nth-child(${ids.indexOf("heart") + 1}) .respec-btn[data-d="1"]`;
-      const plusLegs = `#respec-list .respec-row:nth-child(${ids.indexOf("legs") + 1}) .respec-btn[data-d="1"]`;
+      const plusHeart = `#respec-list .respec-row[data-id="heart"] .respec-btn[data-d="1"]`;
+      const plusLegs = `#respec-list .respec-row[data-id="legs"] .respec-btn[data-d="1"]`;
       const heartFull = await page.evaluate((sel) => document.querySelector(sel).disabled, plusHeart);
       const any = await page.evaluate(() => !respecApply.disabled);
       if (any) break;
@@ -4722,15 +4721,17 @@ const fastForward = (page, seconds, bot) =>
         all: document.querySelectorAll("#codex-body .codex-entry").length,
         locked: document.querySelectorAll("#codex-body .codex-entry.locked").length,
         faces: [...document.querySelectorAll("#codex-body .codex-bust img.bust-face")].map((i) => i.getAttribute("src")),
+        // (v3.4: Chrome and Flyer show their painted stand-ins until their busts are in)
+        standIns: document.querySelectorAll("#codex-body .codex-bust canvas").length,
       }));
     }
     const open1 = await page.evaluate(() => !document.getElementById("codex").hidden);
     await page.click("#codex-close");
     const closed = await page.evaluate(() => document.getElementById("codex").hidden && game.state === "menu");
     assert(open1 && closed, "codex did not open and close");
-    assert(counts.characters.all === 3, "ICs: " + JSON.stringify(counts.characters));
+    assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png", "IC art: " + JSON.stringify(counts.characters.faces));
+    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png" && counts.characters.standIns === 2, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -5418,9 +5419,9 @@ const fastForward = (page, seconds, bot) =>
       f = await padFocus(page);
     }
     const card = await page.evaluate(() => [...loadoutGrid.children].indexOf(document.activeElement));
+    const want = await page.evaluate(() => document.activeElement.dataset.id); // (the wall shows the skills on offer, not all of UPGRADES)
     await padPress(page, "A");
     const loadout = await page.evaluate(() => validLoadout());
-    const want = await page.evaluate((i) => UPGRADES[i].id, card);
     // ...then down to Drop In
     // (steer toward wherever the Drop In button is laid out)
     for (let i = 0; i < 14; i++) {
