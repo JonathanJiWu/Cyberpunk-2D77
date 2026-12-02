@@ -1405,11 +1405,696 @@ function sudoArt() {
   );
 }
 
+// =============================================================== CHROME =====
+// v3.4. The heavy hitter: deep brown skin, a platinum mohawk of swept-back
+// spikes over shaved sides, magenta cyber eyes, a chrome plate on her temple
+// and cables down her neck; a graphite armour vest, a spiked chrome pauldron
+// over her chrome cyber arm, whose fist holds the Piledriver resting on her
+// shoulder (the big hydraulic head up behind her, its piston ram out to the
+// left); her far shoulder bare, muscle and a spiked gauntlet. Light: the key
+// from the top left, the magenta rim from behind on the right.
+const CHROME = {
+  id: "chrome",
+  color: "#ff4fd8",
+  rim: "#ff9be8",
+  key: "#d4c8ff",
+  ink: "#0e060c",
+  skin: { base: "#a2643f", sh: "#76432b", deep: "#4e2618", hi: "#cb8c60", line: "#3a160c", ink: "#22100a" },
+  stub: { base: "#3c2c34", sh: "#2a1c22", hi: "#6e5a68", line: "#2a1a20" },
+  hair: { base: "#e6e4f4", sh: "#aaa6ca", deep: "#6e6a94", hi: "#ffffff", spec: "#ffffff", line: "#3c3862", ink: "#221e3a" },
+  chrome: { base: "#aeb0c8", sh: "#6a6a88", deep: "#34324c", hi: "#eceaff", spec: "#ffffff", line: "#141222" },
+  vest: { base: "#2a2632", sh: "#17141d", deep: "#0b090f", hi: "#4e4860", spec: "#cfc8e8" },
+  steel: { base: "#3e3850", sh: "#231f2e", deep: "#121018", hi: "#6e6688", spec: "#e0dcf4" },
+  grip: { base: "#4a2438", sh: "#2a1220", hi: "#6e3a54" },
+  neon: "#ff4fd8",
+  core: "#ffe0f8",
+  face: [232, 92, 376],
+};
+
+function chromeDefs() {
+  return tag("defs", {}, [
+    tag("radialGradient", { id: "litC", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#d4c8ff", "stop-opacity": 0.3 }),
+      tag("stop", { offset: "1", "stop-color": "#d4c8ff", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "lowC", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#05030a", "stop-opacity": 0 }),
+      tag("stop", { offset: "1", "stop-color": "#05030a", "stop-opacity": 0.55 }),
+    ]),
+    tag("radialGradient", { id: "magC", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#ff4fd8", "stop-opacity": 0.6 }),
+      tag("stop", { offset: "1", "stop-color": "#ff4fd8", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "irisC", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#4a0040" }),
+      tag("stop", { offset: "0.45", "stop-color": "#d8209e" }),
+      tag("stop", { offset: "0.8", "stop-color": "#ff6ee0" }),
+      tag("stop", { offset: "1", "stop-color": "#ffd0f4" }),
+    ]),
+    // chrome: a bright sky above a dark horizon band, the street's glow below
+    tag("linearGradient", { id: "chromeC", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#f4f2ff" }),
+      tag("stop", { offset: "0.38", "stop-color": "#b8b8d2" }),
+      tag("stop", { offset: "0.5", "stop-color": "#3a3852" }),
+      tag("stop", { offset: "0.62", "stop-color": "#6a6888" }),
+      tag("stop", { offset: "1", "stop-color": "#8a5a8e" }),
+    ]),
+  ]);
+}
+
+// A chrome part: the environment gradient, a dark rim on the shadow side,
+// one sharp highlight
+function chromePart(d, ox = 6, oy = 6, hiPts = null, hiW = 8) {
+  const C = CHROME.chrome;
+  return part(d, "url(#chromeC)", [moved(d, ox, oy, C.deep, { opacity: 0.55 }), ...(hiPts ? [[brush(hiPts, hiW, { a: 0.3, b: 0.4 }), C.spec, 0.9]] : [])], C.line, 2.2);
+}
+
+// A spike: a sharp chrome cone (a lock shape: a blunt root, a point)
+function spike(pts, w) {
+  const d = lock(pts, w, { b: 1 });
+  const C = CHROME.chrome;
+  return part(d, C.base, [moved(d, w * 0.18, w * 0.1, C.sh), [lock(pts.map((p) => [p[0] - w * 0.12, p[1] - 2]), w * 0.3, { b: 1 }), C.spec, 0.9]], C.line, 2);
+}
+
+function chromeHair() {
+  const H = CHROME.hair;
+  // the mohawk: locks rooted along her head's centre line, swept up and
+  // back into points (leaf shapes, like Sudo's clumps), over a darker root
+  const clump = (spine, w) => {
+    const d = brush(spine, w, { a: 0.28, b: 0.62, w0: 0.3, bulge: 0.12 });
+    return part(d, H.sh, [
+      moved(d, -w * 0.16, -w * 0.1, H.base),
+      [brush(spine.slice(0, 3).map((p) => [p[0] - w * 0.14, p[1] - 4]), w * 0.28, { a: 0.4, b: 0.5 }), H.hi, 0.9],
+      [brush(spine.slice(1).map((p) => [p[0] + w * 0.14, p[1] + 3]), 2.4, { a: 0.3, b: 0.4 }), H.line, 0.55],
+      [brush(spine.map((p) => [p[0] + w * 0.22, p[1] + w * 0.12]), w * 0.3, { a: 0.3, b: 0.5 }), H.deep, 0.55],
+    ], H.line, 1.8);
+  };
+  const root = sm([[300, 236], [304, 196], [332, 160], [380, 140], [428, 144], [458, 172], [464, 216], [440, 200], [400, 178], [350, 182], [318, 212]]);
+  return inked(
+    [
+      part(root, H.deep, [[brush([[316, 206], [346, 172], [396, 156], [440, 170]], 10, { a: 0.3, b: 0.3 }), H.sh, 0.9]], H.line, 1.8),
+      clump([[318, 214], [290, 216], [262, 236]], 36),
+      clump([[336, 190], [298, 170], [254, 164]], 46),
+      clump([[360, 172], [324, 138], [282, 114]], 54),
+      clump([[390, 164], [366, 118], [332, 80]], 58),
+      clump([[418, 168], [410, 120], [392, 68]], 58),
+      clump([[440, 186], [450, 140], [446, 94]], 50),
+      clump([[456, 214], [472, 172], [488, 132]], 40),
+    ],
+    "inkHair"
+  );
+}
+
+function chromeHead() {
+  const S = CHROME.skin;
+  const T = CHROME.stub;
+  const face = sm([[316, 238], [404, 216], [486, 238], [500, 296], [494, 326], [502, 352], [498, 392], [484, 424], [462, 452, 1], [430, 460], [396, 450], [362, 426], [338, 394], [322, 346], [312, 292]]);
+  const skull = sm([[312, 334], [298, 272], [304, 208], [334, 162], [390, 134], [448, 132], [492, 150], [512, 182], [510, 224], [494, 248], [462, 238], [404, 222], [340, 240]]);
+  const neck = sm([[332, 380], [346, 440], [338, 492, 1], [478, 498, 1], [474, 454], [462, 452], [430, 460], [396, 450]]);
+  const ear = sm([[340, 318], [318, 312], [304, 334], [308, 362], [326, 380], [346, 372]]);
+  const plate = sm([[312, 248, 1], [362, 236, 1], [378, 268, 1], [372, 302, 1], [330, 308, 1], [306, 290, 1]]);
+  const skin = inked(
+    [
+      // the shaved scalp: skin under a soft-edged haze of platinum stubble
+      part(skull, S.base, [
+        [sm([[480, 150], [540, 200], [540, 300], [500, 270], [470, 200]]), S.sh],
+        fill(sm([[290, 330], [292, 200], [340, 140], [420, 116], [500, 136], [540, 200], [540, 250], [480, 236], [404, 226], [340, 248], [318, 300]]), T.base, { opacity: 0.85, filter: "url(#soft)" }),
+        [brush([[316, 226], [336, 180], [384, 150], [432, 144]], 22, { a: 0.3, b: 0.4 }), T.hi, 0.6],
+        tag("ellipse", { cx: 380, cy: 190, rx: 90, ry: 60, fill: "url(#litC)" }),
+      ]),
+      part(neck, S.sh, [[sm([[326, 384], [376, 432], [372, 500], [326, 500]]), S.base, 0.5], [sm([[340, 400], [474, 440], [474, 470], [380, 462]]), S.deep, 0.7], tag("ellipse", { cx: 410, cy: 490, rx: 70, ry: 26, fill: "url(#magC)" })], S.line, 1.6),
+      part(face, S.base, [
+        // the far side turns away from the key; brow and cheekbone shadows
+        [sm([[540, 230], [488, 240], [480, 292], [484, 326], [480, 352], [484, 388], [472, 420], [456, 450], [540, 480]]), S.sh],
+        [sm([[316, 238], [404, 220], [486, 240], [500, 296], [470, 300], [440, 296], [404, 300], [370, 296], [340, 306], [322, 320]]), S.sh, 0.45],
+        [sm([[318, 300], [346, 320], [352, 380], [372, 424], [340, 410], [312, 352]]), S.sh, 0.85],
+        [brush([[352, 364], [384, 376], [414, 376]], 10, { a: 0.4, b: 0.4 }), S.hi, 0.6],
+        [brush([[440, 236], [470, 246], [488, 268]], 8, { a: 0.4, b: 0.5 }), S.hi, 0.5],
+        // her magenta collar lights her jaw from below
+        tag("ellipse", { cx: 424, cy: 474, rx: 74, ry: 34, fill: "url(#magC)" }),
+      ]),
+      part(ear, S.base, [[sm([[336, 326], [322, 328], [318, 350], [330, 366], [340, 360]]), S.sh], [brush([[330, 330], [322, 344], [328, 360]], 3, { a: 0.3, b: 0.3 }), S.deep]], S.line, 1.6),
+    ],
+    "inkSkin"
+  );
+  // cyberware: a chrome plate on her temple (bolts, a magenta seam), a cuff
+  // on her ear, two cables from behind her ear down into her shoulder
+  const cyber = group([
+    inked([
+      chromePart(plate, 4, 5, [[322, 254], [356, 244]], 5),
+      part(ellipse(326, 262, 4.5, 4.5), CHROME.chrome.hi, [], CHROME.chrome.line, 1.4),
+      part(ellipse(360, 292, 4.5, 4.5), CHROME.chrome.hi, [], CHROME.chrome.line, 1.4),
+      chromePart(sm([[322, 312], [340, 308], [346, 326], [330, 334], [318, 326]]), 3, 3),
+      part(brush([[318, 372], [308, 420], [290, 470], [262, 506]], 12, { a: 0, b: 0, n: 16 }), "#2a2632", [[brush([[320, 372], [310, 420], [292, 470]], 4, { a: 0, b: 0 }), "#4e4860"]], "#0e060c", 1.8),
+      part(brush([[334, 380], [328, 430], [318, 478], [300, 512]], 10, { a: 0, b: 0, n: 16 }), "#2a2632", [[brush([[336, 380], [330, 430], [320, 478]], 3, { a: 0, b: 0 }), "#4e4860"]], "#0e060c", 1.8),
+    ], "inkThin"),
+    neon(sm([[312, 300], [340, 304], [370, 298]], false), CHROME.neon, CHROME.core, 2.2),
+    neon(sm([[312, 430], [302, 462]], false), CHROME.neon, CHROME.core, 2),
+    neon(sm([[326, 440], [318, 470]], false), CHROME.neon, CHROME.core, 2),
+  ]);
+  // cyber eyes (magenta irises with a glowing ring), a narrow hard look
+  const eyes = group([
+    animeEye({
+      open: sm([[432, 346, 1], [420, 331], [398, 325], [374, 328], [358, 341, 1], [374, 351], [398, 355], [418, 351]]),
+      iris: [397, 340, 13.5, 14.5],
+      grad: "irisC",
+      pupil: "#2a0024",
+      ring: "#4a0040",
+      lid: sm([[340, 300], [440, 300], [440, 336], [400, 330], [360, 340]]),
+      lidColor: "#3a1410",
+      upper: brush([[436, 348], [422, 330], [398, 323], [372, 326], [356, 340], [346, 338]], 8, { a: 0.4, b: 0.2, w0: 0.3, w1: 0.4 }),
+      lower: brush([[362, 345], [378, 353], [400, 357], [418, 353]], 2.4, { a: 0.4, b: 0.4 }),
+      lash: "#140608",
+      lowerColor: "#5a2a22",
+      white: "#f6ecef",
+      glow: CHROME.neon,
+    }),
+    animeEye({
+      open: sm([[462, 346, 1], [467, 332], [480, 327], [493, 331, 1], [490, 343], [480, 350], [468, 349]]),
+      iris: [481, 339, 8, 13.5],
+      grad: "irisC",
+      pupil: "#2a0024",
+      ring: "#4a0040",
+      lid: sm([[450, 300], [500, 300], [500, 334], [480, 330], [460, 338]]),
+      lidColor: "#3a1410",
+      upper: brush([[459, 348], [466, 330], [480, 324], [496, 329], [502, 325]], 6.5, { a: 0.3, b: 0.2, w0: 0.4, w1: 0.5 }),
+      lower: brush([[470, 351], [482, 352], [491, 346]], 2, { a: 0.4, b: 0.4 }),
+      lash: "#140608",
+      lowerColor: "#5a2a22",
+      white: "#f6ecef",
+      glow: CHROME.neon,
+    }),
+  ]);
+  const features = group([
+    // heavy, level brows; a small scar through the near one
+    fill(brush([[438, 314], [410, 303], [380, 300], [352, 306]], 11, { a: 0.1, b: 0.4, w0: 0.9 }), "#24100c"),
+    fill(brush([[460, 309], [480, 300], [500, 302]], 8.5, { a: 0.1, b: 0.4, w0: 0.9 }), "#24100c"),
+    line(sm([[388, 292], [394, 314]], false), "#d89a78", 2.4),
+    eyes,
+    // nose: a broad bridge's shade, the nostrils
+    fill(brush([[466, 350], [473, 368], [480, 384]], 6.5, { a: 0.4, b: 0.3 }), S.sh, { opacity: 0.85 }),
+    fill(sm([[466, 389, 1], [486, 385, 1], [478, 395]]), S.deep),
+    fill(brush([[450, 384], [458, 392]], 3.4, { a: 0.3, b: 0.3 }), S.deep, { opacity: 0.8 }),
+    tag("circle", { cx: 480, cy: 380, r: 1.6, fill: "#fff", opacity: 0.7 }),
+    // full lips, a sure half-smile (up at her far corner)
+    fill(sm([[424, 406, 1], [442, 403], [454, 406], [466, 402], [482, 396, 1], [468, 410], [448, 413], [432, 411]]), "#5a2024"),
+    fill(sm([[430, 413], [450, 415], [470, 410], [474, 418], [452, 428], [434, 423]]), "#8c3c38"),
+    fill(lock([[440, 420], [456, 419]], 3.4, { b: 1 }), "#c87664", { opacity: 0.85 }),
+    fill(brush([[420, 405], [446, 411], [470, 405], [484, 395]], 3.2, { a: 0.2, b: 0.2, w0: 0.4 }), "#24080a"),
+  ]);
+  return { skin, cyber, features };
+}
+
+// The Piledriver, drawn in its own frame: x along the head's long axis (the
+// ram at -x), y down the haft. Placed with its head up-left behind her.
+const HAMMER_AT = { x: 165, y: 215, rot: -19.2 };
+
+function chromeHammer() {
+  const T = CHROME.steel;
+  const C = CHROME.chrome;
+  const G = CHROME.grip;
+  const H = HAMMER_AT;
+  const local = (kids) => group(kids, { transform: `translate(${H.x} ${H.y}) rotate(${H.rot})` });
+  const haft = poly([[-13, 60, 1], [13, 60, 1], [13, 700, 1], [-13, 700, 1]]);
+  const grip = poly([[-15, 450, 1], [15, 450, 1], [15, 660, 1], [-15, 660, 1]]);
+  const head = sm([[-104, -62, 1], [104, -62, 1], [104, 62, 1], [-104, 62, 1]]);
+  const band = (x) => sm([[x - 10, -68, 1], [x + 10, -68, 1], [x + 10, 68, 1], [x - 10, 68, 1]]);
+  const hammer = lit([
+    inked(
+      local([
+        // hydraulic hoses from the back of the head down to the cylinder
+        line(sm([[70, 58], [60, 120], [30, 160], [16, 200]], false), "#0e060c", 13),
+        line(sm([[70, 58], [60, 120], [30, 160], [16, 200]], false), "#2e2a36", 8),
+        line(sm([[86, 58], [80, 130], [44, 176], [18, 220]], false), "#0e060c", 11),
+        line(sm([[86, 58], [80, 130], [44, 176], [18, 220]], false), "#24202c", 6),
+        part(haft, T.base, [[poly([[2, 60], [13, 60], [13, 700], [2, 700]]), T.sh], [poly([[-11, 60], [-5, 60], [-5, 700], [-11, 700]]), T.hi, 0.8]], "#0e060c", 2.4),
+        // the hydraulic cylinder along the haft
+        chromePart(sm([[-30, 70, 1], [-14, 70, 1], [-14, 200, 1], [-30, 200, 1]]), 4, 0, [[-26, 80], [-26, 190]], 3),
+        part(poly([[-24, 200, 1], [-20, 200, 1], [-20, 260, 1], [-24, 260, 1]]), C.hi, [], "#0e060c", 1.6),
+        part(grip, G.base, [
+          ...[470, 500, 530, 560, 590, 620, 650].map((y) => [poly([[-15, y, 1], [15, y + 8, 1], [15, y + 14, 1], [-15, y + 6, 1]]), G.sh]),
+          [poly([[-13, 450], [-7, 450], [-7, 660], [-13, 660]]), G.hi, 0.7],
+        ], "#0e060c", 2.2),
+        chromePart(sm([[-20, 694, 1], [20, 694, 1], [24, 716, 1], [0, 728], [-24, 716, 1]]), 3, 4),
+        // the head: gunmetal, chrome bands at each end, the collar
+        part(head, T.base, [
+          [sm([[-104, 10], [104, 10], [104, 62], [-104, 62]]), T.sh],
+          [sm([[-104, 36], [104, 36], [104, 62], [-104, 62]]), T.deep, 0.8],
+          [brush([[-88, -44], [80, -44]], 10, { a: 0.1, b: 0.1 }), T.hi, 0.9],
+          [brush([[-80, -48], [-10, -48]], 3, { a: 0.1, b: 0.3 }), T.spec, 0.8],
+          tag("ellipse", { cx: -40, cy: -30, rx: 90, ry: 40, fill: "url(#litC)" }),
+        ], "#0e060c", 2.6),
+        chromePart(band(-74), 4, 8, [[-80, -56], [-80, 30]], 3),
+        chromePart(band(74), 4, 8, [[68, -56], [68, 30]], 3),
+        chromePart(sm([[-24, 58, 1], [24, 58, 1], [20, 84, 1], [-20, 84, 1]]), 3, 5),
+        // the striking face: a piston ram (out), and the exhaust on the back
+        chromePart(sm([[-104, -44, 1], [-132, -44, 1], [-138, -36, 1], [-138, 36, 1], [-132, 44, 1], [-104, 44, 1]]), 5, 6, [[-126, -34], [-126, 20]], 4),
+        part(sm([[-138, -30, 1], [-150, -30, 1], [-150, 30, 1], [-138, 30, 1]]), C.sh, [[poly([[-150, -30], [-144, -30], [-144, 30], [-150, 30]]), C.hi, 0.8]], "#0e060c", 2),
+        chromePart(sm([[104, -36, 1], [124, -30, 1], [128, 0], [124, 30, 1], [104, 36, 1]]), 4, 5),
+        part(sm([[110, -18, 1], [122, -14, 1], [122, 14, 1], [110, 18, 1]]), "#0e060c", [], null),
+      ])
+    ),
+    // the magenta core through the head, and its seams
+    local([
+      tag("rect", { x: -22, y: -40, width: 44, height: 80, rx: 8, fill: "#16081a", stroke: "#0e060c", "stroke-width": 2.4 }),
+      neon(sm([[-12, -28, 1], [12, -28, 1], [12, 28, 1], [-12, 28, 1]]), CHROME.neon, CHROME.core, 3.6),
+      tag("rect", { x: -6, y: -20, width: 12, height: 40, rx: 4, fill: CHROME.core, filter: "url(#glow)" }),
+      neon(sm([[-96, 24], [-30, 24]], false), CHROME.neon, CHROME.core, 2),
+      neon(sm([[30, 24], [96, 24]], false), CHROME.neon, CHROME.core, 2),
+      neon(sm([[116, -10], [116, 10]], false), CHROME.neon, CHROME.core, 2.4),
+    ]),
+  ]);
+  return hammer;
+}
+
+function chromeBody() {
+  const V = CHROME.vest;
+  const S = CHROME.skin;
+  const C = CHROME.chrome;
+  const out = {};
+  // her far side: the bare shoulder and arm (muscle), the spiked gauntlet
+  const delt = sm([[500, 498], [574, 494], [640, 522], [676, 590], [668, 668], [620, 704], [566, 668], [538, 600]]);
+  const upper = sm([[588, 640], [672, 612], [712, 700], [718, 800], [694, 892], [612, 904], [596, 800], [586, 700]]);
+  const gaunt = sm([[598, 866], [690, 856], [714, 940], [716, 1012, 1], [588, 1012, 1], [588, 940]]);
+  out.far = lit([
+    inked([
+      part(upper, S.sh, [
+        [sm([[588, 640], [640, 628], [656, 700], [640, 800], [620, 900], [600, 900]]), S.base, 0.75],
+        // the biceps' bulge and the triceps' edge
+        [brush([[604, 676], [626, 740], [628, 820]], 16, { a: 0.4, b: 0.4 }), S.hi, 0.55],
+        [brush([[676, 660], [694, 760], [684, 860]], 5, { a: 0.3, b: 0.4 }), S.deep, 0.8],
+        [sm([[666, 640], [720, 640], [720, 900], [676, 900]]), S.deep, 0.55],
+      ], S.line, 2),
+      part(gaunt, "url(#chromeC)", [moved(gaunt, 8, 6, C.deep, { opacity: 0.55 }), [brush([[606, 880], [604, 960]], 6, { a: 0.3, b: 0.4 }), C.spec, 0.9]], C.line, 2.2),
+      spike([[690, 896], [736, 880], [772, 874]], 26),
+      spike([[700, 956], [746, 946], [778, 944]], 24),
+      part(delt, S.base, [[sm([[560, 500], [640, 520], [670, 600], [650, 680], [610, 690], [600, 600]]), S.sh], [brush([[528, 520], [560, 520], [600, 540]], 12, { a: 0.4, b: 0.4 }), S.hi, 0.6]], S.line, 2),
+    ]),
+    inked([
+      chromePart(sm([[506, 520], [536, 486], [588, 470], [640, 482], [672, 516], [668, 560], [622, 548], [560, 548]]), 6, 8, [[540, 496], [590, 482], [630, 490]], 6),
+      spike([[576, 486], [596, 430], [614, 392]], 32),
+      spike([[628, 500], [666, 452], [700, 428]], 28),
+    ]),
+    neon(sm([[512, 528], [560, 556], [622, 556], [664, 566]], false), CHROME.neon, CHROME.core, 2.2),
+  ]);
+  // the vest: graphite armour plates, magenta seams; a raised collar
+  const torso = sm([[300, 498], [242, 512], [192, 540], [162, 600], [166, 700], [182, 800], [198, 900], [206, 1012, 1], [584, 1012, 1], [590, 900], [604, 800], [616, 700], [618, 612], [600, 560], [560, 520], [480, 500]]);
+  const collar = sm([[308, 484, 1], [356, 494], [410, 500], [460, 498], [486, 488, 1], [494, 520], [496, 548, 1], [400, 556], [300, 548, 1], [300, 516]]);
+  const plate = (y) => sm([[204, y], [300, y + 10], [400, y + 14], [500, y + 10], [600, y], [600, y + 8], [500, y + 18], [400, y + 22], [300, y + 18], [204, y + 8]]);
+  out.torso = lit([
+    inked([
+      part(torso, V.base, [
+        [sm([[486, 512], [620, 520], [620, 1012], [486, 1012], [500, 900], [496, 800], [506, 700], [520, 620]]), V.sh],
+        [sm([[150, 540], [212, 590], [222, 700], [238, 820], [250, 1012], [150, 1012]]), V.sh],
+        // the chest plates' form and gloss
+        [brush([[268, 586], [330, 610], [380, 650], [392, 700]], 36, { a: 0.4, b: 0.5 }), V.hi],
+        [brush([[286, 596], [334, 622], [362, 656]], 7, { a: 0.4, b: 0.5 }), V.spec, 0.85],
+        [brush([[430, 610], [470, 640], [486, 690]], 22, { a: 0.4, b: 0.5 }), V.hi, 0.6],
+        [brush([[392, 560], [398, 640], [404, 720]], 5, { a: 0.2, b: 0.2 }), V.deep],
+        // segmented belly plates
+        ...[760, 820, 880, 940].map((y) => [plate(y), V.deep, 0.9]),
+        ...[770, 830, 890].map((y) => [brush([[240, y + 22], [320, y + 30], [380, y + 32]], 5, { a: 0.3, b: 0.4 }), V.hi, 0.7]),
+        tag("ellipse", { cx: 320, cy: 640, rx: 190, ry: 220, fill: "url(#litC)" }),
+        tag("rect", { x: 140, y: 800, width: 480, height: 220, fill: "url(#lowC)" }),
+      ]),
+      part(collar, V.base, [[sm([[446, 488], [500, 488], [500, 556], [440, 556]]), V.sh], [brush([[316, 506], [372, 516], [430, 520]], 9, { a: 0.3, b: 0.4 }), V.hi]], "#0b090f", 2.2),
+    ]),
+    // magenta seams: the collar's edge, down the chest, the armholes
+    neon(sm([[310, 488], [360, 498], [420, 503], [482, 492]], false), CHROME.neon, CHROME.core, 2.6),
+    neon(sm([[402, 560], [406, 660], [410, 740]], false), CHROME.neon, CHROME.core, 2.4),
+    neon(sm([[520, 530], [568, 580], [592, 660]], false), CHROME.neon, CHROME.core, 2.4),
+    ...[760, 820, 880, 940].map((y) => neon(sm([[226, y + 4], [300, y + 13]], false), CHROME.neon, CHROME.core, 1.6)),
+  ]);
+  // her near arm: the chrome cyber arm, a piston at the elbow, the fist round
+  // the Piledriver's grip; the big spiked pauldron over it
+  const up = sm([[126, 590], [262, 590], [270, 700], [272, 800], [262, 866], [204, 884], [158, 846], [134, 760], [122, 680]]);
+  const fore = sm([[198, 888], [224, 830], [272, 774], [318, 730], [372, 742], [358, 806], [306, 862], [260, 914]]);
+  const fist = sm([[300, 690], [346, 668], [394, 686], [404, 734], [380, 772], [324, 778], [296, 744]]);
+  out.arm = lit([
+    inked([
+      part(up, "url(#chromeC)", [moved(up, 10, 4, C.deep, { opacity: 0.5 }), [brush([[150, 620], [142, 720], [150, 820]], 10, { a: 0.3, b: 0.4 }), C.spec, 0.9], [brush([[200, 640], [214, 760], [210, 850]], 4, { a: 0.2, b: 0.2 }), C.line, 0.8]], C.line, 2.4),
+      part(ellipse(232, 866, 40, 36, -20), "#1e1a28", [[ellipse(240, 874, 30, 26, -20), "#0e0c14"]], C.line, 2.2),
+      chromePart(ellipse(228, 862, 20, 18, -20), 3, 3, [[220, 852], [232, 848]], 4),
+      // the piston: a sleeve on the upper arm, a bright rod across the elbow
+      part(sm([[250, 760, 1], [268, 760, 1], [272, 830, 1], [254, 830, 1]]), "#3a3650", [], C.line, 1.6),
+      line(sm([[262, 830], [292, 860]], false), C.line, 9),
+      line(sm([[262, 830], [292, 860]], false), C.spec, 4),
+      part(fore, "url(#chromeC)", [moved(fore, 6, 10, C.deep, { opacity: 0.55 }), [brush([[226, 846], [270, 796], [312, 752]], 7, { a: 0.3, b: 0.4 }), C.spec, 0.9], [brush([[246, 880], [290, 836], [330, 800]], 3, { a: 0.2, b: 0.2 }), C.line, 0.8]], C.line, 2.4),
+      part(fist, "url(#chromeC)", [moved(fist, 6, 8, C.deep, { opacity: 0.6 }), ...[[300, 712, 398, 714], [298, 734, 392, 740], [304, 756, 380, 762]].map(([x0, y0, x1, y1]) => [brush([[x0, y0], [(x0 + x1) / 2, y0 - 6], [x1, y1]], 3.4, { a: 0.15, b: 0.15 }), C.line, 0.95]), [brush([[316, 688], [352, 676]], 5, { a: 0.3, b: 0.4 }), C.spec, 0.9]], C.line, 2.4),
+      chromePart(sm([[326, 676], [362, 664], [394, 678], [388, 696], [356, 700], [330, 696]]), 3, 4, [[338, 676], [364, 670]], 3.5),
+    ]),
+    neon(sm([[238, 850], [282, 800], [328, 758]], false), CHROME.neon, CHROME.core, 2.2),
+    ...[[356, 682], [380, 694], [392, 718]].map(([x, y]) => tag("circle", { cx: x, cy: y, r: 3, fill: CHROME.core, filter: "url(#glow)" })),
+  ]);
+  const pd = sm([[302, 524], [278, 484], [220, 462], [158, 468], [112, 500], [94, 552], [108, 604], [150, 616], [212, 600], [266, 588], [302, 560]]);
+  out.pauldron = lit([
+    inked([
+      spike([[116, 508], [74, 452], [44, 414]], 40),
+      spike([[162, 478], [144, 404], [138, 350]], 42),
+      spike([[214, 470], [222, 404], [236, 362]], 36),
+      part(pd, "url(#chromeC)", [moved(pd, 8, 10, C.deep, { opacity: 0.55 }), [brush([[128, 512], [176, 482], [236, 476]], 9, { a: 0.3, b: 0.4 }), C.spec, 0.95], [brush([[110, 590], [180, 600], [260, 578]], 4, { a: 0.2, b: 0.2 }), C.line, 0.8]], C.line, 2.6),
+      part(ellipse(132, 596, 5, 5), C.hi, [], C.line, 1.4),
+      part(ellipse(250, 580, 5, 5), C.hi, [], C.line, 1.4),
+    ]),
+    neon(sm([[100, 588], [150, 604], [214, 592], [274, 572]], false), CHROME.neon, CHROME.core, 2.6),
+  ]);
+  return out;
+}
+
+function chromeArt() {
+  const head = chromeHead();
+  const body = chromeBody();
+  return (
+    fill(ellipse(410, 520, 360, 460), "url(#halo)") +
+    figure([body.far, body.torso, chromeHammer(), body.pauldron, body.arm, lit([head.skin, head.cyber, head.features, chromeHair()], "rimHair")])
+  );
+}
+
+// ================================================================ FLYER =====
+// v3.4. The pilot: a petite woman with a quick, sure grin, a dark bob under
+// a gunmetal flight helmet, its amber goggles pushed up on the brow, an ear
+// cup with a mic boom; an amber scarf streaming back in the wind; a slate
+// bomber jacket with a shearling collar, a harness and a hornet patch. Two
+// of her Hornet Drones hover at her shoulder, eyes lit. Light: the key from
+// the top left, the amber rim from behind on the right.
+const FLYER = {
+  id: "flyer",
+  color: "#ffb02e",
+  rim: "#ffd27a",
+  key: "#cfdcff",
+  ink: "#0a0806",
+  skin: { base: "#ecb890", sh: "#c98a6a", deep: "#9c5a46", hi: "#fde6d0", line: "#7a3a28", ink: "#4a2014" },
+  hair: { base: "#2e2420", sh: "#1c1512", deep: "#0e0a08", hi: "#5e4a3c", spec: "#a88a74", line: "#080504", ink: "#0a0605" },
+  helmet: { base: "#4c5464", sh: "#2c323e", deep: "#181c24", hi: "#7c869a", spec: "#e8eeff" },
+  jacket: { base: "#36425c", sh: "#222a3c", deep: "#141a26", hi: "#58688c", spec: "#cad6f2" },
+  fleece: { base: "#eee0c4", sh: "#c8b292", hi: "#fff8ec", line: "#6a5236" },
+  scarf: { base: "#f28a24", sh: "#c4580e", deep: "#8a3608", hi: "#ffc274", line: "#5a1e04" },
+  metal: { base: "#5a6070", sh: "#343a46", hi: "#a8b0c4", spec: "#f4f6ff" },
+  neon: "#ffb02e",
+  core: "#fff2cc",
+  face: [236, 100, 372],
+};
+
+function flyerDefs() {
+  return tag("defs", {}, [
+    tag("radialGradient", { id: "litF", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#cfdcff", "stop-opacity": 0.3 }),
+      tag("stop", { offset: "1", "stop-color": "#cfdcff", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "lowF", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#040306", "stop-opacity": 0 }),
+      tag("stop", { offset: "1", "stop-color": "#040306", "stop-opacity": 0.55 }),
+    ]),
+    tag("radialGradient", { id: "ambF", cx: "50%", cy: "50%", r: "50%" }, [
+      tag("stop", { offset: "0", "stop-color": "#ffb02e", "stop-opacity": 0.6 }),
+      tag("stop", { offset: "1", "stop-color": "#ffb02e", "stop-opacity": 0 }),
+    ]),
+    tag("linearGradient", { id: "irisF", x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#2a1206" }),
+      tag("stop", { offset: "0.45", "stop-color": "#7a3e14" }),
+      tag("stop", { offset: "0.8", "stop-color": "#c87a2a" }),
+      tag("stop", { offset: "1", "stop-color": "#f4c27a" }),
+    ]),
+    // the goggles' amber glass: the sky in the top, the city's glow below
+    tag("linearGradient", { id: "lensF", x1: 0, y1: 0, x2: 0.4, y2: 1 }, [
+      tag("stop", { offset: "0", "stop-color": "#fff2c8" }),
+      tag("stop", { offset: "0.35", "stop-color": "#ffb02e" }),
+      tag("stop", { offset: "0.7", "stop-color": "#b8600c" }),
+      tag("stop", { offset: "1", "stop-color": "#5a2a06" }),
+    ]),
+  ]);
+}
+
+// A Hornet Drone (facing right), centred on (cx, cy), k times the base size
+function hornet(cx, cy, k) {
+  const H = FLYER.helmet;
+  const P = (x, y) => [cx + x * k, cy + y * k];
+  const pts = (list) => list.map(([x, y, c]) => (c ? [...P(x, y), 1] : P(x, y)));
+  const thorax = sm(pts([[-30, -4], [-10, -26], [24, -24], [42, -6], [36, 18], [6, 26], [-24, 18]]));
+  const abdomen = sm(pts([[-24, -14], [-62, -22], [-100, -10], [-112, 6], [-96, 22], [-56, 26], [-24, 16]]));
+  const headD = sm(pts([[30, -16], [56, -20], [74, -4], [70, 16], [46, 22], [30, 12]]));
+  const gun = sm(pts([[44, 16, 1], [104, 14, 1], [106, 24, 1], [46, 30, 1]]));
+  const stripe = (x) => sm(pts([[x, -24], [x + 12, -24], [x + 16, 26], [x + 4, 26]]));
+  const rotor = (x, y, rx) => tag("ellipse", { cx: P(x, y)[0], cy: P(x, y)[1], rx: rx * k, ry: 7 * k, fill: "#e8ecf8", opacity: 0.55 });
+  return lit(
+    [
+      inked([
+        line(sm(pts([[-14, -18], [-24, -42]]), false), "#0a0806", 7 * k),
+        line(sm(pts([[16, -20], [24, -44]]), false), "#0a0806", 7 * k),
+        part(ellipse(...P(-26, -46), 38 * k, 8 * k), "#1c2028", [], "#0a0806", 2),
+        part(ellipse(...P(26, -48), 34 * k, 8 * k), "#1c2028", [], "#0a0806", 2),
+        part(abdomen, "#ffb02e", [moved(abdomen, 6 * k, 8 * k, "#c06a10"), ...[-90, -70, -50].map((x) => [stripe(x), "#141010"]), [brush(pts([[-96, -8], [-40, -16]]), 6 * k, { a: 0.3, b: 0.3 }), "#ffe2a0", 0.9]], "#0a0806", 2.2),
+        part(gun, "#1c2028", [[brush(pts([[50, 18], [100, 17]]), 3 * k, { a: 0, b: 0 }), "#5a6274"]], "#0a0806", 2),
+        part(thorax, H.base, [moved(thorax, 8 * k, 10 * k, H.sh), [brush(pts([[-14, -18], [20, -18]]), 7 * k, { a: 0.3, b: 0.3 }), H.hi], [brush(pts([[-6, -20], [12, -20]]), 2.6 * k, { a: 0.3, b: 0.3 }), H.spec, 0.9]], "#0a0806", 2.2),
+        part(headD, "#1a1e26", [[brush(pts([[38, -12], [62, -14]]), 4 * k, { a: 0.3, b: 0.3 }), "#4a5262"]], "#0a0806", 2),
+      ], "inkThin"),
+      rotor(-26, -50, 40),
+      rotor(26, -52, 36),
+      tag("ellipse", { cx: P(62, 0)[0], cy: P(62, 0)[1], rx: 9 * k, ry: 11 * k, fill: FLYER.core, filter: "url(#glow)" }),
+      tag("circle", { cx: P(64, -3)[0], cy: P(64, -3)[1], r: 3 * k, fill: "#ffffff" }),
+    ],
+    "rimS"
+  );
+}
+
+function flyerHelmet() {
+  const H = FLYER.helmet;
+  const R = FLYER.hair;
+  const out = {};
+  // the bob behind her: dark hair falling from under the helmet to her jaw
+  out.hairBack = inked(
+    part(sm([[296, 260], [296, 340], [304, 410], [326, 452], [352, 446], [340, 400], [340, 330], [330, 270]]), R.sh, [[brush([[306, 300], [312, 380], [328, 430]], 10, { a: 0.3, b: 0.5 }), R.hi, 0.7]], R.line, 2),
+    "inkHair"
+  );
+  const shell = sm([[300, 330], [290, 262], [302, 196], [334, 150], [388, 120], [452, 118], [504, 140], [536, 184], [546, 236], [538, 270], [500, 252], [452, 240], [396, 242], [350, 256], [322, 290]]);
+  out.shell = inked(
+    part(shell, H.base, [
+      [sm([[480, 130], [550, 190], [550, 270], [500, 256], [470, 200]]), H.sh],
+      [sm([[290, 280], [330, 270], [350, 256], [330, 330], [296, 340]]), H.sh, 0.8],
+      // the amber stripe over the crown, the shell's gloss
+      [brush([[318, 170], [372, 132], [440, 122], [500, 142]], 18, { a: 0, b: 0 }), "#ffb02e"],
+      [brush([[318, 170], [372, 132], [440, 122], [500, 142]], 5, { a: 0, b: 0 }), "#ffe0a0", 0.9],
+      [brush([[310, 220], [330, 176], [372, 150]], 16, { a: 0.3, b: 0.4 }), H.hi, 0.9],
+      [brush([[318, 214], [338, 180]], 4, { a: 0.3, b: 0.4 }), H.spec, 0.9],
+      tag("ellipse", { cx: 380, cy: 180, rx: 100, ry: 60, fill: "url(#litF)" }),
+      // the brow rim
+      [brush([[322, 292], [350, 262], [400, 246], [456, 246], [500, 256], [540, 272]], 9, { a: 0, b: 0 }), H.deep],
+    ], "#0a0806", 2.4),
+    "ink"
+  );
+  // the goggles, pushed up on the brow: amber lenses in dark frames, the strap
+  const lensN = ellipse(384, 214, 36, 30, -6);
+  const lensF = ellipse(470, 220, 22, 28, 4);
+  const frame = (d, cx, cy) => [
+    part(d, "#16181e", [], "#0a0806", 2.4),
+    clip(d, [
+      tag("ellipse", { cx, cy, rx: 30, ry: 26, fill: "url(#lensF)" }),
+      fill(poly([[cx - 22, cy - 26], [cx - 4, cy - 26], [cx - 22, cy + 14], [cx - 34, cy + 8]]), "#ffffff", { opacity: 0.55 }),
+    ]),
+  ];
+  out.goggles = lit(
+    [
+      inked([
+        part(brush([[300, 250], [326, 222], [352, 210]], 14, { a: 0, b: 0 }), "#1c1e24", [], "#0a0806", 2),
+        ...frame(lensN, 384, 214),
+        ...frame(lensF, 470, 220),
+        part(sm(box(428, 220, 22, 12, 4)), "#16181e", [], "#0a0806", 2),
+      ], "inkThin"),
+      tag("ellipse", { cx: 384, cy: 214, rx: 40, ry: 34, fill: "none", stroke: "#ffb02e", "stroke-width": 2, opacity: 0.7 }),
+    ],
+    "rimS"
+  );
+  // the ear cup (an amber ring light) and the mic boom to her mouth
+  out.cup = lit(
+    [
+      inked([
+        part(ellipse(318, 342, 40, 46, 8), H.base, [[ellipse(326, 350, 36, 42, 8), H.sh], [brush([[296, 318], [306, 304]], 6, { a: 0.3, b: 0.3 }), H.spec, 0.8]], "#0a0806", 2.4),
+        part(ellipse(320, 344, 20, 24, 8), "#16181e", [], "#0a0806", 2),
+        part(brush([[334, 372], [372, 410], [412, 420]], 7, { a: 0, b: 0 }), "#1c1e24", [], "#0a0806", 1.6),
+        part(ellipse(418, 420, 7, 6), "#1c1e24", [], "#0a0806", 1.6),
+      ], "inkThin"),
+      neon(ellipse(320, 344, 24, 28, 8), FLYER.neon, FLYER.core, 2.4),
+      tag("circle", { cx: 420, cy: 420, r: 3, fill: FLYER.core, filter: "url(#glow)" }),
+    ],
+    "rimS"
+  );
+  // the fringe under the helmet's rim, and the locks by her cheeks
+  const lockF = (spine, w) => {
+    const d = lock(spine, w, { b: 0.85 });
+    return part(d, R.sh, [moved(d, -w * 0.2, -3, R.base), [lock(spine.map((p) => [p[0] - w * 0.18, p[1]]), w * 0.25, { b: 0.85 }), R.hi, 0.8]], R.line, 1.8);
+  };
+  out.fringe = inked([
+    lockF([[350, 262], [360, 292], [356, 318]], 30),
+    lockF([[392, 248], [398, 280], [392, 304]], 34),
+    lockF([[434, 246], [444, 274], [446, 296]], 30),
+    lockF([[474, 252], [486, 276], [492, 296]], 24),
+    lockF([[506, 262], [512, 296], [508, 330]], 20),
+    lockF([[350, 300], [352, 360], [366, 420]], 26),
+  ], "inkHair");
+  return out;
+}
+
+function flyerHead() {
+  const S = FLYER.skin;
+  const face = sm([[318, 238], [400, 220], [480, 240], [494, 296], [488, 326], [496, 352], [492, 392], [478, 426], [458, 454, 1], [432, 458], [400, 444], [368, 418], [342, 386], [324, 342], [314, 292]]);
+  const neck = sm([[344, 380], [356, 430], [356, 476, 1], [446, 480, 1], [446, 446], [428, 448], [398, 436]]);
+  const skin = inked(
+    [
+      part(neck, S.sh, [[sm([[340, 390], [380, 430], [376, 480], [340, 480]]), S.base, 0.5], [sm([[350, 400], [446, 436], [446, 458], [380, 452]]), S.deep, 0.7]], S.line, 1.6),
+      part(face, S.base, [
+        [sm([[540, 230], [484, 240], [476, 292], [480, 326], [476, 352], [480, 384], [466, 416], [450, 444], [540, 480]]), S.sh],
+        [sm([[300, 236], [540, 236], [540, 290], [500, 284], [460, 300], [420, 290], [380, 302], [340, 300], [320, 320]]), S.sh, 0.9],
+        [sm([[318, 300], [346, 320], [350, 380], [370, 420], [340, 408], [312, 350]]), S.sh, 0.8],
+        // freckles across her nose and cheeks; warm blush
+        ...[[386, 376], [398, 380], [462, 372]].map(([x, y]) => tag("circle", { cx: x, cy: y, r: 1.6, fill: S.deep, opacity: 0.45 })),
+        [brush([[350, 372], [382, 392], [420, 400]], 9, { a: 0.4, b: 0.4 }), S.sh, 0.45],
+        tag("ellipse", { cx: 392, cy: 378, rx: 28, ry: 10, fill: "#ff8a6a", opacity: 0.3, filter: "url(#soft)" }),
+        tag("ellipse", { cx: 478, cy: 372, rx: 9, ry: 7, fill: "#ff8a6a", opacity: 0.25, filter: "url(#soft)" }),
+        tag("ellipse", { cx: 420, cy: 470, rx: 70, ry: 30, fill: "url(#ambF)" }),
+      ]),
+    ],
+    "inkSkin"
+  );
+  const eyes = group([
+    animeEye({
+      open: sm([[432, 346, 1], [421, 330], [398, 323], [374, 326], [356, 338, 1], [372, 350], [398, 355], [419, 351]]),
+      iris: [397, 339, 15, 18],
+      grad: "irisF",
+      pupil: "#140804",
+      ring: "#2a1206",
+      lid: sm([[340, 300], [440, 300], [440, 334], [400, 327], [360, 336]]),
+      lidColor: "#6a2e1e",
+      upper: brush([[436, 348], [422, 328], [398, 320], [371, 323], [354, 336], [336, 326]], 8.5, { a: 0.45, b: 0.2, w0: 0.25, w1: 0.3 }),
+      lower: brush([[360, 341], [374, 352], [398, 358], [418, 354]], 2.4, { a: 0.4, b: 0.4 }),
+      lash: "#120806",
+      lowerColor: "#7a4030",
+      white: "#fdf6ef",
+    }),
+    animeEye({
+      open: sm([[461, 346, 1], [466, 329], [480, 322], [494, 327, 1], [491, 342], [479, 351], [467, 350]]),
+      iris: [481, 339, 8.5, 16.5],
+      grad: "irisF",
+      pupil: "#140804",
+      ring: "#2a1206",
+      lid: sm([[450, 300], [500, 300], [500, 332], [480, 327], [460, 336]]),
+      lidColor: "#6a2e1e",
+      upper: brush([[458, 348], [465, 327], [480, 319], [495, 324], [501, 319]], 6.5, { a: 0.3, b: 0.2, w0: 0.4, w1: 0.5 }),
+      lower: brush([[469, 352], [482, 353], [491, 346]], 2.2, { a: 0.4, b: 0.4 }),
+      lash: "#120806",
+      lowerColor: "#7a4030",
+      white: "#fdf6ef",
+    }),
+    fill(lock([[354, 336], [342, 342]], 3, { b: 1 }), "#120806"),
+  ]);
+  const features = group([
+    // brows: one up (that quick, sure look)
+    fill(brush([[436, 306], [410, 296], [380, 292], [356, 298]], 6.5, { a: 0.1, b: 0.6, w0: 0.8 }), "#2a1a12"),
+    fill(brush([[460, 302], [478, 290], [496, 290]], 5.5, { a: 0.1, b: 0.5, w0: 0.8 }), "#2a1a12"),
+    eyes,
+    fill(brush([[468, 350], [474, 366], [479, 380]], 5, { a: 0.4, b: 0.3 }), S.sh, { opacity: 0.8 }),
+    fill(sm([[470, 385, 1], [482, 382, 1], [474, 390]]), S.deep),
+    tag("circle", { cx: 479, cy: 379, r: 1.4, fill: "#fff", opacity: 0.85 }),
+    // the grin: open, teeth showing, up at both corners
+    part(sm([[424, 404, 1], [446, 410], [468, 406], [482, 397, 1], [478, 408], [462, 416], [444, 418], [428, 412]]), "#5a1a1e", [[sm([[424, 403], [446, 409], [468, 405], [482, 396], [480, 403], [464, 409], [446, 411], [428, 408]]), "#fbf6f0"]], "#4a1414", 2),
+    fill(sm([[436, 421], [456, 422], [468, 417], [462, 428], [442, 430]]), "#c25c62", { opacity: 0.85 }),
+    fill(lock([[444, 425], [456, 424]], 2.6, { b: 1 }), "#f0a8a0", { opacity: 0.8 }),
+    fill(brush([[412, 394], [418, 401]], 2.2, { a: 0.3, b: 0.3 }), "#7a3a36", { opacity: 0.8 }),
+  ]);
+  return { skin, features };
+}
+
+function flyerBody() {
+  const J = FLYER.jacket;
+  const F = FLYER.fleece;
+  const C = FLYER.scarf;
+  const M = FLYER.metal;
+  const out = {};
+  // the scarf's tail, streaming back on the wind (behind her)
+  const tail = sm([[330, 470], [270, 452], [200, 440], [130, 456], [60, 446], [20, 470, 1], [70, 482], [120, 500], [60, 528], [24, 560, 1], [100, 552], [170, 530], [240, 520], [300, 512]]);
+  out.tail = lit([
+    inked(part(tail, C.base, [moved(tail, 6, 10, C.sh), [brush([[300, 476], [220, 462], [140, 470], [70, 462]], 10, { a: 0.3, b: 0.3 }), C.hi, 0.9], [brush([[260, 506], [180, 520], [110, 540]], 5, { a: 0.3, b: 0.4 }), C.deep, 0.8], ...[[[60, 456], [30, 470]], [[70, 530], [36, 556]]].map((s) => [brush(s, 2.4, { a: 0, b: 0 }), C.line, 0.8])], C.line, 2)),
+  ], "rimS");
+  // the jacket: slate nylon, a shearling collar, amber stripes, a harness
+  const torso = sm([[300, 506], [244, 518], [196, 544], [166, 600], [168, 700], [182, 800], [196, 900], [204, 1012, 1], [566, 1012, 1], [570, 900], [582, 800], [594, 700], [596, 610], [580, 560], [544, 526], [480, 506]]);
+  const collar = sm([[300, 470], [250, 488], [210, 520], [196, 560], [236, 586], [290, 566], [340, 530], [400, 520], [458, 528], [512, 560], [560, 590], [588, 560], [572, 516], [526, 486], [470, 470], [400, 476]]);
+  const strap = (spine, w) => part(brush(spine, w, { a: 0, b: 0, n: 16 }), "#1c2028", [[brush(spine.map((p) => [p[0] + 6, p[1] + 2]), w * 0.4, { a: 0, b: 0 }), "#0e1016"], [brush(spine.map((p) => [p[0] - 6, p[1]]), w * 0.18, { a: 0, b: 0 }), "#4a5262", 0.8]], "#0a0806", 2);
+  out.torso = lit([
+    inked([
+      part(torso, J.base, [
+        [sm([[470, 520], [600, 520], [600, 1012], [470, 1012], [486, 900], [482, 800], [492, 700], [506, 620]]), J.sh],
+        [sm([[150, 540], [206, 590], [216, 700], [232, 820], [246, 1012], [150, 1012]]), J.sh],
+        [brush([[262, 600], [300, 680], [312, 780]], 34, { a: 0.4, b: 0.5 }), J.hi],
+        [brush([[270, 620], [296, 700]], 6, { a: 0.4, b: 0.5 }), J.spec, 0.7],
+        // quilted seams
+        ...[680, 760, 840, 920].map((y) => [brush([[244, y + 4], [300, y + 10], [380, y + 12], [470, y + 6]], 3, { a: 0.2, b: 0.2 }), J.deep, 0.8]),
+        // her arms at her sides: the sleeves part from the body
+        [brush([[236, 596], [226, 760], [226, 1012]], 5, { a: 0.1, b: 0 }), J.deep],
+        [sm([[150, 600], [228, 600], [220, 760], [222, 1012], [150, 1012]]), J.sh, 0.45],
+        [brush([[536, 610], [546, 760], [552, 1012]], 5, { a: 0.1, b: 0 }), J.deep],
+        [brush([[196, 620], [190, 760], [194, 900]], 10, { a: 0.3, b: 0.4 }), J.hi, 0.6],
+        tag("ellipse", { cx: 300, cy: 640, rx: 190, ry: 220, fill: "url(#litF)" }),
+        tag("rect", { x: 140, y: 800, width: 480, height: 220, fill: "url(#lowF)" }),
+      ]),
+      // the zip down the front, the harness and its buckle
+      line(sm([[404, 540], [410, 700], [416, 1010]], false), "#8a92a8", 4, { "stroke-dasharray": "3 4" }),
+      strap([[236, 560], [330, 680], [440, 800], [520, 900]], 26),
+      part(sm(box(386, 740, 40, 30, 40)), M.base, [[sm(box(390, 746, 40, 12, 40)), M.sh], [brush([[372, 726], [394, 740]], 3, { a: 0, b: 0 }), M.hi]], "#0a0806", 2),
+      part(collar, F.base, [
+        [sm([[470, 470], [580, 520], [590, 590], [520, 570], [460, 530]]), F.sh],
+        [sm([[300, 470], [220, 520], [200, 570], [240, 586], [296, 560]]), F.sh, 0.5],
+        ...[[[230, 540], [260, 520]], [[262, 552], [292, 534]], [[520, 540], [548, 560]], [[490, 520], [522, 540]]].map((s) => [brush(s, 3, { a: 0.3, b: 0.3 }), F.line, 0.5]),
+        [brush([[250, 500], [300, 484], [360, 480]], 10, { a: 0.3, b: 0.3 }), F.hi, 0.9],
+      ], F.line, 2),
+    ]),
+    // amber stripes on the shoulders
+    neon(sm([[180, 600], [170, 700]], false), FLYER.neon, FLYER.core, 2.6),
+    neon(sm([[196, 594], [188, 690]], false), FLYER.neon, FLYER.core, 2),
+    neon(sm([[578, 600], [586, 690]], false), FLYER.neon, FLYER.core, 2.4),
+    // the patch on her near shoulder: a hornet on a dark roundel
+    part(ellipse(232, 660, 34, 34), "#141820", [], "#0a0806", 2.4),
+    tag("ellipse", { cx: 232, cy: 660, rx: 30, ry: 30, fill: "none", stroke: "#ffb02e", "stroke-width": 3 }),
+    part(ellipse(222, 666, 14, 9, -20), "#ffb02e", [...[214, 222].map((x) => [poly([[x, 654], [x + 3, 654], [x + 6, 678], [x + 3, 678]]), "#141010"])], "#0a0806", 1.4),
+    part(ellipse(244, 654, 9, 8), "#4c5464", [], "#0a0806", 1.4),
+    tag("ellipse", { cx: 228, cy: 640, rx: 12, ry: 4, fill: "#e8ecf8", opacity: 0.7 }),
+    tag("ellipse", { cx: 252, cy: 638, rx: 10, ry: 4, fill: "#e8ecf8", opacity: 0.7 }),
+  ]);
+  // the scarf's wrap round her neck, its knot at her near side
+  const wrap = sm([[330, 446], [380, 466], [440, 470], [474, 452], [490, 476], [470, 506], [420, 520], [370, 516], [330, 500], [312, 476]]);
+  const knot = sm([[318, 478], [356, 488], [372, 520], [360, 560], [334, 590, 1], [326, 548], [300, 520]]);
+  out.scarf = lit([
+    inked([
+      part(wrap, C.base, [[sm([[440, 470], [500, 470], [490, 520], [430, 520]]), C.sh], [brush([[340, 470], [400, 486], [450, 484]], 10, { a: 0.3, b: 0.3 }), C.hi, 0.9], [brush([[350, 504], [410, 512], [460, 500]], 3, { a: 0.3, b: 0.3 }), C.line, 0.6]], C.line, 2),
+      part(knot, C.base, [moved(knot, 8, 6, C.sh), [brush([[322, 494], [348, 520], [344, 560]], 6, { a: 0.3, b: 0.3 }), C.hi, 0.8]], C.line, 2),
+    ]),
+  ], "rimS");
+  return out;
+}
+
+function flyerArt() {
+  const helmet = flyerHelmet();
+  const head = flyerHead();
+  const body = flyerBody();
+  return (
+    fill(ellipse(410, 520, 360, 460), "url(#halo)") +
+    figure([
+      body.tail,
+      hornet(650, 176, 0.62),
+      body.torso,
+      body.scarf,
+      lit([helmet.hairBack, head.skin, head.features, helmet.fringe, helmet.shell, helmet.cup], "rimHair"),
+      helmet.goggles,
+      hornet(640, 380, 1.0),
+    ])
+  );
+}
+
 // ============================================================== Render =====
 const CAST = {
   paine: { ic: PAINE, art: () => paineDefs() + paineArt() },
   tetsu: { ic: TETSU, art: () => tetsuDefs() + tetsuArt() },
   sudo: { ic: SUDO, art: () => sudoDefs() + sudoArt() },
+  chrome: { ic: CHROME, art: () => chromeDefs() + chromeArt() },
+  flyer: { ic: FLYER, art: () => flyerDefs() + flyerArt() },
 };
 
 // The page that turns SVG into PNG: render big, box it down (2x2 average)
