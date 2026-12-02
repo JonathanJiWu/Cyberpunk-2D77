@@ -2,7 +2,10 @@
 """
 Individual Contributor art for Cyberpunk 2D77 (v3.3): PAINE (techwear archer,
 a compound bow that aims with the shot), TETSU (kasa, oni menpo, twin glowing
-katanas) and SUDO (leather jacket, battery pack, EMP Blaster).
+katanas) and SUDO (leather jacket, battery pack, EMP Blaster); v3.4 adds
+CHROME (a heavy hitter: chrome cyberware, a platinum mohawk, the Piledriver
+hydraulic hammer) and FLYER (a petite pilot in a jump-jet skiff with two
+swivelling burner pods).
 
 Each hero is a small 3D model made of signed-distance shapes (ellipsoids,
 round cones, rounded boxes, capped cones, blended where flesh or cloth should
@@ -21,7 +24,7 @@ byte-identical PNGs. Needs Pillow and numpy.
 
 Usage:
     python3 tools/art_ics.py                    # writes the PNGs into img/
-    python3 tools/art_ics.py --only landing     # some of them (sheets, landing)
+    python3 tools/art_ics.py --only landing     # some of them (sheets, landing, or ICs: chrome,flyer)
     python3 tools/art_ics.py --preview DIR      # also writes enlarged previews to DIR
     python3 tools/art_ics.py --anchors          # prints CHARACTERS[id].art for js/database.js
 
@@ -39,8 +42,17 @@ Writes:
               down, 22.5 degrees apart), facing left / right
         Tetsu rows 6/7: the off-hand blade's swing, 8/9: the finisher (both)
         soles on y=113, outline on y=114 (drawn at -40, -115 like the old 32x48 x2.5)
-    hero-landing3.png 320x360  rows Paine / Tetsu / Sudo x 4 frames of 80x120:
-                               leap, impact, hold, rise (facing right)
+    v3.4:
+    chrome3.png       672x720  CHROME  6 rows x 6 frames of 112x120 (wider: the
+                               hammer's swing); attack cols 0-3: wind-up,
+                               overhead, SMASH (the ram fires into the street),
+                               recover. Drawn centred on the feet (-56, -115).
+    flyer3.png        480x960  FLYER   8 rows of 80x120; attack cols 0-3: the
+                               "drones, fire!" command; rows 6/7 (left/right):
+                               the Shock Stomp: rise, dive, SLAM, recover
+    hero-landing3.png 320x600  rows Paine / Tetsu / Sudo / Chrome / Flyer x 4
+                               frames of 80x120: leap, impact, hold, rise
+                               (facing right; Chrome's hammer stays inside 80)
 
 The select busts (bust-<id>.png) and the 64px HUD portraits (portraits3.png)
 now come from tools/art_portraits.cjs (2D character art). The low-poly bust
@@ -2890,11 +2902,6 @@ def flame_px(R, x0, y0, z0, vx, vy, Lp, w, tol=2.5):
                 R.dep[y, x] = max(R.dep[y, x], z0)
 
 
-FLYER_EYES = {  # (the goggles are modelled; this is just the far eye peeking past them)
-    "near": [".."], "far": [".."], "front": [".."], "key": {},
-}
-
-
 def flyer_sprite(pr, po, view, fw=FW):
     S = Sprite(pr, po, view, fw=fw)
     # the craft carries her: pitch the whole assembly, then set its lowest
@@ -3133,7 +3140,7 @@ def landing_poses(who):
         for f in out:
             f.setdefault("aim", (1.0, -0.3, 0.0))
     if who == "chrome":  # the Piledriver comes down with her: the ram fires into the street
-        out[0] = chrome_hammer_pose(dict(leap, armR=None, armL=None), 170.0, grip=(4.0, 1.0, 8.0), left=10.0, tilt=0.08)
+        out[0] = chrome_hammer_pose(dict(leap, armR=None, armL=None), -55.0, grip=(6.0, -4.0, 8.0), left=10.0, tilt=0.06)
         for i in (1, 2):
             base = dict(out[i])
             base.pop("armR", None)
