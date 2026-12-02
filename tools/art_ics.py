@@ -2573,7 +2573,7 @@ CHROME_EYES = {
 }
 
 
-def chrome_sprite(pr, po, view, fw=CHROME_FW):
+def chrome_sprite(pr, po, view, fw=FW):
     S = Sprite(pr, po, view, fw=fw)
     J, Bf, H, Ft, Fw, Fp, m = S.J, S.Bf, S.H, S.Ft, S.Fw, S.Fp, S.m
     sk, ch, vest, pants, boot, st = MAT["c_skin"], MAT["c_chrome"], MAT["c_vest"], MAT["c_pants"], MAT["c_boot"], MAT["c_steel"]
@@ -2789,7 +2789,7 @@ def chrome_poses():
     idle = chrome_hammer_pose(dict(stance, lean=0.04), 164.0, grip=(5.5, 3.0, 10.5), tilt=0.1)
     idle["armL"] = ("ik", ("chest", (0.5, -15.0, -12.0)), (-0.6, 0.0, -1.0))
     air = chrome_hammer_pose(dict(air=True, lift=6, lean=0.1, legR=(0.8, 0.14, 1.5), legL=(0.1, 0.14, 1.1), footR=0.4, footL=0.7),
-                             152.0, grip=(5.0, 2.0, 8.0), left=10.0, tilt=0.08)
+                             168.0, grip=(5.0, -1.0, 9.0), left=10.0, tilt=0.08)
     look = dict(idle, hpitch=0.5, nlean=-0.25)
     # the swing: wind-up (the head low behind her), overhead, SMASH (the ram
     # fires into the street in front), recover
@@ -2895,7 +2895,7 @@ FLYER_EYES = {  # (the goggles are modelled; this is just the far eye peeking pa
 }
 
 
-def flyer_sprite(pr, po, view, fw=FLYER_FW):
+def flyer_sprite(pr, po, view, fw=FW):
     S = Sprite(pr, po, view, fw=fw)
     # the craft carries her: pitch the whole assembly, then set its lowest
     # point on the street (or `hover` px above it)
@@ -3098,7 +3098,7 @@ def flyer_poses():
     # the stomp: rise (nose up, burners roaring), dive (nose down, burners up),
     # SLAM (on the street, struts squashed, burners flaring), recover
     stomp = [flyer_pose(dict(pitch=16.0, pod=4.0, hover=14.0, strut=0.2, flame=20.0, lean=0.1, py=-5.0, scarf=(0.6, 0.1, 0.3))),
-             flyer_pose(dict(pitch=-34.0, pod=-146.0, hover=12.0, strut=0.2, flame=16.0, lean=0.25, py=-7.0, hpitch=-0.2,
+             flyer_pose(dict(pitch=-34.0, pod=-146.0, hover=12.0, dx=-8.0, strut=0.2, flame=16.0, lean=0.25, py=-7.0, hpitch=-0.2,
                              scarf=(2.5, -0.05, 0.2))),
              flyer_pose(dict(pitch=-3.0, pod=-6.0, hover=0.0, strut=0.15, flame=7.0, flare=11.0, splash=14.0, lean=0.35, py=-7.0,
                              scarf=(2.0, 0.15, 0.3))),
@@ -3133,13 +3133,13 @@ def landing_poses(who):
         for f in out:
             f.setdefault("aim", (1.0, -0.3, 0.0))
     if who == "chrome":  # the Piledriver comes down with her: the ram fires into the street
-        out[0] = chrome_hammer_pose(dict(leap, armR=None, armL=None), 150.0, grip=(4.0, 6.0, 6.0), left=10.0, tilt=0.08)
+        out[0] = chrome_hammer_pose(dict(leap, armR=None, armL=None), 170.0, grip=(4.0, 1.0, 8.0), left=10.0, tilt=0.08)
         for i in (1, 2):
             base = dict(out[i])
             base.pop("armR", None)
-            out[i] = chrome_hammer_pose(base, -64.0, head=(24.0, 8.0, 5.0), tilt=0.04, ram=1.0 if i == 1 else 0.6, ground=0.0)
-            out[i]["armL"] = (-0.6, 0.9, 0.3)
-        out[3] = chrome_hammer_pose(dict(rise, armR=None, armL=None), 164.0, grip=(5.5, 3.0, 10.5), tilt=0.1)
+            out[i] = chrome_hammer_pose(base, -74.0, head=(15.0, 8.0, 5.0), tilt=0.04, ram=1.0 if i == 1 else 0.6, ground=0.0)
+            out[i]["armL"] = (-0.25, 0.55, 0.6)
+        out[3] = chrome_hammer_pose(dict(rise, armR=None, armL=None), 128.0, grip=(4.5, 2.0, 10.0), tilt=0.1)
         out[3]["armL"] = (-0.2, 0.3, 0.6)
     if who == "flyer":  # the skiff drops in on its burners, squashes its struts, settles
         out = [flyer_pose(dict(pitch=6.0, pod=0.0, hover=14.0, strut=0.7, flame=18.0, lean=0.12, py=-4.0, scarf=(2.6, -0.1, 0.2))),
