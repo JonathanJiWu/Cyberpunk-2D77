@@ -2,8 +2,8 @@
 // =============================================================================
 // The player: platformer movement, aiming, the shared weapons unlocked
 // through upgrades (orbit, missiles, stomp, chain), damage and drawing.
-// The IC kits live in heroes.js (Tetsu) and kits.js (Paine, Sudo); base
-// stats in database.js.
+// The IC kits live in heroes.js (Tetsu), kits.js (Paine, Sudo, Chrome) and
+// flyer.js (Flyer); base stats in database.js; stand-in art in icart.js.
 // =============================================================================
 
 // The player object IS its hitbox (x, y, w, h). The hero is drawn 80x120
