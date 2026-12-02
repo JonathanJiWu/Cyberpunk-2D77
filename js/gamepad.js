@@ -675,7 +675,7 @@ function padHintRows() {
     ["L-STICK", "MOVE    R-STICK: AIM+FIRE"],
     [padPrompt("A"), "JUMP x2  (DOWN+JUMP: DROP)"],
     [padPrompt("RT"), ch.primary.name.toUpperCase()],
-    [padPrompt("LT"), ch.special.name.toUpperCase() + (ch.special.hold ? " (HOLD)" : "")],
+    [padPrompt("LT"), ch.special.name.toUpperCase() + (ch.special.hold ? " (HOLD)" : ch.special.passive ? " (PASSIVE)" : "")],
     [padPrompt("START"), "PAUSE"],
   ];
 }
@@ -696,7 +696,7 @@ function padLegendRows(screen) {
     case "loadout":
       return [["A", "PICK"], ["START", "DROP IN"], ["B", "BACK"]];
     case "levelup":
-      return [["A", "INSTALL"], ["Y", "REROLL"]];
+      return weaponScreen ? [["A", "UPGRADE"]] : [["A", "INSTALL"], ["Y", "REROLL"]]; // (v3.4: the weapon screen has no rerolls)
     case "respec":
       return [["A", "SELECT"], ["B", "CANCEL"]];
     case "codex":

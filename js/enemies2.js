@@ -448,6 +448,7 @@ function packetBlast(s) {
     s.ty = y;
     eachTarget(blastPlayer2);
   }
+  dronesHitCircle(s.x, y - 10, s.blast, s.damage, s.owner); // v3.4: a Flyer's drones caught in it (flyer.js)
   // enemies on the other team caught in it
   for (let i = 0; i < enemies.length; i++) {
     const o = enemies[i];

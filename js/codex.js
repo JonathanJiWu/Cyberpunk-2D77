@@ -51,8 +51,9 @@ function statBar(label, value, color) {
 }
 
 // IC base stats as bar fractions. Each range spans what the ICs actually
-// have, so the three read differently (armor is 0.1-0.5: a fraction blocked).
-const IC_STAT_RANGE = { hp: [40, 160], armor: [0, 0.6], speed: [340, 500], jump: [700, 1300] };
+// have, so they read differently (armor is 0.1-0.5: a fraction blocked).
+// (v3.4: over all five: Chrome's 180 HP and 350 speed, Flyer's 540 speed and 1500 jump)
+const IC_STAT_RANGE = { hp: [40, 200], armor: [0, 0.6], speed: [300, 560], jump: [700, 1600] };
 function icStatFrac(ch, key) {
   const [lo, hi] = IC_STAT_RANGE[key];
   return clamp((ch[key] - lo) / (hi - lo), 0.06, 1);
@@ -60,6 +61,17 @@ function icStatFrac(ch, key) {
 
 function portraitCanvas(ch, size) {
   const [sheet, cell] = portraitSheet(); // (64px v3.2 portraits once loaded)
+  // v3.4: an IC with no cell in the sheet yet: its painted stand-in (icart.js)
+  const stand = !portraitCellReady(sheet, cell, ch.portrait) && icFallbackPortrait(CHARACTER_ORDER.find((id) => CHARACTERS[id] === ch));
+  if (stand) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    c.className = "codex-sprite";
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = size < stand.width;
+    g.drawImage(stand, 0, 0, size, size);
+    return c;
+  }
   return isReady(IMG[sheet]) ? spriteCanvas(sheet, ch.portrait * cell, 0, cell, cell, size) : spriteCanvas(CHARACTERS.paine.sprite.img, 0, 0, 32, 48, size);
 }
 
@@ -70,6 +82,8 @@ function portraitCanvas(ch, size) {
 // portrait stands in when there is no bust, or it fails to load.
 const BUST_ASPECT = 720 / 576; // the busts' height / width (tools/art_portraits.cjs)
 function bustFaceArt(ch, size, grow = 1) {
+  const stand = !ch.bust && icFallbackFace(CHARACTER_ORDER.find((id) => CHARACTERS[id] === ch), size, grow); // (v3.4: the new ICs' painted stand-ins, icart.js)
+  if (stand) return stand;
   if (!ch.bust || !ch.bustFace) return portraitCanvas(ch, size);
   const [x, y, s] = ch.bustFace;
   const g = Math.min(1, s * grow);
@@ -127,8 +141,8 @@ function renderCodex() {
       const info = el("div", "codex-info");
       info.append(el("h3", "", ch.title ? `${ch.name} // ${ch.title}` : ch.name));
       info.append(statBar("HP", icStatFrac(ch, "hp"), "#ff2f6d"), statBar("ARMOR", icStatFrac(ch, "armor"), "#19f5ff"), statBar("SPEED", icStatFrac(ch, "speed"), "#ffe14d"));
-      info.append(el("p", "codex-kit", `PRIMARY: ${ch.primary.name}. ${ch.primary.desc[0]}`));
-      info.append(el("p", "codex-kit", `SPECIAL (${ch.resource.name}): ${ch.special.name}. ${ch.special.desc[0]}`));
+      info.append(el("p", "codex-kit", `PRIMARY WEAPON: ${ch.primary.name}. ${ch.primary.desc[0]}`));
+      info.append(el("p", "codex-kit", `SPECIAL WEAPON (${ch.resource.name}): ${ch.special.name}. ${ch.special.desc[0]}`));
       info.append(el("p", "codex-kit", `PASSIVE: ${ch.passive}`));
       info.append(el("p", "codex-quote", `"${ch.quotes.start[0]}"`));
       info.append(el("p", "codex-lore", ch.lore));
@@ -177,14 +191,22 @@ function renderCodex() {
       codexBody.append(card);
     });
   } else {
-    // Skills: each IC's own two, then the shared ones
+    // Weapons & skills: each IC's own two weapons (they level up from bosses
+    // and weapon crates), then the skills every IC can install
+    codexBody.append(el("p", "codex-count", "WEAPONS // LEVEL UP FROM BOSSES AND WEAPON CRATES"));
     CHARACTER_ORDER.forEach((id) => {
       const ch = CHARACTERS[id];
-      [ch.primary, ch.special].forEach((u) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name} ONLY`, ch.color)));
+      [
+        [ch.primary, "PRIMARY"],
+        [ch.special, "SPECIAL"],
+      ].forEach(([u, slot]) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name}'S ${slot} WEAPON`, ch.color)));
     });
-    UPGRADES.filter((u) => u.id !== "zap" && u.id !== "flame").forEach((u) => {
-      const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", "heat/focus/RAM")];
-      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, u.weapon ? "WEAPON" : `PASSIVE, UP TO LV ${u.max}`, "#ffe14d"));
+    // (Shock Stomp is listed above, as Flyer's special weapon: it left the skills)
+    codexBody.append(el("p", "codex-count", "SKILLS // INSTALLED ON LEVEL-UPS"));
+    const words = [...new Set(CHARACTER_ORDER.filter((id) => CHARACTERS[id].resource && !passiveSpecialIC(id)).map((id) => resourceWord(id)))].join("/");
+    UPGRADES.forEach((u) => {
+      const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", words)];
+      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, `${skillKind(u)} SKILL, UP TO LV ${u.max}`, "#ffe14d"));
     });
   }
 }

@@ -2,7 +2,10 @@
 """
 Individual Contributor art for Cyberpunk 2D77 (v3.3): PAINE (techwear archer,
 a compound bow that aims with the shot), TETSU (kasa, oni menpo, twin glowing
-katanas) and SUDO (leather jacket, battery pack, EMP Blaster).
+katanas) and SUDO (leather jacket, battery pack, EMP Blaster); v3.4 adds
+CHROME (a heavy hitter: chrome cyberware, a platinum mohawk, the Piledriver
+hydraulic hammer) and FLYER (a petite pilot in a jump-jet skiff with two
+swivelling burner pods).
 
 Each hero is a small 3D model made of signed-distance shapes (ellipsoids,
 round cones, rounded boxes, capped cones, blended where flesh or cloth should
@@ -21,7 +24,7 @@ byte-identical PNGs. Needs Pillow and numpy.
 
 Usage:
     python3 tools/art_ics.py                    # writes the PNGs into img/
-    python3 tools/art_ics.py --only landing     # some of them (sheets, landing)
+    python3 tools/art_ics.py --only landing     # some of them (sheets, landing, or ICs: chrome,flyer)
     python3 tools/art_ics.py --preview DIR      # also writes enlarged previews to DIR
     python3 tools/art_ics.py --anchors          # prints CHARACTERS[id].art for js/database.js
 
@@ -39,8 +42,17 @@ Writes:
               down, 22.5 degrees apart), facing left / right
         Tetsu rows 6/7: the off-hand blade's swing, 8/9: the finisher (both)
         soles on y=113, outline on y=114 (drawn at -40, -115 like the old 32x48 x2.5)
-    hero-landing3.png 320x360  rows Paine / Tetsu / Sudo x 4 frames of 80x120:
-                               leap, impact, hold, rise (facing right)
+    v3.4:
+    chrome3.png       672x720  CHROME  6 rows x 6 frames of 112x120 (wider: the
+                               hammer's swing); attack cols 0-3: wind-up,
+                               overhead, SMASH (the ram fires into the street),
+                               recover. Drawn centred on the feet (-56, -115).
+    flyer3.png        480x960  FLYER   8 rows of 80x120; attack cols 0-3: the
+                               "drones, fire!" command; rows 6/7 (left/right):
+                               the Shock Stomp: rise, dive, SLAM, recover
+    hero-landing3.png 320x600  rows Paine / Tetsu / Sudo / Chrome / Flyer x 4
+                               frames of 80x120: leap, impact, hold, rise
+                               (facing right; Chrome's hammer stays inside 80)
 
 The select busts (bust-<id>.png) and the 64px HUD portraits (portraits3.png)
 now come from tools/art_portraits.cjs (2D character art). The low-poly bust
@@ -705,6 +717,7 @@ def poly_fill(R, pts, c, front="on", ss=4):
 # One set per hero. Ramps run dark -> light and lean cool in the shadows,
 # warm in the light; `rim` is the IC colour where the rim light grazes.
 RED, BLUE, GREEN = "#ff2457", "#4da6ff", "#5aff7a"
+MAGENTA, AMBER = "#ff4fd8", "#ffb02e"  # v3.4: CHROME, FLYER
 
 
 def materials():
@@ -790,6 +803,63 @@ def materials():
     M["s_gun"] = Mat(["#12141c", "#20232f", "#323646", "#4a5064", "#6a728c", "#98a0be"], kind="leather",
                      th=[0.1, 0.26, 0.46, 0.68, 0.88], sheen=0.66, gloss=30, hi="#b8c0dc", rim=["#2f9a4c", GREEN],
                      outline="#030305", line="#030305")
+    # --- v3.4 CHROME: deep brown skin, a platinum mohawk over shaved sides,
+    #     mirror-chrome cyberware with magenta seams, a graphite armour vest,
+    #     charcoal cargo pants, heavy boots; the Piledriver (gunmetal steel,
+    #     chrome pistons, a magenta core)
+    M["c_skin"] = Mat(["#1c0d10", "#36191a", "#552a25", "#743d30", "#94553f", "#b2704f", "#cf8f66"],
+                      th=[0.08, 0.2, 0.36, 0.54, 0.72, 0.9], rim=[MAGENTA, "#ffb0f0"], line="#3a1a1c", outline="#160608",
+                      ao=0.35)
+    M["c_stub"] = Mat(["#120d12", "#1e161c", "#2b2028", "#3a2c34"], th=[0.2, 0.45, 0.72], rim=["#c2299e"], outline="#0a0608")
+    M["c_hair"] = Mat(["#3a3848", "#5e5c72", "#8a889e", "#b4b2c8", "#dcdaea", "#ffffff"], kind="hair",
+                      th=[0.12, 0.28, 0.46, 0.66, 0.86], hi="#ffffff", sheen=0.6, gloss=40, rim=[MAGENTA, "#ffc4f4"],
+                      outline="#141220", line="#2a2838", ao=0.5)
+    M["c_chrome"] = Mat(["#16121e", "#2c2638", "#4a4258", "#726a84", "#a49cb8", "#d8d2ea", "#ffffff"], kind="chrome",
+                        th=[0.14, 0.3, 0.47, 0.66, 0.84, 0.97], rim=["#c2299e", MAGENTA], outline="#08060e", line="#0e0a16",
+                        ao=0.7, bounce="#5a1a52")
+    M["c_vest"] = Mat(["#09080c", "#121016", "#1c1922", "#28242f", "#383341", "#4c4658"], kind="leather", wrap=0.45,
+                      th=[0.1, 0.26, 0.46, 0.68, 0.88], sheen=0.7, gloss=36, hi="#8a82a0", rim=["#a01c84", MAGENTA],
+                      outline="#030204", line="#030204", bounce="#2a1430")
+    M["c_pants"] = Mat(["#141722", "#202534", "#2e3548", "#40495f", "#56617a"], th=[0.14, 0.34, 0.6, 0.86],
+                       rim=["#7a2a78"], outline="#040406", line="#040406", bounce="#22142c")
+    M["c_boot"] = Mat(["#060508", "#0e0c12", "#18151e", "#24202c", "#36303f"], kind="leather", sheen=0.72, gloss=30,
+                      hi="#6a6280", rim=["#a01c84", MAGENTA], outline="#020203", line="#020203")
+    M["c_steel"] = Mat(["#0c0a12", "#16131e", "#221e2c", "#302a3e", "#423a54", "#5a5070"], kind="leather",
+                       th=[0.1, 0.26, 0.46, 0.68, 0.88], sheen=0.7, gloss=30, hi="#b8b0d4", rim=["#c2299e", MAGENTA],
+                       outline="#050408", line="#050408")
+    M["c_grip"] = Mat(["#140a10", "#24121c", "#361a2a", "#4a2438"], th=[0.2, 0.46, 0.74], rim=["#c2299e"], outline="#060204")
+    M["c_neon"] = Mat([MAGENTA], kind="flat", lineable=False, outline="#3a0632")
+    M["c_neonhot"] = Mat(["#ffd8f6"], kind="flat", lineable=False, outline="#3a0632")
+    # --- v3.4 FLYER: a petite pilot (warm tan skin, dark hair under a gunmetal
+    #     flight helmet, amber goggles, a slate flight jacket, an amber scarf)
+    #     standing in her jump-jet skiff (gunmetal hull, amber paint, two burner
+    #     pods, smoked windscreen)
+    M["f_skin"] = Mat(["#2e1712", "#56302a", "#83503d", "#ad7556", "#cf9a74", "#ecc29c", "#ffe3c8"],
+                      th=[0.08, 0.2, 0.36, 0.54, 0.72, 0.9], rim=[AMBER, "#ffe0a0"], line="#5a2c22", outline="#24100c", ao=0.3)
+    M["f_hair"] = Mat(["#0c0806", "#1a110c", "#2a1b12", "#3d2819", "#553823"], kind="hair",
+                      th=[0.14, 0.34, 0.58, 0.82], hi="#a87a4a", sheen=0.62, gloss=40, rim=[AMBER, "#ffd890"],
+                      outline="#060302", line="#0e0805", ao=0.7)
+    M["f_helmet"] = Mat(["#121419", "#1d2028", "#2b2f3a", "#3e4350", "#565c6c", "#7a8294"], kind="leather",
+                        th=[0.1, 0.26, 0.46, 0.68, 0.88], sheen=0.66, gloss=40, hi="#d2d8e8", rim=["#c77a12", AMBER],
+                        outline="#050608", line="#050608")
+    M["f_jacket"] = Mat(["#121822", "#1d2532", "#2a3546", "#3a495e", "#506279"], th=[0.12, 0.32, 0.58, 0.84],
+                        rim=["#c77a12", AMBER], outline="#040508", line="#040508", bounce="#1a2238")
+    M["f_scarf"] = Mat(["#5a2206", "#8e3a0a", "#c45a12", "#ea8020", "#ffa640"], th=[0.12, 0.32, 0.58, 0.84],
+                       rim=["#ffd890"], outline="#2a0e02", line="#3a1404")
+    M["f_glove"] = Mat(["#0e0b0a", "#1c1614", "#2c2220", "#3e302c"], th=[0.2, 0.46, 0.74], rim=["#c77a12"], outline="#050302")
+    M["f_hull"] = Mat(["#111318", "#1b1e25", "#272b34", "#363b46", "#4a505d", "#626a7a", "#858ea0"], kind="leather",
+                      th=[0.08, 0.2, 0.36, 0.54, 0.72, 0.9], sheen=0.6, gloss=26, hi="#d6dcea", rim=["#c77a12", AMBER],
+                      outline="#05060a", line="#05060a", bounce="#2a2016")
+    M["f_paint"] = Mat(["#5a2c04", "#8e4a08", "#c8720e", "#f29a1e", "#ffc04a", "#ffdc8e"], kind="leather",
+                       th=[0.1, 0.26, 0.46, 0.68, 0.88], sheen=0.7, gloss=30, hi="#fff0c8", rim=["#ffe0a0"],
+                       outline="#2a1402", line="#2a1402")
+    M["f_dark"] = Mat(["#07080b", "#0e1015", "#171a21", "#22262f"], kind="leather", sheen=0.7, gloss=30,
+                      hi="#4a5060", rim=["#8a5410", "#c77a12"], outline="#020203", line="#020203")
+    M["f_glass"] = Mat(["#121a26", "#1c2838", "#2a3a50"], th=[0.4, 0.8], kind="leather", sheen=0.55, gloss=20,
+                       hi="#d8ecff", rim=[AMBER], outline="#06080c", line="#06080c")
+    M["f_glow"] = Mat([AMBER], kind="flat", lineable=False, outline="#3a2002")
+    M["f_glowhot"] = Mat(["#fff0c8"], kind="flat", lineable=False, outline="#3a2002")
+    M["f_flame"] = Mat(["#ff7a1a"], kind="flat", lineable=False, outline="#5a1a02")
     return M
 
 
@@ -1436,6 +1506,11 @@ PROPS = {
                   uarm=15.5, farm=14.0, thigh=24.0, shin=24.0, foot=10.0, ankle=2.8),
     "sudo": dict(hip=44.0, waist=8.0, chest=12.0, neck=6.5, headc=8.8, head_s=0.165, shw=8.6, shy=4.2, hipw=4.2,
                  uarm=13.5, farm=12.5, thigh=21.0, shin=20.5, foot=8.6, ankle=2.4),
+    # v3.4: Chrome is broad and heavy (~98 + the mohawk); Flyer petite (~84)
+    "chrome": dict(hip=50.0, waist=9.5, chest=15.0, neck=6.0, headc=8.2, head_s=0.148, shw=14.2, shy=3.4, hipw=6.6,
+                   uarm=15.0, farm=13.5, thigh=23.0, shin=23.0, foot=9.5, ankle=2.8),
+    "flyer": dict(hip=41.0, waist=7.4, chest=11.4, neck=5.4, headc=7.8, head_s=0.142, shw=7.6, shy=3.9, hipw=3.8,
+                  uarm=12.0, farm=11.0, thigh=19.2, shin=18.8, foot=7.0, ankle=2.2),
 }
 
 
@@ -1597,21 +1672,29 @@ class Sprite:
     the bow, blades and blaster stay in the same hand on screen, and every effect
     anchor mirrors exactly, so the game flips one set of anchors with the facing."""
 
-    def __init__(self, pr, po, view):
+    def __init__(self, pr, po, view, fw=FW):
         self.mirror = view == "left"
         view = "right" if self.mirror else view
         self.pr, self.po, self.view = pr, po, view
+        # fw: the frame's width (v3.4: Chrome's hammer swings need a wider frame);
+        # the feet stay on the centre line
+        self.fw, self.ox = fw, fw / 2
         self.J = J = pose_joints(pr, po)
         lift = plant(pr, po, J)
-        self.Bf = Frame(VIEWS[view], (po.get("dx", 0.0), lift, 0.0))
-        self.H = self.Bf.sub(J["Rh"], J["head"], pr["head_s"])
-        self.Ft = self.Bf.sub(J["Rt"], J["chest"])
-        self.Fw = self.Bf.sub(J["Rp"], J["waist"])
-        self.Fp = self.Bf.sub(J["Rp"], J["pel"])
+        self.rebase(VIEWS[view], (po.get("dx", 0.0), lift, 0.0))
         self.m = Model()
         self.anchors = {}  # named body-space points (where the game's effects attach)
         self.after = []  # (fn(R)) run on the 1x image before the outline
         self.late = []  # run after the outline (thin glowing lines)
+
+    def rebase(self, R, T):
+        """Place the body frame (and the head / torso frames hung on it)."""
+        J, pr = self.J, self.pr
+        self.Bf = Frame(R, T)
+        self.H = self.Bf.sub(J["Rh"], J["head"], pr["head_s"])
+        self.Ft = self.Bf.sub(J["Rt"], J["chest"])
+        self.Fw = self.Bf.sub(J["Rp"], J["waist"])
+        self.Fp = self.Bf.sub(J["Rp"], J["pel"])
 
     def near(self):
         """+1 if the body's right side faces us, -1 if the left does."""
@@ -1619,10 +1702,10 @@ class Sprite:
 
     def px(self, F, p):
         w = F.p(p)
-        return w[0] + OX, OY - w[1], float(w[2])
+        return w[0] + self.ox, OY - w[1], float(w[2])
 
     def render(self):
-        R = Render(FW, FH, SPR_SS, OX, OY, mirror=self.mirror)
+        R = Render(self.fw, FH, SPR_SS, self.ox, OY, mirror=self.mirror)
         R.render(self.m)
         R.shade(ao_radius=2 * SPR_SS, smooth=1)
         R.reduce()
@@ -2413,6 +2496,623 @@ def sudo_poses():
     return {"run": run, "idle": idle, "air": air, "look": look, "attack": atk}
 
 
+# =============================================================== CHROME =====
+# v3.4. The heavy hitter: a thick, very muscular woman; mirror-chrome
+# cyberware (her right arm with a piston elbow, spiked pauldrons, a spiked
+# gauntlet, knee guards, a spine rig) with magenta seams, a platinum mohawk
+# over shaved sides, a graphite armour vest, cargo pants and heavy boots. Her
+# hammer, the Piledriver, is a big hydraulic sledge whose striking face is a
+# piston ram that fires out on the smash. Her frames are 112 wide so the
+# swing fits (the landing poses keep the hammer inside 80).
+CHROME_FW = 112
+HAMMER_L = 40.0  # px from her right fist (at the butt end) to the head's centre
+HAMMER_HEAD = (10.0, 6.4, 5.6)  # the head's half sizes: along the strike, along the haft, across
+HAMMER_BUTT = 5.0  # the haft past her fist
+
+
+def hammer_axes(alpha, tilt=0.0):
+    """The hammer for a swing angle `alpha` (degrees, body space, the haft's
+    direction from the fist: 0 = forward, 90 = up): d along the haft, f the
+    striking direction (d turned 90 degrees clockwise, so f leads the swing
+    down in front) and s across; tilt leans the swing plane toward the near side."""
+    a = D(alpha)
+    d = unit(np.array([math.cos(a), math.sin(a), tilt]))
+    f = np.array([math.sin(a), -math.cos(a), 0.0])
+    f = unit(f - d * float(f @ d))
+    return d, f, np.cross(f, d)
+
+
+def piledriver(S, po, g=40):
+    """The Piledriver in her fists (po: alpha, tilt, ram 0-1 = the piston out)."""
+    J, Bf, m = S.J, S.Bf, S.m
+    d, f, s = hammer_axes(po["alpha"], po.get("tilt", 0.0))
+    ram = po.get("ram", 0.0)
+    G = J["haR"] + unit(J["haR"] - J["elR"]) * 0.8  # in the right fist
+    C = G + d * HAMMER_L
+    st, chm, grip, hose = MAT["c_steel"], MAT["c_chrome"], MAT["c_grip"], MAT["c_boot"]
+    hx, hy, hz = HAMMER_HEAD
+    haft = m.part(g)
+    limb(haft, Bf, G - d * HAMMER_BUTT, C - d * (hy - 0.5), 1.45, 1.35, st, k=0.2)
+    haft.cone(Bf, G - d * (HAMMER_BUTT - 0.6), G + d * 12.5, 1.75, 1.65, grip, k=0.2)  # the wrapped grip
+    haft.ell(Bf, G - d * (HAMMER_BUTT + 0.4), (1.7, 1.7, 1.7), chm, k=0.3)  # pommel
+    haft.ell(Bf, C - d * (hy + 0.6), (1.2, 2.1, 2.1), chm, R=basis_from(d), k=0.3)  # collar
+    # the hydraulic cylinder along the haft, on the side away from the strike
+    cyl = m.part(g + 1)
+    cyl.cone(Bf, C - d * (hy + 1.0) - f * 2.2, C - d * (hy + 11.0) - f * 2.2, 1.05, 1.0, chm, k=0.2)
+    cyl.cone(Bf, C - d * (hy + 11.0) - f * 2.2, C - d * (hy + 16.0) - f * 1.6, 0.55, 0.5, chm)
+    Rh = np.stack([f, d, s], axis=1)  # head-local: x along the strike, y along the haft
+    hq = lambda P: (to_body_pts(Bf, P) - C) @ Rh
+
+    def head_paint(P, n, mats):
+        Q = hq(P)
+        out = mats.copy()
+        # the magenta core: a window through the middle of the head, both sides
+        core = (np.abs(Q[:, 0]) < 1.7) & (np.abs(Q[:, 1]) < 2.6) & (np.abs(Q[:, 2]) > hz - 0.7)
+        out[(mats == st.id) & core] = MAT["c_neon"].id
+        out[(mats == st.id) & core & (np.abs(Q[:, 0]) < 0.6) & (np.abs(Q[:, 1]) < 1.2)] = MAT["c_neonhot"].id
+        return out
+
+    head = m.part(g + 2, paint=head_paint)
+    head.box(Bf, C, (hx, hy, hz), st, R=Rh, rr=1.8)
+    for k in (-1, 1):  # chrome bands round each end
+        head.box(Bf, C + f * k * (hx - 2.4), (1.1, hy + 0.55, hz + 0.55), chm, R=Rh, rr=0.8, k=0.25)
+    # the striking face: a chrome piston ram (it fires out on the smash), and
+    # an exhaust housing on the back
+    L = 1.6 + 3.8 * ram
+    Rr = np.stack([d, f, np.cross(d, f)], axis=1)  # local y along the strike
+    head.ccone(Bf, C + f * (hx + L / 2 - 0.5), L / 2, 4.4, 4.0, chm, R=Rr, rr=0.5, k=0.2)
+    head.ccone(Bf, C - f * (hx + 0.6), 1.0, 4.2, 3.0, chm, R=Rr, rr=0.5, k=0.2)
+    hs = m.part(g + 3)  # the hydraulic hoses: from the back of the head down to the cylinder
+    for sg in (-1, 1):
+        a_ = C - f * (hx - 1.5) + s * sg * 2.2 - d * (hy - 0.5)
+        b_ = C - f * 2.6 + s * sg * 1.6 - d * (hy + 9.0)
+        chain(hs, Bf, [a_, (a_ + b_) / 2 - f * 1.6 - d * 1.0, b_], [0.62, 0.62, 0.62], hose, k=0.2)
+    S.anchors["hammer"] = C + f * (hx + L)  # the ram's face: where the smash lands
+    S.anchors["head"] = C
+
+    def glow(R):  # a magenta seam along the head's flank, on the side that faces us
+        for sg in (-1, 1):
+            pts = [C + f * t + s * sg * (hz + 0.05) - d * (hy - 1.2) for t in (-hx + 3.6, hx - 3.6)]
+            neon_path(S, R, pts, pal(MAGENTA), tol=1.5, normal=s * sg, face=0.25)
+
+    S.after.append(glow)
+
+
+CHROME_EYES = {
+    # cyber eyes: a magenta glow where the iris would be; heavy brows
+    "near": ["KKK", "wo."], "far": ["K", "o"], "front": ["KK", "ow"],
+    "key": {"K": pal("#120406"), "w": pal("#f4d6e8"), "o": pal(MAGENTA)},
+}
+
+
+def chrome_sprite(pr, po, view, fw=FW):
+    S = Sprite(pr, po, view, fw=fw)
+    J, Bf, H, Ft, Fw, Fp, m = S.J, S.Bf, S.H, S.Ft, S.Fw, S.Fp, S.m
+    sk, ch, vest, pants, boot, st = MAT["c_skin"], MAT["c_chrome"], MAT["c_vest"], MAT["c_pants"], MAT["c_boot"], MAT["c_steel"]
+    side_view = view in ("left", "right")
+    nearside = S.near()
+    hc = lambda P: (P - H.T) @ H.R / H.s
+
+    def head_paint(P, n, mats):
+        Q = hc(P)
+        out = mats.copy()
+        # shaved sides and back (the mohawk stands on top), a chrome plate on
+        # her right temple
+        scalp = (Q[:, 1] > 14.0 - 0.2 * np.maximum(Q[:, 0], 0.0)) | ((Q[:, 0] < -20.0) & (Q[:, 1] > -14.0))
+        scalp &= ~((Q[:, 0] > 24.0) & (Q[:, 1] < 22.0))
+        out[(mats == sk.id) & scalp] = MAT["c_stub"].id
+        plate = (Q[:, 2] > 25.0) & (Q[:, 1] > 4.0) & (Q[:, 1] < 20.0) & (Q[:, 0] > -16.0) & (Q[:, 0] < 2.0)
+        out[(mats == sk.id) & plate] = ch.id
+        out[(mats == MAT["c_stub"].id) & plate] = ch.id
+        return out
+
+    head = m.part(1, paint=head_paint)
+    human_head(head, H, sk, jaw=1.14, chin=1.08, nose=1.02, cheek=1.15)
+    # the mohawk: a ridge of platinum spikes swept back over the crown
+    hm = MAT["c_hair"]
+    hair = m.part(2)
+    for th_deg, L_, sw in ((58, 18, 0.2), (76, 25, 0.35), (94, 28, 0.5), (112, 27, 0.65), (130, 24, 0.8), (148, 18, 0.95)):
+        th = D(th_deg)
+        nrm = np.array([math.cos(th), math.sin(th), 0.0])
+        base = np.array([-3.0, 6.0, 0.0]) + nrm * np.array([36.0, 37.0, 0.0])
+        tip = base + unit(nrm + np.array([-1.0, 0.15, 0.0]) * sw) * (L_ + 6.0)
+        hair.cone(H, base, tip, 9.5, 1.2, hm, k=5)
+    # a thick neck and big trapezius, the vest's armoured collar
+    nk = m.part(5)
+    nk.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.5, 0]), J["head"] + J["Rh"] @ np.array([-0.8, -4.5, 0]), 3.3, 3.0, sk, k=0.6)
+    for zs in (-1, 1):
+        nk.ell(Ft, (-1.0, 6.8, 5.6 * zs), (3.4, 3.0, 5.6), sk, R=rot_x(-0.4 * zs), k=1.5)
+    fc = lambda F: (lambda P: (P - F.T) @ F.R)
+
+    def torso_paint(P, n, mats):
+        Qw, Qp = fc(Fw)(P), fc(Fp)(P)
+        out = mats.copy()
+        # armour plates across the belly, the belt and its chrome buckle
+        seam = (Qw[:, 0] > 1.0) & (np.mod(Qw[:, 1] + 30.0, 3.2) < 0.6) & (Qw[:, 1] < 3.5)
+        out[(mats == vest.id) & seam] = boot.id
+        belt = (Qp[:, 1] > 2.3) & (Qp[:, 1] < 4.6)
+        out[(mats == pants.id) & belt] = boot.id
+        out[(mats == pants.id) & belt & (Qp[:, 0] > 3.0) & (np.abs(Qp[:, 2]) < 1.8)] = ch.id
+        return out
+
+    T = m.part(4, paint=torso_paint)
+    T.ell(Ft, (0.4, 0.2, 0), (7.4, 9.6, 11.8), vest)  # the ribcage under the vest
+    T.ell(Ft, (3.8, 1.0, 0), (3.8, 6.2, 9.2), vest, k=1.6)  # the chest plate
+    T.ell(Fw, (0.4, 0.4, 0), (6.4, 6.8, 9.8), vest, k=2.0)
+    T.ell(Fp, (0.0, 0.6, 0), (6.2, 5.4, 9.4), pants, k=2.0)
+    # the spine rig: chrome vertebra plates down her back
+    rig = m.part(9)
+    for y in (6.0, 2.6, -0.8):
+        rig.box(Ft, (-6.4, y, 0), (1.2, 1.3, 2.2), ch, rr=0.6)
+    rig.box(Fw, (-5.4, 0.6, 0), (1.1, 1.3, 2.0), ch, rr=0.6)
+    # arms: the chrome cyber arm (right) and the flesh one under a spiked
+    # chrome gauntlet (left); spiked pauldrons on both shoulders
+    for side, g in (("R", 6), ("L", 7)):
+        zs = 1 if side == "R" else -1
+        isnear = zs == nearside or not side_view
+        c_, s_, d_ = (ch, sk, st) if isnear else (far(ch), far(sk), far(st))
+        sh, el, ha = J["sh" + side], J["el" + side], J["ha" + side]
+        A = m.part(g)
+        if side == "R":
+            A.ell(Bf, sh, (4.2, 4.2, 4.2), c_)
+            limb(A, Bf, sh, el, 4.2, 3.3, c_)
+            A.ell(Bf, el, (3.0, 3.0, 3.0), d_, k=0.4)
+            limb(A, Bf, el, ha, 3.8, 3.0, c_)
+            A.ell(Bf, ha + unit(ha - el) * 1.6, (2.8, 2.8, 2.6), d_, k=0.4)
+        else:
+            A.ell(Bf, sh, (4.3, 4.3, 4.3), s_)
+            limb(A, Bf, sh, el, 4.3, 3.3, s_)
+            A.ell(Bf, sh + (el - sh) * 0.55, (3.2, 4.8, 3.4), s_, R=basis_from(el - sh) @ rot_z(math.pi / 2), k=1.0)
+            limb(A, Bf, el, ha, 3.6, 2.9, s_)
+            gt = m.part(g + 20)
+            ax = unit(ha - el)
+            gt.cone(Bf, el + (ha - el) * 0.3, el + (ha - el) * 0.97, 4.0, 3.4, c_, k=0.3)
+            out_ = unit(J["Rt"] @ np.array([-0.4, 0.3, zs]) - ax * float((J["Rt"] @ np.array([-0.4, 0.3, zs])) @ ax))
+            for t in (0.45, 0.75):
+                b0 = el + (ha - el) * t + out_ * 3.2
+                gt.cone(Bf, b0, b0 + out_ * 3.6 - ax * 1.2, 1.1, 0.15, c_)
+            gt.ell(Bf, ha + ax * 1.6, (2.8, 2.8, 2.6), c_, k=0.4)
+        pa = m.part(g + 10)
+        Fs = Bf.sub(J["Rt"] @ rot_x(0.34 * zs), sh)
+        pa.ell(Fs, (-0.2, 2.2, 1.4 * zs), (6.2, 4.0, 6.0), c_)
+        for a_, b_ in (((2.0, 4.4, 2.6 * zs), (4.0, 11.6, 5.4 * zs)), ((-2.0, 4.6, 2.4 * zs), (-4.2, 11.8, 4.6 * zs)),
+                       ((0.0, 3.0, 5.4 * zs), (0.4, 5.6, 12.2 * zs))):
+            pa.cone(Fs, a_, b_, 1.7, 0.15, c_)
+        hip, kn, an, toe = J["hip" + side], J["kn" + side], J["an" + side], J["toe" + side]
+        p_, b_ = (pants, boot) if isnear else (far(pants), far(boot))
+
+        def leg_paint(P, n, mats, kn=kn, an=an, toe=toe, p_=p_, b_=b_, c_=c_):
+            Q = to_body_pts(Bf, P)
+            out = mats.copy()
+            along = (Q - an) @ unit(kn - an)
+            out[(mats == p_.id) & (along < 7.0)] = b_.id  # tall boots
+            cap = np.linalg.norm(Q - toe, axis=1) < 2.6  # chrome toe caps
+            out[(mats == b_.id) & cap & (Q[:, 1] > toe[1] - 1.0)] = c_.id
+            return out
+
+        Lg = m.part(g + 2, paint=leg_paint)
+        limb(Lg, Bf, hip, kn, 6.2, 4.6, p_)
+        limb(Lg, Bf, kn, an, 4.6, 3.6, p_)
+        limb(Lg, Bf, an, toe, 3.7, 3.1, b_, k=0.8)
+        mid = hip + (kn - hip) * 0.5 + J["Rp"] @ np.array([0, 0, 5.4 * zs])  # a cargo pocket
+        Lg.box(Bf, mid, (2.8, 2.0, 1.2), p_, R=basis_from(kn - hip), rr=0.6, k=0.2)
+        kp = m.part(g + 14)  # chrome knee guard with a spike, a shin plate
+        fwd = -unit(np.cross(np.array([0, 0, 1.0]), unit(an - hip)))
+        kp.ell(Bf, kn + fwd * 3.3, (2.2, 3.2, 3.1), c_, R=basis_from(an - kn) @ rot_z(math.pi / 2), k=0.4)
+        kp.cone(Bf, kn + fwd * 4.8, kn + fwd * 7.8 + np.array([0, 0.8, 0]), 1.1, 0.15, c_)
+        kp.cone(Bf, kn + (an - kn) * 0.22 + fwd * 3.0, kn + (an - kn) * 0.62 + fwd * 2.6, 1.8, 1.5, c_, k=0.3)
+    piledriver(S, po)
+
+    def neon(R):
+        c = pal(MAGENTA)
+        # the vest's front seam and hem, the cyber arm's seam, the pauldron rims
+        front = [J["neck"] + J["Rt"] @ np.array([4.2, -2.0, 0]), J["chest"] + J["Rt"] @ np.array([7.4, -4.0, 0]),
+                 J["waist"] + J["Rp"] @ np.array([6.2, 0.0, 0])]
+        neon_path(S, R, front, c)
+        hem = [J["waist"] + J["Rp"] @ np.array([5.8 * math.cos(t), -3.6, 8.4 * math.sin(t)]) for t in np.linspace(-1.7, 1.7, 11)]
+        neon_path(S, R, hem, c)
+        el, ha = J["elR"], J["haR"]
+        out = J["Rt"] @ np.array([0, 0.2, 1.0])
+        pts, nrm = limb_side(el, ha, 3.3, 2.7, out, 0.12, 0.85, 4)
+        neon_path(S, R, pts, c, normal=nrm)
+        for side in ("R", "L"):
+            zs = 1 if side == "R" else -1
+            Fs = Bf.sub(J["Rt"] @ rot_x(0.34 * zs), J["sh" + side])
+            ring = [Fs.p((5.3 * math.cos(t) - 0.2, 0.2, 5.1 * math.sin(t) + 1.2 * zs)) for t in np.linspace(0, 2 * math.pi, 25)]
+            pp = [(w[0] + S.ox, OY - w[1], float(w[2])) for w in ring]
+            for a_, b_ in zip(pp, pp[1:]):
+                neon_seg(R, a_, b_, c, tol=1.6)
+
+    def pistons(R):  # the cyber elbow's piston rods
+        sh, el, ha = J["shR"], J["elR"], J["haR"]
+        back = J["Rt"] @ np.array([-1.0, 0, 0.4])
+        a_ = sh + (el - sh) * 0.35 + back * 3.2
+        b_ = el + (ha - el) * 0.3 + back * 2.9
+        neon_path(S, R, [a_, b_], pal("#d8d2ea"), tol=1.2)
+
+    S.after.append(lambda R: chrome_face(S, R))
+    S.after.append(neon)
+    S.late.append(pistons)
+    return S
+
+
+def chrome_face(S, R):
+    eyes_1x(S, R, S.H, CHROME_EYES)
+    mouth_1x(S, R, (pal("#4a1a22"), pal("#2a0c12")), width=1, smile=0)
+    if S.view != "back":  # heavy brows
+        for side in (-1, 1):
+            x, y, wz = S.px(S.H, (face_x(14 * side) + 1.5, 10.0, 14 * side))
+            if facing(S.H, (0.8, 0.05, 0.6 * side)) > 0.2:
+                put(R, x, y, pal("#1a080a"), front="on")
+                put(R, x + (1 if side > 0 else -1), y, pal("#1a080a"), front="on")
+
+
+def chrome_hammer_pose(base, alpha, grip=None, head=None, left=None, tilt=0.06, ram=0.0, ground=None, **extra):
+    """Both hands (or the right) on the Piledriver at swing angle `alpha`.
+    grip: the right fist (an offset from the chest), or head: where the head's
+    centre should be (body space x, z, and y above the ground; the fist follows).
+    left: where the left hand holds the haft (px from the right fist toward the head)."""
+    po = dict(base, alpha=alpha, tilt=tilt, ram=ram, **extra)
+    d, f, _ = hammer_axes(alpha, tilt)
+    if head is not None:
+        pr = PROPS["chrome"]
+        J = pose_joints(pr, po)
+        lift = plant(pr, po, J)
+        reach = 0.97 * (pr["uarm"] + pr["farm"])
+
+        def place(hx_):
+            Cb = np.array([hx_, head[1] - lift, head[2]])
+            if ground is not None:  # rest the ram's face on the street
+                face = Cb + f * (HAMMER_HEAD[0] + 1.6 + 3.8 * ram)
+                Cb[1] += ground - lift - face[1] + 0.3
+            G = Cb - d * (HAMMER_L + 0.8)
+            return G, float(np.linalg.norm(G - J["shR"]))
+
+        hx_ = head[0]
+        G, dist = place(hx_)
+        for _ in range(80):  # slide the head until her fist can reach the haft
+            if dist <= reach:
+                break
+            hx_ += 0.5 if place(hx_ + 0.5)[1] < place(hx_ - 0.5)[1] else -0.5
+            G, dist = place(hx_)
+        po["armR"] = ("ik", tuple(G), (-0.3, -1.0, 1.0))
+        if left is not None:
+            po["armL"] = ("ik", tuple(G + d * left), (-0.3, -1.0, -1.0))
+        return po
+    po["armR"] = ("ik", ("chest", tuple(grip)), (-0.3, -1.0, 1.0))
+    if left is not None:
+        po["armL"] = ("ik", ("chest", tuple(np.asarray(grip, float) + d * left)), (-0.3, -1.0, -1.0))
+    return po
+
+
+def chrome_poses():
+    # a heavy jog, the Piledriver slung on her right shoulder
+    run = run_cycle(dict(lean=0.2, hyaw=D(6), nlean=-0.1),
+                    contact=dict(legR=(0.42, 0.12, 0.25), legL=(-0.36, 0.12, 1.2), footR=-0.2, footL=0.8),
+                    drive=dict(legR=(-0.36, 0.12, 0.45), legL=(0.7, 0.12, 1.35), footR=0.8, footL=0.4))
+    pump = ((-0.55, 0.3, 0.9), (0.6, 0.25, 1.4), (0.7, 0.25, 1.4), (-0.2, 0.3, 1.0))
+    for i, f in enumerate(run):
+        bob = (0.0, 1.0, 0.0, 1.0)[i]
+        f.update(chrome_hammer_pose(f, 166.0, grip=(6.0, 4.0 + bob, 10.5), tilt=0.1))
+        f["armL"] = pump[i]
+        f["phase"] = i * 1.6
+    stance = dict(lean=0.12, twist=0.08, hyaw=D(5), legR=(0.36, 0.2, 0.45), legL=(-0.34, 0.22, 0.4), footL=0.25)
+    # idle: the hammer on her shoulder, her left fist on her hip
+    idle = chrome_hammer_pose(dict(stance, lean=0.04), 164.0, grip=(5.5, 3.0, 10.5), tilt=0.1)
+    idle["armL"] = ("ik", ("chest", (0.5, -15.0, -12.0)), (-0.6, 0.0, -1.0))
+    air = chrome_hammer_pose(dict(air=True, lift=6, lean=0.1, legR=(0.8, 0.14, 1.5), legL=(0.1, 0.14, 1.1), footR=0.4, footL=0.7),
+                             168.0, grip=(5.0, -1.0, 9.0), left=10.0, tilt=0.08)
+    look = dict(idle, hpitch=0.5, nlean=-0.25)
+    # the swing: wind-up (the head low behind her), overhead, SMASH (the ram
+    # fires into the street in front), recover
+    wide = dict(legR=(0.5, 0.22, 0.5), legL=(-0.45, 0.24, 0.45), footL=0.3)
+    atk = [chrome_hammer_pose(dict(stance, **wide, lean=0.12, twist=-0.35, py=-5.0), -150.0, grip=(-3.0, -12.0, 8.0), left=11.0, tilt=0.12),
+           chrome_hammer_pose(dict(stance, **wide, lean=-0.12, twist=0.1, py=-1.0, hpitch=0.15), 162.0, grip=(1.0, 12.0, 6.0), left=11.0, tilt=0.06),
+           chrome_hammer_pose(dict(stance, lean=0.62, twist=0.2, py=-14.0, hpitch=-0.25, footR=-0.05, footL=0.35,
+                                   legR=("ik", (13.0, 2.8, 6.5), (1.0, 0.3, 0.0)), legL=("ik", (-14.0, 2.6, -6.0), (0.3, -1.0, 0.0))),
+                              -46.0, head=(46.0, 9.0, 5.0), left=10.0, tilt=0.04, ram=1.0, ground=0.0),
+           chrome_hammer_pose(dict(stance, **wide, lean=0.3, py=-5.0), -58.0, head=(32.0, 22.0, 5.0), left=10.0, tilt=0.05, ram=0.4)]
+    return {"run": run, "idle": idle, "air": air, "look": look, "attack": atk}
+
+
+# ================================================================ FLYER =====
+# v3.4. A petite pilot standing in her jump-jet skiff: an open hull (she shows
+# from the hips up: a gunmetal flight helmet, amber goggles, a slate flight
+# jacket, an amber scarf streaming behind), a windscreen and control yoke at
+# the bow, two burner pods slung on pylons either side (they swivel: down to
+# hover and jump, back to skim along, up for the stomp's dive), four stubby
+# landing struts, a tail fin with the drones' dock on top. The whole craft
+# pitches with her; it stands on its struts or hovers `hover` px up. The
+# burner flames are painted at 1x (crisp layered teardrops).
+FLYER_FW = 80
+FLOOR = 12.0  # her soles stand this far above the struts' pads
+POD_C = np.array([-2.0, 12.0, 15.5])  # the near pod's centre (z mirrors for the far one)
+POD_HALF, POD_R = 8.5, 4.7
+SKID_Z = 7.4  # the landing skids run along each side, this far out
+
+
+def skid_y(po):
+    """The skids' height (body space): down on the street, or tucked up."""
+    return -FLOOR + 1.0 + (1.0 - po.get("strut", 1.0)) * 7.5
+
+
+def pod_axes(pp):
+    """A pod swivelled pp degrees (0: nozzle straight down; - tips the nozzle back)."""
+    u = rot_z(D(pp)) @ np.array([0.0, 1.0, 0.0])  # toward the intake
+    return u, -u  # axis, nozzle direction
+
+
+def craft_points(po):
+    """Points of the skiff that can touch the street first (body space)."""
+    sy = skid_y(po) - 1.0
+    pts = [np.array([x, sy, z]) for x in (-15.0, 15.0) for z in (SKID_Z, -SKID_Z)]
+    pts += [np.array(p, float) for p in ((-18.0, -2.5, 6.0), (13.0, -2.5, 6.0), (30.0, 9.0, 0.0), (-22.0, 30.0, 0.0))]
+    u, n = pod_axes(po.get("pod", 0.0))
+    for zs in (1, -1):
+        c = POD_C * np.array([1, 1, zs])
+        pts += [c + u * (POD_HALF + 1.0), c + n * (POD_HALF + 2.0)]
+    return pts
+
+
+def flame_2d(S, R, N, n, L, w, tol=2.5):
+    """A burner flame painted at 1x: three nested teardrops (orange, amber, a
+    white-hot core) from the nozzle N along n (body space), L px long, w wide,
+    hidden where the model is in front of the nozzle."""
+    if L <= 0.5:
+        return
+    x0, y0, z0 = S.px(S.Bf, N)
+    dv = S.Bf.R @ unit(n)
+    vx, vy = float(dv[0]), float(-dv[1])
+    ln = math.hypot(vx, vy)
+    if ln < 0.25:  # pointing at / away from us: a round glow
+        vx, vy, ln = 0.0, 1.0, 0.25
+    flame_px(R, x0, y0, z0, vx / ln, vy / ln, L * max(ln, 0.45), w, tol)
+
+
+def flame_px(R, x0, y0, z0, vx, vy, Lp, w, tol=2.5):
+    """flame_2d's painter, in output pixels: from (x0, y0) along the unit (vx, vy)."""
+    qx, qy = -vy, vx
+    ss = 4
+    for kL, kW, mat in ((1.0, 1.0, MAT["f_flame"]), (0.7, 0.66, MAT["f_glow"]), (0.38, 0.36, MAT["f_glowhot"])):
+        side_a, side_b = [], []
+        for t in np.linspace(0.0, 1.0, 10):
+            hw = 0.5 * w * kW * (1.0 - t) ** 0.6 * (1.0 + 0.25 * math.sin(math.pi * t))
+            cx, cy = x0 + vx * t * Lp * kL, y0 + vy * t * Lp * kL
+            side_a.append((cx + qx * hw, cy + qy * hw))
+            side_b.append((cx - qx * hw, cy - qy * hw))
+        pts = side_a + side_b[::-1]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        bx0, by0 = int(math.floor(min(xs))), int(math.floor(min(ys)))
+        bx1, by1 = int(math.ceil(max(xs))), int(math.ceil(max(ys)))
+        im = Image.new("L", ((bx1 - bx0 + 1) * ss, (by1 - by0 + 1) * ss), 0)
+        ImageDraw.Draw(im).polygon([((px_ - bx0) * ss, (py_ - by0) * ss) for px_, py_ in pts], fill=255)
+        a = np.asarray(im).reshape(by1 - by0 + 1, ss, bx1 - bx0 + 1, ss).mean((1, 3))
+        col = int(mat.ramp[-1])
+        for j in range(a.shape[0]):
+            for i in range(a.shape[1]):
+                if a[j, i] < 128:
+                    continue
+                x, y = bx0 + i, by0 + j
+                if not (0 <= x < R.w and 0 <= y < R.h):
+                    continue
+                if R.img[y, x] >= 0 and z0 < R.dep[y, x] - tol and R.mat[y, x] not in (MAT["f_flame"].id, MAT["f_glow"].id):
+                    continue
+                R.img[y, x] = col
+                R.mat[y, x] = mat.id
+                R.dep[y, x] = max(R.dep[y, x], z0)
+
+
+def flyer_sprite(pr, po, view, fw=FW):
+    S = Sprite(pr, po, view, fw=fw)
+    # the craft carries her: pitch the whole assembly, then set its lowest
+    # point on the street (or `hover` px above it)
+    Rv = VIEWS[S.view] @ rot_z(D(po.get("pitch", 0.0)))
+    low = min(float((Rv @ p)[1]) for p in craft_points(po))
+    S.rebase(Rv, (po.get("dx", 0.0), po.get("hover", 0.0) - low, 0.0))
+    J, Bf, H, Ft, Fw, Fp, m = S.J, S.Bf, S.H, S.Ft, S.Fw, S.Fp, S.m
+    sk, jk, gl, hl, dk = MAT["f_skin"], MAT["f_jacket"], MAT["f_glove"], MAT["f_hull"], MAT["f_dark"]
+    side_view = view in ("left", "right")
+    nearside = S.near()
+    hc = lambda P: (P - H.T) @ H.R / H.s
+    # ---- the pilot
+    head = m.part(1)
+    human_head(head, H, sk, jaw=0.88, chin=0.88, nose=0.9, cheek=1.0, face=0.95)
+    head.cone(Bf, J["neck"] + J["Rt"] @ np.array([0, -2.5, 0]), J["head"] + J["Rh"] @ np.array([-0.6, -4.5, 0]), 2.0, 1.8, sk, k=0.6)
+    hair = m.part(2)  # a dark bob under the helmet's rim
+    hair.ell(H, (-14, -12, 0), (31, 24, 38), MAT["f_hair"])
+    hair.ell(H, (8, -14, 0), (14, 20, 39), MAT["f_hair"], k=6)
+
+    def helmet_paint(P, n, mats):
+        Q = hc(P)
+        out = mats.copy()
+        out[(np.abs(Q[:, 2]) < 6.5) & (Q[:, 1] > 26.0)] = MAT["f_paint"].id  # an amber stripe over the crown
+        out[np.abs(Q[:, 1] - 2.0) < 5.0] = dk.id  # the goggles' strap
+        return out
+
+    hel = m.part(3, paint=helmet_paint)
+    hel.ell(H, (-5, 11, 0), (46, 45, 39.5), MAT["f_helmet"])
+    hel.ell(H, (40, -20, 0), (30, 36, 30), None, sub=True, k=6)  # the open face
+    for zs in (-1, 1):  # ear cups
+        hel.ell(H, (-2, -6, 37 * zs), (11, 12, 6), MAT["f_helmet"], k=3)
+    gog = m.part(3)
+    for zs in (-1, 1):  # the goggles: dark frames, amber lenses
+        gog.ell(H, (29, 3, 13 * zs), (8, 8.5, 10.5), dk)
+        gog.ell(H, (34, 3.5, 13 * zs), (4.5, 6.2, 8.0), MAT["f_glow"])
+    # the flight jacket, a harness; the scarf round her neck
+    fc = lambda F: (lambda P: (P - F.T) @ F.R)
+
+    def jacket_paint(P, n, mats):
+        Qt = fc(Ft)(P)
+        out = mats.copy()
+        st = (np.abs(np.abs(Qt[:, 2]) - 2.6) < 0.75) & (Qt[:, 0] > 1.0) & (Qt[:, 1] > -6.0)
+        out[(mats == jk.id) & st] = dk.id
+        return out
+
+    T = m.part(4, paint=jacket_paint)
+    T.ell(Ft, (0.3, 0.4, 0), (4.4, 7.0, 6.2), jk)
+    for zs in (-1, 1):
+        T.ell(Ft, (-0.4, 4.4, 6.9 * zs), (2.5, 2.5, 2.5), jk, k=1.4)
+    T.ell(Fw, (0.2, 0.6, 0), (3.6, 5.4, 4.8), jk, k=2.4)
+    T.ell(Fp, (0.0, 0.4, 0), (4.0, 4.6, 5.6), far(jk), k=2.4)
+    sc = m.part(5)
+    sc.ell(Bf, J["neck"] + J["Rt"] @ np.array([0.0, -1.6, 0.0]), (3.6, 2.4, 3.8), MAT["f_scarf"], R=J["Rt"], k=0.6)
+    tail0 = J["neck"] + J["Rt"] @ np.array([-3.0, -1.6, 0.0])
+    a0, curl, wave = po.get("scarf", (1.5, 0.02, 0.35))
+    chain(sc, Bf, tail_points(tail0, 5, 3.4, a0, curl, wave, po.get("phase", 0.0), side_drift=0.25 * nearside),
+          [1.8, 1.7, 1.6, 1.4, 1.1, 0.5], MAT["f_scarf"], k=0.5, sw=0.8)
+    for side, g in (("R", 6), ("L", 7)):
+        zs = 1 if side == "R" else -1
+        isnear = zs == nearside or not side_view
+        j_, g_ = (jk, gl) if isnear else (far(jk), far(gl))
+        sh, el, ha = J["sh" + side], J["el" + side], J["ha" + side]
+        A = m.part(g)
+        A.ell(Bf, sh, (2.4, 2.5, 2.4), j_)
+        limb(A, Bf, sh, el, 2.3, 1.9, j_)
+        limb(A, Bf, el, ha, 2.0, 1.7, j_)
+        A.ell(Bf, ha + unit(ha - el) * 1.0, (1.6, 1.6, 1.5), g_, k=0.5)
+        hip, kn = J["hip" + side], J["kn" + side]
+        Lg = m.part(g + 2)
+        limb(Lg, Bf, hip, kn, 3.4, 2.6, far(jk) if isnear else far(far(jk)))
+    # ---- the skiff
+    pp = po.get("pod", 0.0)
+    u, nz = pod_axes(pp)
+
+    def hull_paint(P, n, mats):
+        Q = to_body_pts(Bf, P)
+        out = mats.copy()
+        on = mats == hl.id
+        # an amber stripe down each flank (it follows the deck's slope), a
+        # dark rubber rim round the cockpit, a dark belly, vents at the stern
+        stripe = (Q[:, 1] > 12.5 - 0.3 * np.maximum(Q[:, 0] - 6.0, 0)) & (Q[:, 1] < 16.0 - 0.3 * np.maximum(Q[:, 0] - 6.0, 0))
+        out[on & stripe & (np.abs(Q[:, 2]) > 3.5)] = MAT["f_paint"].id
+        out[on & (Q[:, 1] > 24.6) & (Q[:, 0] < 8.0)] = dk.id
+        out[on & (Q[:, 1] < 0.0)] = dk.id
+        out[on & (Q[:, 0] < -19.0) & (np.mod(Q[:, 1] + 30.0, 2.6) < 1.0) & (Q[:, 1] > 6.0) & (Q[:, 1] < 20.0)] = dk.id
+        return out
+
+    hull = m.part(20, paint=hull_paint)
+    hull.box(Bf, (5.0, 11.5, 0.0), (25.0, 14.5, 9.6), hl, rr=3.2)  # x -20..30, the keel to the rim
+    hull.plane(Bf, (10.0, 26.0, 0.0), (0.62, 1.0, 0.0), k=2.0)  # the deck slopes down to the bow
+    hull.plane(Bf, (12.0, -3.0, 0.0), (0.72, -1.0, 0.0), k=2.0)  # the belly sweeps up to it
+    for zs in (-1, 1):  # and the bow narrows to a wedge
+        hull.plane(Bf, (12.0, 0.0, 9.6 * zs), (0.34, 0.0, 1.0 * zs), k=2.0)
+    hull.ell(Bf, (10.5, 25.0, 0.0), (6.5, 4.4, 7.2), hl, k=2.5)  # the cowl in front of her
+    hull.box(Bf, (-19.0, 13.5, 0.0), (2.6, 9.0, 7.6), hl, rr=2.0, k=1.5)  # the stern's engine block
+    lamp = m.part(20)
+    lamp.ell(Bf, (29.6, 10.6, 0.0), (0.9, 1.4, 2.6), MAT["f_glowhot"])  # the nose lamp
+    ws = m.part(21)  # the windscreen (smoked, an amber tint), the yoke
+    ws.box(Bf, (15.2, 35.0, 0.0), (0.6, 5.0, 6.2), MAT["f_glass"], R=rot_z(0.62), rr=0.6)
+    yk = m.part(22)
+    yk.cone(Bf, (11.0, 28.0, 0.0), (9.6, 41.5, 0.0), 1.1, 0.9, dk)
+    yk.cone(Bf, (9.6, 42.2, -5.2), (9.6, 42.2, 5.2), 0.95, 0.95, dk)
+    fin = m.part(23)  # the tail fin and, on top, the drones' dock
+    fin.box(Bf, (-18.5, 31.0, 0.0), (3.6, 8.0, 0.9), hl, R=rot_z(-0.36), rr=0.7)
+    fin.box(Bf, (-21.4, 38.9, 0.0), (3.6, 0.9, 3.0), dk, rr=0.5, k=0.3)
+    fin.ell(Bf, (-18.0, 40.1, 0.0), (0.9, 0.9, 0.9), MAT["f_glow"])
+    S.anchors["dock"] = np.array([-21.4, 41.0, 0.0])
+    for zs, g in ((1, 24), (-1, 26)):
+        isnear = zs == nearside or not side_view
+        h_, d_, p_ = (hl, dk, MAT["f_paint"]) if isnear else (far(hl), far(dk), far(MAT["f_paint"]))
+        c = POD_C * np.array([1, 1, zs])
+
+        def pod_paint(P, n, mats, c=c, h_=h_, d_=d_, p_=p_):
+            t = (to_body_pts(Bf, P) - c) @ u
+            out = mats.copy()
+            out[(mats == h_.id) & (np.abs(t - 0.6) < 1.1)] = p_.id  # an amber band
+            out[(mats == h_.id) & (t > POD_HALF - 1.4)] = d_.id  # the intake's grille
+            return out
+
+        pod = m.part(g, paint=pod_paint)
+        pod.cone(Bf, c - u * (POD_HALF - 1.0), c + u * (POD_HALF - 1.6), POD_R, POD_R - 0.4, h_)  # the barrel
+        pod.ell(Bf, c + u * (POD_HALF - 1.6), (POD_R - 0.4, 1.6, POD_R - 0.4), h_, R=basis_from(u) @ rot_z(math.pi / 2), k=0.8)
+        pod.box(Bf, np.array([-2.0, 14.0, 11.6 * zs]), (3.4, 2.2, 2.6), h_, rr=0.8, k=0.8)  # the pylon
+        Rn = np.stack([np.cross(u, [0, 0, 1.0]), u, [0, 0, 1.0]], axis=1)
+        noz = m.part(g + 1)  # the nozzle: a flared dark bell, glowing inside
+        noz.ccone(Bf, c - u * (POD_HALF + 0.4), 1.6, POD_R + 0.5, POD_R - 0.6, d_, R=Rn, rr=0.4)
+        noz.ell(Bf, c - u * (POD_HALF + 2.05), (POD_R - 0.3, 0.35, POD_R - 0.3), MAT["f_glow"], R=Rn)
+        S.anchors["burner" + ("R" if zs > 0 else "L")] = c + nz * (POD_HALF + 2.2)
+    sy = skid_y(po)
+    st = m.part(28)  # the landing gear: two short struts down to a skid, each side
+    for zs in (1, -1):
+        z = SKID_Z * zs
+        for x in (9.0, -11.0):
+            st.cone(Bf, (x, -1.0, z * 0.8), (x + 0.8, sy + 0.6, z), 1.0, 0.85, dk)
+        st.cone(Bf, (-15.0, sy, z), (14.0, sy, z), 0.95, 0.95, hl)
+        st.cone(Bf, (14.0, sy, z), (17.0, sy + 2.2, z), 0.95, 0.8, hl)
+
+    def lines(R):
+        c = pal(AMBER)
+        # amber trim: the jacket's shoulder stripes, the rim of the cockpit
+        for side in ("R", "L"):
+            zs = 1 if side == "R" else -1
+            pts, nrm = limb_side(J["sh" + side], J["el" + side], 2.4, 2.0, J["Rt"] @ np.array([0, 0.3, zs]), 0.1, 0.5, 3)
+            neon_path(S, R, pts, c, normal=nrm)
+        rim = [np.array([x, 26.8, 9.8 * zs]) for zs in (1,) for x in np.linspace(-14.0, 8.0, 7)]
+        neon_path(S, R, rim, c, normal=np.array([0, 0.2, 1.0]))
+        rim = [np.array([x, 26.8, -9.8]) for x in np.linspace(-14.0, 8.0, 7)]
+        neon_path(S, R, rim, c, normal=np.array([0, 0.2, -1.0]))
+
+    def flames(R):
+        L, w = po.get("flame", 0.0), po.get("flare", 6.4)
+        for k, zs in enumerate((1, -1)):
+            c = POD_C * np.array([1, 1, zs])
+            flame_2d(S, R, c + nz * (POD_HALF + 2.0), nz, L * (1.0 + 0.12 * k), w)
+            if po.get("splash"):  # the blast hits the street and fans out both ways
+                x0, _, z0 = S.px(Bf, c + nz * (POD_HALF + 2.0))
+                for sg in (-1.0, 1.0):
+                    flame_px(R, x0, OY - 2.5, z0, sg, -0.12, po["splash"] * (1.0 - 0.15 * k), 5.0)
+
+    S.after.append(lambda R: flyer_face(S, R))
+    S.after.append(lines)
+    S.after.append(flames)
+    return S
+
+
+def flyer_face(S, R):
+    mouth_1x(S, R, (pal("#8a3a36"), pal("#5a2224")), width=1, smile=1)
+
+
+def flyer_pose(base, grip=(9.6, 42.2, 5.0), **extra):
+    """Hands on the yoke (or as given), feet on the cockpit floor."""
+    po = dict(base, **extra)
+    gx, gy, gz = grip
+    po.setdefault("armR", ("ik", (gx, gy, gz), (-0.3, -1.0, 1.0)))
+    po.setdefault("armL", ("ik", (gx, gy, -gz), (-0.3, -1.0, -1.0)))
+    po.setdefault("legR", ("ik", (2.2, 2.4, 3.4), (1.0, 0.0, 0.3)))
+    po.setdefault("legL", ("ik", (-2.6, 2.4, -3.2), (1.0, 0.0, -0.3)))
+    po.setdefault("py", -2.5)
+    return po
+
+
+def flyer_poses():
+    # skimming along: nose down a touch, pods swivelled back, burners lit;
+    # the scarf streams behind
+    run = []
+    for i in range(4):
+        run.append(flyer_pose(dict(pitch=-7.0, pod=-30.0, hover=6.0 + (0.0, 1.0, 0.0, 1.0)[i], strut=0.0,
+                                   flame=(11.0, 13.0, 10.5, 12.5)[i], lean=0.28, hyaw=D(6), nlean=-0.15,
+                                   scarf=(1.65, 0.0, 0.4), phase=i * 1.6)))
+    idle = flyer_pose(dict(lean=0.06, hyaw=D(8), scarf=(0.55, 0.12, 0.2)))
+    air = flyer_pose(dict(pitch=8.0, pod=0.0, hover=8.0, strut=0.3, flame=16.0, lean=0.12, py=-4.0, scarf=(1.9, -0.1, 0.3)))
+    look = dict(idle, hpitch=0.5, nlean=-0.2)
+    # "drones, fire!": her right hand off the yoke, up to her goggles, then a
+    # sharp point forward; the skiff hovers low
+    hov = dict(pitch=-3.0, pod=-12.0, hover=2.0, strut=0.6, flame=6.0, lean=0.1, scarf=(1.2, 0.05, 0.3))
+    atk = [flyer_pose(dict(hov, armR=("ik", (6.0, 66.0, 4.0), (-0.4, -1.0, 1.0)), hpitch=0.05)),
+           flyer_pose(dict(hov, armR=("ik", (30.0, 62.0, 6.0), (0.0, -1.0, 1.0)), lean=0.2, flame=8.0)),
+           flyer_pose(dict(hov, armR=("ik", (30.0, 64.0, 5.0), (0.0, -1.0, 1.0)), lean=0.24, pitch=-5.0, flame=7.0)),
+           flyer_pose(dict(hov, armR=("ik", (16.0, 50.0, 6.0), (-0.3, -1.0, 1.0))))]
+    # the stomp: rise (nose up, burners roaring), dive (nose down, burners up),
+    # SLAM (on the street, struts squashed, burners flaring), recover
+    stomp = [flyer_pose(dict(pitch=16.0, pod=4.0, hover=14.0, strut=0.2, flame=20.0, lean=0.1, py=-5.0, scarf=(0.6, 0.1, 0.3))),
+             flyer_pose(dict(pitch=-34.0, pod=-146.0, hover=12.0, dx=-8.0, strut=0.2, flame=16.0, lean=0.25, py=-7.0, hpitch=-0.2,
+                             scarf=(2.5, -0.05, 0.2))),
+             flyer_pose(dict(pitch=-3.0, pod=-6.0, hover=0.0, strut=0.15, flame=7.0, flare=11.0, splash=14.0, lean=0.35, py=-7.0,
+                             scarf=(2.0, 0.15, 0.3))),
+             flyer_pose(dict(pitch=4.0, pod=0.0, hover=3.0, strut=0.5, flame=8.0, lean=0.1, py=-3.0, scarf=(1.0, 0.1, 0.3)))]
+    return {"run": run, "idle": idle, "air": air, "look": look, "attack": atk, "stomp": stomp}
+
+
 # ============================================================== landing =====
 def landing_poses(who):
     """The superhero landing: leap, impact (knee and fist down), hold (look up), rise."""
@@ -2439,6 +3139,22 @@ def landing_poses(who):
     if who == "sudo":
         for f in out:
             f.setdefault("aim", (1.0, -0.3, 0.0))
+    if who == "chrome":  # the Piledriver comes down with her: the ram fires into the street
+        out[0] = chrome_hammer_pose(dict(leap, armR=None, armL=None), -55.0, grip=(6.0, -4.0, 8.0), left=10.0, tilt=0.06)
+        for i in (1, 2):
+            base = dict(out[i])
+            base.pop("armR", None)
+            out[i] = chrome_hammer_pose(base, -74.0, head=(15.0, 8.0, 5.0), tilt=0.04, ram=1.0 if i == 1 else 0.6, ground=0.0)
+            out[i]["armL"] = (-0.25, 0.55, 0.6)
+        out[3] = chrome_hammer_pose(dict(rise, armR=None, armL=None), 128.0, grip=(4.5, 2.0, 10.0), tilt=0.1)
+        out[3]["armL"] = (-0.2, 0.3, 0.6)
+    if who == "flyer":  # the skiff drops in on its burners, squashes its struts, settles
+        out = [flyer_pose(dict(pitch=6.0, pod=0.0, hover=14.0, strut=0.7, flame=18.0, lean=0.12, py=-4.0, scarf=(2.6, -0.1, 0.2))),
+               flyer_pose(dict(pitch=-3.0, pod=-4.0, hover=0.0, strut=0.1, flame=6.0, flare=11.0, splash=12.0, lean=0.35, py=-8.0, hpitch=-0.3,
+                               scarf=(2.2, 0.1, 0.3))),
+               flyer_pose(dict(pitch=0.0, pod=0.0, hover=0.0, strut=0.6, flame=3.0, lean=0.2, py=-5.0, hpitch=0.15, hyaw=D(8),
+                               glint=True, scarf=(1.2, 0.1, 0.3))),
+               flyer_pose(dict(pitch=2.0, pod=0.0, hover=2.0, strut=0.9, flame=6.0, lean=0.08, scarf=(0.8, 0.1, 0.3)))]
     return out
 
 
@@ -2446,6 +3162,7 @@ SHEET_COLS = 6
 AIM_ROWS = (6, 15)  # Paine's aim rows: facing left, facing right (9 angles each)
 SWING_ROWS = ((4, 5), (6, 7), (8, 9))  # Tetsu: main blade, off-hand blade, finisher (left, right)
 DASH_COL = 4  # Tetsu's Iaido Dash pose, in the main blade's rows
+STOMP_ROWS = (6, 7)  # v3.4 Flyer's Shock Stomp: facing left, facing right
 JOBS = 1  # worker processes (--jobs); every frame renders on its own, so the output is the same
 
 
@@ -2479,12 +3196,18 @@ def sheet_frames(who):
                 cells.append((rows[1], col, "right", po))
         for row, view in zip(SWING_ROWS[0], ("left", "right")):
             cells.append((row, DASH_COL, view, P["dash"]))
+    if who == "flyer":  # v3.4: the Shock Stomp (rise, dive, SLAM, recover)
+        for row, view in zip(STOMP_ROWS, ("left", "right")):
+            for col, po in enumerate(P["stomp"]):
+                cells.append((row, col, view, po))
     return cells
 
 
 def render_cell(job):
-    who, view, po = job
-    S = globals()[who + "_sprite"](PROPS[who], po, view)
+    who, view, po = job[:3]
+    fw = job[3] if len(job) > 3 else FW  # (who, view, pose[, frame width])
+    kw = {"fw": fw} if fw != FW else {}  # (only the v3.4 ICs take a frame width)
+    S = globals()[who + "_sprite"](PROPS[who], po, view, **kw)
     if po.get("glint"):
         S.late.append(lambda R: glint(S, R, who))
     return S.render().to_image()
@@ -2498,22 +3221,34 @@ def render_cells(jobs):
     return [render_cell(j) for j in jobs]
 
 
+SHEETS = {"paine": "widow3.png", "tetsu": "tetsu3.png", "sudo": "hackerman3.png", "chrome": "chrome3.png", "flyer": "flyer3.png"}
+LANDING_ORDER = ("paine", "tetsu", "sudo", "chrome", "flyer")  # hero-landing3.png's rows (LANDING_ROWS in js/lives.js)
+
+
+def sheet_fw(who):
+    """The frame width of an IC's sheet (80, or wider for Chrome's hammer)."""
+    return {"chrome": CHROME_FW, "flyer": FLYER_FW}.get(who, FW)
+
+
 def make_sheet(who):
     cells = sheet_frames(who)
+    fw = sheet_fw(who)
     rows = max(c[0] for c in cells) + 1
-    sheet = Image.new("RGBA", (FW * SHEET_COLS, FH * rows), (0, 0, 0, 0))
-    for (row, col, _, _), im in zip(cells, render_cells([(who, view, po) for _, _, view, po in cells])):
-        sheet.alpha_composite(im, (col * FW, row * FH))
+    sheet = Image.new("RGBA", (fw * SHEET_COLS, FH * rows), (0, 0, 0, 0))
+    jobs = [(who, view, po) + ((fw,) if fw != FW else ()) for _, _, view, po in cells]
+    for (row, col, _, _), im in zip(cells, render_cells(jobs)):
+        sheet.alpha_composite(im, (col * fw, row * FH))
     return sheet
 
 
-def make_sheets():
-    return {"widow3.png": make_sheet("paine"), "tetsu3.png": make_sheet("tetsu"), "hackerman3.png": make_sheet("sudo")}
+def make_sheets(whos=None):
+    return {SHEETS[w]: make_sheet(w) for w in (whos or SHEETS)}
 
 
 def make_landing():
-    sheet = Image.new("RGBA", (FW * 4, FH * 3), (0, 0, 0, 0))
-    jobs = [(who, "right", po) for who in ("paine", "tetsu", "sudo") for po in landing_poses(who)]
+    """One row per IC (every landing frame is 80 wide: Chrome keeps her hammer in)."""
+    sheet = Image.new("RGBA", (FW * 4, FH * len(LANDING_ORDER)), (0, 0, 0, 0))
+    jobs = [(who, "right", po) for who in LANDING_ORDER for po in landing_poses(who)]
     for k, im in enumerate(render_cells(jobs)):
         sheet.alpha_composite(im, ((k % 4) * FW, (k // 4) * FH))
     return {"hero-landing3.png": sheet}
@@ -2522,7 +3257,7 @@ def make_landing():
 def glint(S, R, who):
     """The hold frame's flash: a star on the eye (the optic flares for Tetsu)."""
     x, y, _ = S.px(S.H, (face_x(-14.0 * S.near() * -1) + 2.0, 1.0, 14.0 * S.near()))
-    c = {"paine": pal("#ffffff"), "tetsu": pal("#dff0ff"), "sudo": pal("#d4ffdc")}[who]
+    c = {"paine": pal("#ffffff"), "tetsu": pal("#dff0ff"), "sudo": pal("#d4ffdc"), "chrome": pal("#ffd8f6"), "flyer": pal("#fff0c8")}[who]
     for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, -2), (0, 2)):
         put(R, x + dx, y + dy, c)
 
@@ -2614,6 +3349,28 @@ def anchors():
     glint = anchor_off(S, to_body(S.Bf, S.H.p((face_x(14) + 4.5, 0.5, 14.0 * S.near()))))
     out["sudo"] = dict(img="hackerman3", fw=FW, fh=FH, idle=4, air=5,
                        fx=dict(muzzle=muz[0], muzzles=muz, keys=keys[0], glint=glint, idleMuzzle=anchor_off(S, S.anchors["muzzle"])))
+    # v3.4: Chrome's hammer (the ram's face at the SMASH frame: the blast's
+    # centre; `heads`: the head's centre in each attack frame, for swing trails)
+    P = chrome_poses()
+    heads = []
+    for f, po in enumerate(P["attack"]):
+        S = chrome_sprite(PROPS["chrome"], po, "right")
+        heads.append(anchor_off(S, S.anchors["head"]))
+        if f == 2:
+            smash = anchor_off(S, S.anchors["hammer"])
+    out["chrome"] = dict(img="chrome3", fw=CHROME_FW, fh=FH, idle=4, air=5, fx=dict(hammer=smash, heads=heads))
+    # Flyer: the burner nozzles [near pod, far pod] and the drones' dock, in
+    # the idle frame; per pose too (the pods swivel and the craft pitches)
+    P = flyer_poses()
+    burn = lambda S: [anchor_off(S, S.anchors["burnerR"]), anchor_off(S, S.anchors["burnerL"])]
+    S = flyer_sprite(PROPS["flyer"], P["idle"], "right")
+    fx = dict(burners=burn(S), dock=anchor_off(S, S.anchors["dock"]))
+    fx["burnersRun"] = burn(flyer_sprite(PROPS["flyer"], P["run"][0], "right"))
+    fx["burnersAir"] = burn(flyer_sprite(PROPS["flyer"], P["air"], "right"))
+    fx["burnersStomp"] = [burn(flyer_sprite(PROPS["flyer"], po, "right")) for po in P["stomp"]]
+    fx["docks"] = [anchor_off(S2, S2.anchors["dock"]) for S2 in (flyer_sprite(PROPS["flyer"], po, "right") for po in
+                                                                 (P["run"][0], P["air"]))]
+    out["flyer"] = dict(img="flyer3", fw=FLYER_FW, fh=FH, idle=4, air=5, fx=fx, stomp=dict(rows=list(STOMP_ROWS), height=STOMP_ROWS[1] + 1))
     return out
 
 
@@ -2637,12 +3394,15 @@ def build_all(only):
     for key, fn in (("sheets", "make_sheets"), ("landing", "make_landing")):
         if key in only and fn in globals():
             out.update(globals()[fn]())
+    one = [w for w in SHEETS if w in only and "sheets" not in only]  # --only chrome,flyer: just those sheets
+    if one:
+        out.update(make_sheets(one))
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--only", default="sheets,landing", help="comma list: sheets,landing")
+    ap.add_argument("--only", default="sheets,landing", help="comma list: sheets,landing (or ICs: paine,tetsu,sudo,chrome,flyer)")
     ap.add_argument("--preview", default=None, help="also write enlarged previews into this folder")
     ap.add_argument("--anchors", action="store_true", help="print where the game's effects should attach, and stop")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="worker processes for the sheets")

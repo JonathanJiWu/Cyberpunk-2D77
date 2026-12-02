@@ -83,6 +83,7 @@ function spawnEnemy(type, x, y, opts = {}) {
     dropTimer: 0,
     nav: null, // walkers: the route through the platforms (nav.js)
     forcedTarget: null, // who it goes after instead of the player (see enemyTarget)
+    lure: null, // v3.4: a Flyer's drone that taunts it (flyer.js updateDroneLures)
     bubble: null, // a Hotfix's one-hit shield: the Hotfix (enemies2.js)
     // Hackerman's hijack (hijack.js): > 0 while it fights for the players
     hijackT: 0,
@@ -195,6 +196,7 @@ function updateEnemies(dtAll) {
   // Hijacked enemies run on real time: Time Dilation and slow-mo don't slow your pawns
   const real = dtAll / Math.max(0.05, enemyTimeScale());
   updateHijack(real);
+  updateDroneLures(); // v3.4: enemies near a Flyer's drone go after it (flyer.js)
   for (const e of enemies) {
     if (e.dead) continue;
     const dt = e.hijackT > 0 ? real : dtAll;
@@ -229,7 +231,8 @@ function updateEnemies(dtAll) {
 // it go after the hijacked one; see hijack.js).
 function enemyTarget(e) {
   const t = e.forcedTarget;
-  return t && !t.dead ? t : player;
+  if (t && !t.dead) return t;
+  return droneLures(e.lure) ? e.lure : player; // v3.4: a Flyer's drone that taunts it (flyer.js), after the hijack
 }
 
 function updateEnemy(e, dtAll) {
@@ -374,6 +377,11 @@ function updateEnemy(e, dtAll) {
           e.kbX = -Math.sign(dx) * 200;
         }
       } else {
+        // a drone that taunts it takes the hit when it's in reach (flyer.js)
+        if (e.lure && droneContact(e, def.damage * e.dmgMul * contactMul)) {
+          e.hitCd = 0.9;
+          e.kbX = -Math.sign(dx) * 200;
+        }
         eachTarget(() => {
           if (e.hitCd > 0 || player.camo > 0 || !overlaps(e, player)) return;
           if (hurtPlayer(def.damage * e.dmgMul * contactMul, ec.x, ec.y, e)) {
@@ -491,6 +499,7 @@ function explodeBomber(e) {
   // other enemies and the hijacked ones
   const pawn = isHijacked(e);
   if (!pawn) eachTarget(() => circleHitsBox(c.x, c.y, B.radius, player) && hurtPlayer(e.def.damage * e.dmgMul, c.x, c.y, e));
+  dronesHitCircle(c.x, c.y, B.radius, e.def.damage * e.dmgMul, e); // (and a Flyer's drones caught in it)
   enemies.forEach((o) => {
     if (o === e || o.dead || !circleHitsBox(c.x, c.y, B.radius, o)) return;
     if (pawn) !o.boss && !isHijacked(o) && damageEnemy(o, 30 * e.dmgMul, { source: "hijack" });
@@ -576,6 +585,8 @@ function updateEnemyShots(dt) {
         hurtPlayer(s.damage, s.x - s.vx, s.y - s.vy, s.owner);
         gone = true;
       });
+      // ...or a Flyer's drone (v3.4, flyer.js)...
+      if (!gone && droneShotHit(s)) gone = true;
       // ...or a hijacked enemy in its way
       for (let j = 0; !gone && j < hijackPawns.length; j++) {
         const o = hijackPawns[j];
@@ -594,7 +605,7 @@ function updateEnemyShots(dt) {
 
 // ------------------------------------------------------- Damage & death -----
 // (explosions, lightning arcs, fire and attacks from behind or above get past it)
-const SHIELD_BLOCKS = new Set(["zap", "arrow", "em", "blade"]);
+const SHIELD_BLOCKS = new Set(["zap", "arrow", "em", "blade", "drone"]); // (v3.4: a Hornet Drone's rounds too; a hammer smash comes from above)
 // Damage that doesn't come from the player's attacks (no Time Dilation bonus).
 // "hijack": a hijacked enemy hitting an enemy; "enemy": an enemy hitting a hijacked one.
 const NOT_PLAYER_DAMAGE = new Set(["fall", "bleed", "reflect", "blast", "test", "hijack", "enemy"]);
@@ -629,6 +640,7 @@ function damageEnemy(e, amount, opts = {}) {
   if (e.vulnT > 0) amount *= 1.5; // hacked: takes extra damage
   if (player.dilation > 0 && player.char === "sudo" && !NOT_PLAYER_DAMAGE.has(opts.source)) amount *= stats.dilation.dmgMul;
   if (opts.knock || Math.abs(opts.kbX || 0) >= 250) e.knockT = 1.5; // knocked off a ledge? fall damage
+  scoreDamage(e, amount, opts.source); // v3.4: the score's damage, no overkill (leaderboard.js)
   e.hp -= amount;
   e.hurt = 0.08;
   // Heat is earned by dealing damage - but not with the flame itself (or by your pawns)
@@ -651,6 +663,7 @@ function killEnemy(e, source) {
     burst(c.x, c.y, 60, "#ff2457", 700);
     burst(c.x, c.y, 40, "#ffe14d", 500);
     camera.shake = 24;
+    scoreBoss(e); // v3.4: how long it lasted, for the score (leaderboard.js)
     if (e.type === "overseer") overseerDefeated(e);
     else if (e.type === "nullptr") nullDefeated(e);
     else goatDefeated(e);
@@ -665,6 +678,8 @@ function killEnemy(e, source) {
   if (xp >= 4) spawnGem(c.x, c.y, xp);
   else for (let i = 0; i < xp; i++) spawnGem(c.x + rand(-10, 10), c.y, 1);
   if (Math.random() < (e.elite ? 0.3 : POWERUP_DROP_CHANCE)) spawnPowerup(c.x, c.y);
+  scoreKill(e, xp); // v3.4: the score's kills (leaderboard.js)...
+  maybeWeaponCrate(c.x, c.y, e.elite ? "elite" : "kill"); // ...and maybe a WEAPON CRATE (pickups.js)
 }
 
 function sweepDead() {

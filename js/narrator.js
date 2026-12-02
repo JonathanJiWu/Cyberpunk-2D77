@@ -64,6 +64,11 @@ legendLines("legend.run", "neutral", [
 legendLines("legend.run.paine", "smirk", ["Paine. The bow follows your aim. Point it at whoever signed the orders.", ["Black coat, red trim, one arrow at a time. Make every one a headline.", "neutral"]]);
 legendLines("legend.run.tetsu", "neutral", ["Tetsu. Mask on, hat low, two blades out. They filed you as a loss. Correct the record.", ["Two katanas and a straw hat. Somewhere, Goldhorn's insurers just felt a draft.", "smirk"]]);
 legendLines("legend.run.sudo", "smirk", ["Sudo. Leather jacket, battery pack, a shotgun made of static. Very subtle.", "Get close with that blaster. Point-blank, every pellet is a strongly worded letter."]);
+// (v3.4 the new ICs; their in-run moments are legend.ic.<id>.*)
+legendLines("legend.run.chrome", "smirk", ["Chrome. Plated, pistoned and personally offended. Go knock something over.", ["Every hit they land on you goes back with interest. Let them try.", "neutral"]]);
+legendLines("legend.run.flyer", "smirk", ["Flyer. Small pilot, loud engine, three drones with opinions. Take the sky back.", ["Goldhorn closed the skylanes. You never got the memo. Good.", "neutral"]]);
+legendLines("legend.ic.chrome.surge", "smirk", ["No meter for that cell to fill, so your chrome drinks it: a Mirror surge. Shine on."]);
+legendLines("legend.ic.flyer.dock", "neutral", ["A drone's docking to repair. Cover it. Nobody else in this city fixes what they break."]);
 
 // Level-up: the offer
 legendLines("legend.open", "smirk", [
@@ -133,6 +138,10 @@ legendLines("legend.pick.own.tetsu.zap", "smirk", ["Both blades sharper. Same ve
 legendLines("legend.pick.own.tetsu.flame", "smirk", ["Faster draw. The hat stays put. Everything else gets cut.", "Iaido upgraded. You're through them before the mask even moves."]);
 legendLines("legend.pick.own.sudo.zap", "smirk", ["Blaster tuned. Point-blank it's a verdict; far off it's a weather report.", "More static per shot. Up close is still your love language."]);
 legendLines("legend.pick.own.sudo.flame", "smirk", ["Slow-mo patched. Their whole quarter just got longer.", "More bullet time. The leather jacket makes it look planned."]);
+legendLines("legend.pick.own.chrome.zap", "smirk", ["Heavier hammer. Somewhere a Goldhorn architect just felt nervous.", "Piledriver tuned. The floor plan is about to change."]);
+legendLines("legend.pick.own.chrome.flame", "smirk", ["Shinier steel. They hit you, they hit themselves. Efficient.", "Mirror Steel upgraded. Violence now ships with a return label."]);
+legendLines("legend.pick.own.flyer.zap", "smirk", ["The drones got an update. They're insufferable about it.", "Hornets upgraded. The swarm says thanks. Loudly."]);
+legendLines("legend.pick.own.flyer.flame", "smirk", ["Bigger stomp. Gravity just signed on as your contractor.", "Shock Stomp upgraded. Every landing is now a weather event."]);
 // The first pick of a session explains what happens next; a milestone's surge is bigger
 legendLines("legend.pick.surge", "smirk", ["Installed. Every level patches you 20% and drops you in with a surge. Enjoy the shove.", ["Installed. Back in with a surge: 20% patched, crowd shoved, their bullets burned.", "neutral"]]);
 legendLines("legend.pick.milestone", "smirk", ["Milestone installed. Bigger surge on the way in. Stand clear. Not you, them.", "That's a milestone. They'll feel this surge in the quarterly report."]);
@@ -149,6 +158,8 @@ legendLines("legend.loadout.add", "smirk", ["Slotted. Good instinct.", "Noted. I
 legendLines("legend.loadout.own.paine", "smirk", ["Your own gear first. Nobody else in this city gets to draw that bow.", "Bow and heat. The coat's for style; those are for Goldhorn."]);
 legendLines("legend.loadout.own.tetsu", "neutral", ["Your own steel first. Nobody else can carry those blades. Nobody should.", ["The blades you brought. The mask, the hat and the patience too, I hope.", "smirk"]]);
 legendLines("legend.loadout.own.sudo", "smirk", ["Your own toys first. Only you could build a shotgun out of static and spite.", "Blaster or slow-mo, the jacket stays on. Regulations."]);
+legendLines("legend.loadout.own.chrome", "smirk", ["Your own hammer first. Nobody else can lift it. Nobody should try.", "Hammer and mirror. Subtle as a wrecking ball, because it is one."]);
+legendLines("legend.loadout.own.flyer", "smirk", ["Your own drones first. They'd never forgive you otherwise.", ["Drones and burners. The sky's closed. Open it.", "neutral"]]);
 legendLines("legend.loadout.ready", "smirk", ["Two picked. Drop in before you start overthinking it.", "Loadout set. The street's waiting. So are the cameras."]);
 legendLines("legend.loadout.swap", "skeptic", ["Your first pick just got laid off. Loyalty is for corporations.", "Two slots, three ideas. The oldest one walks."]);
 legendLines("legend.loadout.remove", "skeptic", ["Unslotted. Second thoughts are allowed. Thirds get judged."]);
@@ -171,7 +182,7 @@ legendLines("legend.skill.paine.zap", "neutral", [
 legendLines("legend.skill.paine.flame", "neutral", [
   "Flame On: a ring of heat that burns, shoves foes away and melts bullets. Costs heat.",
   "Bigger, hotter wave: 12% wider, 25% more damage. Personal space, enforced.",
-  "Bigger, hotter and cheaper: 36 heat instead of 44. Rebellion on a budget.",
+  "Bigger, hotter and cheaper: 30 heat instead of 36. Rebellion on a budget.",
   "Bigger, hotter, and it leaves them burning. Finally, heating this city can afford.",
   "Bigger and hotter again. Melts bullets in a wider circle than their excuses.",
   "A second wave follows the first. Always have a follow-up. They do.",
@@ -196,21 +207,58 @@ legendLines("legend.skill.tetsu.flame", "neutral", [
 ]);
 legendLines("legend.skill.sudo.zap", "neutral", [
   "EMP Blaster: a shotgun of EM pellets. Point-blank it all lands; far off it sprays a crowd.",
-  "+1 pellet damage: five a pellet, 25 point-blank. Bulk pricing.",
+  "+1 pellet damage: six a pellet, 30 point-blank. Bulk pricing.",
   "Seven pellets and a wider blast. Broadcast, not narrowcast.",
   "Wider blast, bigger pellets. Catches the flyers sneaking over your head.",
   "25% more range, a wider blast. Reach the cheap seats.",
   "Nine pellets, fired faster. Now it's a protest.",
-  "+3 pellet damage: eight a pellet, 72 point-blank. Customer service, Sudo style.",
+  "+3 pellet damage: nine a pellet, 81 point-blank. Customer service, Sudo style.",
   "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
-  "Time Dilation: 1.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
+  "Time Dilation: 2.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
   "Hits harder in slow-mo. Their clocks, your schedule.",
-  "34 RAM instead of 45, and it hits harder. Same miracle, discount price.",
-  "Lasts 2s and the world crawls even slower. Everyone at support-ticket speed.",
+  "22 RAM instead of 30, and it hits harder. Same miracle, discount price.",
+  "The world crawls even slower. Everyone at support-ticket speed.",
   "Hits harder: +72% damage in slow-mo. Time is money. Steal theirs.",
-  "Lasts 2.5s, and bullets right next to you freeze mid-air. Physics, overruled.",
+  "Lasts 3s, and bullets right next to you freeze mid-air. Physics, overruled.",
+]);
+// v3.4: Chrome's and Flyer's weapons (kits.js stats.hammer / stats.mirror, flyer.js)
+legendLines("legend.skill.chrome.zap", "neutral", [
+  "Piledriver: a slow wind-up, then a smash that flattens an area. Stunned minions nap 1s.",
+  "+8 smash damage. Same swing, bigger invoice.",
+  "25% wider impact. The blast radius of a bad quarterly report.",
+  "Swings 15% faster. Momentum is a business model.",
+  "+10 damage, and the smash shatters bullets near the impact. Physics, unionized.",
+  "Stunned enemies take 30% more from the hammer. Hit them while they're buffering.",
+  "15% faster and 15% wider. The hammer has opinions now.",
+  "+14 damage, and shockwaves roll along the floor. Demolition, with a follow-up.",
+]);
+legendLines("legend.skill.chrome.flame", "neutral", [
+  "Mirror Steel: always on. 15% of every hit you take goes straight back. No button, no meter.",
+  "Returns 20% now. Their violence, your refund policy.",
+  "Reflections stagger minions for 0.4s. Hit her once, regret it twice.",
+  "Returns 25%. Chrome so polished they can see their mistakes.",
+  "Reflections splash to two nearby enemies. Collective accountability.",
+  "Returns 35%, and each reflection charges your next smash: +40%. Pay it forward.",
+]);
+legendLines("legend.skill.flyer.zap", "neutral", [
+  "Hornet Drones: three little shooters that draw fire. A hurt one docks on the craft to heal.",
+  "+1 round damage. Small rounds, big attitude.",
+  "Drones fire 20% faster. Their union just voted for overtime.",
+  "+50% drone HP, faster repairs. Tougher wings, shorter coffee breaks.",
+  "+2 round damage and a wider taunt. More bait, more bite.",
+  "Rounds pierce one enemy. Two for one, like every deal in this city. But honest.",
+  "Drones fire 20% faster again. It sounds like a hailstorm with a grudge.",
+  "+3 round damage: twelve a round. The swarm has entered its villain era.",
+]);
+legendLines("legend.skill.flyer.flame", "neutral", [
+  "Shock Stomp: hop, dive, slam, untouchable the whole way. Costs fuel. Gravity does the rest.",
+  "30% more damage, a wider blast. Land like you own the block.",
+  "Cheaper: 26 fuel instead of 32. Stomp more, file less paperwork.",
+  "The slam sends two shockwaves rolling along the floor. The ground files a complaint.",
+  "30% more again, and wider. Every landing is a press conference.",
+  "The burners scorch whatever the blast hits. Leave a mark. Leave several.",
 ]);
 legendLines("legend.skill.orbit", "neutral", [
   "Orbit Shards: a neon shard circles you and cuts anything that gets close.",
@@ -227,13 +275,6 @@ legendLines("legend.skill.missile", "neutral", [
   "Faster reload, +4 damage. Same-day delivery, no signature required.",
   "Three missiles a volley, faster reload. A whole quarterly forecast of explosions.",
   "Much faster reload, +6 damage. 24 a hit, every 1.3 seconds.",
-]);
-legendLines("legend.skill.stomp", "neutral", [
-  "Shock Stomp: land from a jump and the street shakes. Shoves crowds back and hurts.",
-  "Bigger, stronger shockwave. Gravity is the one law they can't buy.",
-  "Bigger and stronger again. Every landing is a press statement.",
-  "Bigger, stronger. The crowd parts like you own the building.",
-  "Huge shockwave, 34 damage a landing. Make an entrance. Every time.",
 ]);
 legendLines("legend.skill.chain", "neutral", [
   "Chain Lightning: a bolt jumps from foe to foe, three at a time. No aiming.",
@@ -279,13 +320,27 @@ legendLines("legend.skill.sink", "neutral", [
   "Maxed: 125% more {resource}, specials 30% cheaper. Throw it around.",
 ]);
 legendLines("legend.skill.clock", "neutral", [
-  "Overclock: every weapon recharges 7% faster. Void the warranty. Feel alive.",
+  "Overclock: your primary weapon and attack skills recharge 7% faster. Void the warranty.",
   "7% faster again. Their benchmarks just became fiction.",
   "Faster again: missiles, lightning, your own weapon. Heat is a feature.",
   "More clock. The fans are screaming. So are the drones.",
   "Maxed: 35% faster recharge. Ship it hot.",
 ]);
 legendLines("legend.skill.heal", "neutral", [`Repair Kit: ${REPAIR_HEAL} HP on top of the level-up heal. You maxed the catalog: dessert.`]);
+
+// ----------------------------------------------------------- v3.4 SYSTEMS ---
+// The WEAPON UPGRADE screen (after the Overseer and NULL, or a WEAPON
+// CRATE; a weapon card's explanation is its legend.skill.<ic>.zap/flame
+// line), the crate itself, the LIVES setting and the score.
+legendLines("legend.weapon.open.overseer", "smirk", ["The Overseer's armory, wide open. Upgrade a weapon. It won't be needing them.", ["Its eye is dark and its armory isn't locked. Take what you need.", "neutral"]]);
+legendLines("legend.weapon.open.nullptr", "skeptic", ["NULL's private stash. Officially it doesn't exist, so nobody misses it.", ["A payroll entry that never existed, paying for your weapons. Poetic.", "smirk"]]);
+legendLines("legend.weapon.open.crate", "smirk", ["A weapon crate. Goldhorn ships these to its own guards. Redistribute it.", "Crate's open. Pick a weapon and make it louder.", "Somebody misplaced a weapon crate. Their loss, your +1."]);
+legendLines("legend.weapon.open.maxed", "smirk", ["One weapon's maxed. Finish the other, or take the supply cache and breathe."]);
+legendLines("legend.weapon.both", "neutral", [`Both weapons, ${WEAPON_UP.both} level each. Spread the upgrade around. Somebody should.`]);
+legendLines("legend.weapon.cache", "neutral", [`Supply cache: ${Math.round(WEAPON_UP.cacheHeal * 100)}% patched and half a level of XP. Maxed weapons can wait.`]);
+legendLines("legend.weapon.pick", "smirk", ["Upgraded. Weapons are the one thing in this city you don't rent.", "Locked in. Your gear, your rules.", "That's a weapon level they'll never invoice you for."]);
+legendLines("legend.crate.first", "smirk", ["A WEAPON CRATE. Rare. Grab it: weapons only level up from these and from bosses.", ["Weapon crate down. Your weapons level up from bosses and these. Go get it.", "neutral"]]);
+legendLines("legend.lives.null", "neutral", ["One life, no backups to give. NULL's patch: a full restore and +1 to each weapon."]);
 
 // ---------------------------------------------------------------- Engine ---
 const narrator = {
@@ -448,6 +503,7 @@ const narrator = {
   // own: the one being played, or on the loadout the one picked (skillIC).
   skillId(id, level) {
     if (id === "_heal") return "legend.skill.heal.1";
+    if (id === "_both" || id === "_cache") return `legend.weapon.${id.slice(1)}.1`; // (the weapon screen's other two cards)
     const own = id === "zap" || id === "flame";
     return own ? `legend.skill.${skillIC()}.${id}.${level}` : `legend.skill.${id}.${level}`;
   },
@@ -532,6 +588,7 @@ const narrator = {
   // After the pick (the skill's new level is already applied)
   levelUpPick(c) {
     clearTimeout(this.focusTimer);
+    if (c.weapon) return this.weaponPick(c);
     const max = c.id !== "_heal" && lv(c.id) >= upgradeInfo(c.u).max;
     const fresh = c.id !== "_heal" && lv(c.id) === (c.steps || cardSteps(c.u, c.rare));
     const own = c.id === "zap" || c.id === "flame" ? `legend.pick.own.${skillIC()}.${c.id}` : "";
@@ -550,6 +607,38 @@ const narrator = {
     this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, note: c.rare || max || surge, context: { screen: "levelup", event: "pick", card: c.id, rare: c.rare, level: lv(c.id) } });
   },
   surgeTold: false,
+
+  // ------------------------------------------- v3.4: the weapon screen --
+  // It opens: a line for where it came from (a maxed weapon gets its own),
+  // now and then one about the IC's own gear (the v3.3 loadout lines for
+  // slotting your own kit: since v3.4 the weapons are only upgraded here)
+  weaponOpen(source, choices) {
+    this.fresh(levelUpLegend);
+    const maxed = choices.some((c) => c.id === "_cache");
+    let group = maxed ? "legend.weapon.open.maxed" : `legend.weapon.open.${source}`;
+    if (!this.group(group).length) group = "legend.weapon.open.crate";
+    const own = `legend.loadout.own.${skillIC()}`;
+    const r = Math.random();
+    if (!maxed && r < 0.2 && this.group(own).length) group = own;
+    else if (!maxed && r < 0.35) group = "legend.open.signature";
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 2, hold: 900, force: true, context: { screen: "weapon", event: "open", source, cards: choices.map((c) => c.id) } });
+  },
+  // The pick: the IC's own line for that weapon, a maxed one, or a generic one
+  weaponPick(c) {
+    const own = isWeapon(c.id) ? `legend.pick.own.${skillIC()}.${c.id}` : "";
+    let group = "legend.weapon.pick";
+    if (c.id === "_cache") group = "legend.pick.heal";
+    else if (isWeapon(c.id) && lv(c.id) >= weaponMax(c.id)) group = "legend.pick.max";
+    else if (own && this.group(own).length && Math.random() < 0.6) group = own;
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, context: { screen: "weapon", event: "pick", card: c.id, level: isWeapon(c.id) ? lv(c.id) : 0 } });
+  },
+  // The first WEAPON CRATE of a session: what it is, as a note in the game
+  crateDropped() {
+    if (this.crateTold) return;
+    this.crateTold = true;
+    this.say(this.variant("legend.crate.first"), null, { note: true, context: { screen: "game", event: "crate" } });
+  },
+  crateTold: false,
 
   reroll(denied) {
     clearTimeout(this.focusTimer);

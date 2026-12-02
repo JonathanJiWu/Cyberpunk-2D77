@@ -10,7 +10,7 @@ Usage:
     python3 tools/art_cards.py                  # writes img/cards.png
     python3 tools/art_cards.py --preview x.png  # also a 3x contact sheet
 
-Sheet: cards.png, 17 cells of 112x56 in one row (2:1, light from the top
+Sheet: cards.png, 21 cells of 112x56 in one row (2:1, light from the top
 left, 1px dark outline, glows are translucent, the first and last column of
 each cell left empty). The level-up shows a cell at about 2x on a 1280x720
 screen and 3x at 1920x1080 (style.css .hw-art); the skill icon badge covers
@@ -33,6 +33,15 @@ js/database.js maps skills to them):
     14 Heat Sink       a tower cooler soaking up heat
     15 Overclock       a CPU with a speedometer pegged in the red
     16 Repair Kit      a med-kit case packed like a PC repair kit, with more RAM
+  v3.4 (appended; cells 0-16 stay pixel-identical):
+    17 Piledriver      CHROME's primary: a PSU sledgehammer head, its piston ram
+                       firing into the street, a magenta shockwave
+    18 Mirror Steel    CHROME's special: a mirror-polished CPU heat spreader
+                       bouncing an enemy bolt back magenta
+    19 Hornet Drones   FLYER's primary: three drones (M.2 bodies striped like
+                       hornets, case-fan rotors) firing amber tracers
+    20 Shock Stomp     FLYER's special: her skiff slamming down on its burners,
+                       the flames splashing out, an amber shockwave
 """
 import argparse
 import math
@@ -58,7 +67,7 @@ from make_sprites import (  # noqa: E402
 )
 
 CW, CH = 112, 56  # one cell
-N_CELLS = 17
+N_CELLS = 21
 
 # Extra colours (added to make_sprites' palette at run time). Solid ramps go
 # dark -> light; "~x" are translucent glows (never outlined): lower case is
@@ -1287,11 +1296,216 @@ def repair_kit():
     return g
 
 
+# ============================================================ v3.4 ICs ===
+def street(g_rows=(48, 55)):
+    """The street the heavy cards slam into (a slab with a lit edge)."""
+    ground = layer()
+    box(ground, 0, g_rows[0], CW - 1, g_rows[1], "1", light="2", dark="P")
+    ground.hline(0, CW - 1, g_rows[0], "3")
+    return ground
+
+
+def piledriver():
+    """CHROME: the Piledriver: a sledgehammer whose head is a PSU (fan
+    grille, label, chrome bands) with a piston ram for a face, coming down
+    on the street: the ram fires, cracks glow, a magenta shockwave rolls out."""
+    ground = street()
+    haft = layer()
+    hp = poly_line([(8, 3), (30, 15), (50, 26)], 1.6)
+    shade_rim(haft, hp, "2", light="3", dark="1")
+    for t in (0.18, 0.3, 0.42):  # the grip's magenta wraps
+        x, y = 8 + 42 * t, 3 + 23 * t
+        haft.fill(seg((x - 1.5, y + 1.6), (x + 1.5, y - 1.6), 0.6), "M")
+    haft.fill(disc(7.5, 2.5, 2.2), "4")  # pommel
+    head = layer()
+    box(head, 44, 14, 80, 38, "2", light="3", dark="1")  # the PSU
+    for bx in (47, 76):  # chrome bands at each end
+        box(head, bx, 13, bx + 3, 39, "4", light="5", dark="3")
+    fan_c = (60.5, 26)
+    head.fill(disc(*fan_c, 8.4), "1")
+    for r_ in (2.8, 5.0, 7.4):
+        head.fill(ring(*fan_c, r_, w=1.0), "3")
+    head.hline(53, 68, 26, "3")
+    head.vline(60, 18, 34, "3")
+    head.fill(disc(*fan_c, 1.8), "M")
+    box(head, 70, 16, 75, 21, "N", light="W", dark="m")  # a label
+    for x in range(70, 76, 2):
+        head.vline(x, 30, 35, "1")  # vents
+    ram = layer()  # the piston ram, fired down into the street
+    box(ram, 55, 39, 66, 43, "4", light="5", dark="3")
+    box(ram, 57, 43, 64, 47, "5", light="W", dark="4")
+    g = stack(CW, CH, ground, haft, head, ram)
+    # the swing's arc and speed lines
+    for (x, y) in arc(62, 30, 40, 30, 200, 262, 1.2):
+        over(g, {(x, y)}, "~M")
+    for (x, y) in arc(62, 30, 34, 25, 205, 258, 1.0):
+        over(g, {(x, y)}, "~m")
+    # the impact: glowing cracks, a magenta shockwave both ways, sparks
+    for (a, b) in (((60, 49), (50, 54)), ((60, 49), (72, 55)), ((60, 49), (60, 55)), ((50, 54), (44, 55)), ((72, 55), (79, 53))):
+        for p in line_pts(*a, *b):
+            g.set(p[0], p[1], "N")
+    for (rx, ry, ch) in ((30, 10, "M"), (31, 10.5, "N"), (43, 15, "m"), (53, 19, "~m")):
+        for (x, y) in arc(60, 48, rx, ry, 180, 360, 1.3):
+            if y < 48:
+                over(g, {(x, y)}, ch)
+    glow(g, {"M", "N"}, [(1.3, "~m"), (2.6, "~M")])
+    for k, (x, y) in enumerate(((24, 41), (33, 35), (90, 38), (99, 43), (14, 46))):
+        for p in poly_line(bolt((x, y), (x + 4, y - 4), 2, 3, k)):
+            over(g, {p}, "W")
+    for (x, y) in ((28, 26), (36, 20), (92, 24), (86, 16), (102, 30)):
+        g.rect(x, y, x + 1, y + 1, "3")
+        g.set(x, y, "4")
+    return g
+
+
+def mirror_steel():
+    """CHROME: Mirror Steel: a mirror-polished CPU heat spreader worn as a
+    shield; an enemy bolt strikes it and flies back magenta."""
+    plate = layer()
+    poly = [(36, 6), (70, 6), (76, 12), (76, 44), (70, 50), (36, 50), (30, 44), (30, 12)]
+    pts = poly_pts(poly)
+    # the mirror: diagonal bands of sky, horizon and street in the chrome
+    for (x, y) in pts:
+        t = (x - 30) * 0.5 + (y - 6)
+        band = "E" if t < 12 else "F" if t < 22 else "S" if t < 27 else "H" if t < 38 else "I" if t < 46 else "H"
+        plate.set(x, y, band)
+    for (x, y) in edge_pts(pts, ((-1, 0), (0, -1))):
+        plate.set(x, y, "W")
+    for (x, y) in edge_pts(pts, ((1, 0), (0, 1))):
+        plate.set(x, y, "I")
+    for (x0, y0) in ((33, 9), (71, 9), (33, 45), (71, 45)):  # the IHS's corner notches
+        plate.rect(x0, y0, x0 + 1, y0 + 1, "S")
+    die = layer()  # the die's outline glowing through the polish
+    for (x, y) in edge_pts(rect(45, 20, 61, 36), ((1, 0), (-1, 0), (0, 1), (0, -1))):
+        die.set(x, y, "m")
+    g = stack(CW, CH, plate)
+    for (x, y) in die.solid_pts():
+        g.set(x, y, "M")
+    for k in range(4):  # mirror glints
+        for i in range(5 - k):
+            g.set(38 + k * 3 + i, 14 + k * 2 - i, "W")
+    # the bolt comes in (red), strikes, and goes back (magenta)
+    hit = (77, 24)
+    for p in poly_line([(110, 12), (96, 17), (hit[0] + 1, hit[1])], 0.6):
+        over(g, {p}, "R")
+    for p in poly_line([(110, 13), (100, 16)], 1.2):
+        over(g, {p}, "~r")
+    for p in poly_line([(hit[0] + 1, hit[1] + 2), (94, 34), (110, 42)], 0.8):
+        over(g, {p}, "M")
+    for p in poly_line([(hit[0] + 2, hit[1] + 3), (110, 43)], 0.2):
+        over(g, {p}, "N")
+    glow(g, {"M", "N"}, [(1.3, "~m"), (2.8, "~M")], only=rect(78, 20, 111, 55))
+    sparkle(g, hit[0] + 1, hit[1] + 1, "W", "N", 3)
+    glow(g, {"R"}, [(1.2, "~r")], only=rect(78, 0, 111, 26))
+    return g
+
+
+def hornet_drone(g, cx, cy, s):
+    """One Hornet Drone (facing right): an M.2 drive for a body, striped
+    amber and black like a hornet, a case fan for a rotor, an amber eye."""
+    L, H = int(round(18 * s)), max(4, int(round(6 * s)))
+    x0, y0 = int(cx - L // 2), int(cy - H // 2)
+    # the abdomen: a tapered M.2 stick banded amber and black
+    abd = poly_pts([(x0, y0 + H * 0.35), (x0 + L * 0.55, y0), (x0 + L * 0.55, y0 + H), (x0, y0 + H * 0.7)])
+    for (x, y) in abd:
+        u = x - x0
+        g.set(x, y, "O" if (u // max(2, int(round(2.6 * s)))) % 2 == 0 else "sk0")
+    for (x, y) in edge_pts(abd, ((0, -1),)):
+        if g.get(x, y) == "O":
+            g.set(x, y, "a")
+    # the thorax and sensor head: gunmetal, lit on top, an amber eye
+    th = rect(int(x0 + L * 0.55), y0, x0 + L - 1, y0 + H - 1)
+    shade_rim(g, th, "2", light="3", dark="1")
+    ex, ey = x0 + L - 2, y0 + max(1, H // 3)
+    g.set(ex, ey, "Y")
+    g.set(ex - 1, ey, "a")
+    if s > 1.2:
+        g.set(ex, ey + 1, "O")
+    g.fill(seg((x0 + L - 1, y0 + H - 1), (x0 + L + int(4 * s), y0 + H - 1), 0.4 * s), "1")  # the stinger gun
+    mx = int(x0 + L * 0.66)
+    g.fill(seg((mx, y0), (mx - 1, y0 - int(3 * s)), 0.3), "3")  # rotor mast
+    fan(g, mx - 1, y0 - 3.6 * s, max(2.6, 4.4 * s), frame="2", rim="4", dark="1", blade="5", hub="O", blades=5)
+    return (x0 + L + int(4 * s), y0 + H - 1)
+
+
+def hornet_drones():
+    """FLYER: the Hornet Drones: three in a loose formation, firing amber
+    tracer rounds."""
+    d = layer()
+    muzzles = [hornet_drone(d, 20, 14, 0.95), hornet_drone(d, 22, 44, 0.95), hornet_drone(d, 46, 30, 1.6)]
+    g = stack(CW, CH, d)
+    for k, (mx, my) in enumerate(muzzles):
+        for j, x in enumerate(range(mx + 3, 108, 9)):
+            if (j + k) % 2 == 0:
+                for p in poly_line([(x, my), (x + 5, my)], 0.0):
+                    over(g, {p}, "Y")
+                over(g, {(x + 5, my)}, "W")
+    glow(g, {"Y", "W"}, [(1.0, "~o"), (2.2, "~O")], only=rect(56, 0, 111, 55))
+    for (x, y) in ((104, 16), (106, 42), (100, 29)):
+        sparkle(g, x, y, "W", "a", 2)
+    return g
+
+
+def burner_stomp():
+    """FLYER: the Shock Stomp: her skiff slams down on its burners (a GPU
+    shroud of a hull, blower fans for intakes), struts squashed, the
+    flames splash out along the street, an amber shockwave rolls out."""
+    ground = street()
+    hull = layer()
+    hp = poly_pts([(30, 22), (66, 22), (84, 30), (88, 34), (80, 38), (34, 40), (28, 34)])
+    shade_rim(hull, hp, "2", light="3", dark="1")
+    for x in range(36, 78):  # the amber stripe down her flank
+        y = 31 + (x - 36) * 0.05
+        if (x, int(y)) in hp:
+            hull.set(x, int(y), "O")
+            hull.set(x, int(y) + 1, "o")
+    for x in range(40, 64, 4):  # the shroud's vents
+        hull.vline(x, 25, 28, "1")
+    hull.set(86, 34, "y")  # the nose lamp
+    pilot = layer()  # her helmet and goggles over the rim
+    pilot.fill(disc(48, 17, 4.6), "2")
+    pilot.fill(disc(47, 16, 2.4), "3")
+    pilot.rect(50, 16, 53, 17, "O")
+    pilot.set(52, 16, "y")
+    box(pilot, 44, 20, 53, 23, "b", light="U", dark="nv0")
+    pods = layer()  # the near burner pod: a blower fan on top, the nozzle below
+    box(pods, 52, 28, 62, 41, "2", light="3", dark="1")
+    pods.hline(53, 61, 34, "O")
+    fan(pods, 57, 26.5, 3.4, frame="1", rim="3", dark="P", blade="4", hub="O", blades=5)
+    box(pods, 51, 41, 63, 43, "1", light="2", dark="P")
+    struts = layer()
+    for x in (36, 76):
+        struts.fill(seg((x, 40), (x - 2, 46), 0.6), "1")
+    struts.hline(30, 82, 47, "3")
+    g = stack(CW, CH, ground, struts, hull, pilot, pods)
+    # the burners' blast: down into the street, then splashing out both ways
+    flame = poly_pts([(52, 44), (62, 44), (66, 48), (48, 48)])
+    over(g, flame, "O")
+    for sg in (-1, 1):
+        sp = poly_pts([(57, 45), (57 + sg * 22, 46), (57 + sg * 34, 47), (57 + sg * 22, 48), (57, 48)])
+        over(g, sp, "O")
+        core = poly_pts([(57, 46), (57 + sg * 14, 46.5), (57 + sg * 20, 47.2), (57, 47.6)])
+        over(g, core, "y")
+    for (rx, ry, ch) in ((36, 12, "a"), (37, 12.5, "O"), (50, 17, "o"), (58, 20, "~o")):
+        for (x, y) in arc(57, 48, rx, ry, 180, 360, 1.3):
+            if y < 48:
+                over(g, {(x, y)}, ch)
+    glow(g, {"O", "y", "a"}, [(1.4, "~o"), (2.8, "~O")])
+    for k, (x, y) in enumerate(((16, 42), (24, 36), (92, 36), (102, 42), (10, 46))):
+        for p in poly_line(bolt((x, y), (x + 4, y - 4), 2, 3, k)):
+            over(g, {p}, "a")
+    for (x, y) in ((20, 24), (30, 12), (88, 18), (96, 26), (82, 10)):
+        g.rect(x, y, x + 1, y + 1, "3")
+        g.set(x, y, "4")
+    return g
+
+
 # ------------------------------------------------------------------ main ---
 CELLS = [
     cyber_bow, flame_on, twin_katanas, iaido_dash, emp_blaster, time_dilation,
     orbit_shards, seeker_missiles, shock_stomp, chain_lightning, cyber_heart, servo_legs,
     magnet_coil, nano_armor, heat_sink, overclock, repair_kit,
+    piledriver, mirror_steel, hornet_drones, burner_stomp,  # v3.4: Chrome, Flyer
 ]
 
 

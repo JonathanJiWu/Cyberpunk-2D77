@@ -8,34 +8,37 @@ It's 2D77. The corps own the city, the cameras and the truth, and they rent all 
 
 1. Pick an **Individual Contributor** (IC) and two starting skills.
 2. Drop into the city with a superhero landing.
-3. Fight off hordes of enemies that drop XP chips. Every level-up lets you install one of three hardware upgrades.
+3. Fight off hordes of enemies that drop XP chips. Every level-up lets you install one of three hardware upgrades (skills).
 4. At **2:30** the **Overseer** arrives. Next comes **NULL**, the assassin who isn't there. Once it falls, the **Demon GOAT** comes for the final fight.
+5. Your IC's two **weapons** level up only when a boss falls and from rare **weapon crates**.
 
-You have **3 lives**. The game plays on desktop (keyboard and mouse, or a game controller) and on phones and tablets (touch).
+You have **1 life** (3 with the LIVES setting), and the game runs at 60% speed unless you speed it up (GAME SPEED). The game plays on desktop (keyboard and mouse, or a game controller) and on phones and tablets (touch).
 
-## What's new in v3.3: The Neon Canyon Update
-- **Levels that mean something:** each level needs more XP than the last, so a winning run has about 13 level-ups instead of about 29. Each card installs 2 levels (a rare one 3), every 4th level is a **milestone** where every card is rare, and a level-up heals you and releases a **surge** that clears space. Beating the Overseer or NULL drops a **data core** that completes your level.
-- **Signature skills stay signature:** only Paine gets the Cyber Bow, only Tetsu the Twin Monoblades, only Sudo the EMP Blaster (the loadout used to show the previous run's character's skills).
-- **Hackerman's EMP Blaster** is a shotgun: a fan of pellets that widens as it flies. Up close it all lands on one target; at range it covers a crowd for less.
-- **A new look for the cast:** Paine (just Paine now) is a neon archer whose bow aims where she shoots; Tetsu is a masked ronin in a kasa with two long glowing katanas; Hackerman wears a black leather jacket and carries the EMP Blaster. Their character select cards are 2D cel-shaded portraits (v3.3.1).
-- **The city:** a dense neon canyon with signs at every height and a sky twice as high, with lifts, a catwalk high road, fire escapes, the Verity Spire and updraft vents. Enemies use the lifts and vents too.
-- **THE LEGEND**, redrawn to match, opens the game with a short cold open over the city and talks from a LEGEND // LINK comm panel, with new lines for everything above and named heights in the city.
-- **Skill cards** show what each skill is, built from PC parts, and the game has a website icon.
+## What's new in v3.4: The Arsenal Update
+- **Weapons:** each IC's primary and special are now weapons. They're no longer level-up cards: they level up after the Overseer and NULL fall (PRIMARY +2, SPECIAL +2 or BOTH +1) and from the rare black-and-gold **WEAPON CRATE** (+1). Level-ups and the loadout offer 9 skills.
+- **Two new ICs:**
+  - **CHROME, the Ironclad**: a slow, heavy bruiser with a hydraulic hammer that smashes an area and can stun. Her special weapon, Mirror Steel, is always on: 15% of the damage she takes goes back to the attacker.
+  - **FLYER, the Burner Ace**: a pilot in a jump-jet skiff, the fastest IC with the highest jump. Three Hornet Drones fight for her, draw enemy fire and dock to repair. Her special weapon is Shock Stomp.
+- **Tetsu, the Neon Ronin**, trades Mirror Steel for **Verdict**: slashes can land for double damage.
+- **1 life by default** (3 lives is a setting), and **GAME SPEED** runs at 60% by default (80% and 100% are settings).
+- **A new score** from kills, damage, boss-kill speed, levels, bosses and the win, times your mode, with a breakdown at the end of each run. Old scores stay on a LEGACY board.
 
-v3.2 brought the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
 | IC | HP | Primary | Special (resource) | Style |
 |---|---|---|---|---|
 | **PAINE** | 110, blocks 25% of damage | Cyber Bow | Flame On (HEAT) | Precision archer. Draw and release one heavy arrow at a time, aimed wherever she's looking (her bow and arms follow the shot): it knocks enemies back and usually pierces (15% + 4% per level + the bow's 60-80% bonus, max 90%). Arrows shoot flyers out of the sky, and enemies knocked off ledges take fall damage. Bosses can't be shoved but bleed. Flame On is a radial heat wave from her heat-proof suit: it shoves, burns and melts bullets, on a short cooldown. |
-| **TETSU** // Chrome Ronin | 150, blocks 45% of damage | Twin Monoblades | Iaido Dash (FOCUS) | Masked melee. Two long glowing katanas: a three-hit combo that alternates blades and a 360° shield-breaking finisher with both; swings parry bullets. The dash slices through everything and leaves him guarded. **Mirror Steel** reflects 15% of all incoming damage back at the attacker (+2% per level, max 40%). From level 4 reflections stagger minions; from level 8 they splash to two more enemies. The blades and the dash are weaker on bosses. |
-| **SUDO** // Hackerman | 80, blocks 20% of damage | EMP Blaster | Time Dilation (RAM) | Electronic warfare. A hand-built EMP Blaster wired to his backpack battery: a shotgun of 5-9 pellets that slows what it hits, in a cone that widens with distance (point-blank it all lands on one target; at range it covers a crowd for less). **System Glitch**: each pellet that hits has a 6%+ chance to make the whole area stutter, and each glitch burst can **hijack** nearby enemies (30%+ per burst): for 4-7 s they fight their former allies and draw their fire. Bosses are immune. Time Dilation is bullet time: the world slows to a crawl while he moves at full speed and hits 40%+ harder, in a rain of green code. |
+| **TETSU** // Neon Ronin | 150, blocks 45% of damage | Twin Monoblades | Iaido Dash (FOCUS) | Masked melee. Two long glowing katanas: a three-hit combo that alternates blades and a 360° shield-breaking finisher with both; swings parry bullets. The dash slices through everything and leaves him guarded. **Verdict**: every slash has a 10% chance (+2% per level, max 40%) to deal double damage. The blades and the dash are weaker on bosses. |
+| **SUDO** // Hackerman | 95, blocks 20% of damage | EMP Blaster | Time Dilation (RAM) | Electronic warfare. A hand-built EMP Blaster wired to his backpack battery: a shotgun of 5-9 pellets that slows what it hits, in a cone that widens with distance (point-blank it all lands on one target; at range it covers a crowd for less). **System Glitch**: each pellet that hits has a 6%+ chance to make the whole area stutter, and each glitch burst can **hijack** nearby enemies (30%+ per burst): for 4-7 s they fight their former allies and draw their fire. Bosses are immune. Time Dilation is bullet time: the world slows to a crawl while he moves at full speed and hits 40%+ harder, in a rain of green code. |
+| **CHROME** // Ironclad | 180, blocks 40% of damage | Piledriver | Mirror Steel (passive) | Heavy melee, the slowest IC. A hydraulic hammer: a slow wind-up (she slows down), then a smash that hits everything near the impact, for 60% on bosses. **Concussion**: each smash has a 20% chance (+2% per level, max 50%) to stun every minion it hits for 1 s; bosses never stun. **Mirror Steel** is always on, with no button or meter: 15% of the damage she takes goes back to the attacker (20%, 25%, 35% as it levels); later levels stagger minions, splash to 2 more enemies and charge her next smash. Resource pickups become a Mirror surge. |
+| **FLYER** // Burner Ace | 90, blocks 25% of damage | Hornet Drones | Shock Stomp (FUEL) | A pilot in a jump-jet skiff: the fastest IC and the highest jump. Three mini drones fly with her and fire low-damage rounds on their own; enemies near a drone go after it, and a hurt drone docks on the craft to repair (one shot down is rebuilt after 6 s). **Ricochet**: each round has a 12% chance (+2% per level, max 40%) to bounce to a second enemy. Shock Stomp hops, dives and slams down on the burners with a shockwave, and nothing can hit her from the hop to the slam. |
 
 Each IC has their own:
 - sprite, attack animations and hero landing;
 - portrait and voice lines;
-- upgrade path: 8 levels for the primary, 6 for the special.
+- two **weapons**: 8 levels for the primary, 6 for the special. They level up only after the Overseer and NULL fall (PRIMARY +2, SPECIAL +2 or BOTH +1) and from the rare **weapon crate** (+1): a black-and-gold case that drops from about 1 kill in 250 (elites and breakable crates far more often), at least 50 s apart, with one guaranteed after 110 s without. A maxed weapon is swapped for a supply cache (heal and XP).
 
 Swap ICs from the pause menu at any time: levels, upgrades, lives and resource carry over.
 
@@ -75,7 +78,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
     - double-jumps onto a rooftop and fires a rail shot down a telegraphed aim line;
     - vanishes in smoke and relocates.
 
-    Below 60% it makes more copies; below 25%, STACK OVERFLOW: chained blinks, then a core dump. Beating it gives a life back (or a big heal) and a **RARE CACHE**: every card of your next level-up is rare.
+    Below 60% it makes more copies; below 25%, STACK OVERFLOW: chained blinks, then a core dump. Beating it gives a life back (at 1 life: a full restore and +1 to each weapon) and a **RARE CACHE**: every card of your next level-up is rare.
   - **The Demon GOAT** (final boss) crashes down from a burning sky. Then it:
     - charges (make it hit the wall and it's dazed);
     - leaps and quakes the ground;
@@ -83,19 +86,19 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
     - calls down meteors.
 
     Three phases, the last one "FINAL FORM", and a proper death scene.
-- **Three lives**: dying rolls back to your last stable build and drops you back in.
+- **Lives**: 1 by default, or 3 with the LIVES setting. Dying with a life to spare rolls back to your last stable build and drops you back in.
 - **Hardware level-ups**:
   - three cards in a row, each a piece of PC hardware (GPU, CPU, RAM, PSU, network card, cooler);
   - installing one plays a short animation while the game pauses for half a second;
   - rare cards give +2 levels;
   - 3 rerolls per run.
 - **Pre-drop loadout**: pick 2 starting skills. They start a level up and appear 3x as often (and 3x as likely rare) in level-ups.
-- **Respec** from the pause menu: refund every skill point and spend them again.
-- **12 upgrades**:
-  - 6 weapons: your primary, your special, Orbit Shards, Seeker Missiles, Shock Stomp, Chain Lightning;
-  - 6 passives: Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink, Overclock.
+- **Respec** from the pause menu: refund every skill point and spend them again (weapons keep their levels).
+- **Your IC's 2 weapons** (see above) and **9 skills**:
+  - 3 attack skills: Orbit Shards, Seeker Missiles, Chain Lightning;
+  - 6 passive skills: Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink, Overclock.
 - **Power-ups** from crates and enemies: health, heat cell, Overdrive (rapid fire), Shield, Magnet and an EMP blast.
-- **Heat / Focus / RAM**: each IC's special runs on a resource that only builds up when you deal or take damage. It never refills on its own.
+- **Heat / Focus / RAM / Fuel**: each IC's special runs on a resource that only builds up when you deal or take damage. It never refills on its own. (Chrome's special is passive and needs none.)
 - **Jacking in** is a real-feeling hack. In a full-screen terminal you:
   1. nmap the network;
   2. exploit the vulnerable service;
@@ -104,7 +107,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
   5. upload the daemon of your choice.
 
   All the while the ICE traces you.
-- **Leaderboard**: enter a display name at the end of a run. Scores, with time, kills, level, IC and result, are saved in your browser and survive refreshes and restarts.
+- **Leaderboard**: enter a display name at the end of a run. Scores, with time, kills, level, IC, mode and result, are saved in your browser and survive refreshes and restarts. The end of each run shows how its score adds up, and scores from before v3.4 stay on a separate LEGACY board.
 - **THE LEGEND**, a burned-out hologram rebel, narrates the menu, the run start and the loadout, level-up and respec screens: he sizes up every offer, explains each card (point at it, or hold it on a phone) and has an opinion about your pick. Every line has a stable id and a voice hook (`js/narrator.js`) for future voice acting.
 - **The DATABASE** screen lists every IC, enemy, boss and skill. Enemies and bosses stay encrypted until you meet them.
 - **Feel**: your IC faces the way they're firing. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles.
@@ -115,18 +118,20 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Screens**: it scales to any screen size, portrait or landscape, with fullscreen where available and a resolution setting (lower runs faster).
 - **Desktop app** for Windows, macOS and Linux (see [Desktop app](#desktop-app)). The web version needs no internet once loaded either: the font is bundled.
 - **8 hidden easter eggs** (see below).
-- **80 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
+- **150 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
 
 ## Settings
 These are on the start and pause menus and remembered between visits.
 
 | Setting | What it does |
 |---|---|
-| Individual Contributor | Paine, Tetsu or Sudo. On the start screen, or in the pause menu to hot-swap mid-run. |
+| Individual Contributor | Paine, Tetsu, Sudo, Chrome or Flyer. On the start screen, or in the pause menu to hot-swap mid-run. |
+| Lives | 1 (default) or 3, for the next run. 3 lives scores ×0.7. |
+| Game speed | 60% (default), 80% or 100%: how fast the whole game runs. It applies at once; faster scores more (×1.2, ×1.4). |
 | Loadout | The two starting skills you pick on the pre-drop screen. |
 | Auto-fire | Your primary attack fires on its own at the nearest enemy, leading moving targets. It prefers a boss unless a minion is right on top of you. Aiming yourself overrides it. |
 | Manual aim (touch) | Twin-stick or Tap, when auto-fire is off. |
-| Auto special | When you have enough of your resource: Paine's Flame On fires when enemies or bullets get close, Tetsu dashes into nearby enemies, and Sudo's Time Dilation kicks in against crowds, bullet storms or a boss when he's hurt. It waits while a boss makes its entrance. |
+| Auto special | When you have enough of your resource: Paine's Flame On fires when enemies or bullets get close, Tetsu dashes into nearby enemies, Sudo's Time Dilation kicks in against crowds, bullet storms or a boss when he's hurt, and Flyer stomps a crowd or rides out a laser or a volley. It waits while a boss makes its entrance. |
 | Music | Darksynth (generated) or Original. |
 | Music / SFX volume | Sliders from 0 to 100. M or the speaker button still mutes everything. |
 | Rumble | Controller rumble on hits and hero landings. Shown while a pad is in use. |
@@ -206,10 +211,10 @@ Optional: with one player nothing changes. A second player joins with a controll
 **Controls**: player 1 keeps the keyboard, mouse, touch and pad 1. Player 2 uses only their own pad, with the same layout: left stick run, right stick aim and fire, A jump, RT / LT primary and special, Start pause. Either pad can drive the menus, including the level-up cards.
 
 **Rules**
-- **Shared by the team**: XP, levels and upgrades (one level-up screen; the primary and special cards upgrade each player's own IC), the rerolls, respec and the 3 lives.
+- **Shared by the team**: XP, levels, skills and weapon levels (one level-up screen, and one weapon screen whose PRIMARY / SPECIAL upgrade each player's own IC), the rerolls, respec and the lives.
 - **Per player**: IC, HP, resource, stats, power-ups and specials.
-- **Lives**: a downed player drops back in after 3 seconds, spending a life from the team's pool. With no life left to spend they're out until the team gets one back (NULL's reward), while the other fights on. The run ends only when both are down with no life left.
-- **Enemies** go after the nearest player (a boss commits to its target for a few seconds). Contact, shots, bomber blasts, shockwaves, the Overseer's laser and NULL's slashes and rail shot hit whichever player they reach. Ronin's reflection, the Widow's Flame On and Hackerman's specials work per player. Time Dilation slows the enemies for both players, but only Hackerman gets its damage bonus.
+- **Lives**: a downed player drops back in after 3 seconds, spending a life from the team's pool. With no life left to spend they're out until the team gets one back (beating NULL always brings a knocked-out partner back), while the other fights on. The run ends only when both are down with no life left.
+- **Enemies** go after the nearest player (a boss commits to its target for a few seconds). Contact, shots, bomber blasts, shockwaves, the Overseer's laser and NULL's slashes and rail shot hit whichever player they reach. Chrome's reflection, Paine's Flame On, Hackerman's specials and Flyer's drones work per player (each Flyer has her own three). Time Dilation slows the enemies for both players, but only Hackerman gets its damage bonus.
 - **Pickups**: XP chips fly to the nearest player, and a power-up goes to whoever touches it. Beating a boss heals both players.
 - **Difficulty**: enemies spawn 1.5x as fast, up to 1.25x as many at once, with 1.25x HP. Bosses have 1.4x HP, rescaled if player 2 joins or leaves mid-fight. These were tuned with bot runs: each player takes about the damage a solo player does, the team loses about as many lives, and boss fights take about as long.
 - **Camera**: it frames both players. Neither can walk out of view: whoever walks away is held at the edge. Climbing far above the other player is capped, and a player stranded high above their partner for 1.5 seconds is pulled down next to them.
@@ -233,17 +238,18 @@ Optional: with one player nothing changes. A second player joins with a controll
      - **DRONE ESCORT**: a wyrm behind a drone screen;
      - **BOMBING RUN**: bombers diving from the sky;
      - **SHIELD WALL**: an enforcer covering two snipers.
-3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three hardware upgrades, each worth 2 levels (a rare one 3; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level. Weapons fire on their own once you have them, except your primary and special.
-4. Break crates for power-ups. Crates come back after a while.
-5. At **2:30 the Overseer** arrives. Beat it and you get a breather (and some HP back).
-6. 35 seconds later **NULL** materializes. Beat it for a life back and the RARE CACHE.
+3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three hardware upgrades, each worth 2 levels (a rare one 3; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level. Attack skills fire on their own once you have them.
+4. Break crates for power-ups. Crates come back after a while. Now and then a kill (more often an elite or a crate) drops a black-and-gold **WEAPON CRATE**: grab it for +1 to your primary or special weapon. A gold arrow at the screen's edge points to one off screen.
+5. At **2:30 the Overseer** arrives. Beat it and you get a breather (and some HP back) and a **WEAPON UPGRADE**: PRIMARY +2, SPECIAL +2 or BOTH +1.
+6. 35 seconds later **NULL** materializes. Beat it for another weapon upgrade, the RARE CACHE and a life back (at 1 life: a full restore and +1 to each weapon).
 7. 35 seconds after that the **Demon GOAT**, the final boss, crashes down. Destroy it to win.
-8. If your HP hits zero you lose a life and drop back in with full HP. Lose all 3 and the run is over.
+8. If your HP hits zero with a life to spare, you drop back in with full HP. With no life left (the default: you have only 1), the run is over.
+9. The score adds up kills (by enemy value), damage dealt, how fast each boss fell (against a 2:00 par), levels, bosses and the win, minus 400 per life lost, times your mode (3 lives ×0.7; game speed 80% ×1.2, 100% ×1.4). The game-over screen shows every part.
 
 ## Difficulty
 The curve is tuned with bot runs that play full games for each IC, with auto-fire and auto special on and basic dodging.
 - **The pressure ramps up** until the Overseer, and again in the interludes after each boss: faster spawns, tougher enemies, new types and golden elites.
-- **Bots** (perfect aim, clumsy dodging) always beat the Overseer and win about **5 runs in 6 with every IC**. They lose 1–2 of their 3 lives along the way, mostly to the bosses, so on a single life most of those runs would end at a boss.
+- **Bots** (perfect aim, clumsy dodging) win every run with every IC on 3 lives. On 1 life, the default, they win about 2 runs in 3 (66-84% depending on the IC and the bot's skill), and most losses come at the Overseer, fought with level 1-2 weapons.
 
 **Learn the tells:**
 - **The Overseer**: its cannon glow, the flash before a dash, and the red laser line.
@@ -272,11 +278,11 @@ Cyber City hides 8 secrets, little homages to the cyberpunk classics: *Blade Run
 </details>
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 133 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 150 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
 - skill weighting, rare cards, rerolls and the half-second install pause;
-- respec, 3 lives and the IC hot-swap;
+- respec, the LIVES setting (1 or 3, in solo and co-op) and the IC hot-swap;
 - every IC's kit, facing and fire-plus-flame;
 - the new enemies;
 - all three bosses (entrances, no minions, the Overseer's vent, NULL's copies, blinks, shuriken, rail snipe and rewards, the GOAT's phases) through to a win;
@@ -291,7 +297,8 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - the bundled font (no internet, canvas text waits for it) and the display settings: fullscreen in sync with the HUD button, a refused fullscreen request, resolution, persistence and the phone layout;
 - Performance mode: it persists and applies live, the slow-frame tip, far fewer expensive canvas calls in a heavy scene, and a frame-time check in both modes;
 - enemy navigation: every walker type and every boss reaches a player on every platform (including the top rooftop and the moving ones), 15 walkers on one route, flyers, a long soak with no stuck enemies;
-- the five new enemies and their interactions, Hackerman's hijack (caps, immunities, expiry, co-op, a soak), THE LEGEND's lines (one for every card level, numbers checked against the stats, the voice hook, the bubble fitting every screen), the character select, the new art and its fallbacks, and the audit's regressions.
+- the five new enemies and their interactions, Hackerman's hijack (caps, immunities, expiry, co-op, a soak), THE LEGEND's lines (one for every card level, numbers checked against the stats, the voice hook, the bubble fitting every screen), the character select, the new art and its fallbacks, and the audit's regressions;
+- v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins.
 
 `ONLY="part of a test name" npm test` runs just the matching tests.
 
@@ -309,7 +316,7 @@ If frames stay slow (under about 45 fps for 5 seconds of play), the game suggest
 
 The normal mode got faster too, with the same look. The backdrop photo is scaled once instead of every frame, the sky, haze and building shading come from cached gradient strips, and the sky gradient is skipped on the street, where it is invisible. Tinted sprites (hit flashes, stuns, ghosts) are cached, and glow sprites no longer pile up a new canvas every frame for animated colours. Particles are recycled, and the neon notes are painted once. The touch SPECIAL button only touches the page when its state changes.
 
-**Benchmark**: `npm run bench` plays heavy scenes in headless Chromium in both modes: a late-game swarm, each boss (the Overseer's laser, NULL with copies, the GOAT's meteors and fire breath), Hackerman's Time Dilation, the Widow's Flame On, and rain with the billboard. For each it prints per-frame update, render and raster times (mean / p95 / worst), the expensive canvas calls per frame (gradients, shadow blur, text, images, save/restore, new canvases) and the allocation rate. Options:
+**Benchmark**: `npm run bench` plays heavy scenes in headless Chromium in both modes: a late-game swarm, each boss (the Overseer's laser, NULL with copies, the GOAT's meteors and fire breath), Hackerman's Time Dilation, Paine's Flame On, and rain with the billboard. For each it prints per-frame update, render and raster times (mean / p95 / worst), the expensive canvas calls per frame (gradients, shadow blur, text, images, save/restore, new canvases) and the allocation rate. Options:
 - `--scene=swarm,goat` and `--mode=normal|perf`;
 - `--viewport=1280x720`, `--frames=300`, `--repeat=3` (medians);
 - `--baseline=<another checkout>` runs an older copy side by side and prints before → after;
@@ -395,7 +402,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 |---|---|
 | `index.html` | The page, menus, level-up, loadout, respec, hacking terminal, leaderboard and touch controls |
 | `style.css` | Responsive layout, menus, hardware cards, terminal, leaderboard and touch controls |
-| `js/config.js` | Balance numbers, upgrades, power-ups and the map layout |
+| `js/config.js` | Balance numbers, the weapon upgrade and weapon crate rules, skills, power-ups and the map layout |
 | `js/database.js` | The DATABASE: ICs (stats, kits, voice lines, lore), enemy types, bosses (HP, taunts), each upgrade's hardware look, and all the jokes. **Start here to tweak characters and enemies.** |
 | `js/core.js` | Canvas, asset loading, drawing helpers (cached glows, tinted sprites, gradient strips), visual effects and `perfMode()` |
 | `js/sound.js` | Web Audio unlock (autoplay rules), music and SFX volume buses, sound effects, and the original mp3 soundtrack |
@@ -405,11 +412,13 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `js/gamepad.js` | Game controllers: pad types, deadzones, gameplay mapping, menu navigation, button prompts, rumble and player slots |
 | `js/world.js` | Platforms, crates, updraft vents, the street and the shared platformer physics |
 | `js/city.js` | The neon canyon backdrop (parallax layers, flickering signs, screens, traffic, drizzle) and the platforms' structures; `js/cityart.js` is generated data saying where its animated bits sit |
-| `js/pickups.js` | XP chips and power-ups |
-| `js/player.js` | Movement, jumping, stats, the arrow/EM/shot projectiles, damage to the player (with Ronin's reflection), auto weapons and drawing the hero |
-| `js/heroes.js` | Tetsu's blade and dash, plus facing, animation, effects and speech bubbles for all three ICs |
-| `js/lives.js` | The rooftop drop and hero landing, the 3 lives and the IC hot-swap |
-| `js/kits.js` | The signature kits: Paine's aiming bow and Flame On, Ronin's Mirror Steel, Hackerman's EMP Blaster shotgun, System Glitch and Time Dilation, and the enemy effects they cause (downed flyers, fall damage, bleeding, glitch stutter) |
+| `js/pickups.js` | XP chips, power-ups and the weapon crate |
+| `js/player.js` | Movement, jumping, stats, the arrow/EM/shot projectiles, damage to the player (with Chrome's reflection), attack skills and drawing the hero |
+| `js/heroes.js` | Tetsu's blade, dash and Verdict, plus facing, animation, effects and speech bubbles for every IC |
+| `js/lives.js` | The rooftop drop and hero landing, lives (the LIVES setting) and the IC hot-swap |
+| `js/kits.js` | The signature weapons: Paine's aiming bow and Flame On, Hackerman's EMP Blaster shotgun, System Glitch and Time Dilation, Chrome's Piledriver, Concussion and Mirror Steel, and the enemy effects they cause (downed flyers, fall damage, bleeding, glitch stutter, stun) |
+| `js/flyer.js` | Flyer's kit: the Hornet Drones (formation, fire, taunt, docking and repair, and the hooks that let every enemy attack hit them), Ricochet and Shock Stomp |
+| `js/icart.js` | Painted stand-ins for Chrome's and Flyer's art (sheets, drones, portraits, busts) in the same layouts, used only when their images haven't loaded |
 | `js/coop.js` | Local co-op: player contexts and binding, joining and leaving, targets, shared lives, the camera leash and player 2's HUD |
 | `js/nav.js` | Enemy navigation: a platform graph per kind of mover (built from real jump physics), cached route fields, and the walker controller (`?navdebug` draws it) |
 | `js/enemies.js` | The spawn director, enemy AI, status effects and enemy shots |
@@ -419,19 +428,19 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `js/overseer.js` | The Overseer, the first boss |
 | `js/null.js` | NULL, the second boss |
 | `js/goat.js` | The Demon GOAT, the final boss |
-| `js/upgrades.js` | XP, levels, hardware cards, rerolls, the pre-drop loadout and respec |
+| `js/upgrades.js` | XP, levels, hardware cards, the weapon upgrade screen, rerolls, the pre-drop loadout and respec |
 | `js/narrator.js` | THE LEGEND: his lines (with stable ids), moods, the `narrator:line` event and the voice hook |
 | `js/secrets.js` | The easter eggs, the billboard hologram, the hacking terminal and the neon notes |
 | `js/codex.js` | The DATABASE screen |
 | `js/select.js` | The character select stage (menu, pause hot-swap and player 2's join screen) |
-| `js/leaderboard.js` | Scoring runs, name entry and the leaderboard panel (saved in localStorage) |
+| `js/leaderboard.js` | What a run did (kills by value, damage, boss times), its score and breakdown, name entry and the leaderboard panel with the LEGACY board (saved in localStorage) |
 | `js/render.js` | Drawing the scene and the HUD |
-| `js/main.js` | Game state, menus, layout and the main loop |
+| `js/main.js` | Game state, menus, layout and the main loop (where GAME SPEED applies) |
 | `tests/game.test.cjs` | The automated browser tests |
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
-| `tools/art_ics.py` | Renders the v3.2 ICs (sprites, landings, portraits, select busts) from small posable 3D models; needs Pillow and numpy |
+| `tools/art_ics.py` | Renders the ICs' sprites and landings (Chrome's and Flyer's too) from small posable 3D models; needs Pillow and numpy |
 | `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
-| `tools/art_portraits.cjs` | Draws the three ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` |
+| `tools/art_portraits.cjs` | Draws the five ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` |
 | `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
 | `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
 | `tools/art_enemies.py` | Draws the five v3.2 enemies |
@@ -442,11 +451,12 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `desktop/preload.js` | The small `window.desktop` API the page gets in the desktop app |
 | `tests/electron.test.cjs` | Tests that play the packaged desktop app |
 | `tools/make_icon.py` | Makes the desktop app's icon, `desktop/icon.png`, from Paine's portrait |
-| `tools/art_cards.py` | Draws the skill card art, `img/cards.png`: each skill pictured, built from PC parts |
+| `tools/art_cards.py` | Draws the skill and weapon card art, `img/cards.png`: each one pictured, built from PC parts |
+| `tools/art_props.py` | Draws Flyer's Hornet Drones (`img/drones3.png`) and the weapon crate (`img/weapon-crate.png`) |
 | `tools/art_favicon.py` | Draws the website icon (`img/favicon.ico`, the touch and web-manifest icons) and `img/site.webmanifest` |
 | `.github/workflows/desktop.yml` | Builds the desktop installers and attaches them to a release |
 
-**Leaderboard score** = kills ×10 + seconds survived ×2 + levels ×100 + bosses defeated ×1000 + 5000 for a win − 250 per life lost.
+**Leaderboard score** (v3.4) = (kill value ×3 + damage dealt ÷12 + 12 per second each boss fell under a 2:00 par + levels ×150 + bosses 1,000 / 1,500 / 2,500 + 5,000 for a win − 400 per life lost) × mode (3 lives ×0.7; game speed 80% ×1.2, 100% ×1.4). Kill value is the enemy's XP, ×3 for an elite; damage never counts overkill. Scores saved before v3.4 are kept on the LEGACY board.
 
 ## Credits
 - The Player, Demon Goat, Reaper and Dragon sprites, the backgrounds and the sounds are the original assets from this repository.

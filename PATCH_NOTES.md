@@ -1,5 +1,96 @@
 # Patch Notes
 
+## v3.4: The Arsenal Update (2026-12-02)
+
+> *"Upgraded. Weapons are the one thing in this city you don't rent."* (THE LEGEND)
+
+### Weapons
+- **Each IC's primary and special are now weapons:** Paine's Cyber Bow and Flame On, Tetsu's Twin Monoblades and Iaido Dash, Sudo's EMP Blaster and Time Dilation, and the new ICs' (below). They are no longer level-up cards or loadout picks.
+- **They level up in two ways only:**
+  - **After the Overseer and after NULL:** a WEAPON UPGRADE screen offers PRIMARY +2, SPECIAL +2 or BOTH +1.
+  - **From the rare WEAPON CRATE**, a black-and-gold case: PRIMARY +1 or SPECIAL +1.
+    - It drops from 0.4% of kills, 5% of elite kills and 8% of breakable crates.
+    - Never before 0:45, and at least 50 s apart. One is guaranteed after 110 s without one.
+    - It waits 60 s on the floor; a gold arrow on the HUD points to it when it's off screen.
+    - Expect 3-5 in a winning run.
+  - A maxed weapon is swapped for a **SUPPLY CACHE**: heal 40% and half a level of XP.
+- **The HUD** shows both weapon levels (gold at MAX). A winning run upgrades its weapons about 7 times.
+- **Skills:** level-ups and the pre-drop loadout now offer 9 skills.
+  - ATTACK: Orbit Shards, Seeker Missiles, Chain Lightning.
+  - PASSIVE: Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink, Overclock.
+  - Shock Stomp is no longer a skill: it's Flyer's special weapon.
+  - Respec moves skill levels only.
+- **Stronger starts:** with weapons leveling only from bosses and crates, the first boss is fought with level 1-2 weapons, so:
+  - Flame On costs 36 heat, 30 from level 3 (was 44 / 36).
+  - EMP Blaster pellets do +1 damage at every level and keep 60% of it at full range (was 45%).
+  - Time Dilation lasts 2.5 s (3 s at level 6) and costs 30 RAM, 22 from level 3 (was 45 / 34).
+  - Sudo has 95 HP (was 80).
+
+### New IC: CHROME, the Ironclad
+A thick, muscled bruiser in chrome plating and spikes, with a hydraulic hammer.
+- **Stats:** 180 HP, blocks 40% of damage, the slowest mover (350).
+- **Piledriver** (primary weapon): a slow wind-up (she slows down), then a smash that hits everything near the impact.
+  - Bosses take 60% and are never stunned.
+  - Later levels add damage, a wider impact and faster swings. At level 5 the smash shatters enemy shots; at level 6 stunned enemies take 30% more; at level 8 it sends shockwaves rolling along the floor.
+- **Mirror Steel** (special weapon): passive and always on. 15% of the damage she takes goes straight back to the attacker, rising to 20%, 25% and 35%.
+  - Level 3: reflections stagger minions.
+  - Level 5: they splash to 2 nearby enemies.
+  - Level 6: each reflection charges her next smash (+40%).
+  - It has no button and no meter. The HUD shows MIRROR and its percentage, and the touch button is a gauge.
+- **Concussion** (passive): each smash has a 20% chance (+2% per level, max 50%) to stun every minion it hits for 1 s.
+- **Resource pickups** become a Mirror surge for her (+15% for 8 s). Heat Sink isn't offered to a team with no meter.
+
+### New IC: FLYER, the Burner Ace
+A petite pilot in a human-sized jump-jet skiff with two burner pods.
+- **Stats:** 90 HP, blocks 25% of damage, the fastest mover (540) and the highest jump (1500).
+- **Hornet Drones** (primary weapon): three mini drones fly with her and fire low-damage rounds on their own at her target.
+  - Enemies near a drone go after it instead of her.
+  - A drone that drops to a third of its HP flies back to dock on the craft and repairs. One that's shot down is rebuilt after 6 s.
+  - Later levels add damage, fire rate, drone HP, faster repairs, a wider taunt, and rounds that pierce.
+- **Shock Stomp** (special weapon, FUEL): the craft hops up and slams down on its burners with a shockwave, and nothing can hit her from the hop to the slam. In the air it dives at once.
+  - Level 3: cheaper.
+  - Level 4: two shockwaves roll along the floor.
+  - Level 6: the blast burns.
+- **Ricochet** (passive): each drone round has a 12% chance (+2% per level, max 40%) to bounce to a second enemy.
+
+### TETSU, the Neon Ronin
+- **Mirror Steel moved to Chrome.** His new passive, **Verdict**, gives each slash a 10% chance (+2% per level, max 40%) to deal double damage.
+- **New title:** "Chrome Ronin" is now "Neon Ronin", since Chrome is someone else now.
+
+### Lives, speed and score
+- **LIVES:** 1 by default, or 3 for fun (Settings; it applies from the next run).
+  - At 1 life, beating NULL gives a full restore and +1 to each weapon instead of a life.
+  - In co-op, beating NULL always brings a knocked-out partner back.
+- **GAME SPEED:** 60% by default (40% slower than v3.3), or 80% or 100%.
+  - It applies at once.
+  - Menus, upgrade screens and music run at normal speed; banners and notes count down in game time.
+  - A winning run now takes about 10-15 minutes.
+- **A new score:**
+  - KILLS by value ×3 (an elite counts ×3).
+  - DAMAGE dealt ÷12 (no overkill).
+  - SPEED: 12 a second for each boss killed under a 2:00 par.
+  - LEVELS ×150.
+  - BOSSES: 1,000 / 1,500 / 2,500.
+  - WIN: 5,000.
+  - −400 per life lost.
+  - Then ×MODE: 3 lives ×0.7; 80% speed ×1.2, 100% ×1.4. A run that changed speed is scored at its average.
+  - Time survived no longer scores.
+  - The game-over screen lists every part, and the board shows each run's mode.
+  - Scores from v3.3 and earlier are kept in a folded LEGACY table, never ranked against new ones.
+
+### Everything else
+- **Five ICs everywhere:**
+  - the character select, which fits phones;
+  - the pause hot-swap;
+  - co-op join;
+  - the DATABASE, with a new "Weapons & Skills" tab.
+- **New art:** both new ICs' sprites, landings, HUD portraits, 2D cel-shaded select portraits, weapon card art, the drones and the weapon crate (`tools/art_ics.py`, `tools/art_portraits.cjs`, `tools/art_cards.py`, the new `tools/art_props.py`).
+- **18 new sounds** for the hammer, the drones, the stomp, the crate and the weapon screen.
+- **New lines from THE LEGEND** for all of it.
+- **Balance**, from bot runs (32 a cell at 1 life, 16 at 3 lives):
+  - At 3 lives, every IC wins every run at both bot skill levels.
+  - At 1 life (skill 0.5 / 0.9): Paine 75 / 63%, Tetsu 84 / 72%, Sudo 66 / 66%, Chrome 66 / 66%, Flyer 72 / 75%.
+
 ## v3.3.1: New character portraits (2026-12-01)
 
 - **The character select cards are redrawn.** The old busts were low-poly 3D renders squeezed into pixel art. The new ones are 2D cel-shaded character art after the owner's reference pictures: clean line art, 2-3 tone shading per material, highlights and a rim light in each IC's color.

@@ -3,15 +3,20 @@
 // Getting into (and back into) the fight:
 //   - THE DROP: every run starts with your Individual Contributor leaping off
 //     a rooftop and slamming into the street in a superhero landing.
-//   - LIVES: you have 3. Losing one "rolls back to the last stable build":
-//     a short glitch-out, then you drop back in with full HP.
+//   - LIVES: v3.4: a setting, 1 (the default) or 3, read when a run starts.
+//     Losing one "rolls back to the last stable build": a short glitch-out,
+//     then you drop back in with full HP.
 //   - HOT-SWAP: change Individual Contributor from the pause menu at any time
 //     (levels, upgrades, lives and resource carry over).
 // =============================================================================
 
-const MAX_LIVES = 3; // in co-op, the team's shared pool
+// The LIVES setting (settings.lives, saved with the others): 1 or 3. Anything
+// else (a hand-edited save) counts as the default, 1.
+const LIVES_OPTIONS = [1, 3];
+const livesSetting = () => (LIVES_OPTIONS.includes(Number(settings.lives)) ? Number(settings.lives) : LIVES_OPTIONS[0]);
+let MAX_LIVES = livesSetting(); // this run's (resetLives); in co-op, the team's shared pool
 let intro = { active: false, phase: "", t: 0, vx: 0, vy: 0, kind: "drop" }; // per player in co-op (coop.js)
-const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2 };
+const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // (v3.4: rows 3-4 once the art appends them)
 
 // --------------------------------------------------------------- The drop ---
 function startIntro(kind = "drop") {
@@ -141,11 +146,14 @@ function introFrame() {
   if (intro.phase === "leap") fx = 0;
   else if (intro.phase === "land") fx = intro.t < 0.12 ? 1 : intro.t < 0.75 ? 2 : 3;
   else return null;
-  return { sheet, row: LANDING_ROWS[player.char] || 0, fx, tint: null, flip: player.facing < 0, fw: big ? 80 : 32, fh: big ? 120 : 48 };
+  const row = LANDING_ROWS[player.char] || 0;
+  if (sheetRows(sheet, big ? 120 : 48) <= row) return null; // (an IC without a landing row yet lands in its own frames)
+  return { sheet, row, fx, tint: null, flip: player.facing < 0, fw: big ? 80 : 32, fh: big ? 120 : 48 };
 }
 
 // ------------------------------------------------------------------ Lives ---
 function resetLives() {
+  MAX_LIVES = livesSetting(); // (a change made mid-run waits for the next one)
   game.lives = MAX_LIVES;
   game.livesLost = 0;
 }

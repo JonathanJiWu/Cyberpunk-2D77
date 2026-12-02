@@ -149,7 +149,8 @@ function damageCrate(c, amount) {
   burst(cx, cy, 18, "#19f5ff", 360);
   burst(cx, cy, 8, "#ff2fd6", 260);
   sfx.crate.play();
-  // Usually a power-up, otherwise a handful of XP
+  // Now and then a WEAPON CRATE (pickups.js); usually a power-up, otherwise a handful of XP
+  if (maybeWeaponCrate(cx, cy - 10, "crate")) return;
   if (Math.random() < 0.7) spawnPowerup(cx, cy - 10);
   else for (let i = 0; i < 4; i++) spawnGem(cx + rand(-20, 20), cy, 1);
 }
