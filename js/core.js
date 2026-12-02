@@ -73,7 +73,7 @@ loadImage("billboard", "img/billboard.png"); // 6 frames of 96x128
 loadImage("kiss", "img/kiss.png"); // 2 frames of 16x16
 loadImage("legend", "img/legend.png"); // 5 frames of 64x64
 loadImage("hardware", "img/hardware.png"); // 8 cells of 64x40
-loadImage("cards", "img/cards.png"); // v3.3 skill card art: 17 cells of 112x56 (tools/art_cards.py, CARD_ART)
+loadImage("cards", "img/cards.png"); // v3.3 skill card art: 21 cells of 112x56 (v3.4: +4 for Chrome / Flyer) (tools/art_cards.py, CARD_ART)
 loadImage("overseerAvatar", "img/overseer-avatar.png"); // 14 frames of 64x96
 loadImage("goatFinal", "img/goat-final.png"); // 14 frames of 96x96
 // v3.1: the Cyber Widow, Hackerman, new landings/portraits, kit effects,
@@ -87,8 +87,14 @@ loadImage("portraits2", "img/portraits2.png"); // 3 portraits of 48x48
 loadImage("widow3", "img/widow3.png"); // 6 rows x 6 frames of 80x120 (cols 4/5: idle, airborne)
 loadImage("tetsu3", "img/tetsu3.png"); // same layout
 loadImage("hackerman3", "img/hackerman3.png"); // same layout
-loadImage("heroLanding3", "img/hero-landing3.png"); // rows paine, tetsu, sudo x 4 frames of 80x120
-loadImage("portraits3", "img/portraits3.png"); // 3 portraits of 64x64
+// v3.4: Chrome (112x120 frames: the hammer swings wide) and Flyer (rows 6/7:
+// Shock Stomp), her Hornet Drones (tools/art_ics.py, tools/art_props.py);
+// js/icart.js paints stand-ins in the same layouts until these load
+loadImage("chrome3", "img/chrome3.png"); // 6 rows x 6 frames of 112x120
+loadImage("flyer3", "img/flyer3.png"); // 8 rows x 6 frames of 80x120
+loadImage("drones3", "img/drones3.png"); // 5 frames of 32x24: hover x2, firing, damaged, docked
+loadImage("heroLanding3", "img/hero-landing3.png"); // rows paine, tetsu, sudo, chrome, flyer x 4 frames of 80x120
+loadImage("portraits3", "img/portraits3.png"); // 5 portraits of 64x64 (cells: CHARACTERS[id].portrait)
 // The portrait sheet to use and its cell size: the 64px one once it has loaded
 const portraitSheet = () => (isReady(IMG.portraits3) ? ["portraits3", 64] : [isReady(IMG.portraits2) ? "portraits2" : "portraits", 48]);
 loadImage("fx2", "img/fx2.png"); // 8 cells of 32x32: arrows, EM, glitch, bleed, heat, reflect

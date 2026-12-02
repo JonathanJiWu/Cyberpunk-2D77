@@ -191,10 +191,10 @@ function updateDocked(d, dt, S) {
   }
 }
 
-// The dock: on the craft (the art's dock anchor), side by side
+// The dock: on the craft (the art's dock anchor for the pose drawn), side by side
 function dockPoint(d) {
   const p = player;
-  const a = heroAnchor("dock");
+  const a = flyerAnchor("dock");
   const x = a ? a.x : p.x + p.w / 2;
   const y = a ? a.y : p.y + p.h - 64;
   return { x: x + (d.i - 1) * 15 * p.facing, y: y - (d.i === 1 ? 4 : 0) };
@@ -616,8 +616,7 @@ function burnerFlare(dt) {
 // The two nozzles in the world (the art's fx.burners, else under the craft)
 function burnerPoints() {
   const p = player;
-  const art = heroArt();
-  const list = art && art.fx && art.fx.burners;
+  const list = flyerAnchorList("burners");
   if (list) return list.map((a) => heroPoint(a));
   const x = p.x + p.w / 2;
   const y = p.y + p.h - 16;
@@ -625,6 +624,36 @@ function burnerPoints() {
     { x: x - 22, y },
     { x: x + 22, y },
   ];
+}
+
+// The art's anchors move with the pose (the burner pods swivel, the craft
+// pitches): fx.burners / fx.dock are the idle frame's; the sheet also gives
+// them for the run cycle (burnersRun, docks[0]), airborne (burnersAir,
+// docks[1]) and each Shock Stomp frame (burnersStomp[f]), when it has them
+function flyerPose(art) {
+  const f = heroFrame();
+  if (!f || f.sheet !== IMG[art.img]) return { kind: "idle" }; // (the landing poses)
+  if (art.stomp && art.stomp.rows.includes(f.row)) return { kind: "stomp", f: f.fx };
+  if (f.fx === art.air) return { kind: "air" };
+  if (f.row < 4 && f.fx < 4) return { kind: "run" };
+  return { kind: "idle" };
+}
+function flyerAnchorList(name) {
+  const art = heroArt();
+  const fx = art && art.fx;
+  if (!fx || !fx[name]) return null;
+  const pose = flyerPose(art);
+  const by = { run: fx[name + "Run"], air: fx[name + "Air"], stomp: fx[name + "Stomp"] && fx[name + "Stomp"][pose.f] };
+  return by[pose.kind] || fx[name];
+}
+function flyerAnchor(name) {
+  const art = heroArt();
+  const fx = art && art.fx;
+  if (!fx || !fx[name]) return null;
+  const pose = flyerPose(art);
+  const docks = name === "dock" && fx.docks;
+  const a = (docks && pose.kind === "run" && docks[0]) || (docks && pose.kind === "air" && docks[1]) || fx[name];
+  return heroPoint(a);
 }
 
 // ------------------------------------------------- Floor shockwaves --------
@@ -664,14 +693,18 @@ function drawDrones(time) {
   const p = player;
   if (!p.drones || p.hidden) return;
   const spec = CHARACTERS.flyer.drones;
-  const sheet = isReady(IMG[spec.img]) ? IMG[spec.img] : fallbackDroneSheet();
+  // the real sheet is pixel art at the heroes' scale (1:1, like their 30x22
+  // hitbox); the painted stand-in is drawn at 2x
+  const real = isReady(IMG[spec.img]);
+  const sheet = real ? IMG[spec.img] : fallbackDroneSheet();
+  const k = real ? 1 : 2;
   for (const d of p.drones) {
     if (!d.alive) continue;
     const c = centerOf(d);
     if (d.state === "dock") {
       if (intro.active) continue;
       const k = d.wreck ? 1 - d.t / DRONE.rebuild : d.hp / d.maxHp;
-      drawDroneFrame(sheet, spec, 4, c.x, c.y, d.face, 0.8, null);
+      drawDroneFrame(sheet, spec, 4, c.x, c.y, d.face, k * (real ? 1 : 0.8), null);
       if (k >= 1) continue;
       ctx.strokeStyle = d.wreck ? "rgba(255,90,60,0.7)" : "rgba(255,176,46,0.85)";
       ctx.lineWidth = 3;
@@ -685,7 +718,7 @@ function drawDrones(time) {
     glow(c.x, c.y, 26, d.flash > 0 ? "rgba(255,220,140,0.8)" : "rgba(255,176,46,0.35)");
     const blink = d.invuln > 0 && d.state === "fly" && Math.floor(d.invuln * 20) % 2 === 0;
     ctx.globalAlpha = blink ? 0.45 : 1;
-    drawDroneFrame(sheet, spec, frame, c.x, c.y + Math.sin(time * 9 + d.bob) * 1.5, d.face, 1, d.hurt > 0 ? "rgba(255,255,255,0.85)" : null);
+    drawDroneFrame(sheet, spec, frame, c.x, c.y + Math.sin(time * 9 + d.bob) * 1.5, d.face, k, d.hurt > 0 ? "rgba(255,255,255,0.85)" : null);
     ctx.globalAlpha = 1;
     if (d.hp < d.maxHp) {
       ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -696,10 +729,10 @@ function drawDrones(time) {
   }
 }
 
-// One frame of the drone sheet, centred, flipped for facing left, at 2x
+// One frame of the drone sheet, centred, flipped for facing left, `scale`x
 function drawDroneFrame(sheet, spec, frame, x, y, face, scale, tint) {
-  const w = spec.fw * 2 * scale;
-  const h = spec.fh * 2 * scale;
+  const w = spec.fw * scale;
+  const h = spec.fh * scale;
   if (!drawFrame(sheet, frame * spec.fw, 0, spec.fw, spec.fh, x - w / 2, y - h / 2, w, h, tint, face < 0)) {
     ctx.fillStyle = "#ffb02e";
     ctx.fillRect(x - 12, y - 8, 24, 16);
@@ -757,7 +790,8 @@ function drawFlyerFx(f, k, lite) {
 }
 
 // Her burners: a flame under each nozzle, bigger in a jump, a hop or the dive
-// (pointing up in the dive: the craft is nose down)
+// (pointing up in the dive: the craft is nose down). The real sheet has its
+// flames painted in (tools/art_ics.py): then only their glow is added here.
 function drawBurners(time) {
   const p = player;
   if (p.char !== "flyer" || p.hidden) return;
@@ -766,10 +800,12 @@ function drawBurners(time) {
   const air = !p.onGround;
   const size = diving ? 1.6 : hop || p.flare > 0 ? 1.4 : air ? 0.95 : p.moving ? 0.6 : 0.4;
   const flick = 0.85 + 0.15 * Math.sin(time * 40 + p.x);
+  const painted = heroArt() === CH().art;
   burnerPoints().forEach((b, i) => {
     const len = 26 * size * (flick + i * 0.05);
     const dir = diving ? -1 : 1;
     glow(b.x, b.y + dir * len * 0.4, 18 + len * 0.6, "rgba(255,170,60,0.55)");
+    if (painted) return;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = "rgba(255,190,80,0.85)";
