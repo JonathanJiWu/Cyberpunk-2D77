@@ -244,10 +244,17 @@ const CHARACTERS = {
   // portrait / bust for the menus; `sprite` is the last resort.
   chrome: {
     name: "CHROME",
-    // attack rows 4/5: wind-up, overhead, SMASH, recover; fx.hammer: the
-    // hammer's head on the smash frame, the impact's centre (kits.js
-    // hammerImpact keeps it 60-110 px ahead: set it from the art)
-    art: { img: "chrome3", fw: 80, fh: 120, idle: 4, air: 5, fx: { hammer: [64, -8] } },
+    bust: "img/bust-chrome.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
+    bustFace: [0.29, 0.092, 0.47], // its face (see paine)
+    // v3.4 sheet (tools/art_ics.py): 112x120 frames (the hammer swings wide),
+    // drawn 1:1 centred on the feet. Attack rows 4/5: wind-up, overhead, SMASH,
+    // recover. fx.hammer: the ram's face on the smash frame, the impact's
+    // centre (kits.js hammerImpact keeps the blast 60-110 px ahead of her);
+    // fx.heads[f]: the hammer head in attack frame f
+    art: {
+      img: "chrome3", fw: 112, fh: 120, idle: 4, air: 5,
+      fx: { hammer: [27, -1.4], heads: [[-34.5, -39.5], [-36.1, -96.4], [36.4, -12.1], [24.7, -23.6]] },
+    },
     title: "Ironclad",
     color: "#ff4fd8",
     portrait: 3,
@@ -313,10 +320,24 @@ const CHARACTERS = {
 
   flyer: {
     name: "FLYER",
-    // attack rows 4/5: the "drones, fire" command; rows 6/7 (left / right):
-    // Shock Stomp: rise, dive, SLAM, recover. fx.burners: the two nozzles,
-    // fx.dock: where a drone docks to repair
-    art: { img: "flyer3", fw: 80, fh: 120, idle: 4, air: 5, fx: { burners: [[-22, -16], [22, -16]], dock: [0, -64] }, stomp: { rows: [6, 7] } },
+    bust: "img/bust-flyer.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
+    bustFace: [0.295, 0.1, 0.465], // its face (see paine)
+    // v3.4 sheet (tools/art_ics.py): attack rows 4/5: the "drones, fire"
+    // command; rows 6/7 (left / right): Shock Stomp: rise, dive, SLAM,
+    // recover. The burner flames are painted in the frames (flyer.js adds only
+    // their glow). fx.burners: the two nozzles in the idle frame (burnersRun:
+    // the run cycle, burnersAir: airborne, burnersStomp[f]: stomp frame f: the
+    // pods swivel); fx.dock: where a drone docks (docks: [run, air])
+    art: {
+      img: "flyer3", fw: 80, fh: 120, idle: 4, air: 5,
+      fx: {
+        burners: [[-9.9, -14.3], [6.5, -14.3]], dock: [-18.1, -54],
+        burnersRun: [[-14.1, -16.9], [2.3, -16.9]], burnersAir: [[-10, -18.8], [6.4, -18.8]],
+        burnersStomp: [[[-9.5, -25.8], [6.9, -25.8]], [[-11.9, -48.1], [4.5, -48.1]], [[-10.8, -8.9], [5.6, -8.9]], [[-10, -14.4], [6.4, -14.4]]],
+        docks: [[-13.8, -56.6], [-22.8, -55.4]],
+      },
+      stomp: { rows: [6, 7], height: 8 },
+    },
     drones: { img: "drones3", fw: 32, fh: 24 }, // hover x2, firing, damaged, docked (facing right)
     title: "Burner Ace",
     color: "#ffb02e",
@@ -782,15 +803,15 @@ const CARD_ART = {
     sudo: { art: 4, kind: "psu", part: "EMP CAPACITOR BANK 77kV" }, // a scatter emitter on a PSU
     // v3.4: until their own cells are appended to cards.png (the art contract),
     // the new ICs borrow the closest pictures: an impact, an orbiting swarm
-    chrome: { art: 8, kind: "psu", part: "PILEDRIVER HYDRAULIC PSU" },
-    flyer: { art: 6, kind: "cooler", part: "HORNET SWARM FAN HUB x3" },
+    chrome: { art: 17, kind: "psu", part: "PILEDRIVER HYDRAULIC PSU" }, // a PSU for a hammer head, its piston ram firing
+    flyer: { art: 19, kind: "cooler", part: "HORNET SWARM FAN HUB x3" }, // three drones with case-fan rotors, firing
   },
   flame: {
     paine: { art: 1 }, // a flame wave out of a chip's heat pipes
     tetsu: { art: 3, kind: "ssd", part: "QUICKDRAW NVMe GEN7" }, // a dash off an NVMe-drive blade
     sudo: { art: 5, kind: "chip", part: "UNDERCLOCK CPU 0.5GHz" }, // a CPU-die clock, hands slowed
-    chrome: { art: 13, kind: "ram", part: "MIRROR-FINISH ECC PLATING" }, // (v3.4 stand-ins, see zap)
-    flyer: { art: 8, kind: "psu", part: "AFTERBURNER PSU 2077W" },
+    chrome: { art: 18, kind: "cpu", part: "MIRROR-POLISH HEAT SPREADER" }, // a chrome heat spreader bouncing a bolt back
+    flyer: { art: 20, kind: "cooler", part: "AFTERBURNER BLOWERS" }, // the skiff slamming down on its burners
   },
   orbit: { art: 6 }, // RAM sticks orbiting a fan hub
   missile: { art: 7 }, // NVMe drives with fins and exhaust

@@ -222,10 +222,12 @@ function applyPowerup(type) {
 // the HUD while it's off screen (render.js), and blinks before it fades.
 // Touching it opens the WEAPON UPGRADE screen (upgrades.js) for the team.
 // Art: IMG.weaponCrate (img/weapon-crate.png, 4 frames of 48x48, an idle
-// glow loop) once it's registered in core.js; until then it's painted here.
+// glow loop at ~8 fps, the case's floor on row 45), drawn at 2x; the crate
+// painted below stands in while it loads.
 const weaponCrates = [];
 const crateLog = { last: 0, dropped: 0, taken: 0 }; // this run: game time of the last drop, how many
 const CRATE_SIZE = 96; // drawn size (the 48px art at 2x)
+const CRATE_FLOOR = 45; // the row of a 48px frame the case stands on
 
 function resetWeaponCrates() {
   weaponCrates.length = 0;
@@ -404,9 +406,10 @@ function drawWeaponCrates(time) {
     ctx.stroke();
     ctx.fill();
     ctx.imageSmoothingEnabled = false;
-    const frame = Math.floor(time * 6) % 4;
-    if (sheet) ctx.drawImage(sheet, frame * 48, 0, 48, 48, cx - CRATE_SIZE / 2, bottom - CRATE_SIZE, CRATE_SIZE, CRATE_SIZE);
-    else ctx.drawImage(art.frames[frame], cx - CRATE_SIZE / 2, bottom - CRATE_SIZE, CRATE_SIZE, CRATE_SIZE);
+    const frame = Math.floor(time * 8) % 4;
+    const top = bottom - CRATE_FLOOR * (CRATE_SIZE / 48); // (the art stands on its row 45, so does the painted one)
+    if (sheet) ctx.drawImage(sheet, frame * 48, 0, 48, 48, cx - CRATE_SIZE / 2, top, CRATE_SIZE, CRATE_SIZE);
+    else ctx.drawImage(art.frames[frame], cx - CRATE_SIZE / 2, top, CRATE_SIZE, CRATE_SIZE);
     if (!perfMode()) {
       // two sparkles circling it
       ctx.globalCompositeOperation = "lighter";

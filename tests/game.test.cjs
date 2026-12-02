@@ -609,7 +609,7 @@ const fastForward = (page, seconds, bot) =>
       closeLoadout();
       return out;
     });
-    assert(r.sheet[0] === 17 * 112 && r.sheet[1] === 56 && !r.blank.length && !r.edges.length, "img/cards.png should be 17 filled cells of 112x56 with empty edge columns: " + JSON.stringify({ sheet: r.sheet, blank: r.blank, edges: r.edges.slice(0, 5) }));
+    assert(r.sheet[0] === 21 * 112 && r.sheet[1] === 56 && !r.blank.length && !r.edges.length, "img/cards.png should be 21 filled cells of 112x56 with empty edge columns: " + JSON.stringify({ sheet: r.sheet, blank: r.blank, edges: r.edges.slice(0, 5) }));
     const cells = new Set();
     const cell = (a) => a.split(" ")[0];
     for (const ch of ["paine", "tetsu", "sudo"]) {
@@ -627,8 +627,8 @@ const fastForward = (page, seconds, bot) =>
     }
     for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
     for (const id of ["orbit", "missile", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
-    // every cell of the sheet is used once by the skills and the first three ICs' weapons, but cell 8 (the old
-    // Shock Stomp card's art: since v3.4 a stand-in for Chrome's Piledriver and Flyer's Shock Stomp until their own cells land)
+    // the first three ICs' decks use every cell of the sheet up to 16 once, but cell 8 (the retired Shock
+    // Stomp card's art: v3.4 left it unused); cells 17-20 are Chrome's and Flyer's weapons
     const stomp = "cards:8";
     assert(cells.size === 16 && !cells.has(stomp), "every cell of the sheet (but the retired Shock Stomp's) should be used once: " + [...cells].join());
     const [zp, zt, fp, ft] = [r.decks.paine.zap, r.decks.tetsu.zap, r.decks.paine.flame, r.decks.tetsu.flame].map(cell);
@@ -4740,7 +4740,7 @@ const fastForward = (page, seconds, bot) =>
         all: document.querySelectorAll("#codex-body .codex-entry").length,
         locked: document.querySelectorAll("#codex-body .codex-entry.locked").length,
         faces: [...document.querySelectorAll("#codex-body .codex-bust img.bust-face")].map((i) => i.getAttribute("src")),
-        // (v3.4: Chrome and Flyer show their painted stand-ins until their busts are in)
+        // (v3.4: Chrome and Flyer's painted stand-ins only show without their busts)
         standIns: document.querySelectorAll("#codex-body .codex-bust canvas").length,
       }));
     }
@@ -4750,7 +4750,7 @@ const fastForward = (page, seconds, bot) =>
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png" && counts.characters.standIns === 2, "IC art: " + JSON.stringify(counts.characters));
+    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6384,7 +6384,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: the 80x120 sheets, landings, 64px portraits and select busts load; every IC (and co-op player 2) draws from them, the old sheets are the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
         CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
@@ -6396,13 +6396,13 @@ const fastForward = (page, seconds, bot) =>
               img.src = CHARACTERS[id].bust;
             })
         )
-      ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
+      ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -7226,7 +7226,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("v3.4 five ICs on the menus: Chrome's and Flyer's dossiers and stand-in busts on the select (desktop and phone) and the DATABASE, stats over five; their painted stand-in sheets follow the art contract (wider frames centred on the feet) until the real art loads", async () => {
+  await test("v3.4 five ICs on the menus: Chrome's and Flyer's dossiers and busts on the select (desktop and phone) and the DATABASE, stats over five; their sheets follow the art contract (Chrome's wider frames centred on the feet), with painted stand-ins when the art is missing", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     const r = await page.evaluate(async () => {
       const out = { order: CHARACTER_ORDER.join() };
@@ -7235,14 +7235,14 @@ const fastForward = (page, seconds, bot) =>
         await new Promise((ok) => setTimeout(ok, 50));
         const st = document.querySelector("#char-select .cs-stage");
         const art = st.querySelector(".cs-art .cs-bust");
-        const k = (parseFloat(art.style.width) * (devicePixelRatio || 1)) / art.width;
+        const face = document.querySelector(`.char-card[data-ic="${id}"] .cs-tile-art img.bust-face`);
         out[id] = {
           shown: st.dataset.ic,
           name: st.querySelector(".cs-name").textContent,
           title: st.querySelector(".cs-title").textContent,
           abilities: st.querySelector(".cs-abilities").textContent,
-          art: art.tagName === "CANVAS" && art.classList.contains("cs-cutout") && k >= 1 && Math.abs(k - Math.round(k)) < 1e-6,
-          tile: !!document.querySelector(`.char-card[data-ic="${id}"] .cs-tile-art canvas`),
+          art: art.tagName === "IMG" && art.getAttribute("src") === CHARACTERS[id].bust,
+          tile: !!face && face.getAttribute("src") === CHARACTERS[id].bust,
           speed: parseFloat([...st.querySelectorAll(".cs-stat")].find((n) => n.textContent.startsWith("SPEED")).querySelector(".cs-stat-fill").style.width),
         };
       }
@@ -7250,7 +7250,7 @@ const fastForward = (page, seconds, bot) =>
       openCodex();
       out.codex = [...document.querySelectorAll("#codex-body .codex-entry")].map((e) => [e.querySelector("h3").textContent.split(" //")[0], !!e.querySelector(".codex-bust canvas, .codex-bust img")]);
       closeCodex();
-      // in a run: the stand-in sheets, wide frames, drawn centred on the feet
+      // in a run: her sheet's wide frames, drawn centred on the feet
       Object.values(sfx).forEach((s) => (s.play = () => {}));
       music.play = () => {};
       settings.character = "chrome";
@@ -7258,7 +7258,7 @@ const fastForward = (page, seconds, bot) =>
       skipIntro();
       const p = player;
       const art = heroArt();
-      out.sheet = { img: art.img, fw: art.fw, fh: art.fh, rows: sheetRows(IMG[art.img], art.fh) };
+      out.sheet = { img: art.img, fw: art.fw, fh: art.fh, rows: sheetRows(IMG[art.img], art.fh), real: art === CHARACTERS.chrome.art };
       const calls = [];
       const df = drawFrame;
       drawFrame = function (img, sx, sy, sw, sh, dx, dy, dw, dh) {
@@ -7268,20 +7268,24 @@ const fastForward = (page, seconds, bot) =>
       try {
         Object.assign(p, { fireAnim: 0, smash: null, smashT: 0, sx: 1, sy: 1, onGround: true, moving: false });
         drawHeroSprite(0, 0, 0);
-        // once img/chrome3.png is loaded (a stand-in canvas here) the contract's sheet is drawn instead
-        IMG.chrome3 = Object.assign(document.createElement("canvas"), { width: 6 * 112, height: 6 * 120 });
-        CHARACTERS.chrome.art.fw = 112;
-        out.real = heroArt() === CHARACTERS.chrome.art;
-        drawHeroSprite(0, 0, 0);
+        // img/chrome3.png failed to load: her painted stand-in, in the same layout
+        const keep = IMG.chrome3;
+        IMG.chrome3 = new Image();
+        try {
+          const stand = heroArt();
+          out.stand = { img: stand.img, fw: stand.fw, fh: stand.fh, rows: sheetRows(IMG[stand.img], stand.fh) };
+          drawHeroSprite(0, 0, 0);
+        } finally {
+          IMG.chrome3 = keep;
+        }
       } finally {
         drawFrame = df;
-        delete IMG.chrome3;
-        CHARACTERS.chrome.art.fw = 80;
       }
       out.calls = calls;
-      // no landing row yet: she lands in her own frames
+      // her superhero landing: row 3 of the landing sheet
       Object.assign(intro, { active: true, phase: "land", t: 0.3 });
-      out.landing = introFrame();
+      const land = introFrame();
+      out.landing = land && { row: land.row, fx: land.fx, fw: land.fw, sheet: land.sheet === IMG.heroLanding3 };
       intro.active = false;
       // the HUD portraits and the drone sheet stand in too
       const opaque = (c) => {
@@ -7302,11 +7306,12 @@ const fastForward = (page, seconds, bot) =>
     }
     assert(r.chrome.speed < 25 && r.flyer.speed > 85, "speed bars over five ICs: " + JSON.stringify([r.chrome.speed, r.flyer.speed]));
     assert(r.codex.length === 5 && r.codex.every(([, face]) => face) && r.codex.map(([n]) => n).join() === "PAINE,TETSU,SUDO,CHROME,FLYER", "the DATABASE: " + JSON.stringify(r.codex));
-    assert(r.sheet.img === "chromeStandIn" && r.sheet.fw === 192 && r.sheet.fh === 144 && r.sheet.rows === 6, "the stand-in sheet: " + JSON.stringify(r.sheet));
-    const [stand, real] = r.calls;
+    assert(r.sheet.real && r.sheet.img === "chrome3" && r.sheet.fw === 112 && r.sheet.fh === 120 && r.sheet.rows === 6, "her sheet: " + JSON.stringify(r.sheet));
+    assert(r.stand.img === "chromeStandIn" && r.stand.fw === 192 && r.stand.fh === 144 && r.stand.rows === 6, "the stand-in sheet: " + JSON.stringify(r.stand));
+    const [real, stand] = r.calls;
+    assert(real[0] === 112 && real[4] === 112 && real[2] === -56 && real[3] === -115 && real[5] === 120, "the contract's sheet (a wider frame), 1:1 and centred on the feet: " + JSON.stringify(real));
     assert(stand[0] === 192 && stand[4] === 192 && stand[2] === -96 && stand[5] === 144 && stand[3] === 5 - 144, "the stand-in's frame is drawn 1:1, centred on the feet: " + JSON.stringify(stand));
-    assert(r.real && real[0] === 112 && real[4] === 112 && real[2] === -56 && real[3] === -115, "the contract's sheet (a wider frame) once loaded: " + JSON.stringify(real));
-    assert(r.landing === null, "no landing row yet: " + JSON.stringify(r.landing));
+    assert(r.landing && r.landing.row === 3 && r.landing.sheet && r.landing.fw === 80, "her landing row: " + JSON.stringify(r.landing));
     assert(r.portraits.every((k) => k > 90) && r.drones[0] === 160 && r.drones[1] === 24 && r.drones[2], "stand-in portraits / drones: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
