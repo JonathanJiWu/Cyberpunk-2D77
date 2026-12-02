@@ -3380,13 +3380,14 @@ body.touch .char-select {
   }
 }
 
-/* Phones held upright: tiles are portrait-over-name columns */
-@container (max-width: 560px) {
+/* Narrow panels (v3.4: five tiles in a row): tiles are portrait-over-name
+   columns */
+@container (max-width: 999px) {
   .char-card {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 0.5em;
-    padding: 0.6em 0.4em 0.7em;
+    gap: 0.45em;
+    padding: 0.55em 0.3em 0.65em;
     text-align: center;
   }
   .char-card::before {
@@ -3403,7 +3404,7 @@ body.touch .char-select {
     align-items: center;
   }
   .char-name {
-    font-size: 1.3em;
+    font-size: 1.15em;
   }
   .cs-tile-role {
     display: none;
@@ -3416,6 +3417,30 @@ body.touch .char-select {
     right: auto;
     bottom: auto;
     left: 0.3em;
+  }
+}
+
+/* Phones held upright: five narrow tiles, a face and a name each (the
+   picked one is lit, so no SELECTED chip; titles are in the dossier) */
+@container (max-width: 560px) {
+  .char-select {
+    column-gap: 4px;
+  }
+  .char-card {
+    gap: 0.35em;
+    padding: 0.45em 0.2em 0.55em;
+  }
+  .cs-tile-art {
+    width: min(5.6em, 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .char-name {
+    font-size: max(8px, 0.9em);
+  }
+  .char-title,
+  .cs-tile-state {
+    display: none;
   }
   .cs-stage {
     grid-template-columns: minmax(0, 44%) minmax(0, 1fr);

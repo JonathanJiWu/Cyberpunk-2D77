@@ -314,7 +314,7 @@ function updateHeatWaves(dt) {
 // stun cancels the Overseer's laser and the vent window that rewards dodging
 // it (the same rule as Mirror Steel's stagger).
 const HAMMER = {
-  reach: 96, // px from her chest to the impact
+  reach: 90, // px from her chest to the impact (where the art's hammer head lands: fx.hammer)
   pitch: [-1.2, 1.25], // rad: how far up / down from level she can aim it
   ground: 110, // an impact this close above a floor lands on it
   bossMul: 0.6, // bosses are huge melee targets (Tetsu's blade: 0.55)
@@ -544,29 +544,26 @@ function legendFirst(group) {
 // passive special weapon its state (Chrome: "MIRROR" with the share returned
 // in the bar, lit when it reflects or surges); Flyer's drones under it.
 // Returns the x where the label ends (the passive line goes after it).
-function drawKitMeter(x, y, w, h, labelX, size) {
+function kitMeter() {
   const p = player;
   const ch = CH();
-  let label = ch.resource.name;
-  let color = ch.resource.color;
-  if (ch.special.passive) {
-    const pct = reflectPct();
-    label = "MIRROR";
-    color = p.mirrorSurge > 0 ? "#ffffff" : "#e8ecff";
-    drawBar(x, y, w, h, pct / MIRROR.max, 0, p.mirrorSurge > 0 ? "#ff4fd8" : color);
-    const lit = Math.max(p.mirrorFlash || 0, p.mirrorSurge > 0 ? 0.25 + 0.15 * Math.sin(game.time * 10) : 0);
-    if (lit > 0) {
-      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, lit * 1.6)})`;
-      ctx.fillRect(x, y, w * clamp(pct / MIRROR.max, 0, 1), h);
-    }
-    hudText(`${Math.round(pct * 100)}%`, x + w * clamp(pct / MIRROR.max, 0, 1) + 8, y + h / 2, Math.max(10, h - 4), "#ffffff", "left", "middle");
-  } else {
-    drawBar(x, y, w, h, p.heat / TUNING.heat.max, 0, color);
+  if (!ch.special.passive) return { label: ch.resource.name, value: "", frac: p.heat / TUNING.heat.max, color: ch.resource.color, bar: ch.resource.color, lit: 0 };
+  const pct = reflectPct();
+  const surge = p.mirrorSurge > 0;
+  return { label: "MIRROR", value: `${Math.round(pct * 100)}%`, frac: clamp(pct / MIRROR.max, 0, 1), color: surge ? "#ffffff" : "#e8ecff", bar: surge ? "#ff4fd8" : "#e8ecff", lit: Math.max(p.mirrorFlash || 0, surge ? 0.25 + 0.15 * Math.sin(game.time * 10) : 0) };
+}
+function drawKitMeter(x, y, w, h, labelX, size) {
+  const m = kitMeter();
+  drawBar(x, y, w, h, m.frac, 0, m.bar);
+  if (m.lit > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, m.lit * 1.6)})`;
+    ctx.fillRect(x, y, w * m.frac, h);
   }
-  hudText(label, labelX, y, size, color);
-  if (p.char === "flyer") drawDronePips(x, y + h + 6, w); // (flyer.js)
+  if (m.value) hudText(m.value, x + w * m.frac + 8, y + h / 2, Math.max(10, h - 4), "#ffffff", "left", "middle"); // (Chrome: the share returned)
+  hudText(m.label, labelX, y, size, m.color);
+  if (player.char === "flyer") drawDronePips(x, y + h + 6, w); // (flyer.js)
   ctx.font = fontPx(size);
-  return labelX + ctx.measureText(label).width;
+  return labelX + ctx.measureText(m.label).width;
 }
 
 // The touch SPECIAL button (main.js syncSpecialButton): its label, the ring

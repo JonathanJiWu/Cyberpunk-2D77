@@ -82,6 +82,8 @@ function portraitCanvas(ch, size) {
 // portrait stands in when there is no bust, or it fails to load.
 const BUST_ASPECT = 720 / 576; // the busts' height / width (tools/art_portraits.cjs)
 function bustFaceArt(ch, size, grow = 1) {
+  const stand = !ch.bust && icFallbackFace(CHARACTER_ORDER.find((id) => CHARACTERS[id] === ch), size, grow); // (v3.4: the new ICs' painted stand-ins, icart.js)
+  if (stand) return stand;
   if (!ch.bust || !ch.bustFace) return portraitCanvas(ch, size);
   const [x, y, s] = ch.bustFace;
   const g = Math.min(1, s * grow);

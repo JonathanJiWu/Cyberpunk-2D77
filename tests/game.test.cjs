@@ -1458,7 +1458,7 @@ const fastForward = (page, seconds, bot) =>
     assert(/^legend\.pick\.surge\.\d$/.test(r.first.id) && r.firstNote && !/surge/.test(r.second.id), "the surge line, once: " + JSON.stringify([r.first, r.second.id]));
     assert(/^legend\.open\.core\.overseer\.\d$/.test(r.coreOverseer) && !/core/.test(r.after) && /^legend\.open\.core\.nullptr\.\d$/.test(r.coreNull), "data core lines: " + JSON.stringify(r));
     assert(/^legend\.pick\.milestone\.\d$/.test(r.milestone) && /^legend\.pick\.own\.tetsu\.zap\.\d$/.test(r.own), "milestone and own-kit picks: " + JSON.stringify(r));
-    assert(r.run.every((id, i) => id === `legend.run.${["paine", "tetsu", "sudo"][i]}.1`) && /^legend\.loadout\.own\.sudo\.\d$/.test(r.loadout), "run and loadout lines: " + JSON.stringify(r));
+    assert(r.run.length === 5 && r.run.every((id, i) => id === `legend.run.${["paine", "tetsu", "sudo", "chrome", "flyer"][i]}.1`) && /^legend\.loadout\.own\.sudo\.\d$/.test(r.loadout), "run and loadout lines: " + JSON.stringify(r));
     assert(!r.old.length, "text describing the old looks: " + JSON.stringify(r.old));
     assert(r.heal, "the surge lines and the tip should quote the level-up heal (LEVEL_UP_HEAL)");
     assert(!problems.length, problems.join("; "));
@@ -1654,7 +1654,7 @@ const fastForward = (page, seconds, bot) =>
           foreign: __foreign(ic, loadoutEl.textContent),
           legend: narrator.text(narrator.skillId("zap", 1)),
           legendFlame: narrator.text(narrator.skillId("flame", 1)),
-          sink: card("sink").querySelector(".card-desc").textContent,
+          sink: card("sink") ? card("sink").querySelector(".card-desc").textContent : null, // (v3.4: not offered to Chrome: no resource)
           // the card's picture is the picked IC's own too (img/cards.png cell)
           zapArt: [card("zap").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.zap[ic].art}`],
           flameArt: [card("flame").querySelector(".hw-art").dataset.art, `cards:${CARD_ART.flame[ic].art}`],
@@ -2543,6 +2543,7 @@ const fastForward = (page, seconds, bot) =>
     ...["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"],
     ...["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"],
     ...["ventGust", "liftChime"], // v3.3 city
+    ...["verdict", "hammerWindup", "hammerSmash", "stun", "mirrorSurge", "droneShot", "droneHit", "droneDock", "droneDeploy", "droneDown", "ricochet", "burnerHop", "stompDive", "stompSlam"], // v3.4 new ICs
   ];
 
   await test("synth: play/loop/stop never throw before audio unlocks or while the context is suspended", async () => {
@@ -2718,10 +2719,10 @@ const fastForward = (page, seconds, bot) =>
 
 
   // ------------------------------------------------------ Characters ----
-  await test("character select: three runners, the choice persists and sets the kit", async () => {
+  await test("character select: five runners, the choice persists and sets the kit", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     const cards = await page.$$(".char-card");
-    assert(cards.length === 3, "expected 3 character cards, got " + cards.length);
+    assert(cards.length === 5, "expected 5 character cards (v3.4: Chrome and Flyer joined), got " + cards.length);
     await cards[1].click();
     const r = await page.evaluate(() => ({ chosen: settings.character, saved: JSON.parse(localStorage.getItem("cp2d77-settings")).character, checked: document.querySelectorAll('.char-card[aria-checked="true"]').length }));
     assert(r.chosen === "tetsu" && r.saved === "tetsu" && r.checked === 1, "selection did not stick: " + JSON.stringify(r));
@@ -2868,9 +2869,11 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("Ronin: Mirror Steel reflects 15% of incoming damage, scaling with level, without loops", async () => {
+  // (v3.4: Mirror Steel moved from Tetsu to Chrome, as her special weapon:
+  // it grows with that weapon's level, not the player level)
+  await test("Mirror Steel (Chrome's special weapon) reflects 15% of incoming damage, more with its level, without loops", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await startRun(page, { settings: { character: "tetsu" } });
+    await startRun(page, { settings: { character: "chrome" } });
     const r = await page.evaluate(() => {
       const e = spawnEnemy("enforcer", player.x + 300, GROUND_Y - 116);
       e.hp = e.maxHp = 9999;
@@ -2880,20 +2883,27 @@ const fastForward = (page, seconds, bot) =>
         hurtPlayer(40, e.x, e.y, e);
         return Math.round((h - e.hp) * 10) / 10;
       };
+      const at = (f) => {
+        upg.flame = f;
+        computeStats();
+        return hit();
+      };
       progress.level = 1;
-      const l1 = hit();
-      progress.level = 6;
-      const l6 = hit();
-      progress.level = 30;
-      const l30 = hit();
+      const l1 = at(1);
+      progress.level = 30; // (the player level doesn't change it)
+      const p30 = at(1);
+      const l2 = at(2);
+      const l4 = at(4);
+      const l6 = at(6);
+      const line = `${kitMeter().label} ${kitMeter().value}`; // (where her resource meter would be)
       // reflected damage never comes back: enemies don't reflect
       const hp = player.hp;
       player.invuln = 0;
       damageEnemy(e, 50, { source: "reflect" });
-      return { l1, l6, l30, line: passiveLine(), playerUnhurt: player.hp === hp };
+      return { l1, p30, l2, l4, l6, line, playerUnhurt: player.hp === hp };
     });
-    assert(r.l1 === 6 && r.l6 === 10 && r.l30 === 16, "reflection does not scale 15% -> 25% (level 6: +2% a level) -> 40% cap: " + JSON.stringify(r));
-    assert(/REFLECT 40%/.test(r.line) && r.playerUnhurt, "HUD line / loop: " + JSON.stringify(r));
+    assert(r.l1 === 6 && r.p30 === 6 && r.l2 === 8 && r.l4 === 10 && r.l6 === 14, "reflection does not grow 15% -> 20% -> 25% -> 35% with Mirror Steel's level: " + JSON.stringify(r));
+    assert(r.line === "MIRROR 35%" && r.playerUnhurt, "meter / loop: " + JSON.stringify(r));
     await context.close();
   });
 
@@ -3332,7 +3342,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("every runner can fire, use the special and jump with no errors", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    for (const ch of ["paine", "tetsu", "sudo"]) {
+    for (const ch of ["paine", "tetsu", "sudo", "chrome", "flyer"]) {
       await startRun(page, { quiet: false, settings: { character: ch, autoFire: true, autoFlame: true } });
       const bot = "player.hp = Math.max(player.hp, 40); player.heat = Math.max(player.heat, 50); if (Math.random() < 0.02) input.jumpQueued = true;";
       const state = await fastForward(page, 40, bot);
@@ -5638,7 +5648,7 @@ const fastForward = (page, seconds, bot) =>
         press(1, "START"); // pad 1 asks to join: player 2's join panel
         const ctx = coop.players[1];
         const panel = { n: coop.players.length, joining: !!(ctx && ctx.joining), char: ctx && ctx.joining && ctx.joining.char, hidden: !!(ctx && ctx.player.hidden), texts: hudTexts().filter((t) => /PLAYER 2|DROP IN/.test(t)) };
-        for (let i = 0; i < 3 && p2 && ctx.joining.char !== p2; i++) press(1, "RIGHT"); // pick an IC
+        for (let i = 0; i < CHARACTER_ORDER.length && p2 && ctx.joining.char !== p2; i++) press(1, "RIGHT"); // pick an IC
         press(1, "A"); // drop in
         step(150); // the drop and the hero landing
         return panel;
@@ -5951,8 +5961,9 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("co-op: shots, contact and bomber blasts hit the right player; Ronin reflects, Hackerman's Time Dilation and Paine's Flame On work per player", async () => {
-    const { context, page, problems } = await coopRun({ p1: "paine", p2: "tetsu" });
+  await test("co-op: shots, contact and bomber blasts hit the right player; Chrome's Mirror Steel reflects, Hackerman's Time Dilation and Paine's Flame On work per player", async () => {
+    // (v3.4: Mirror Steel is Chrome's now; it was Tetsu's)
+    const { context, page, problems } = await coopRun({ p1: "paine", p2: "chrome" });
     const r = await page.evaluate(() => {
       const [c1, c2] = coop.players;
       const [a, b] = [c1.player, c2.player];
@@ -5965,7 +5976,7 @@ const fastForward = (page, seconds, bot) =>
         enemyShots.push({ x: c.x, y: c.y, vx: 0, vy: 0, r: 14, damage: 20, kind: "laser", angle: 0, life: 4, owner: src });
       };
       const out = {};
-      // a shot at player 2 (Ronin): player 2 takes it and reflects part of it
+      // a shot at player 2 (Chrome): player 2 takes it and reflects part of it
       let src = shooter();
       a.invuln = b.invuln = 0;
       let h1 = a.hp;
@@ -6005,7 +6016,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     assert(r.atP2.d1 === 0 && r.atP2.d2 > 0 && r.atP2.left === 0, "the shot at player 2 hit the wrong player: " + JSON.stringify(r.atP2));
-    assert(r.atP2.reflected > 0 && r.atP2.fx2 && r.atP2.fx1 === 0, "Ronin (player 2) did not reflect: " + JSON.stringify(r.atP2));
+    assert(r.atP2.reflected > 0 && r.atP2.fx2 && r.atP2.fx1 === 0, "Chrome (player 2) did not reflect: " + JSON.stringify(r.atP2));
     assert(r.atP1.d1 > 0 && r.atP1.d2 === 0 && r.atP1.reflected === 0, "the shot at player 1: " + JSON.stringify(r.atP1));
     assert(r.contact.d1 === 0 && r.contact.d2 > 0, "contact damage: " + JSON.stringify(r.contact));
     assert(r.blast.d1 > 0 && r.blast.d2 === 0, "bomber blast: " + JSON.stringify(r.blast));
@@ -6350,7 +6361,7 @@ const fastForward = (page, seconds, bot) =>
     await page.waitForFunction(() => ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
-        CHARACTER_ORDER.map(
+        CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
           (id) =>
             new Promise((done) => {
               const img = new Image();
@@ -6361,8 +6372,9 @@ const fastForward = (page, seconds, bot) =>
         )
       ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
-    // (v3.3: painted busts, tools/art_portraits.cjs)
-    assert(files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
+    // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
+    // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
+    assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
     assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["heroLanding3", 320, 360], ["portraits3", 192, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
@@ -6623,7 +6635,8 @@ const fastForward = (page, seconds, bot) =>
           id,
           shown: st.dataset.ic,
           checked: card.getAttribute("aria-checked"),
-          tileArt: !!face && face.getAttribute("src") === ch.bust && face.getBoundingClientRect().width > box.clientWidth,
+          // (an IC without a bust yet, v3.4's Chrome and Flyer: its painted stand-in's face)
+          tileArt: ch.bust ? !!face && face.getAttribute("src") === ch.bust && face.getBoundingClientRect().width > box.clientWidth : !!box.querySelector("canvas") && box.querySelector("canvas").width > 0,
           art: art && art.classList.contains("cs-cutout") ? whole(art, art.width) : painted(art),
           name: text(".cs-name"),
           personality: text(".cs-personality"),
@@ -6666,9 +6679,9 @@ const fastForward = (page, seconds, bot) =>
     await page.keyboard.press("ArrowLeft");
     const k3 = await state();
     assert(hover === "sudo" && left === "paine", `hover preview: ${hover}, after leaving: ${left}`);
-    assert(k1.focus === "tetsu" && k1.shown === "tetsu" && k1.picked === "paine" && k1.tabs === "-1,0,-1", "ArrowRight: " + JSON.stringify(k1));
+    assert(k1.focus === "tetsu" && k1.shown === "tetsu" && k1.picked === "paine" && k1.tabs === "-1,0,-1,-1,-1", "ArrowRight: " + JSON.stringify(k1));
     assert(k2.picked === "tetsu" && k2.focus === "tetsu", "Enter did not pick: " + JSON.stringify(k2));
-    assert(k3.focus === "sudo" && k3.shown === "sudo" && k3.picked === "tetsu", "ArrowLeft did not wrap: " + JSON.stringify(k3));
+    assert(k3.focus === "flyer" && k3.shown === "flyer" && k3.picked === "tetsu", "ArrowLeft did not wrap (to the last of the five): " + JSON.stringify(k3));
     // The bust contract: a pixel-art bust (192x240) is shown pixelated at a whole scale; a broken one keeps the
     // portrait, on the stage and on its tile
     const bust = await page.evaluate(async () => {
@@ -6807,6 +6820,548 @@ const fastForward = (page, seconds, bot) =>
     assert(r.held.time === 0 && r.held.moved === 0 && r.held.joining && r.held.clock > 1.4, "the world did not hold while player 2 picks: " + JSON.stringify(r.held));
     assert(Object.values(r.panel).every(Boolean), "the join screen is missing something: " + JSON.stringify(r.panel));
     assert(r.after.n === 2 && !r.after.joining && r.after.char === r.next && r.after.time > 0, "the clock did not drop player 2 in: " + JSON.stringify(r.after));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  // ---- v3.4 NEW ICs ----
+  // CHROME (Piledriver + Mirror Steel, Concussion), FLYER (Hornet Drones +
+  // Shock Stomp, Ricochet), Tetsu's Verdict, five ICs on every menu, co-op and
+  // hot-swaps with them, and their stand-in art until the real sheets are in.
+  // (Mirror Steel's own numbers: the "Mirror Steel (Chrome's special weapon)" test.)
+  const DUMMY = `
+    window.__dummy = (type, x, extra) => Object.assign(spawnEnemy(type, x, GROUND_Y - ENEMY_TYPES[type].h, { elite: false }), { hp: 500, maxHp: 500, hitCd: 99 }, extra || {});
+  `;
+
+  await test("v3.4 Chrome: the Piledriver winds up (she slows down), then smashes everything near the impact; Concussion stuns minions for 1 s, never a boss", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "chrome", autoFire: false, autoFlame: false } });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = { hp: stats.maxHp, speed: CHARACTERS.chrome.speed, armor: CHARACTERS.chrome.armor, line: passiveLine(), title: CHARACTERS.chrome.title };
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, facing: 1 });
+      update(1 / 60);
+      const pc = centerOf(p);
+      const near = [__dummy("crawler", pc.x + 50), __dummy("crawler", pc.x + 100)];
+      const far = __dummy("crawler", pc.x - 600);
+      const random = Math.random;
+      Math.random = () => 0; // every Concussion roll lands
+      try {
+        input.keys.add("KeyJ");
+        input.keys.add("KeyD");
+        update(1 / 60);
+        out.windup = { swinging: !!p.smash, untouched: near.every((e) => e.hp === 500), frame: heroFrame().fx, row: heroFrame().row };
+        for (let i = 0; i < 8; i++) update(1 / 60);
+        out.windup.vx = Math.round(p.vx);
+        out.windup.cap = Math.round(stats.speed * HAMMER.slow);
+        input.keys.delete("KeyD");
+        let n = 9;
+        while (p.smash && n++ < 90) update(1 / 60);
+        input.keys.delete("KeyJ");
+        out.smash = { frames: n, posed: p.smashT > 0 && heroFrame().fx >= 2, hit: near.map((e) => Math.round(500 - e.hp)), want: stats.hammer.damage, far: Math.round(500 - far.hp), stun: near.map((e) => Math.round(e.stun * 10) / 10), fx: kitFx.some((f) => f.type === "smash") };
+        // the stun lasts 1 s
+        for (let i = 0; i < 50; i++) update(1 / 60);
+        out.stillStunned = near.every((e) => e.stun > 0);
+        for (let i = 0; i < 20; i++) update(1 / 60);
+        out.recovered = near.every((e) => !(e.stun > 0));
+        // a boss takes the smash (at the melee share) and never stuns
+        near.concat(far).forEach((e) => (e.dead = true));
+        spawnOverseer();
+        game.cinematic = null;
+        const o = game.boss;
+        Object.assign(o, { x: p.x + p.w / 2 + 30, y: GROUND_Y - o.h, stun: 0, vx: 0 });
+        const bh = o.hp;
+        hammerSmash({ x: 1, y: 0.1 });
+        out.boss = { dealt: Math.round(bh - o.hp), want: Math.round(stats.hammer.damage * HAMMER.bossMul), stun: o.stun };
+      } finally {
+        Math.random = random;
+      }
+      return out;
+    });
+    assert(r.hp === 180 && r.speed === 350 && r.armor === 0.35 && r.line === "STUN 20%" && r.title === "Ironclad", "Chrome's stats / passive line: " + JSON.stringify(r));
+    assert(r.windup.swinging && r.windup.untouched && r.windup.frame <= 1 && r.windup.row === 5 && r.windup.vx > 0 && r.windup.vx <= r.windup.cap, "the wind-up (nothing hit yet, slower on her feet): " + JSON.stringify(r.windup));
+    assert(r.smash.frames >= 15 && r.smash.posed && r.smash.fx && r.smash.hit.every((d) => d === r.smash.want) && r.smash.far === 0, "the smash: " + JSON.stringify(r.smash));
+    assert(r.smash.stun.every((s) => s >= 0.9 && s <= 1) && r.stillStunned && r.recovered, "Concussion: a 1 s stun: " + JSON.stringify(r));
+    assert(r.boss.dealt > 0 && Math.abs(r.boss.dealt - r.boss.want) <= 1 && !(r.boss.stun > 0), "bosses take the smash but never stun: " + JSON.stringify(r.boss));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.4 Tetsu, the Neon Ronin: Mirror Steel is gone (Chrome's now); VERDICT, his new passive, lands a slash for double damage (10% + 2% a level, max 40%)", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = { title: CHARACTERS.tetsu.title, passive: CHARACTERS.tetsu.passive.split(":")[0] };
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, facing: 1 });
+      const e = spawnEnemy("enforcer", p.x + 300, GROUND_Y - 116);
+      e.hp = e.maxHp = 9999;
+      p.invuln = 0;
+      hurtPlayer(40, e.x, e.y, e);
+      out.reflected = 9999 - e.hp;
+      out.fx = kitFx.some((f) => f.type === "reflect");
+      e.dead = true;
+      out.lines = [1, 6, 16, 40].map((level) => ((progress.level = level), passiveLine()));
+      progress.level = 1;
+      // the same slash, never and always a Verdict
+      const d = __dummy("crawler", p.x + p.w + 20, { stun: 99 });
+      const random = Math.random;
+      const slash = (roll) => {
+        Math.random = () => roll;
+        try {
+          d.hp = 500;
+          p.combo = 0; // (a plain swing, not the finisher)
+          popups.length = 0;
+          bladeSwing(0);
+          return { dealt: Math.round((500 - d.hp) * 100) / 100, popup: popups.some((x) => x.text === "VERDICT") };
+        } finally {
+          Math.random = random;
+        }
+      };
+      out.plain = slash(0.99);
+      out.verdict = slash(0);
+      return out;
+    });
+    assert(r.title === "Neon Ronin" && r.passive === "Verdict", "Tetsu's title / passive: " + JSON.stringify(r));
+    assert(r.reflected === 0 && !r.fx, "Tetsu still reflects: " + JSON.stringify(r));
+    assert(r.lines.join() === "VERDICT 10%,VERDICT 20%,VERDICT 40%,VERDICT 40%", "the Verdict chance: " + r.lines.join());
+    assert(r.plain.dealt > 0 && !r.plain.popup && Math.abs(r.verdict.dealt - 2 * r.plain.dealt) < 0.01 && r.verdict.popup, "a Verdict doubles the slash: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.4 Flyer's Hornet Drones: three fly with her in formation and shoot her targets; enemies near one go after it (after the hijack's taunt); contact, shots, shockwaves, blasts and bosses wear it down; a hurt one docks, repairs and redeploys", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "flyer", autoFire: true, autoFlame: false } });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = { hp: stats.maxHp, speed: CH().speed, jump: CH().jump, line: passiveLine(), res: CH().resource.name };
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, facing: 1 });
+      for (let i = 0; i < 60; i++) update(1 / 60);
+      const ds = p.drones;
+      const pc = centerOf(p);
+      out.deployed = ds.map((d) => d.state).join();
+      out.formation = ds.map((d) => Math.round(Math.hypot(centerOf(d).x - (pc.x + DRONE.slots[d.i][0] * p.facing), centerOf(d).y - (pc.y + DRONE.slots[d.i][1]))));
+      // they shoot her target (auto-fire): rounds of their own
+      const target = __dummy("crawler", pc.x + 420, { stun: 99 });
+      let darts = 0;
+      for (let i = 0; i < 60; i++) {
+        update(1 / 60);
+        darts += playerShots.filter((s) => s.kind === "dart" && s.life === DRONE.roundLife).length; // (fired this frame)
+      }
+      out.shoot = { dealt: Math.round(500 - target.hp), darts, round: stats.drones.damage };
+      target.dead = true;
+      playerShots.length = 0;
+      // the taunt: an enemy near a drone goes after that drone
+      const front = ds[0];
+      const lured = __dummy("crawler", front.x, { stun: 99 });
+      update(1 / 60);
+      out.taunt = { lure: lured.lure === front, target: enemyTarget(lured) === front };
+      // ...but Hackerman's hijack comes first: an enemy a pawn taunts goes after the pawn
+      const pawn = __dummy("crawler", lured.x + 40, { stun: 99, hitCd: 99 });
+      hijack(pawn, 5);
+      update(1 / 60);
+      out.taunt.hijack = { forced: lured.forcedTarget === pawn, target: enemyTarget(lured) === pawn, lure: lured.lure };
+      pawn.dead = true;
+      update(1 / 60);
+      out.taunt.back = enemyTarget(lured) === front;
+      lured.dead = true;
+      // every attack path wears a drone down (between hits, its short invulnerability is reset)
+      const hurt = (fn) => {
+        ds.forEach((d) => Object.assign(d, { hp: d.maxHp, invuln: 0, state: "fly" }));
+        const before = ds.map((d) => d.hp);
+        fn();
+        return ds.reduce((n, d, i) => n + (before[i] - d.hp), 0);
+      };
+      const at = (d) => centerOf(d);
+      const ph = p.hp;
+      out.paths = {
+        contact: hurt(() => {
+          const c = __dummy("crawler", front.x, { hitCd: 0 });
+          c.lure = front;
+          for (let i = 0; i < 6 && front.hp === front.maxHp; i++) update(1 / 60);
+          c.dead = true;
+        }),
+        shot: hurt(() => {
+          const src = __dummy("drone", front.x, { stun: 99 });
+          const c = at(front);
+          enemyShots.push({ x: c.x, y: c.y, vx: 0, vy: 0, r: 12, damage: 10, kind: "laser", angle: 0, life: 4, owner: src });
+          update(1 / 60);
+          src.dead = true;
+        }),
+        bomber: hurt(() => explodeBomber(spawnEnemy("bomber", front.x, front.y, { elite: false }))),
+        packet: hurt(() => packetBlast({ x: at(front).x, y: at(front).y, ty: at(front).y + 10, blast: 100, damage: 12, owner: null })),
+        wave: hurt(() => {
+          Object.assign(front, { y: GROUND_Y - front.h - 4, vy: 0 });
+          spawnShockwave(at(front).x - 10, GROUND_Y, 1, { damage: 14, owner: null });
+          updateShockwaves(1 / 60);
+          shockwaves.length = 0;
+        }),
+        nullSlash: hurt(() => nullSlash({ x: front.x, y: front.y, w: 10, h: 10, facing: 1 }, at(front).x, at(front).y, 40, 12)),
+        bossBody: hurt(() => bossContact({ x: front.x - 5, y: front.y - 5, w: 40, h: 40, contactCd: 0 }, 20)),
+        beam: hurt(() => dronesHitLine(at(front).x - 600, at(front).y, 1, 0, 0, 2600, 10, 9, null)),
+      };
+      // a hijacked bomber's blast is on her side: it never hurts a drone
+      out.pawnBlast = hurt(() => {
+        const b = spawnEnemy("bomber", front.x, front.y, { elite: false });
+        hijack(b, 5);
+        explodeBomber(b);
+      });
+      out.playerHit = ph - p.hp;
+      // a fireEnemyShot from an enemy the drone taunts flies at the drone
+      const shooter = Object.assign(spawnEnemy("drone", front.x + 200, front.y, { elite: false }), { stun: 99 });
+      shooter.lure = front;
+      fireEnemyShot(shooter.x, shooter.y + shooter.h / 2, ENEMY_TYPES.drone.shot, undefined, 1, shooter);
+      const s = enemyShots[enemyShots.length - 1];
+      out.aimed = Math.abs(angleDiff(Math.atan2(s.vy, s.vx), Math.atan2(at(front).y - s.y, at(front).x - s.x))) < 0.05;
+      enemyShots.length = 0;
+      shooter.dead = true;
+      // near death it flies home, docks, repairs and redeploys
+      ds.forEach((d) => Object.assign(d, { hp: d.maxHp, invuln: 0, state: "fly" }));
+      front.hp = front.maxHp * 0.4;
+      hurtDrone(front, front.maxHp * 0.1);
+      out.home = front.state;
+      let t = 0;
+      while (front.state === "home" && t < 2) (update(1 / 60), (t += 1 / 60));
+      out.docked = { state: front.state, t: Math.round(t * 100) / 100 };
+      const hp0 = front.hp;
+      t = 0;
+      while (front.state === "dock" && t < 6) (update(1 / 60), (t += 1 / 60));
+      out.repaired = { state: front.state, t: Math.round(t * 10) / 10, from: Math.round(hp0), hp: front.hp === front.maxHp, want: Math.round(((front.maxHp - hp0) / front.maxHp) * stats.drones.repair * 10) / 10 };
+      // shot down: rebuilt in the dock, then repaired
+      front.invuln = 0; // (just redeployed: a moment's shield)
+      hurtDrone(front, 999);
+      out.down = { state: front.state, wreck: !!front.wreck, wait: front.t };
+      t = 0;
+      while (front.state !== "fly" && t < 15) (update(1 / 60), (t += 1 / 60));
+      out.down.back = Math.round(t * 10) / 10;
+      out.down.want = DRONE.rebuild + stats.drones.repair;
+      return out;
+    });
+    assert(r.hp === 90 && r.speed === 540 && r.jump === 1500 && r.res === "FUEL" && r.line === "RICOCHET 12%", "Flyer's stats: " + JSON.stringify(r));
+    assert(r.deployed === "fly,fly,fly" && r.formation.every((d) => d < 45), "the formation: " + JSON.stringify(r));
+    assert(r.shoot.darts >= 5 && r.shoot.dealt >= r.shoot.round * 4, "the drones' rounds: " + JSON.stringify(r.shoot));
+    assert(r.taunt.lure && r.taunt.target && r.taunt.hijack.forced && r.taunt.hijack.target && r.taunt.hijack.lure === null && r.taunt.back, "the taunt: " + JSON.stringify(r.taunt));
+    assert(Object.values(r.paths).every((d) => d > 0), "an attack path missed the drone: " + JSON.stringify(r.paths));
+    assert(r.pawnBlast === 0 && r.aimed, "pawns / aimed shots: " + JSON.stringify(r));
+    assert(r.home === "home" && r.docked.state === "dock" && r.docked.t < 1, "a hurt drone flies home and docks: " + JSON.stringify(r));
+    assert(r.repaired.state === "fly" && r.repaired.hp && Math.abs(r.repaired.t - r.repaired.want) <= 0.2, "it repairs in the dock, then redeploys: " + JSON.stringify(r.repaired));
+    assert(r.down.state === "dock" && r.down.wreck && r.down.wait === 6 && Math.abs(r.down.back - r.down.want) <= 0.3, "a drone shot down is rebuilt: " + JSON.stringify(r.down));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives untouchable and slams (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "flyer", autoFire: false, autoFlame: false } });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = { label: CH().special.label, name: CH().special.name };
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, facing: 1, heat: 100 });
+      update(1 / 60);
+      const pc = centerOf(p);
+      const ring = [-130, 90].map((dx) => __dummy("crawler", pc.x + dx - 36, { stun: 99 }));
+      const far = __dummy("crawler", pc.x + 500, { stun: 99 });
+      input.specialQueued = true;
+      update(1 / 60);
+      out.start = { phase: p.stomp && p.stomp.phase, up: p.vy < 0, fuel: Math.round(100 - p.heat), cost: Math.round(stats.slam.cost) };
+      let top = p.y;
+      let dive = 0;
+      let guarded = true;
+      for (let i = 0; i < 120 && p.stomp; i++) {
+        update(1 / 60);
+        top = Math.min(top, p.y);
+        if (p.stomp && p.stomp.phase === "dive") {
+          dive++;
+          guarded = guarded && p.invuln > 0;
+        }
+      }
+      p.invuln = 0;
+      out.slam = { rose: Math.round(GROUND_Y - p.h - top), dive, guarded, landed: !p.stomp && p.onGround, hit: ring.map((e) => Math.round(500 - e.hp)), far: Math.round(500 - far.hp), want: Math.round(stats.slam.damage), fx: kitFx.some((f) => f.type === "slam"), pose: [heroFrame().row, heroArt().stomp.rows[1]] };
+      // in the air it dives at once
+      Object.assign(p, { y: GROUND_Y - 700, vy: 0, onGround: false, standingOn: null, heat: 100 });
+      p.specialCd = 0;
+      input.specialQueued = true;
+      update(1 / 60);
+      out.air = p.stomp && p.stomp.phase;
+      // a hit mid-dive doesn't land
+      out.diveHurt = hurtPlayer(30, p.x, p.y, null);
+      for (let i = 0; i < 90 && p.stomp; i++) update(1 / 60);
+      // not enough fuel: nothing
+      p.heat = 5;
+      p.specialCd = 0;
+      popups.length = 0;
+      input.specialQueued = true;
+      update(1 / 60);
+      out.empty = { stomp: !!p.stomp, popup: popups.some((x) => x.text === "NEED FUEL") };
+      // level 4: two shockwaves roll along the floor and hit what the blast missed
+      upg.flame = 4;
+      computeStats();
+      p.heat = 100;
+      p.specialCd = 0;
+      Object.assign(p, { y: GROUND_Y - 300, vy: 0, onGround: false, standingOn: null });
+      far.hp = 500;
+      input.specialQueued = true;
+      for (let i = 0; i < 90 && (p.stomp || i < 2); i++) update(1 / 60);
+      out.waves = kitFx.filter((f) => f.type === "groundWave").length;
+      for (let i = 0; i < 40; i++) update(1 / 60);
+      out.waveHit = Math.round(500 - far.hp);
+      // auto special: a crowd round her
+      ring.concat(far).forEach((e) => (e.dead = true));
+      settings.autoFlame = true;
+      p.heat = 100;
+      p.specialCd = 0;
+      [-90, -40, 60].forEach((dx) => __dummy("crawler", pc.x + dx - 36, { stun: 99 }));
+      for (let i = 0; i < 5 && !p.stomp; i++) update(1 / 60);
+      out.auto = !!p.stomp;
+      return out;
+    });
+    assert(r.label === "STOMP" && r.name === "Shock Stomp", "Flyer's special weapon: " + JSON.stringify(r));
+    assert(r.start.phase === "hop" && r.start.up && r.start.fuel === r.start.cost && r.start.cost === 32, "the hop and its fuel: " + JSON.stringify(r.start));
+    assert(r.slam.rose > 60 && r.slam.dive > 0 && r.slam.guarded && r.slam.landed && r.slam.hit.every((d) => d >= r.slam.want) && r.slam.far === 0 && r.slam.fx && r.slam.pose[0] === r.slam.pose[1], "the dive and the slam (her stomp rows): " + JSON.stringify(r.slam));
+    assert(r.air === "dive" && r.diveHurt === false, "in the air it dives at once, untouchable: " + JSON.stringify(r));
+    assert(!r.empty.stomp && r.empty.popup, "no fuel, no stomp: " + JSON.stringify(r.empty));
+    assert(r.waves === 2 && r.waveHit > 0, "level 4's floor shockwaves: " + JSON.stringify(r));
+    assert(r.auto, "auto special did not stomp the crowd");
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.4 co-op and hot-swaps with the new ICs: Chrome and Flyer each play their own kit (her own drones, her own rounds; the HUD panels show MIRROR and FUEL); a hot-swap away packs the drones up and taunted enemies let go, one back deploys them", async () => {
+    const { context, page, problems } = await coopRun({ p1: "chrome", p2: "flyer" });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const [c1, c2] = coop.players;
+      const [a, b] = [c1.player, c2.player];
+      Object.assign(a, { x: 1500, y: GROUND_Y - a.h, vx: 0 });
+      Object.assign(b, { x: 2100, y: GROUND_Y - b.h, vx: 0 });
+      c2.intro.active = false;
+      step(40);
+      const out = { chars: [a.char, b.char], drones: [!!a.drones, b.drones ? b.drones.map((d) => d.state).join() : null], owner: b.drones && b.drones.every((d) => d.owner === b) };
+      // player 2's drones shoot into player 2's shots
+      const t = __dummy("crawler", b.x + 400, { stun: 99 });
+      settings.autoFire = true;
+      step(40);
+      settings.autoFire = false;
+      out.rounds = { p2: c2.shots.filter((s) => s.kind === "dart").length + Math.round(500 - t.hp), p1: c1.shots.filter((s) => s.kind === "dart").length };
+      t.dead = true;
+      // an enemy next to player 2's drone goes after it
+      const d0 = b.drones[0];
+      const lured = __dummy("crawler", d0.x, { stun: 99 });
+      step(1);
+      out.lure = lured.lure === d0;
+      // Mirror Steel: player 1 (Chrome) reflects, player 2 doesn't
+      const src = Object.assign(spawnEnemy("drone", 3200, GROUND_Y - 700, { elite: false }), { hp: 1000, maxHp: 1000, stun: 999 });
+      withPlayer(c1, () => ((a.invuln = 0), hurtPlayer(20, src.x, src.y, src)));
+      out.reflectP1 = 1000 - src.hp;
+      const h = src.hp;
+      withPlayer(c2, () => ((b.invuln = 0), hurtPlayer(20, src.x, src.y, src)));
+      out.reflectP2 = h - src.hp;
+      src.dead = true;
+      // the HUD: player 1's MIRROR, player 2's FUEL and passive
+      const texts = hudTexts();
+      out.hud = ["MIRROR", "FUEL", "P2 FLYER", "STUN 20%", "RICOCHET 12%"].filter((x) => !texts.includes(x));
+      // player 2 hot-swaps to Chrome: the drones go, the taunted crawler lets go
+      withPlayer(c2, () => switchCharacter("chrome"));
+      step(2);
+      out.swapAway = { drones: b.drones, lure: lured.lure, target: [a, b].includes(enemyTarget(lured)) || enemyTarget(lured) === player };
+      // ...and back to Flyer: they deploy again
+      withPlayer(c2, () => switchCharacter("flyer"));
+      step(60);
+      out.swapBack = b.drones ? b.drones.map((d) => d.state).join() : null;
+      lured.dead = true;
+      return out;
+    });
+    assert(r.chars.join() === "chrome,flyer" && r.drones[0] === false && r.drones[1] === "fly,fly,fly" && r.owner, "co-op kits: " + JSON.stringify(r));
+    assert(r.rounds.p2 > 0 && r.rounds.p1 === 0 && r.lure, "player 2's drones: " + JSON.stringify(r));
+    assert(r.reflectP1 > 0 && r.reflectP2 === 0, "Mirror Steel is Chrome's: " + JSON.stringify(r));
+    assert(!r.hud.length, "missing from the HUD: " + r.hud.join(", "));
+    assert(r.swapAway.drones === null && r.swapAway.lure === null && r.swapAway.target, "a hot-swap away from Flyer: " + JSON.stringify(r.swapAway));
+    assert(r.swapBack === "fly,fly,fly", "a hot-swap back to Flyer: " + r.swapBack);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.4 five ICs on the menus: Chrome's and Flyer's dossiers and stand-in busts on the select (desktop and phone) and the DATABASE, stats over five; their painted stand-in sheets follow the art contract (wider frames centred on the feet) until the real art loads", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    const r = await page.evaluate(async () => {
+      const out = { order: CHARACTER_ORDER.join() };
+      for (const id of ["chrome", "flyer"]) {
+        document.querySelector(`.char-card[data-ic="${id}"]`).focus();
+        await new Promise((ok) => setTimeout(ok, 50));
+        const st = document.querySelector("#char-select .cs-stage");
+        const art = st.querySelector(".cs-art .cs-bust");
+        const k = (parseFloat(art.style.width) * (devicePixelRatio || 1)) / art.width;
+        out[id] = {
+          shown: st.dataset.ic,
+          name: st.querySelector(".cs-name").textContent,
+          title: st.querySelector(".cs-title").textContent,
+          abilities: st.querySelector(".cs-abilities").textContent,
+          art: art.tagName === "CANVAS" && art.classList.contains("cs-cutout") && k >= 1 && Math.abs(k - Math.round(k)) < 1e-6,
+          tile: !!document.querySelector(`.char-card[data-ic="${id}"] .cs-tile-art canvas`),
+          speed: parseFloat([...st.querySelectorAll(".cs-stat")].find((n) => n.textContent.startsWith("SPEED")).querySelector(".cs-stat-fill").style.width),
+        };
+      }
+      // the DATABASE: five entries, each with a face
+      openCodex();
+      out.codex = [...document.querySelectorAll("#codex-body .codex-entry")].map((e) => [e.querySelector("h3").textContent.split(" //")[0], !!e.querySelector(".codex-bust canvas, .codex-bust img")]);
+      closeCodex();
+      // in a run: the stand-in sheets, wide frames, drawn centred on the feet
+      Object.values(sfx).forEach((s) => (s.play = () => {}));
+      music.play = () => {};
+      settings.character = "chrome";
+      startGame();
+      skipIntro();
+      const p = player;
+      const art = heroArt();
+      out.sheet = { img: art.img, fw: art.fw, fh: art.fh, rows: sheetRows(IMG[art.img], art.fh) };
+      const calls = [];
+      const df = drawFrame;
+      drawFrame = function (img, sx, sy, sw, sh, dx, dy, dw, dh) {
+        calls.push([sw, sh, dx, dy, dw, dh]);
+        return df.apply(this, arguments);
+      };
+      try {
+        Object.assign(p, { fireAnim: 0, smash: null, smashT: 0, sx: 1, sy: 1, onGround: true, moving: false });
+        drawHeroSprite(0, 0, 0);
+        // once img/chrome3.png is loaded (a stand-in canvas here) the contract's sheet is drawn instead
+        IMG.chrome3 = Object.assign(document.createElement("canvas"), { width: 6 * 112, height: 6 * 120 });
+        CHARACTERS.chrome.art.fw = 112;
+        out.real = heroArt() === CHARACTERS.chrome.art;
+        drawHeroSprite(0, 0, 0);
+      } finally {
+        drawFrame = df;
+        delete IMG.chrome3;
+        CHARACTERS.chrome.art.fw = 80;
+      }
+      out.calls = calls;
+      // no landing row yet: she lands in her own frames
+      Object.assign(intro, { active: true, phase: "land", t: 0.3 });
+      out.landing = introFrame();
+      intro.active = false;
+      // the HUD portraits and the drone sheet stand in too
+      const opaque = (c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) n += d[i] > 0;
+        return n / (c.width * c.height);
+      };
+      out.portraits = ["chrome", "flyer"].map((id) => Math.round(opaque(icFallbackPortrait(id)) * 100));
+      out.drones = [fallbackDroneSheet().width, fallbackDroneSheet().height, Math.round(opaque(fallbackDroneSheet()) * 100) > 5];
+      render(performance.now() / 1000);
+      return out;
+    });
+    assert(r.order === "paine,tetsu,sudo,chrome,flyer", "the IC order: " + r.order);
+    for (const [id, name, title, kit] of [["chrome", "CHROME", "IRONCLAD", ["Piledriver", "Mirror Steel", "Concussion", "PASSIVE"]], ["flyer", "FLYER", "BURNER ACE", ["Hornet Drones", "Shock Stomp", "Ricochet"]]]) {
+      const x = r[id];
+      assert(x.shown === id && x.name === name && x.title === title && kit.every((k) => x.abilities.includes(k)) && x.art && x.tile, `${id}'s dossier: ` + JSON.stringify(x));
+    }
+    assert(r.chrome.speed < 25 && r.flyer.speed > 85, "speed bars over five ICs: " + JSON.stringify([r.chrome.speed, r.flyer.speed]));
+    assert(r.codex.length === 5 && r.codex.every(([, face]) => face) && r.codex.map(([n]) => n).join() === "PAINE,TETSU,SUDO,CHROME,FLYER", "the DATABASE: " + JSON.stringify(r.codex));
+    assert(r.sheet.img === "chromeStandIn" && r.sheet.fw === 192 && r.sheet.fh === 144 && r.sheet.rows === 6, "the stand-in sheet: " + JSON.stringify(r.sheet));
+    const [stand, real] = r.calls;
+    assert(stand[0] === 192 && stand[4] === 192 && stand[2] === -96 && stand[5] === 144 && stand[3] === 5 - 144, "the stand-in's frame is drawn 1:1, centred on the feet: " + JSON.stringify(stand));
+    assert(r.real && real[0] === 112 && real[4] === 112 && real[2] === -56 && real[3] === -115, "the contract's sheet (a wider frame) once loaded: " + JSON.stringify(real));
+    assert(r.landing === null, "no landing row yet: " + JSON.stringify(r.landing));
+    assert(r.portraits.every((k) => k > 90) && r.drones[0] === 160 && r.drones[1] === 24 && r.drones[2], "stand-in portraits / drones: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+    // a phone: the five tiles fit, a tap on Chrome's picks her
+    const ph = await open(browser, url, devices["iPhone 13"]);
+    const fit = await ph.page.evaluate(() => {
+      const tiles = [...document.querySelectorAll(".char-card")].map((c) => c.getBoundingClientRect());
+      return { n: tiles.length, ok: tiles.every((b) => b.left >= -0.5 && b.right <= innerWidth + 0.5 && b.width >= 60), side: document.scrollingElement.scrollWidth > innerWidth + 1 };
+    });
+    await ph.page.click('.char-card[data-ic="chrome"]');
+    const picked = await ph.page.evaluate(() => settings.character);
+    assert(fit.n === 5 && fit.ok && !fit.side && picked === "chrome", "the select on a phone: " + JSON.stringify({ fit, picked }));
+    assert(!ph.problems.length, ph.problems.join("; "));
+    await ph.context.close();
+  });
+
+  await test("v3.4 THE LEGEND quotes the new weapons' real numbers; Chrome has no resource: a resource pickup is a Mirror surge, Heat Sink isn't offered to her alone, her special input does nothing and the touch button only shows MIRROR", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "chrome", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const at = (ch, levels) => {
+        player.char = ch;
+        Object.keys(upg).forEach((k) => delete upg[k]);
+        Object.assign(upg, { zap: 1, flame: 1 }, levels);
+        computeStats();
+        return stats;
+      };
+      const line = (id) => LEGEND_LINES[id].text;
+      const H = (z) => at("chrome", { zap: z }).hammer;
+      const M = (f) => at("chrome", { flame: f }).mirror;
+      const D = (z) => at("flyer", { zap: z }).drones;
+      const S = (f) => at("flyer", { flame: f }).slam;
+      out.checks = {
+        hammer2: H(2).damage - H(1).damage === 8 && line("legend.skill.chrome.zap.2").includes("+8"),
+        hammer3: Math.abs(H(3).radius / H(2).radius - 1.25) < 1e-9 && line("legend.skill.chrome.zap.3").includes("25% wider"),
+        hammer4: Math.abs(H(4).windup / H(3).windup - 0.85) < 1e-9 && line("legend.skill.chrome.zap.4").includes("15% faster"),
+        hammer5: H(5).damage - H(4).damage === 10 && H(5).shatter && !H(4).shatter && line("legend.skill.chrome.zap.5").includes("+10"),
+        hammer6: H(6).crush === 1.3 && H(5).crush === 1 && line("legend.skill.chrome.zap.6").includes("30% more"),
+        hammer7: Math.abs(H(7).radius / H(6).radius - 1.15) < 1e-9 && Math.abs(H(7).windup / H(6).windup - 0.85) < 1e-9 && line("legend.skill.chrome.zap.7").includes("15% faster and 15% wider"),
+        hammer8: H(8).damage - H(7).damage === 14 && H(8).quake && line("legend.skill.chrome.zap.8").includes("+14"),
+        stun: line("legend.skill.chrome.zap.1").includes("1s") && HAMMER.stun === 1,
+        mirror: [1, 2, 4, 6].every((f, i) => Math.round(M(f).pct * 100) === [15, 20, 25, 35][i] && line(`legend.skill.chrome.flame.${f}`).includes(`${[15, 20, 25, 35][i]}%`)),
+        mirrorPerks: M(3).stagger && !M(2).stagger && M(5).splash && !M(4).splash && M(6).charge && MIRROR.charge === 1.4 && line("legend.skill.chrome.flame.6").includes("+40%"),
+        drones2: D(2).damage - D(1).damage === 1 && line("legend.skill.flyer.zap.2").includes("+1"),
+        drones3: Math.abs(D(2).cooldown / D(3).cooldown - 1.2) < 0.01 && line("legend.skill.flyer.zap.3").includes("20% faster"),
+        drones4: D(4).hp / D(3).hp === 1.5 && D(4).repair < D(3).repair && line("legend.skill.flyer.zap.4").includes("+50% drone HP"),
+        drones5: D(5).damage - D(4).damage === 2 && D(5).taunt > D(4).taunt && line("legend.skill.flyer.zap.5").includes("+2"),
+        drones6: D(6).pierce === 1 && D(5).pierce === 0,
+        drones7: Math.abs(D(6).cooldown / D(7).cooldown - 1.2) < 0.02 && line("legend.skill.flyer.zap.7").includes("20% faster"),
+        drones8: D(8).damage - D(7).damage === 3 && D(8).damage === 12 && line("legend.skill.flyer.zap.8").includes("twelve"),
+        slam2: Math.abs(S(2).damage / S(1).damage - 1.3) < 1e-9 && line("legend.skill.flyer.flame.2").includes("30% more"),
+        slam3: Math.round(S(3).cost) === 26 && Math.round(S(2).cost) === 32 && line("legend.skill.flyer.flame.3").includes("26 fuel instead of 32"),
+        slam4: S(4).waves && !S(3).waves,
+        slam5: Math.abs(S(5).damage / S(4).damage - 1.3) < 1e-9,
+        slam6: S(6).burn && !S(5).burn,
+      };
+      at("chrome", {});
+      // a resource pickup: Chrome's is a Mirror surge (no meter to fill)
+      const p = player;
+      const heat = p.heat;
+      applyPowerup("heat");
+      out.surge = { heat: p.heat === heat, surge: p.mirrorSurge > 0, pct: Math.round(reflectPct() * 100), meter: `${kitMeter().label} ${kitMeter().value}` };
+      // Heat Sink: never offered to Chrome alone (nor on her loadout wall)
+      let sinks = 0;
+      for (let i = 0; i < 200; i++) sinks += rollChoices().filter((c) => c.id === "sink").length;
+      out.sinks = sinks;
+      openLoadout();
+      out.wallSink = !!loadoutGrid.querySelector('.card[data-id="sink"]');
+      closeLoadout();
+      // the special input does nothing but say so
+      popups.length = 0;
+      input.specialQueued = true;
+      update(1 / 60);
+      out.special = { queued: input.specialQueued, popup: popups.map((x) => x.text) };
+      // the touch button shows Mirror Steel's state and lets touches through
+      syncSpecialButton();
+      const btn = document.querySelector(".btn-flame");
+      out.button = { text: btn.textContent, passive: btn.classList.contains("passive"), events: getComputedStyle(btn).pointerEvents };
+      // ...and Flyer's, her FUEL (and her resource pickup fills it)
+      switchCharacter("flyer");
+      p.heat = 10;
+      applyPowerup("heat");
+      syncSpecialButton();
+      out.flyer = { heat: p.heat, text: btn.textContent, passive: btn.classList.contains("passive"), sinks: 0 };
+      for (let i = 0; i < 200; i++) out.flyer.sinks += rollChoices().filter((c) => c.id === "sink").length;
+      return out;
+    });
+    const bad = Object.entries(r.checks).filter(([, ok]) => !ok).map(([k]) => k);
+    assert(!bad.length, "a line quotes a number the game doesn't use: " + bad.join(", "));
+    assert(r.surge.heat && r.surge.surge && r.surge.pct === 30 && r.surge.meter === "MIRROR 30%", "Chrome's resource pickup: " + JSON.stringify(r.surge));
+    assert(r.sinks === 0 && !r.wallSink, "Heat Sink offered to Chrome: " + JSON.stringify(r));
+    assert(r.special.queued === false && r.special.popup.includes("MIRROR STEEL: ALWAYS ON"), "Chrome's special input: " + JSON.stringify(r.special));
+    assert(r.button.text === "MIRROR 30%" && r.button.passive && r.button.events === "none", "Chrome's touch button: " + JSON.stringify(r.button));
+    assert(r.flyer.heat === 60 && r.flyer.text === "STOMP" && !r.flyer.passive && r.flyer.sinks > 0, "Flyer's fuel and button: " + JSON.stringify(r.flyer));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

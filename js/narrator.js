@@ -250,7 +250,7 @@ legendLines("legend.skill.flyer.zap", "neutral", [
   "+2 round damage and a wider taunt. More bait, more bite.",
   "Rounds pierce one enemy. Two for one, like every deal in this city. But honest.",
   "Drones fire 20% faster again. It sounds like a hailstorm with a grudge.",
-  "+3 round damage: ten a round. The swarm has entered its villain era.",
+  "+3 round damage: twelve a round. The swarm has entered its villain era.",
 ]);
 legendLines("legend.skill.flyer.flame", "neutral", [
   "Shock Stomp: hop, dive, slam. Untouchable in the dive. Costs fuel. Gravity does the rest.",

@@ -67,10 +67,11 @@ const FLYER_RED = "#ff5a3c";
 
 // computeKitStats (kits.js): z = primary level, f = special level
 function computeFlyerStats(z, f, cdMul, costMul) {
+  // (bot sims: rounds of 4 and 30 HP drones left her boss fights dragging)
   stats.drones = {
-    damage: 4 + (z >= 2 ? 1 : 0) + (z >= 5 ? 2 : 0) + (z >= 8 ? 3 : 0), // a round
+    damage: 6 + (z >= 2 ? 1 : 0) + (z >= 5 ? 2 : 0) + (z >= 8 ? 3 : 0), // a round
     cooldown: byLevel([0.42, 0.42, 0.42, 0.35, 0.35, 0.35, 0.35, 0.29, 0.29], z) * cdMul, // per drone
-    hp: 30 * (z >= 4 ? 1.5 : 1),
+    hp: 40 * (z >= 4 ? 1.5 : 1),
     repair: z >= 4 ? 3 : 4, // s from empty to full in the dock
     taunt: z >= 5 ? 300 : 220, // px
     pierce: z >= 6 ? 1 : 0,
@@ -512,12 +513,10 @@ function updateStomp(dt) {
   if (!st) return;
   st.t += dt;
   if (st.phase === "hop") {
-    if (p.vy > -160 || st.t > STOMP.hopTime) {
-      st.phase = "dive";
-      st.t = 0;
-      synth.play("stompDive");
-    }
-    return;
+    if (p.vy <= -160 && st.t <= STOMP.hopTime) return;
+    st.phase = "dive"; // (untouchable from its first frame, below)
+    st.t = 0;
+    synth.play("stompDive");
   }
   // the dive: straight down, untouchable, scorching what it passes through
   p.vy = STOMP.dive;

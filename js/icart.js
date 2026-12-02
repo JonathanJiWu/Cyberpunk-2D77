@@ -539,6 +539,23 @@ function icFallbackPortrait(id) {
   return (ICART.portraits[id] = c);
 }
 
+// The face from the stand-in bust, full bleed (the select's tiles and the
+// DATABASE, where the painted busts show their faces): `grow` widens the
+// square round the face, like bustFaceArt's (1: the head, 1.7: head and shoulders)
+function icFallbackFace(id, size, grow = 1) {
+  const bust = icFallbackBust(id);
+  if (!bust) return null;
+  const c = artCanvas(size, size);
+  c.className = "codex-sprite";
+  const side = Math.min(96, 48 * grow);
+  const cx = 48;
+  const cy = Math.min(120 - side / 2, 46 + (side - 48) * 0.45);
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.drawImage(bust, cx - side / 2, cy - side / 2, side, side, 0, 0, size, size);
+  return c;
+}
+
 const hexRgbOf = (hex) => {
   const n = parseInt(String(hex).replace("#", "").slice(0, 6), 16) || 0;
   return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
