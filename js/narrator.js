@@ -276,13 +276,6 @@ legendLines("legend.skill.missile", "neutral", [
   "Three missiles a volley, faster reload. A whole quarterly forecast of explosions.",
   "Much faster reload, +6 damage. 24 a hit, every 1.3 seconds.",
 ]);
-legendLines("legend.skill.stomp", "neutral", [
-  "Shock Stomp: land from a jump and the street shakes. Shoves crowds back and hurts.",
-  "Bigger, stronger shockwave. Gravity is the one law they can't buy.",
-  "Bigger and stronger again. Every landing is a press statement.",
-  "Bigger, stronger. The crowd parts like you own the building.",
-  "Huge shockwave, 34 damage a landing. Make an entrance. Every time.",
-]);
 legendLines("legend.skill.chain", "neutral", [
   "Chain Lightning: a bolt jumps from foe to foe, three at a time. No aiming.",
   "One more jump, faster recharge. Four enemies a bolt. Spread the word.",

@@ -627,8 +627,9 @@ const fastForward = (page, seconds, bot) =>
     }
     for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
     for (const id of ["orbit", "missile", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
-    // every cell of the sheet is used once, but Shock Stomp's: it left the pool (v3.4: Flyer's special weapon)
-    const stomp = await page.evaluate(() => `cards:${CARD_ART.stomp.art}`);
+    // every cell of the sheet is used once by the skills and the first three ICs' weapons, but cell 8 (the old
+    // Shock Stomp card's art: since v3.4 a stand-in for Chrome's Piledriver and Flyer's Shock Stomp until their own cells land)
+    const stomp = "cards:8";
     assert(cells.size === 16 && !cells.has(stomp), "every cell of the sheet (but the retired Shock Stomp's) should be used once: " + [...cells].join());
     const [zp, zt, fp, ft] = [r.decks.paine.zap, r.decks.tetsu.zap, r.decks.paine.flame, r.decks.tetsu.flame].map(cell);
     assert(r.coop[0] === `${zp}+${zt}` && r.coop[1] === `${fp}+${ft}` && r.coop[2] === `${zp}+${fp}+${zt}+${ft}` && !r.coop[3].includes("+"), "co-op cards: " + JSON.stringify(r.coop));
@@ -988,7 +989,6 @@ const fastForward = (page, seconds, bot) =>
         em: at("sudo", { zap: 7 }).em.damage === 9 && stats.em.pellets * stats.em.damage === 81 && at("sudo", { zap: 2 }).em.damage === 6 && stats.em.pellets * stats.em.damage === 30 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
         chain: at("paine", { chain: 6 }).chain.jumps + 1 === 7 && stats.chain.damage === 18 && stats.chain.cooldown === 1,
         missile: at("paine", { missile: 6 }).missile.damage === 24 && stats.missile.cooldown === 1.3,
-        stomp: at("paine", { stomp: 5 }).stomp.damage === 34,
         maxed: at("paine", { armor: 5, legs: 5, magnet: 5, clock: 5, sink: 5 }) && Math.abs(stats.armorMul / (1 - CHARACTERS.paine.armor) - 0.6) < 1e-9 && Math.abs(stats.magnetMul - 3) < 1e-9 && Math.abs(stats.cdMul - 0.65) < 1e-9 && Math.abs(stats.heatGainMul - 2.25) < 1e-9,
         heal: narrator.text("legend.skill.heal.1").includes(`${REPAIR_HEAL} HP`) && HEAL_CARD.desc[0].includes(`${REPAIR_HEAL} HP`),
       };

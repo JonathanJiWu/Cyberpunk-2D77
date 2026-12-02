@@ -1,7 +1,7 @@
 "use strict";
 // =============================================================================
-// The player: platformer movement, aiming, the shared weapons unlocked
-// through upgrades (orbit, missiles, stomp, chain), damage and drawing.
+// The player: platformer movement, aiming, the attack skills unlocked
+// through level-ups (orbit, missiles, chain), damage and drawing.
 // The IC kits live in heroes.js (Tetsu), kits.js (Paine, Sudo, Chrome) and
 // flyer.js (Flyer); base stats in database.js; stand-in art in icart.js.
 // =============================================================================
@@ -109,8 +109,6 @@ function computeStats() {
     count: byLevel([0, 1, 1, 2, 2, 3, 3], m),
     damage: byLevel([0, 12, 14, 14, 18, 18, 24], m),
   };
-  const s = lv("stomp");
-  stats.stomp = { radius: byLevel([0, 170, 200, 230, 260, 300], s), damage: byLevel([0, 12, 16, 20, 26, 34], s) };
   const c = lv("chain");
   stats.chain = {
     cooldown: byLevel([0, 2, 1.8, 1.6, 1.4, 1.2, 1.0], c) * cdMul,
@@ -278,7 +276,6 @@ function updatePlayer(dt) {
     p.coyote = T.coyoteTime;
   }
   if (landed) {
-    if ((p.jumped || fallSpeed > 900) && lv("stomp")) shockStomp();
     if (fallSpeed > 700) burst(p.x + p.w / 2, p.y + p.h, 6, "#ff2fd6", 160);
     const k = clamp(fallSpeed / 1500, 0.15, 0.45);
     squash(1 + k, 1 - k * 0.8);
@@ -547,23 +544,6 @@ function updateMissiles(dt) {
       missiles.splice(i, 1);
     }
   }
-}
-
-function shockStomp() {
-  const p = player;
-  const fx = p.x + p.w / 2;
-  const fy = p.y + p.h;
-  const r = stats.stomp.radius;
-  ring(fx, fy, r, "#ffe14d");
-  burst(fx, fy, 16, "#ffe14d", 380);
-  camera.shake = Math.max(camera.shake, 6);
-  sfx.stomp.play({ rate: 0.6 });
-  enemies.forEach((e) => {
-    if (e.dead || !circleHitsBox(fx, fy, r, e)) return;
-    const c = centerOf(e);
-    damageEnemy(e, stats.stomp.damage, { source: "stomp", kbX: Math.sign(c.x - fx) * 500, kbY: -300 });
-  });
-  crates.forEach((c) => c.alive && circleHitsBox(fx, fy, r, c) && damageCrate(c, stats.stomp.damage));
 }
 
 // --------------------------------------------------------------- Damage -----

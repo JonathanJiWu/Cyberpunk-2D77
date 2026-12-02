@@ -760,7 +760,6 @@ const HARDWARE = {
   flame: { cell: 7, kind: "chip", part: "NEURAL CHIP v7.7" },
   orbit: { cell: 6, kind: "cooler", part: "ORBITAL COOLER 360" },
   missile: { cell: 4, kind: "nic", part: "SEEKER NIC 77G" },
-  stomp: { cell: 5, kind: "psu", part: "SHOCK PSU 2077W" },
   chain: { cell: 0, kind: "cpu", part: "ARC CPU i77-K" },
   heart: { cell: 5, kind: "psu", part: "CYBER PSU 1200W PLATINUM" },
   legs: { cell: 3, kind: "ssd", part: "SERVO NVMe M.2 77TB" },
@@ -795,7 +794,6 @@ const CARD_ART = {
   },
   orbit: { art: 6 }, // RAM sticks orbiting a fan hub
   missile: { art: 7 }, // NVMe drives with fins and exhaust
-  stomp: { art: 8 }, // a PSU-powered boot, a shockwave
   chain: { art: 9 }, // a CPU arcing lightning
   heart: { art: 10 }, // a heart-shaped PSU with cables
   legs: { art: 11 }, // servo legs with SSD panels
@@ -816,7 +814,6 @@ const CARD_ART = {
 const SKILL_GUIDE = {
   orbit: { role: "OFFENSE", what: "Orbiting shards cut foes", edge: "Hands-free crowd shredder", mechanic: "More shards, faster spin", note: "Short reach: stay close" },
   missile: { role: "OFFENSE", what: "Fires homing missiles", edge: "Never misses its target", mechanic: "Splash blast, 3 a volley", note: "Slow reload: add Overclock" },
-  stomp: { role: "OFFENSE", what: "Landing fires a shockwave", edge: "Knocks whole crowds back", mechanic: "Triggers on jump landings", note: "Only if you keep jumping" },
   chain: { role: "OFFENSE", what: "Lightning arcs foe to foe", edge: "Hits packs, needs no aim", mechanic: "Hits up to 7 enemies", note: "Weak vs a lone boss" },
   heart: { role: "DEFENSE", what: "+20 max HP, heals 20", edge: "Survive boss combos", mechanic: "Heals on every install", note: "Pairs with Nano Armor" },
   legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "Rooftops in fewer jumps" }, // (v3.4: Shock Stomp is Flyer's own now)
