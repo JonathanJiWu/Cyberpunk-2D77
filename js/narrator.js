@@ -182,7 +182,7 @@ legendLines("legend.skill.paine.zap", "neutral", [
 legendLines("legend.skill.paine.flame", "neutral", [
   "Flame On: a ring of heat that burns, shoves foes away and melts bullets. Costs heat.",
   "Bigger, hotter wave: 12% wider, 25% more damage. Personal space, enforced.",
-  "Bigger, hotter and cheaper: 36 heat instead of 44. Rebellion on a budget.",
+  "Bigger, hotter and cheaper: 30 heat instead of 36. Rebellion on a budget.",
   "Bigger, hotter, and it leaves them burning. Finally, heating this city can afford.",
   "Bigger and hotter again. Melts bullets in a wider circle than their excuses.",
   "A second wave follows the first. Always have a follow-up. They do.",
@@ -207,21 +207,21 @@ legendLines("legend.skill.tetsu.flame", "neutral", [
 ]);
 legendLines("legend.skill.sudo.zap", "neutral", [
   "EMP Blaster: a shotgun of EM pellets. Point-blank it all lands; far off it sprays a crowd.",
-  "+1 pellet damage: five a pellet, 25 point-blank. Bulk pricing.",
+  "+1 pellet damage: six a pellet, 30 point-blank. Bulk pricing.",
   "Seven pellets and a wider blast. Broadcast, not narrowcast.",
   "Wider blast, bigger pellets. Catches the flyers sneaking over your head.",
   "25% more range, a wider blast. Reach the cheap seats.",
   "Nine pellets, fired faster. Now it's a protest.",
-  "+3 pellet damage: eight a pellet, 72 point-blank. Customer service, Sudo style.",
+  "+3 pellet damage: nine a pellet, 81 point-blank. Customer service, Sudo style.",
   "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
-  "Time Dilation: 1.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
+  "Time Dilation: 2s of bullet time. The world crawls, you don't, and you hit 40% harder.",
   "Hits harder in slow-mo. Their clocks, your schedule.",
-  "34 RAM instead of 45, and it hits harder. Same miracle, discount price.",
-  "Lasts 2s and the world crawls even slower. Everyone at support-ticket speed.",
+  "22 RAM instead of 30, and it hits harder. Same miracle, discount price.",
+  "Lasts 2.5s and the world crawls even slower. Everyone at support-ticket speed.",
   "Hits harder: +72% damage in slow-mo. Time is money. Steal theirs.",
-  "Lasts 2.5s, and bullets right next to you freeze mid-air. Physics, overruled.",
+  "Lasts 3s, and bullets right next to you freeze mid-air. Physics, overruled.",
 ]);
 // v3.4: Chrome's and Flyer's weapons (kits.js stats.hammer / stats.mirror, flyer.js)
 legendLines("legend.skill.chrome.zap", "neutral", [
@@ -276,13 +276,6 @@ legendLines("legend.skill.missile", "neutral", [
   "Three missiles a volley, faster reload. A whole quarterly forecast of explosions.",
   "Much faster reload, +6 damage. 24 a hit, every 1.3 seconds.",
 ]);
-legendLines("legend.skill.stomp", "neutral", [
-  "Shock Stomp: land from a jump and the street shakes. Shoves crowds back and hurts.",
-  "Bigger, stronger shockwave. Gravity is the one law they can't buy.",
-  "Bigger and stronger again. Every landing is a press statement.",
-  "Bigger, stronger. The crowd parts like you own the building.",
-  "Huge shockwave, 34 damage a landing. Make an entrance. Every time.",
-]);
 legendLines("legend.skill.chain", "neutral", [
   "Chain Lightning: a bolt jumps from foe to foe, three at a time. No aiming.",
   "One more jump, faster recharge. Four enemies a bolt. Spread the word.",
@@ -327,13 +320,27 @@ legendLines("legend.skill.sink", "neutral", [
   "Maxed: 125% more {resource}, specials 30% cheaper. Throw it around.",
 ]);
 legendLines("legend.skill.clock", "neutral", [
-  "Overclock: every weapon recharges 7% faster. Void the warranty. Feel alive.",
+  "Overclock: your primary weapon and attack skills recharge 7% faster. Void the warranty.",
   "7% faster again. Their benchmarks just became fiction.",
   "Faster again: missiles, lightning, your own weapon. Heat is a feature.",
   "More clock. The fans are screaming. So are the drones.",
   "Maxed: 35% faster recharge. Ship it hot.",
 ]);
 legendLines("legend.skill.heal", "neutral", [`Repair Kit: ${REPAIR_HEAL} HP on top of the level-up heal. You maxed the catalog: dessert.`]);
+
+// ----------------------------------------------------------- v3.4 SYSTEMS ---
+// The WEAPON UPGRADE screen (after the Overseer and NULL, or a WEAPON
+// CRATE; a weapon card's explanation is its legend.skill.<ic>.zap/flame
+// line), the crate itself, the LIVES setting and the score.
+legendLines("legend.weapon.open.overseer", "smirk", ["The Overseer's armory, wide open. Upgrade a weapon. It won't be needing them.", ["Its eye is dark and its armory isn't locked. Take what you need.", "neutral"]]);
+legendLines("legend.weapon.open.nullptr", "skeptic", ["NULL's private stash. Officially it doesn't exist, so nobody misses it.", ["A payroll entry that never existed, paying for your weapons. Poetic.", "smirk"]]);
+legendLines("legend.weapon.open.crate", "smirk", ["A weapon crate. Goldhorn ships these to its own guards. Redistribute it.", "Crate's open. Pick a weapon and make it louder.", "Somebody misplaced a weapon crate. Their loss, your +1."]);
+legendLines("legend.weapon.open.maxed", "smirk", ["One weapon's maxed. Finish the other, or take the supply cache and breathe."]);
+legendLines("legend.weapon.both", "neutral", [`Both weapons, ${WEAPON_UP.both} level each. Spread the upgrade around. Somebody should.`]);
+legendLines("legend.weapon.cache", "neutral", [`Supply cache: ${Math.round(WEAPON_UP.cacheHeal * 100)}% patched and half a level of XP. Maxed weapons can wait.`]);
+legendLines("legend.weapon.pick", "smirk", ["Upgraded. Weapons are the one thing in this city you don't rent.", "Locked in. Your gear, your rules.", "That's a weapon level they'll never invoice you for."]);
+legendLines("legend.crate.first", "smirk", ["A WEAPON CRATE. Rare. Grab it: weapons only level up from these and from bosses.", ["Weapon crate down. Your weapons level up from bosses and these. Go get it.", "neutral"]]);
+legendLines("legend.lives.null", "neutral", ["One life, no backups to give. NULL's patch: a full restore and +1 to each weapon."]);
 
 // ---------------------------------------------------------------- Engine ---
 const narrator = {
@@ -496,6 +503,7 @@ const narrator = {
   // own: the one being played, or on the loadout the one picked (skillIC).
   skillId(id, level) {
     if (id === "_heal") return "legend.skill.heal.1";
+    if (id === "_both" || id === "_cache") return `legend.weapon.${id.slice(1)}.1`; // (the weapon screen's other two cards)
     const own = id === "zap" || id === "flame";
     return own ? `legend.skill.${skillIC()}.${id}.${level}` : `legend.skill.${id}.${level}`;
   },
@@ -580,6 +588,7 @@ const narrator = {
   // After the pick (the skill's new level is already applied)
   levelUpPick(c) {
     clearTimeout(this.focusTimer);
+    if (c.weapon) return this.weaponPick(c);
     const max = c.id !== "_heal" && lv(c.id) >= upgradeInfo(c.u).max;
     const fresh = c.id !== "_heal" && lv(c.id) === (c.steps || cardSteps(c.u, c.rare));
     const own = c.id === "zap" || c.id === "flame" ? `legend.pick.own.${skillIC()}.${c.id}` : "";
@@ -598,6 +607,38 @@ const narrator = {
     this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, note: c.rare || max || surge, context: { screen: "levelup", event: "pick", card: c.id, rare: c.rare, level: lv(c.id) } });
   },
   surgeTold: false,
+
+  // ------------------------------------------- v3.4: the weapon screen --
+  // It opens: a line for where it came from (a maxed weapon gets its own),
+  // now and then one about the IC's own gear (the v3.3 loadout lines for
+  // slotting your own kit: since v3.4 the weapons are only upgraded here)
+  weaponOpen(source, choices) {
+    this.fresh(levelUpLegend);
+    const maxed = choices.some((c) => c.id === "_cache");
+    let group = maxed ? "legend.weapon.open.maxed" : `legend.weapon.open.${source}`;
+    if (!this.group(group).length) group = "legend.weapon.open.crate";
+    const own = `legend.loadout.own.${skillIC()}`;
+    const r = Math.random();
+    if (!maxed && r < 0.2 && this.group(own).length) group = own;
+    else if (!maxed && r < 0.35) group = "legend.open.signature";
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 2, hold: 900, force: true, context: { screen: "weapon", event: "open", source, cards: choices.map((c) => c.id) } });
+  },
+  // The pick: the IC's own line for that weapon, a maxed one, or a generic one
+  weaponPick(c) {
+    const own = isWeapon(c.id) ? `legend.pick.own.${skillIC()}.${c.id}` : "";
+    let group = "legend.weapon.pick";
+    if (c.id === "_cache") group = "legend.pick.heal";
+    else if (isWeapon(c.id) && lv(c.id) >= weaponMax(c.id)) group = "legend.pick.max";
+    else if (own && this.group(own).length && Math.random() < 0.6) group = own;
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, context: { screen: "weapon", event: "pick", card: c.id, level: isWeapon(c.id) ? lv(c.id) : 0 } });
+  },
+  // The first WEAPON CRATE of a session: what it is, as a note in the game
+  crateDropped() {
+    if (this.crateTold) return;
+    this.crateTold = true;
+    this.say(this.variant("legend.crate.first"), null, { note: true, context: { screen: "game", event: "crate" } });
+  },
+  crateTold: false,
 
   reroll(denied) {
     clearTimeout(this.focusTimer);

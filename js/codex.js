@@ -141,8 +141,8 @@ function renderCodex() {
       const info = el("div", "codex-info");
       info.append(el("h3", "", ch.title ? `${ch.name} // ${ch.title}` : ch.name));
       info.append(statBar("HP", icStatFrac(ch, "hp"), "#ff2f6d"), statBar("ARMOR", icStatFrac(ch, "armor"), "#19f5ff"), statBar("SPEED", icStatFrac(ch, "speed"), "#ffe14d"));
-      info.append(el("p", "codex-kit", `PRIMARY: ${ch.primary.name}. ${ch.primary.desc[0]}`));
-      info.append(el("p", "codex-kit", `SPECIAL (${ch.resource.name}): ${ch.special.name}. ${ch.special.desc[0]}`));
+      info.append(el("p", "codex-kit", `PRIMARY WEAPON: ${ch.primary.name}. ${ch.primary.desc[0]}`));
+      info.append(el("p", "codex-kit", `SPECIAL WEAPON (${ch.resource.name}): ${ch.special.name}. ${ch.special.desc[0]}`));
       info.append(el("p", "codex-kit", `PASSIVE: ${ch.passive}`));
       info.append(el("p", "codex-quote", `"${ch.quotes.start[0]}"`));
       info.append(el("p", "codex-lore", ch.lore));
@@ -191,15 +191,22 @@ function renderCodex() {
       codexBody.append(card);
     });
   } else {
-    // Skills: each IC's own two, then the shared ones
+    // Weapons & skills: each IC's own two weapons (they level up from bosses
+    // and weapon crates), then the skills every IC can install
+    codexBody.append(el("p", "codex-count", "WEAPONS // LEVEL UP FROM BOSSES AND WEAPON CRATES"));
     CHARACTER_ORDER.forEach((id) => {
       const ch = CHARACTERS[id];
-      [ch.primary, ch.special].forEach((u) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name} ONLY`, ch.color)));
+      [
+        [ch.primary, "PRIMARY"],
+        [ch.special, "SPECIAL"],
+      ].forEach(([u, slot]) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name}'S ${slot} WEAPON`, ch.color)));
     });
-    // (v3.4: Shock Stomp is listed above, as Flyer's; the old shared card is never offered)
-    UPGRADES.filter((u) => u.id !== "zap" && u.id !== "flame" && u.id !== "stomp").forEach((u) => {
-      const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", "heat/focus/RAM")];
-      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, u.weapon ? "WEAPON" : `PASSIVE, UP TO LV ${u.max}`, "#ffe14d"));
+    // (Shock Stomp is listed above, as Flyer's special weapon: it left the skills)
+    codexBody.append(el("p", "codex-count", "SKILLS // INSTALLED ON LEVEL-UPS"));
+    const words = [...new Set(CHARACTER_ORDER.filter((id) => CHARACTERS[id].resource && !passiveSpecialIC(id)).map((id) => resourceWord(id)))].join("/");
+    UPGRADES.forEach((u) => {
+      const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", words)];
+      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, `${skillKind(u)} SKILL, UP TO LV ${u.max}`, "#ffe14d"));
     });
   }
 }

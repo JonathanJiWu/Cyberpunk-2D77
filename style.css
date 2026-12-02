@@ -1472,9 +1472,10 @@ body.touch .reroll-key:not(.reroll-pad) {
 }
 
 /* ------------------------------------------------- Pre-drop loadout */
-/* A poster wall of 4 x 3 cards next to (or, upright, above) a sidebar with
-   the title, a spec sheet for the card you point at, THE LEGEND and the
-   buttons. 4 columns x 3 rows of 3:4 posters make a square wall. */
+/* A poster wall of 3 x 3 skill cards next to (or, upright, above) a sidebar
+   with the title, a spec sheet for the card you point at, THE LEGEND and the
+   buttons. 3 columns x 3 rows of 3:4 posters make a 3:4 wall (upright: in a
+   square, the size the v3.3 4 x 3 wall had). */
 .loadout-panel {
   flex-direction: row;
   align-items: stretch;
@@ -1487,17 +1488,17 @@ body.touch .reroll-key:not(.reroll-pad) {
   container: wall / size;
   flex: 0 1 auto;
   height: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4; /* v3.4: 3 x 3 skills (the weapons left the wall) */
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(3, auto);
   justify-content: center;
   align-content: center;
   gap: var(--wall-gap);
 }
 .loadout-grid .card {
   --desc-lines: 2;
-  width: min(calc((100cqw - 3 * var(--wall-gap)) / 4), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
+  width: min(calc((100cqw - 2 * var(--wall-gap)) / 3), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
   animation: none;
 }
 /* every description takes two lines, so every picture on the wall is the same size */
@@ -1773,6 +1774,7 @@ body.portrait .loadout-grid {
   flex: 0 1 auto;
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
   min-height: min(calc(100vw - 16px), 300px);
 }
 body.portrait .loadout-side .levelup-foot {
@@ -4339,4 +4341,125 @@ body.portrait .legend-intro .legend-bubble {
   .li-skip {
     animation: none;
   }
+}
+
+/* ------------------------------------------------- v3.4 SYSTEMS */
+/* The WEAPON UPGRADE screen: the level-up's overlay with a gunmetal-and-gold
+   coat (upgrades.js openWeaponUpgrade). No reroll here. */
+.levelup.weapon-up {
+  background:
+    linear-gradient(180deg, rgba(8, 4, 2, 0.95), rgba(8, 4, 2, 0.55) 12%, rgba(8, 4, 2, 0) 24%),
+    radial-gradient(ellipse at center, rgba(60, 34, 0, 0.66), rgba(8, 3, 12, 0.93));
+}
+.levelup.weapon-up .levelup-panel h2 {
+  color: #ffd166;
+  text-shadow: 0 0 14px #ff9b21, 3px 3px 0 #ff2fd6;
+  letter-spacing: 0.06em;
+}
+.levelup.weapon-up .levelup-panel > p {
+  color: #ffe9b8;
+}
+.card.is-weapon {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.5), 0 0 22px rgba(255, 190, 70, 0.45), inset 0 0 22px rgba(0, 0, 0, 0.55);
+}
+.card.is-weapon .hw-tag {
+  border-color: #ffd166;
+  color: #ffd166;
+}
+/* BOTH +1 in co-op: each IC's two weapons, a 2 x 2 block */
+.poster-art.is-quad {
+  --art-w: min(50cqw, 100cqh);
+}
+.poster-art.is-quad .hw-art:nth-child(1),
+.poster-art.is-quad .hw-art:nth-child(3) {
+  left: 25%;
+}
+.poster-art.is-quad .hw-art:nth-child(2),
+.poster-art.is-quad .hw-art:nth-child(4) {
+  left: 75%;
+}
+.poster-art.is-quad .hw-art:nth-child(1),
+.poster-art.is-quad .hw-art:nth-child(2) {
+  top: 25%;
+}
+.poster-art.is-quad .hw-art:nth-child(3),
+.poster-art.is-quad .hw-art:nth-child(4) {
+  top: 75%;
+}
+.poster-art.is-quad .card-icon {
+  left: auto;
+  right: 0;
+}
+/* The LIVES setting is read when a run starts: the pause menu says so */
+body:not(.state-paused) .next-run {
+  display: none;
+}
+/* The score's breakdown on the game-over screen (leaderboard.js
+   renderBreakdown): what the run did, what each part is worth, the MODE
+   multiplier and the total, above the name entry */
+.lb-breakdown {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 34em;
+  margin: 0 auto 0.2em;
+  border-collapse: collapse;
+  font-size: 0.6em;
+  line-height: 1.5;
+}
+.lb-breakdown th,
+.lb-breakdown td {
+  padding: 0.15em 0.5em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lb-breakdown th {
+  color: var(--neon-orange);
+  text-align: left;
+}
+.lb-breakdown td {
+  color: #c9b6ff;
+  text-align: left;
+}
+.lb-breakdown td:last-child {
+  color: #fff;
+  text-align: right;
+}
+.lb-breakdown td:nth-child(2) {
+  overflow: hidden;
+  max-width: 24em;
+  text-overflow: ellipsis;
+}
+.lb-breakdown .lb-bd-mode td:last-child {
+  color: var(--neon-cyan);
+}
+.lb-breakdown .lb-bd-total th,
+.lb-breakdown .lb-bd-total td {
+  border-top: 1px solid rgba(25, 245, 255, 0.45);
+  padding-top: 0.35em;
+}
+.lb-breakdown .lb-bd-total td:last-child {
+  color: #ffe14d;
+}
+/* (the total is the big SCORE right under it on narrow screens) */
+body.portrait .lb-breakdown td:nth-child(2) {
+  display: none;
+}
+.lb-mode {
+  color: #9ffcff;
+}
+/* Runs saved under the v3.3 rules: their own table, folded away */
+.lb-legacy {
+  margin-top: 1em;
+  padding-top: 0.6em;
+  border-top: 1px dashed rgba(169, 144, 214, 0.4);
+}
+.lb-legacy-head {
+  cursor: pointer;
+  color: #a990d6;
+  font-size: 0.6em;
+  letter-spacing: 0.05em;
+}
+.lb-legacy .lb-table {
+  opacity: 0.8;
 }

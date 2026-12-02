@@ -696,7 +696,7 @@ function padLegendRows(screen) {
     case "loadout":
       return [["A", "PICK"], ["START", "DROP IN"], ["B", "BACK"]];
     case "levelup":
-      return [["A", "INSTALL"], ["Y", "REROLL"]];
+      return weaponScreen ? [["A", "UPGRADE"]] : [["A", "INSTALL"], ["Y", "REROLL"]]; // (v3.4: the weapon screen has no rerolls)
     case "respec":
       return [["A", "SELECT"], ["B", "CANCEL"]];
     case "codex":

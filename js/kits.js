@@ -60,33 +60,43 @@ function computeKitStats(z, f, cdMul, costMul) {
     speed: z >= 3 ? 2125 : 1700, // level 3: arrows fly 25% faster
     pierceBonus: byLevel([0.6, 0.6, 0.6, 0.6, 0.7, 0.7, 0.7, 0.8, 0.8], z),
   };
+  // v3.4: weapons level up only after a boss or from a weapon crate, so the
+  // first boss is fought with level 1-2 weapons: Flame On costs less heat
+  // (36, 30 from level 3; was 44 / 36) so Paine can panic-button the
+  // Overseer's bullets more often (bot sims at 1 life: 50/67% -> 67/67%)
   stats.heatwave = {
     radius: 300 * (1 + 0.12 * (f - 1)),
     damage: 30 * (1 + 0.25 * (f - 1)),
-    cost: (f >= 3 ? 36 : 44) * costMul,
+    cost: (f >= 3 ? 30 : 36) * costMul,
     burn: f >= 4,
     echo: f >= 6,
   };
   // v3.3 EMP Blaster, a shotgun (kits.js fireEmpBlast). The balance sheet
-  // (2026-11-19) mapped onto it: a pellet hits for half a wave (7/10/16 ->
-  // 4/5/8: a point-blank blast, every pellet on one target, is 25 at level 2
-  // and 72 at level 7); 1/2/3 waves -> 5/7/9 pellets; wave height 100-140 ->
-  // the cone's width and the pellets' size; the cooldown and range as they
-  // were. (bot sims: ~80% wins, like v3.2's waves)
+  // (2026-11-19) mapped onto it: a pellet hits for half a wave; 1/2/3 waves
+  // -> 5/7/9 pellets; wave height 100-140 -> the cone's width and the
+  // pellets' size; the cooldown and range as they were. v3.4: +1 pellet
+  // damage at every level (5/6/9: a point-blank blast, every pellet on one
+  // target, is 30 at level 2 and 81 at level 7) and pellets keep 60% of it at
+  // full range (was 45%): Sudo's level-1 blaster has to carry the Overseer
+  // fight now (it took 95-100 s against Tetsu's 63)
   const height = byLevel([100, 100, 100, 110, 120, 125, 130, 135, 140], z);
   stats.em = {
     pellets: 5 + (z >= 3 ? 2 : 0) + (z >= 6 ? 2 : 0),
-    damage: 4 + (z >= 2 ? 1 : 0) + (z >= 7 ? 3 : 0), // per pellet, up close
+    damage: 5 + (z >= 2 ? 1 : 0) + (z >= 7 ? 3 : 0), // per pellet, up close
     cooldown: byLevel([0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0.6, 0.6], z) * cdMul,
     range: 640 * (z >= 5 ? 1.25 : 1),
     spread: height / 500, // rad each side of the aim: the cone
     pellet: Math.round(height / 6), // px: a pellet's hit radius at full size
-    falloff: 0.45, // the damage a pellet keeps at full range
+    falloff: 0.6, // the damage a pellet keeps at full range
     slow: z >= 8 ? 0.45 : 0.6,
   };
+  // v3.4: half a second longer at every level and a lot cheaper (30 RAM, 22
+  // from level 3; was 45 / 34): the glass cannon's only shield in a boss
+  // fight, so it has to come round often (bot sims at 1 life, 32 runs:
+  // ~31/38% -> 50/66%; 3 lives stays 100%)
   stats.dilation = {
-    duration: byLevel([1.5, 1.5, 1.5, 1.5, 2, 2, 2.5], f), // (balance sheet: short and sharp)
-    cost: (f >= 3 ? 34 : 45) * costMul,
+    duration: byLevel([2, 2, 2, 2, 2.5, 2.5, 3], f),
+    cost: (f >= 3 ? 22 : 30) * costMul,
     scale: f >= 4 ? 0.18 : 0.25,
     dmgMul: 1.4 + 0.08 * (f - 1),
     freezeShots: f >= 6,

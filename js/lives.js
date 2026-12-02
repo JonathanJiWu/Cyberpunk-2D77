@@ -3,13 +3,18 @@
 // Getting into (and back into) the fight:
 //   - THE DROP: every run starts with your Individual Contributor leaping off
 //     a rooftop and slamming into the street in a superhero landing.
-//   - LIVES: you have 3. Losing one "rolls back to the last stable build":
-//     a short glitch-out, then you drop back in with full HP.
+//   - LIVES: v3.4: a setting, 1 (the default) or 3, read when a run starts.
+//     Losing one "rolls back to the last stable build": a short glitch-out,
+//     then you drop back in with full HP.
 //   - HOT-SWAP: change Individual Contributor from the pause menu at any time
 //     (levels, upgrades, lives and resource carry over).
 // =============================================================================
 
-const MAX_LIVES = 3; // in co-op, the team's shared pool
+// The LIVES setting (settings.lives, saved with the others): 1 or 3. Anything
+// else (a hand-edited save) counts as the default, 1.
+const LIVES_OPTIONS = [1, 3];
+const livesSetting = () => (LIVES_OPTIONS.includes(Number(settings.lives)) ? Number(settings.lives) : LIVES_OPTIONS[0]);
+let MAX_LIVES = livesSetting(); // this run's (resetLives); in co-op, the team's shared pool
 let intro = { active: false, phase: "", t: 0, vx: 0, vy: 0, kind: "drop" }; // per player in co-op (coop.js)
 const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // (v3.4: rows 3-4 once the art appends them)
 
@@ -148,6 +153,7 @@ function introFrame() {
 
 // ------------------------------------------------------------------ Lives ---
 function resetLives() {
+  MAX_LIVES = livesSetting(); // (a change made mid-run waits for the next one)
   game.lives = MAX_LIVES;
   game.livesLost = 0;
 }

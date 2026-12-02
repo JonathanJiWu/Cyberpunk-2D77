@@ -28,6 +28,8 @@ function resetGame() {
   resetLives();
   gems.length = 0;
   powerups.length = 0;
+  resetWeaponCrates(); // (pickups.js)
+  resetRunStats(); // what the score counts (leaderboard.js)
   clearEffects();
   Object.assign(game, { time: 0, overTime: 0, won: false, kills: 0, hurtFlash: 0, landFlash: 0, banner: null, boss: null, cinematic: null, toast: null, slowmo: null, bossesDefeated: 0 });
   player.hidden = false;
@@ -109,6 +111,7 @@ function update(dt) {
     playerDown();
   });
   if (!down && game.state === "playing" && progress.pending > 0) openLevelUp();
+  else if (!down && game.state === "playing" && weaponUpgradeDue()) openWeaponUpgrade(); // a boss's or a crate's WEAPON UPGRADE (upgrades.js)
 }
 
 // ------------------------------------------------------------ Game flow -----
@@ -222,10 +225,10 @@ function showOverlay({ title, text, button, help, secondary, stats: lines }) {
 }
 
 function showGameOver() {
+  // (the score's breakdown, with the kills, levels and bosses, is in the
+  // name entry below: leaderboard.js)
   const lines = [
     ["Time", formatTime(game.time)],
-    ["Level", String(progress.level)],
-    ["Kills", String(game.kills)],
     ["Lives used", `${Math.min(MAX_LIVES, game.livesLost + (game.won ? 0 : 1))}/${MAX_LIVES}`],
   ];
   if (game.coopRun) lines.push(["Mode", "2P co-op"]);
@@ -389,6 +392,17 @@ layout();
 // ------------------------------------------------------------- Main loop ----
 // requestAnimationFrame + delta time: same speed at 60Hz, 120Hz or on a slow
 // phone. Long frames are split so fast things never skip through walls.
+// v3.4: GAME SPEED (settings.gameSpeed: 60, the default, 80 or 100 %). A
+// frame of play advances the game by that share of the real time that
+// passed, so everything in a run (heroes, enemies, shots, spawns, timers, the
+// boss schedule) slows down together. Only here: update() itself, and the
+// tests and the balance bot that call it straight, run in game time as
+// before. Menus, pause, the upgrade screens, the hacking terminal, the
+// game-over screen, music and the UI keep real time. (The world's idle
+// shimmer, bobbing and neon flicker use the real clock too: ambience, not
+// gameplay.) The score knows the speed a run was played at (leaderboard.js).
+const SPEED_OPTIONS = [60, 80, 100];
+const gameSpeed = () => (SPEED_OPTIONS.includes(Number(settings.gameSpeed)) ? Number(settings.gameSpeed) : SPEED_OPTIONS[0]) / 100;
 let lastTime = performance.now();
 // The touch SPECIAL button: its ring, state and label. The DOM is only
 // touched when something changed (in 1% steps), not every frame.
@@ -404,13 +418,16 @@ function syncSpecialButton() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  let dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+  const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
   if (game.state === "playing") {
-    while (dt > 0 && game.state === "playing") {
-      const step = Math.min(dt, 1 / 60);
+    const speed = gameSpeed();
+    let left = dt * speed; // the game time this frame covers
+    while (left > 0 && game.state === "playing") {
+      const step = Math.min(left, 1 / 60);
       update(step);
-      dt -= step;
+      noteGameSpeed(step, speed); // (leaderboard.js)
+      left -= step;
     }
     if (touchMode) syncSpecialButton();
   } else if (game.state === "breach") {

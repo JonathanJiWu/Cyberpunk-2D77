@@ -904,14 +904,26 @@ function nullDefeated(e) {
 }
 
 // The reward, once it has dissolved: a life back (or a big heal) and the
-// RARE CACHE, which makes every card of your next level-up rare
+// RARE CACHE, which makes every card of your next level-up rare. v3.4: in
+// co-op it always brings a partner who's out of lives back in; with the
+// LIVES setting at 1 (no lives to give back) it's a full restore and +1 to
+// each weapon instead.
 function nullReward() {
   const p = player;
   const pc = centerOf(p);
   let what;
-  if (game.lives < MAX_LIVES) {
+  const waiting = coop.players.some((c) => c.out); // (co-op: coopUpdate spends the life on them)
+  if (game.lives < MAX_LIVES || waiting) {
     game.lives++;
-    what = "+1 LIFE";
+    what = waiting ? "+1 LIFE // PARTNER BACK IN" : "+1 LIFE";
+  } else if (MAX_LIVES === 1) {
+    eachTarget(() => (player.hp = stats.maxHp)); // (the whole team)
+    const ups = ["zap", "flame"].filter((id) => weaponRoom(id) > 0);
+    ups.forEach((id) => (upg[id] = lv(id) + 1));
+    progress.weaponUps += ups.length;
+    forEachPlayer(() => computeStats());
+    what = ups.length ? "FULL RESTORE // WEAPONS +1" : "FULL RESTORE";
+    narrator.say("legend.lives.null.1", null, { note: true, context: { screen: "game", event: "null-reward", lives: MAX_LIVES } });
   } else {
     const heal = Math.round(stats.maxHp * 0.6);
     eachTarget(() => (player.hp = Math.min(stats.maxHp, player.hp + heal))); // (the whole team)
@@ -992,6 +1004,7 @@ function updateNullFx(dt) {
       nullFx.cache = { x: d.x + d.w / 2, y: d.y + d.h / 2, t: 0 };
       nullReward();
       dropDataCore(d.x + d.w / 2, d.y + d.h / 2); // one more level, with the RARE CACHE (upgrades.js)
+      queueWeaponUpgrade("nullptr", WEAPON_UP.bossDelay); // and its stash: a WEAPON UPGRADE (upgrades.js)
     }
     if (d.t > 1.6) nullFx.death = null;
   }

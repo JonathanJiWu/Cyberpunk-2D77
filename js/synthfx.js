@@ -964,6 +964,54 @@ const synth = (() => {
       },
     },
   });
+  // -------------------------------------------------------- v3.4 SYSTEMS ---
+  // The WEAPON CRATE (it drops, it's cracked open) and the WEAPON UPGRADE
+  // screen (it opens, a weapon locks in): heavier and brassier than the
+  // level-up's chimes, so a weapon never sounds like a skill
+  Object.assign(SOUNDS, {
+    weaponCrate: {
+      gap: 0.4, max: 1, steal: false, vary: 0.01, wet: 0.3, g: 1.2,
+      fn(k) {
+        // a loot alarm: a heavy thud as it lands, then a bright rising three-note call, twice
+        k.thump(0, 150, 45, 0.5, 0.6);
+        k.noise({ buf: "pink", filt: { t: "lowpass", f: [[0, 2400], [0.3, 300]] }, e: hit(0.3, 0.3) });
+        [0, 0.34].forEach((t0) => [69, 76, 81].forEach((m, i) => k.osc({ at: 0.08 + t0 + i * 0.07, type: "square", f: midi(m), filt: { t: "lowpass", f: 3800 }, e: perc(0.07, 0.16, 0.003) })));
+        k.chime(0.6, midi(93), 0.07, 0.7);
+      },
+    },
+    weaponCrateOpen: {
+      gap: 0.3, max: 1, vary: 0.01, wet: 0.25, g: 1.3,
+      fn(k) {
+        // latches pop, the lid swings, a power chord of brass
+        k.click(0, 0.35, 2600);
+        k.click(0.05, 0.3, 2200);
+        k.osc({ at: 0.08, type: "sawtooth", f: [[0, 260], [0.18, 520]], filt: { t: "lowpass", f: [[0, 900], [0.2, 3200]], q: 3 }, e: [[0, 0], [0.02, 0.06], [0.2, 0]] });
+        [57, 64, 69, 73].forEach((m) => [-7, 7].forEach((det) => k.osc({ at: 0.18, type: "sawtooth", f: midi(m), det, filt: { t: "lowpass", f: [[0, 3000], [0.6, 900]], q: 1.5 }, e: [[0, 0], [0.01, 0.05], [0.3, 0.035], [0.75, 0]] })));
+        k.thump(0.18, 110, 40, 0.4, 0.55);
+      },
+    },
+    weaponScreen: {
+      gap: 0.4, max: 1, steal: false, vary: 0.01, wet: 0.3, g: 1.1,
+      fn(k) {
+        // a rack slides open: a low riser and a metallic shimmer
+        k.osc({ type: "sawtooth", f: [[0, 80], [0.4, 160]], filt: { t: "lowpass", f: [[0, 300], [0.4, 1800]], q: 4 }, e: [[0, 0], [0.05, 0.1], [0.4, 0.08], [0.5, 0]] });
+        k.noise({ filt: { t: "bandpass", f: [[0, 1500], [0.45, 6000]], q: 3 }, e: [[0, 0], [0.1, 0.12], [0.5, 0]] });
+        [62, 69, 74].forEach((m, i) => k.osc({ at: 0.32 + i * 0.05, type: "square", f: midi(m), filt: { t: "lowpass", f: 4200 }, e: perc(0.06, 0.4, 0.003) }));
+        k.chime(0.45, midi(86), 0.06, 0.6);
+      },
+    },
+    weaponInstall: {
+      gap: 0.2, max: 2, vary: 0.015, wet: 0.2, g: 1.2,
+      fn(k) {
+        // a bolt racked home: two hard clacks and a low boom
+        k.click(0, 0.4, 1800);
+        k.click(0.09, 0.45, 1400);
+        k.thump(0.09, 140, 38, 0.45, 0.6);
+        k.noise({ at: 0.09, filt: { t: "bandpass", f: 900, q: 1.5 }, e: hit(0.35, 0.12) });
+        [50, 57, 62].forEach((m) => k.osc({ at: 0.1, type: "square", f: midi(m), filt: { t: "lowpass", f: 1600 }, e: perc(0.05, 0.35, 0.004) }));
+      },
+    },
+  });
   // -------------------------------------------------------- v3.4 NEW ICs ---
   Object.assign(SOUNDS, {
     // TETSU's Verdict: a bright, ringing "shing" on top of the cut
@@ -1099,6 +1147,7 @@ const synth = (() => {
     ["CITY", ["ventGust", "liftChime"]],
     ["v3.4 NEW ICs", ["verdict", "hammerWindup", "hammerSmash", "stun", "mirrorSurge", "droneShot", "droneHit", "droneDock", "droneDeploy", "droneDown", "ricochet", "burnerHop", "stompDive", "stompSlam"]],
   ];
+  GROUPS.push(["v3.4 WEAPONS", ["weaponCrate", "weaponCrateOpen", "weaponScreen", "weaponInstall"]]);
 
   // --------------------------------------------------------------- Voices ---
   // Build one voice of a sound at time t0: sound -> voice gain (volume, fades)

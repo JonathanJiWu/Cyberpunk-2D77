@@ -210,12 +210,12 @@ const CHARACTERS = {
       icon: { sheet: "fx2", cell: 4 },
       max: 6,
       desc: [
-        "Bullet time: for 1.5s the world slows to a crawl while you move at full speed and hit 40% harder. Uses RAM.",
+        "Bullet time: for 2s the world slows to a crawl while you move at full speed and hit 40% harder. Uses RAM.",
         "Hits harder.",
         "Costs less RAM; hits harder.",
-        "Lasts 2s; the world slows even more.",
+        "Lasts 2.5s; the world slows even more.",
         "Hits harder.",
-        "Lasts 2.5s; bullets right next to you freeze in mid-air.",
+        "Lasts 3s; bullets right next to you freeze in mid-air.",
       ],
       guide: { role: "UTILITY", what: "Everything slows but you", edge: "Dodge it all, hit harder", mechanic: "Slows foes, shots, bosses", note: "Costs lots of RAM" },
     },
@@ -699,7 +699,7 @@ const ENEMY_TYPES = {
     maxAlive: 1,
     from: 125,
     weight: 1,
-    desc: "Walking signal tower. Inside its jamming field your weapons fire at half speed and your special is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
+    desc: "Walking signal tower. Inside its jamming field your primary weapon and attack skills fire at half speed and your special weapon is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
     lore: "The ISP's answer to free speech: everyone gets bandwidth, just never enough to matter. It throttles protest streams to a crawl and calls it fair use.",
   },
   monolith: {
@@ -781,7 +781,6 @@ const HARDWARE = {
   flame: { cell: 7, kind: "chip", part: "NEURAL CHIP v7.7" },
   orbit: { cell: 6, kind: "cooler", part: "ORBITAL COOLER 360" },
   missile: { cell: 4, kind: "nic", part: "SEEKER NIC 77G" },
-  stomp: { cell: 5, kind: "psu", part: "SHOCK PSU 2077W" },
   chain: { cell: 0, kind: "cpu", part: "ARC CPU i77-K" },
   heart: { cell: 5, kind: "psu", part: "CYBER PSU 1200W PLATINUM" },
   legs: { cell: 3, kind: "ssd", part: "SERVO NVMe M.2 77TB" },
@@ -816,7 +815,6 @@ const CARD_ART = {
   },
   orbit: { art: 6 }, // RAM sticks orbiting a fan hub
   missile: { art: 7 }, // NVMe drives with fins and exhaust
-  stomp: { art: 8 }, // a PSU-powered boot, a shockwave
   chain: { art: 9 }, // a CPU arcing lightning
   heart: { art: 10 }, // a heart-shaped PSU with cables
   legs: { art: 11 }, // servo legs with SSD panels
@@ -837,14 +835,13 @@ const CARD_ART = {
 const SKILL_GUIDE = {
   orbit: { role: "OFFENSE", what: "Orbiting shards cut foes", edge: "Hands-free crowd shredder", mechanic: "More shards, faster spin", note: "Short reach: stay close" },
   missile: { role: "OFFENSE", what: "Fires homing missiles", edge: "Never misses its target", mechanic: "Splash blast, 3 a volley", note: "Slow reload: add Overclock" },
-  stomp: { role: "OFFENSE", what: "Landing fires a shockwave", edge: "Knocks whole crowds back", mechanic: "Triggers on jump landings", note: "Only if you keep jumping" },
   chain: { role: "OFFENSE", what: "Lightning arcs foe to foe", edge: "Hits packs, needs no aim", mechanic: "Hits up to 7 enemies", note: "Weak vs a lone boss" },
   heart: { role: "DEFENSE", what: "+20 max HP, heals 20", edge: "Survive boss combos", mechanic: "Heals on every install", note: "Pairs with Nano Armor" },
   legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "Rooftops in fewer jumps" }, // (v3.4: Shock Stomp is Flyer's own now)
   magnet: { role: "UTILITY", what: "Pulls XP in from afar", edge: "Faster level-ups", mechanic: "+40% pickup range a level", note: "No damage: invest early" },
   armor: { role: "DEFENSE", what: "Take 8% less damage", edge: "Every hit hurts less", mechanic: "Stacks with base armor", note: "Best with Cyber Heart" },
   sink: { role: "UTILITY", what: "Earn 25% more {resource}", edge: "Special up far more often", mechanic: "Special costs less, too", note: "Useless without specials" },
-  clock: { role: "UTILITY", what: "Weapons recharge faster", edge: "Speeds up every weapon", mechanic: "-7% cooldowns per level", note: "Better with more weapons" },
+  clock: { role: "UTILITY", what: "Faster recharge", edge: "Primary and attack skills", mechanic: "-7% cooldowns per level", note: "Best with attack skills" },
 };
 
 // ---------------------------------------------------------------- Humor ------
@@ -863,6 +860,7 @@ const HUMOR = {
     "The Overseer kneels after its laser. That's your merge window.",
     "NULL's copies cast no shadow. The real one does. Trust the shadow.",
     "Loadout skills show up 3x as often in level-ups, and roll RARE 3x as often.",
+    "Faster game speed, bigger score: the GAME SPEED setting multiplies it.",
     "Every 4th level is a MILESTONE: every card on offer is rare. Plan for it.",
     "Beat a boss and grab its DATA CORE: one more level, right there.",
     "Point at a level-up card and THE LEGEND explains it. On a phone, hold the card.",
@@ -871,7 +869,8 @@ const HUMOR = {
     "Hit the pause menu to respec, or hot-swap your Individual Contributor.",
     "Bosses work alone. No minions spawn while one is in the arena.",
     "Hold Down at a data terminal to jack in. Hackers love free daemons.",
-    "Three lives. Like a good backup strategy: 3-2-1.",
+    "One life by default. Want a real 3-2-1 backup strategy? Settings: LIVES 3.",
+    "Weapons level up only from bosses and the rare weapon crate. Go get the crate.",
     "A level-up heals 20% and fires a SURGE: it shoves the crowd and burns nearby bullets.",
     "Sudo's EMP Blaster widens as it flies. Point-blank, every pellet lands.",
     "Tetsu's twin blades swat bullets mid-swing. The third swing spins and breaks shields.",

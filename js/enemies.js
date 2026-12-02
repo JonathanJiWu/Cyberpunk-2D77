@@ -640,6 +640,7 @@ function damageEnemy(e, amount, opts = {}) {
   if (e.vulnT > 0) amount *= 1.5; // hacked: takes extra damage
   if (player.dilation > 0 && player.char === "sudo" && !NOT_PLAYER_DAMAGE.has(opts.source)) amount *= stats.dilation.dmgMul;
   if (opts.knock || Math.abs(opts.kbX || 0) >= 250) e.knockT = 1.5; // knocked off a ledge? fall damage
+  scoreDamage(e, amount, opts.source); // v3.4: the score's damage, no overkill (leaderboard.js)
   e.hp -= amount;
   e.hurt = 0.08;
   // Heat is earned by dealing damage - but not with the flame itself (or by your pawns)
@@ -662,6 +663,7 @@ function killEnemy(e, source) {
     burst(c.x, c.y, 60, "#ff2457", 700);
     burst(c.x, c.y, 40, "#ffe14d", 500);
     camera.shake = 24;
+    scoreBoss(e); // v3.4: how long it lasted, for the score (leaderboard.js)
     if (e.type === "overseer") overseerDefeated(e);
     else if (e.type === "nullptr") nullDefeated(e);
     else goatDefeated(e);
@@ -676,6 +678,8 @@ function killEnemy(e, source) {
   if (xp >= 4) spawnGem(c.x, c.y, xp);
   else for (let i = 0; i < xp; i++) spawnGem(c.x + rand(-10, 10), c.y, 1);
   if (Math.random() < (e.elite ? 0.3 : POWERUP_DROP_CHANCE)) spawnPowerup(c.x, c.y);
+  scoreKill(e, xp); // v3.4: the score's kills (leaderboard.js)...
+  maybeWeaponCrate(c.x, c.y, e.elite ? "elite" : "kill"); // ...and maybe a WEAPON CRATE (pickups.js)
 }
 
 function sweepDead() {

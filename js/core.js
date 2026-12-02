@@ -93,6 +93,7 @@ loadImage("hackerman3", "img/hackerman3.png"); // same layout
 loadImage("chrome3", "img/chrome3.png"); // 6 rows x 6 frames of 112x120
 loadImage("flyer3", "img/flyer3.png"); // 8 rows x 6 frames of 80x120
 loadImage("drones3", "img/drones3.png"); // 5 frames of 32x24: hover x2, firing, damaged, docked
+loadImage("weaponCrate", "img/weapon-crate.png"); // v3.4 WEAPON CRATE: 4 frames of 48x48, an idle glow loop (~8 fps); the case's floor is row 45 (pickups.js)
 loadImage("heroLanding3", "img/hero-landing3.png"); // rows paine, tetsu, sudo, chrome, flyer x 4 frames of 80x120
 loadImage("portraits3", "img/portraits3.png"); // 5 portraits of 64x64 (cells: CHARACTERS[id].portrait)
 // The portrait sheet to use and its cell size: the 64px one once it has loaded

@@ -18,6 +18,7 @@ function makeBoss(type, w, h, x, y) {
   return {
     boss: true,
     coopHp: coopMul("bossHp"),
+    bornAt: game.time, // (the score times the fight from here: leaderboard.js)
     type,
     x,
     y,

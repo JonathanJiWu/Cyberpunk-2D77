@@ -263,8 +263,8 @@ function drawHUD(time) {
   const down = coopStatus(coop.players[0]);
   drawBar(44, 70, 440, 34, down ? 0 : p.hp / stats.maxHp, down ? 0 : p.ghostHp / stats.maxHp, hpColor);
   hudText(down || `${Math.ceil(p.hp)}/${stats.maxHp}`, 58, 77, 22, "#ffffff");
-  // Lives: one chip per backup
-  for (let i = 0; i < MAX_LIVES; i++) {
+  // Lives: one chip per backup (v3.4: as many as the LIVES setting gave this run)
+  for (let i = 0; i < Math.max(MAX_LIVES, game.lives); i++) {
     const on = i < game.lives;
     const lx = livesX + i * 34 * chip;
     const cy = livesY + 15 * chip;
@@ -314,9 +314,10 @@ function drawHUD(time) {
     ix += 56;
   });
 
-  // Owned upgrades with their level
-  let ux = 44;
+  // v3.4: the two WEAPONS first, framed in the IC's colour with their level
+  // (gold MAX when maxed), then the skills you own with theirs
   const uy = ix > 44 ? 222 : 160;
+  let ux = drawWeaponLevels(44, uy);
   UPGRADES.forEach((u) => {
     const level = lv(u.id);
     if (!level) return;
@@ -378,7 +379,59 @@ function drawHUD(time) {
   ctx.restore();
 
   if (boss && !boss.dead && !boss.cloaked && !onScreen(boss)) drawBossArrow(boss, time);
+  drawCrateArrow(time);
   drawCinematic();
+}
+
+// v3.4: the IC's two weapons on the HUD: icon, a frame in the IC's colour and
+// the level in the corner ("MAX" in gold once maxed). Returns where the
+// skills row goes on.
+function drawWeaponLevels(x, y) {
+  const color = CH().color;
+  WEAPONS.forEach((u) => {
+    const info = upgradeInfo(u);
+    const level = lv(u.id);
+    const max = level >= info.max;
+    ctx.fillStyle = "rgba(10,3,24,0.8)";
+    ctx.fillRect(x - 3, y - 3, 50, 50);
+    drawIcon(info.icon.sheet, iconCell(info.icon.sheet), info.icon.cell, x, y, 44);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = max ? "#ffd166" : color;
+    ctx.strokeRect(x - 3, y - 3, 50, 50);
+    hudText(max ? "MAX" : String(level), x + 46, y + 30, max ? 12 : 16, max ? "#ffd166" : "#ffffff", "right");
+    x += 56;
+  });
+  return x + 12; // (a gap before the skills)
+}
+
+// A WEAPON CRATE off screen: a gold arrow at the edge pointing at it
+function drawCrateArrow(time) {
+  const c = weaponCrates[0];
+  if (!c || game.state !== "playing") return;
+  const cx = c.x + c.w / 2;
+  const cy = c.y + c.h / 2;
+  const sx = cx - camera.x;
+  const sy = cy - camera.y;
+  if (sx > -20 && sx < W + 20 && sy > -20 && sy < H + 20) return;
+  const x = clamp(sx, 70, W - 70);
+  const y = clamp(sy, 220, H - 140);
+  const a = Math.atan2(sy - y, sx - x);
+  const bob = 6 * Math.sin(time * 8);
+  ctx.save();
+  ctx.translate(x + Math.cos(a) * bob, y + Math.sin(a) * bob);
+  ctx.rotate(a);
+  ctx.fillStyle = "#ffd166";
+  ctx.strokeStyle = "#ff2fd6";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(30, 0);
+  ctx.lineTo(-12, -24);
+  ctx.lineTo(-4, 0);
+  ctx.lineTo(-12, 24);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawBossArrow(boss, time) {
