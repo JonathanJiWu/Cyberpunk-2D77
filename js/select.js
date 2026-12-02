@@ -3,14 +3,15 @@
 // The Individual Contributor select: the centrepiece of the start menu, the
 // game-over screen and the pause menu's hot-swap (all in #char-select), plus
 // the art and text the co-op join screen draws for player 2 (coop.js).
-//   Tiles:  three .char-card buttons (role=radio). Click, tap, Enter or A
+//   Tiles:  a .char-card button per IC (five since v3.4, role=radio). Click, tap, Enter or A
 //           picks (mid-run: switches). Hovering or focusing one (arrows, the
 //           D-pad, Tab) shows its dossier on the stage beside them.
 //   Stage:  a big bust, name and title, personality, background, weapon and
 //           abilities, playstyle, mechanics, base stats and a quote, themed
 //           in the IC's colour (ch.color) and resource colour.
 //   Busts:  img/bust-<id>.png when the IC has one (ch.bust), else the HUD
-//           portrait cut out of its frame. Painted art (576x720) scales
+//           portrait cut out of its frame (an IC with no portrait cell yet,
+//           v3.4's Chrome and Flyer: its painted stand-in, icart.js). Painted art (576x720) scales
 //           smoothly to fill the frame; pixel art (a bust up to 256 px wide,
 //           the cut-out) stays at a whole number of device pixels per art
 //           pixel, so it stays crisp. Tiles show the bust's face (bustFaceArt).
@@ -44,6 +45,8 @@ const swapMode = () => typeof game !== "undefined" && game.state === "paused";
 // away from the edges; the outline stops the fill): the fallback bust
 const cutouts = {};
 function portraitCutout(ch) {
+  const stand = icFallbackBust(CHARACTER_ORDER.find((id) => CHARACTERS[id] === ch)); // (v3.4: no 48px portrait cell)
+  if (stand) return stand;
   const sheet = isReady(IMG.portraits2) ? "portraits2" : isReady(IMG.portraits) ? "portraits" : null;
   if (!sheet) return null;
   const key = sheet + ch.portrait;
@@ -195,7 +198,7 @@ function buildCharSelect() {
     if (artObserver) artObserver.observe(art);
     return card;
   });
-  // The stage comes after the tiles (they stay .char-card:nth-child(1..3))
+  // The stage comes after the tiles (they stay .char-card:nth-child(1..5))
   const stage = el("div", "cs-stage");
   const art = el("div", "cs-art");
   art.setAttribute("aria-hidden", "true");
@@ -253,7 +256,7 @@ charSelectEl.addEventListener("focusout", (e) => {
   previewIC(null);
 });
 
-// Arrow keys on a tile move between the three, wrapping (handleMenuKey in
+// Arrow keys on a tile move between them, wrapping (handleMenuKey in
 // main.js; the D-pad's left / right comes through here too, gamepad.js)
 function charSelectKey(e) {
   const card = document.activeElement;
@@ -399,8 +402,9 @@ function renderStage(force) {
   kit.textContent = "";
   const list = el("ul", "cs-abilities");
   const sg = ch.special.guide || {};
-  list.append(abilityRow("WEAPON", ch.primary.name, pf.weapon || ch.primary.desc[0], ch.primary.icon));
-  list.append(abilityRow("SPECIAL", ch.special.name, sg.what ? `${sg.what}. ${sg.edge}.` : ch.special.desc[0], ch.special.icon));
+  // (v3.4: both are WEAPONS now; a passive special weapon says so)
+  list.append(abilityRow("PRIMARY WEAPON", ch.primary.name, pf.weapon || ch.primary.desc[0], ch.primary.icon));
+  list.append(abilityRow(ch.special.passive ? "SPECIAL WEAPON · PASSIVE" : "SPECIAL WEAPON", ch.special.name, sg.what ? `${sg.what}. ${sg.edge}.` : ch.special.desc[0], ch.special.icon));
   if (pf.passive) list.append(abilityRow("PASSIVE", passiveName(ch), pf.passive.text, pf.passive.icon));
   const res = el("div", "cs-res");
   res.append(el("span", "cs-res-name", ch.resource.name), pf.resource || "Builds as you deal and take damage.");

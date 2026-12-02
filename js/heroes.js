@@ -1,9 +1,11 @@
 "use strict";
 // =============================================================================
-// The three heroes' kits and the "feel" layer shared by all of them:
-//   PAINE  cyber bow + Flame On              (kits.js)
-//   TETSU  twin monoblades combo + Iaido Dash (here)
-//   SUDO   EMP Blaster + Time Dilation       (kits.js)
+// The heroes' kits and the "feel" layer shared by all of them:
+//   PAINE   cyber bow + Flame On              (kits.js)
+//   TETSU   twin monoblades combo + Iaido Dash (here; Verdict crits)
+//   SUDO    EMP Blaster + Time Dilation       (kits.js)
+//   CHROME  Piledriver + Mirror Steel         (kits.js, v3.4)
+//   FLYER   Hornet Drones + Shock Stomp       (flyer.js, v3.4)
 // plus facing, squash & stretch, dust, muzzle flashes and speech bubbles.
 // =============================================================================
 
@@ -105,14 +107,22 @@ function bladeSwing(a) {
     const d = Math.hypot(x - pc.x, y - cy) - pad;
     return d <= R && (finisher || Math.abs(angleDiff(Math.atan2(y - cy, x - pc.x), a)) <= arc / 2);
   };
+  let verdicts = 0;
   enemies.forEach((e) => {
     if (e.dead) return;
     const c = centerOf(e);
     if (!inArc(c.x, c.y, Math.min(e.w, e.h) * 0.45)) return;
     const dir = c.x >= pc.x ? 1 : -1;
-    damageEnemy(e, dmg, { source: finisher ? "blade-heavy" : "blade", kbX: dir * (finisher ? 700 : 320), fromX: pc.x, breaksGuard: finisher });
+    // v3.4 VERDICT, his passive: a cut can land for double damage (kits.js verdictChance)
+    const verdict = e.hijackT <= 0 && Math.random() < verdictChance();
+    damageEnemy(e, dmg * (verdict ? 2 : 1), { source: finisher ? "blade-heavy" : "blade", kbX: dir * (finisher ? 700 : 320), fromX: pc.x, breaksGuard: finisher });
     burst(c.x, c.y, finisher ? 10 : 5, finisher ? "#ff2457" : "#9ffcff", 300);
+    if (verdict) {
+      if (++verdicts <= 2) popup("VERDICT", c.x, e.y - 40, "#dff0ff", 20, 0.6);
+      burst(c.x, c.y, 8, "#ffffff", 380);
+    }
   });
+  if (verdicts) synth.play("verdict");
   crates.forEach((c) => c.alive && inArc(c.x + c.w / 2, c.y + c.h / 2, 30) && damageCrate(c, dmg));
   // Swings knock enemy shots out of the air (and send them back once upgraded)
   for (let i = enemyShots.length - 1; i >= 0; i--) {
