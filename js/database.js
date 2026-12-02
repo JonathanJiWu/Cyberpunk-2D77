@@ -180,7 +180,7 @@ const CHARACTERS = {
     color: "#5aff7a",
     portrait: 2,
     sprite: { img: "hackerman", fallback: "sudo", fallbackSameLayout: true, attackRows: [4, 5] },
-    hp: 80,
+    hp: 95, // v3.4: was 80 (1-life bot sims: the Overseer was a wall for him)
     armor: 0.2,
     speed: 440,
     jump: 900,
@@ -210,10 +210,10 @@ const CHARACTERS = {
       icon: { sheet: "fx2", cell: 4 },
       max: 6,
       desc: [
-        "Bullet time: for 2s the world slows to a crawl while you move at full speed and hit 40% harder. Uses RAM.",
+        "Bullet time: for 2.5s the world slows to a crawl while you move at full speed and hit 40% harder. Uses RAM.",
         "Hits harder.",
         "Costs less RAM; hits harder.",
-        "Lasts 2.5s; the world slows even more.",
+        "The world slows even more.",
         "Hits harder.",
         "Lasts 3s; bullets right next to you freeze in mid-air.",
       ],
@@ -260,7 +260,7 @@ const CHARACTERS = {
     portrait: 3,
     sprite: { img: "tetsu", fallback: "player", attackRows: [4, 5], tint: "rgba(255,79,216,0.45)" },
     hp: 180,
-    armor: 0.35,
+    armor: 0.4, // v3.4 lead: was 0.35 (1-life bot sims)
     speed: 350,
     jump: 1000,
     // No meter: her special weapon is passive (special.passive). The name only
@@ -301,7 +301,7 @@ const CHARACTERS = {
       ],
       guide: { role: "DEFENSE", what: "Returns damage you take", edge: "Always on: no button", mechanic: "Hits back whoever hit you", note: "No meter to fill" },
     },
-    passive: "Concussion: every smash has a 20% chance (+2% per level, max 50%) to stun each minion it hits for 1s. Bosses don't stun. Heavy chrome: 180 HP, blocks 35% of damage.",
+    passive: "Concussion: every smash has a 20% chance (+2% per level, max 50%) to stun each minion it hits for 1s. Bosses don't stun. Heavy chrome: 180 HP, blocks 40% of damage.",
     quotes: {
       start: ["Hammer's warm. Let's work.", "Chrome doesn't crack.", "Swing first. Explain at standup.", "Heavy deploy incoming.", "Go on. Hit me."],
       levelUp: ["More pressure. Good.", "Pistons tuned.", "Heavier.", "Bolted on."],
@@ -436,7 +436,7 @@ CHARACTERS.sudo.profile = {
   weapon: "A hand-built EMP Blaster: a shotgun blast of EM pellets that widens with distance. Point-blank it shreds one target; far off it sprays and slows a crowd.",
   passive: { icon: { sheet: "fx2", cell: 3 }, text: "EMP pellets can glitch an area (enemies stutter) and hijack enemies to fight for you." },
   playstyle: "Pick your range: close in to shred one target, back off to spray and slow a crowd. Save RAM for Time Dilation when the screen fills up.",
-  mechanics: ["The blast spreads as it flies: point-blank, every pellet lands", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: the lowest HP and armor"],
+  mechanics: ["The blast spreads as it flies: point-blank, every pellet lands", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: low HP and the lowest armor"],
   resource: "Builds as you deal and take damage. Time Dilation spends it.",
 };
 CHARACTERS.chrome.profile = {

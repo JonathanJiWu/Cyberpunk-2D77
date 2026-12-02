@@ -216,10 +216,10 @@ legendLines("legend.skill.sudo.zap", "neutral", [
   "Pellets slow enemies much harder. Put the whole street on dial-up.",
 ]);
 legendLines("legend.skill.sudo.flame", "neutral", [
-  "Time Dilation: 2s of bullet time. The world crawls, you don't, and you hit 40% harder.",
+  "Time Dilation: 2.5s of bullet time. The world crawls, you don't, and you hit 40% harder.",
   "Hits harder in slow-mo. Their clocks, your schedule.",
   "22 RAM instead of 30, and it hits harder. Same miracle, discount price.",
-  "Lasts 2.5s and the world crawls even slower. Everyone at support-ticket speed.",
+  "The world crawls even slower. Everyone at support-ticket speed.",
   "Hits harder: +72% damage in slow-mo. Time is money. Steal theirs.",
   "Lasts 3s, and bullets right next to you freeze mid-air. Physics, overruled.",
 ]);

@@ -983,7 +983,7 @@ const fastForward = (page, seconds, bot) =>
         dashCost: Math.round(at("tetsu", { flame: 3 }).dash.cost) === 26 && Math.round(at("tetsu", { flame: 2 }).dash.cost) === 35,
         guard: at("tetsu", { flame: 4 }).dash.guard === 3.2,
         reflect: at("tetsu", { zap: 5 }).blade.reflect && !at("tetsu", { zap: 4 }).blade.reflect,
-        dilation: at("sudo", {}).dilation.duration === 2 && at("sudo", { flame: 4 }).dilation.duration === 2.5 && at("sudo", { flame: 6 }).dilation.duration === 3,
+        dilation: at("sudo", {}).dilation.duration === 2.5 && at("sudo", { flame: 4 }).dilation.duration === 2.5 && at("sudo", { flame: 6 }).dilation.duration === 3,
         dilationCost: Math.round(at("sudo", { flame: 3 }).dilation.cost) === 22 && Math.round(at("sudo", { flame: 2 }).dilation.cost) === 30,
         dilationHit: Math.abs(at("sudo", { flame: 5 }).dilation.dmgMul - 1.72) < 1e-9,
         em: at("sudo", { zap: 7 }).em.damage === 9 && stats.em.pellets * stats.em.damage === 81 && at("sudo", { zap: 2 }).em.damage === 6 && stats.em.pellets * stats.em.damage === 30 && at("sudo", { zap: 3 }).em.pellets === 7 && at("sudo", { zap: 6 }).em.pellets === 9 && stats.em.cooldown === 0.6 && at("sudo", { zap: 5 }).em.range === 800,
@@ -6905,7 +6905,7 @@ const fastForward = (page, seconds, bot) =>
       }
       return out;
     });
-    assert(r.hp === 180 && r.speed === 350 && r.armor === 0.35 && r.line === "STUN 20%" && r.title === "Ironclad", "Chrome's stats / passive line: " + JSON.stringify(r));
+    assert(r.hp === 180 && r.speed === 350 && r.armor === 0.4 && r.line === "STUN 20%" && r.title === "Ironclad", "Chrome's stats / passive line: " + JSON.stringify(r));
     assert(r.windup.swinging && r.windup.untouched && r.windup.frame <= 1 && r.windup.row === 5 && r.windup.vx > 0 && r.windup.vx <= r.windup.cap, "the wind-up (nothing hit yet, slower on her feet): " + JSON.stringify(r.windup));
     assert(r.smash.frames >= 15 && r.smash.posed && r.smash.fx && r.smash.hit.every((d) => d === r.smash.want) && r.smash.far === 0, "the smash: " + JSON.stringify(r.smash));
     assert(r.smash.stun.every((s) => s >= 0.9 && s <= 1) && r.stillStunned && r.recovered, "Concussion: a 1 s stun: " + JSON.stringify(r));
