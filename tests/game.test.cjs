@@ -7006,12 +7006,12 @@ const fastForward = (page, seconds, bot) =>
       out.landed = { onGround: c && c.onGround, y: c && c.y + c.h, toast: game.toast && game.toast.text, note: neonNotes.some((n) => n.legend && /WEAPON CRATE|Weapon crate/.test(n.text)), dropped: crateLog.dropped - dropped0 };
       // off screen: a gold arrow at the edge points at it
       c.x = Math.min(WORLD_W - c.w, camera.x + W + 1200);
-      render(performance.now() / 1000);
+      render(0); // (time 0: the arrow's bob is at rest, so its middle is where we look)
       const px = (sx, sy) => {
         const d = ctx.getImageData(Math.round(sx * renderScale), Math.round(sy * renderScale), 1, 1).data;
         return [d[0], d[1], d[2]];
       };
-      out.arrow = px(W - 70, clamp(c.y + c.h / 2 - camera.y, 220, H - 140));
+      out.arrow = px(W - 70 + 8, clamp(c.y + c.h / 2 - camera.y, 220, H - 140));
       // it blinks out at the end of its life
       c.life = 0.02;
       update(1 / 60);
