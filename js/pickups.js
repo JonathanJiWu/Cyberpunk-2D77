@@ -173,6 +173,7 @@ function xpPickupSound(type) {
 }
 
 function applyPowerup(type) {
+  if (type === "heat" && kitResourcePickup()) return; // v3.4: Chrome has no meter to fill (kits.js: a Mirror surge)
   const def = POWERUPS[type];
   const pc = centerOf(player);
   // the resource pickup says what it fills for this IC: HEAT, FOCUS or RAM

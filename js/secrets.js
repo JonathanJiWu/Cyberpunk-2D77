@@ -1589,7 +1589,8 @@ function drawPlayerTrail() {
     ctx.globalAlpha = Math.max(0, 0.55 * (1 - t.t / 0.4));
     const color = t.dash ? "rgba(255,36,87,0.85)" : colors[i % colors.length];
     const c = heroCell(t.frameX, t.frameY); // (the v3.2 80x120 sheet once loaded)
-    drawFrame(c.img, c.sx, c.sy, c.sw, c.sh, cx - 40, t.y + player.h - 115, 80, 120, color);
+    const d = heroDrawSize(c.sw, c.sh); // (v3.4: wider frames stay centred)
+    drawFrame(c.img, c.sx, c.sy, c.sw, c.sh, cx - d.w / 2, t.y + player.h + 5 - d.h, d.w, d.h, color);
   });
   ctx.globalAlpha = 1;
 }

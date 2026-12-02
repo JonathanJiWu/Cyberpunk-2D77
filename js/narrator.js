@@ -64,6 +64,11 @@ legendLines("legend.run", "neutral", [
 legendLines("legend.run.paine", "smirk", ["Paine. The bow follows your aim. Point it at whoever signed the orders.", ["Black coat, red trim, one arrow at a time. Make every one a headline.", "neutral"]]);
 legendLines("legend.run.tetsu", "neutral", ["Tetsu. Mask on, hat low, two blades out. They filed you as a loss. Correct the record.", ["Two katanas and a straw hat. Somewhere, Goldhorn's insurers just felt a draft.", "smirk"]]);
 legendLines("legend.run.sudo", "smirk", ["Sudo. Leather jacket, battery pack, a shotgun made of static. Very subtle.", "Get close with that blaster. Point-blank, every pellet is a strongly worded letter."]);
+// (v3.4 the new ICs; their in-run moments are legend.ic.<id>.*)
+legendLines("legend.run.chrome", "smirk", ["Chrome. Plated, pistoned and personally offended. Go knock something over.", ["Every hit they land on you goes back with interest. Let them try.", "neutral"]]);
+legendLines("legend.run.flyer", "smirk", ["Flyer. Small pilot, loud engine, three drones with opinions. Take the sky back.", ["Goldhorn closed the skylanes. You never got the memo. Good.", "neutral"]]);
+legendLines("legend.ic.chrome.surge", "smirk", ["No meter for that cell to fill, so your chrome drinks it: a Mirror surge. Shine on."]);
+legendLines("legend.ic.flyer.dock", "neutral", ["A drone's docking to repair. Cover it. Nobody else in this city fixes what they break."]);
 
 // Level-up: the offer
 legendLines("legend.open", "smirk", [
@@ -133,6 +138,10 @@ legendLines("legend.pick.own.tetsu.zap", "smirk", ["Both blades sharper. Same ve
 legendLines("legend.pick.own.tetsu.flame", "smirk", ["Faster draw. The hat stays put. Everything else gets cut.", "Iaido upgraded. You're through them before the mask even moves."]);
 legendLines("legend.pick.own.sudo.zap", "smirk", ["Blaster tuned. Point-blank it's a verdict; far off it's a weather report.", "More static per shot. Up close is still your love language."]);
 legendLines("legend.pick.own.sudo.flame", "smirk", ["Slow-mo patched. Their whole quarter just got longer.", "More bullet time. The leather jacket makes it look planned."]);
+legendLines("legend.pick.own.chrome.zap", "smirk", ["Heavier hammer. Somewhere a Goldhorn architect just felt nervous.", "Piledriver tuned. The floor plan is about to change."]);
+legendLines("legend.pick.own.chrome.flame", "smirk", ["Shinier steel. They hit you, they hit themselves. Efficient.", "Mirror Steel upgraded. Violence now ships with a return label."]);
+legendLines("legend.pick.own.flyer.zap", "smirk", ["The drones got an update. They're insufferable about it.", "Hornets upgraded. The swarm says thanks. Loudly."]);
+legendLines("legend.pick.own.flyer.flame", "smirk", ["Bigger stomp. Gravity just signed on as your contractor.", "Shock Stomp upgraded. Every landing is now a weather event."]);
 // The first pick of a session explains what happens next; a milestone's surge is bigger
 legendLines("legend.pick.surge", "smirk", ["Installed. Every level patches you 20% and drops you in with a surge. Enjoy the shove.", ["Installed. Back in with a surge: 20% patched, crowd shoved, their bullets burned.", "neutral"]]);
 legendLines("legend.pick.milestone", "smirk", ["Milestone installed. Bigger surge on the way in. Stand clear. Not you, them.", "That's a milestone. They'll feel this surge in the quarterly report."]);
@@ -149,6 +158,8 @@ legendLines("legend.loadout.add", "smirk", ["Slotted. Good instinct.", "Noted. I
 legendLines("legend.loadout.own.paine", "smirk", ["Your own gear first. Nobody else in this city gets to draw that bow.", "Bow and heat. The coat's for style; those are for Goldhorn."]);
 legendLines("legend.loadout.own.tetsu", "neutral", ["Your own steel first. Nobody else can carry those blades. Nobody should.", ["The blades you brought. The mask, the hat and the patience too, I hope.", "smirk"]]);
 legendLines("legend.loadout.own.sudo", "smirk", ["Your own toys first. Only you could build a shotgun out of static and spite.", "Blaster or slow-mo, the jacket stays on. Regulations."]);
+legendLines("legend.loadout.own.chrome", "smirk", ["Your own hammer first. Nobody else can lift it. Nobody should try.", "Hammer and mirror. Subtle as a wrecking ball, because it is one."]);
+legendLines("legend.loadout.own.flyer", "smirk", ["Your own drones first. They'd never forgive you otherwise.", ["Drones and burners. The sky's closed. Open it.", "neutral"]]);
 legendLines("legend.loadout.ready", "smirk", ["Two picked. Drop in before you start overthinking it.", "Loadout set. The street's waiting. So are the cameras."]);
 legendLines("legend.loadout.swap", "skeptic", ["Your first pick just got laid off. Loyalty is for corporations.", "Two slots, three ideas. The oldest one walks."]);
 legendLines("legend.loadout.remove", "skeptic", ["Unslotted. Second thoughts are allowed. Thirds get judged."]);
@@ -211,6 +222,43 @@ legendLines("legend.skill.sudo.flame", "neutral", [
   "Lasts 2s and the world crawls even slower. Everyone at support-ticket speed.",
   "Hits harder: +72% damage in slow-mo. Time is money. Steal theirs.",
   "Lasts 2.5s, and bullets right next to you freeze mid-air. Physics, overruled.",
+]);
+// v3.4: Chrome's and Flyer's weapons (kits.js stats.hammer / stats.mirror, flyer.js)
+legendLines("legend.skill.chrome.zap", "neutral", [
+  "Piledriver: a slow wind-up, then a smash that flattens an area. Stunned minions nap 1s.",
+  "+8 smash damage. Same swing, bigger invoice.",
+  "25% wider impact. The blast radius of a bad quarterly report.",
+  "Swings 15% faster. Momentum is a business model.",
+  "+10 damage, and the smash shatters bullets near the impact. Physics, unionized.",
+  "Stunned enemies take 30% more from the hammer. Hit them while they're buffering.",
+  "15% faster and 15% wider. The hammer has opinions now.",
+  "+14 damage, and shockwaves roll along the floor. Demolition, with a follow-up.",
+]);
+legendLines("legend.skill.chrome.flame", "neutral", [
+  "Mirror Steel: always on. 15% of every hit you take goes straight back. No button, no meter.",
+  "Returns 20% now. Their violence, your refund policy.",
+  "Reflections stagger minions for 0.4s. Hit her once, regret it twice.",
+  "Returns 25%. Chrome so polished they can see their mistakes.",
+  "Reflections splash to two nearby enemies. Collective accountability.",
+  "Returns 35%, and each reflection charges your next smash: +40%. Pay it forward.",
+]);
+legendLines("legend.skill.flyer.zap", "neutral", [
+  "Hornet Drones: three little shooters that draw fire. A hurt one docks on the craft to heal.",
+  "+1 round damage. Small rounds, big attitude.",
+  "Drones fire 20% faster. Their union just voted for overtime.",
+  "+50% drone HP, faster repairs. Tougher wings, shorter coffee breaks.",
+  "+2 round damage and a wider taunt. More bait, more bite.",
+  "Rounds pierce one enemy. Two for one, like every deal in this city. But honest.",
+  "Drones fire 20% faster again. It sounds like a hailstorm with a grudge.",
+  "+3 round damage: ten a round. The swarm has entered its villain era.",
+]);
+legendLines("legend.skill.flyer.flame", "neutral", [
+  "Shock Stomp: hop, dive, slam. Untouchable in the dive. Costs fuel. Gravity does the rest.",
+  "30% more damage, a wider blast. Land like you own the block.",
+  "Cheaper: 26 fuel instead of 32. Stomp more, file less paperwork.",
+  "The slam sends two shockwaves rolling along the floor. The ground files a complaint.",
+  "30% more again, and wider. Every landing is a press conference.",
+  "The burners scorch whatever the blast hits. Leave a mark. Leave several.",
 ]);
 legendLines("legend.skill.orbit", "neutral", [
   "Orbit Shards: a neon shard circles you and cuts anything that gets close.",

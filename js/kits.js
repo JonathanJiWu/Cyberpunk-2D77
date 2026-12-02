@@ -6,10 +6,14 @@
 //                        with level), shoot flyers out of the sky (fall
 //                        damage!) and make bosses bleed.
 //                        FLAME ON: a radial heat wave from her heat-proof suit.
-//   RONIN (tetsu)        Mirror Steel: reflects part of all incoming damage.
+//   RONIN (tetsu)        Verdict: a slash can crit for double damage (heroes.js).
 //   HACKERMAN (sudo)     EMP Blaster: a shotgun blast of EM pellets.
 //                        System Glitch: hits can glitch a whole area.
 //                        TIME DILATION: bullet time: the world slows, he doesn't.
+//   CHROME (v3.4)        Piledriver: a hydraulic hammer, slow and heavy, an area
+//                        smash that can stun (Concussion, her passive).
+//                        MIRROR STEEL: passive, returns part of every hit.
+//   FLYER (v3.4)         Hornet Drones and Shock Stomp: js/flyer.js.
 // Enemy side: downed flyers, fall damage, bleeding/burning, glitch stutter.
 // =============================================================================
 
@@ -31,12 +35,16 @@ const playerLevel = () => (typeof progress === "undefined" ? 1 : progress.level)
 // them twice as much (same values at the same point of a run).
 // (cap raised 0.65 -> 0.9 so the balance sheet's +60-80% bow bonus still grows with level)
 const pierceChance = () => Math.min(0.9, 0.15 + 0.04 * (playerLevel() - 1) + (stats.bow ? stats.bow.pierceBonus : 0));
-const reflectPct = () => Math.min(0.4, 0.15 + 0.02 * (playerLevel() - 1));
 const glitchChance = () => Math.min(0.18, 0.06 + 0.01 * (playerLevel() - 1)); // per EMP pellet that hits
 const glitchRadius = () => Math.min(280, 150 + 10 * (playerLevel() - 1));
 const glitchTime = () => Math.min(1.1, 0.55 + 0.04 * (playerLevel() - 1));
-const REFLECT_STAGGER_LEVEL = 4; // Mirror Edge: reflections stagger minions
-const REFLECT_SPLASH_LEVEL = 8; // Riposte: they splash to 2 more enemies
+// v3.4 passives (the same growth per level as the others)
+const verdictChance = () => Math.min(0.4, 0.1 + 0.02 * (playerLevel() - 1)); // Tetsu: a slash crits
+const stunChance = () => Math.min(0.5, 0.2 + 0.02 * (playerLevel() - 1)); // Chrome: Concussion, per minion a smash hits
+const ricochetChance = () => Math.min(0.4, 0.12 + 0.02 * (playerLevel() - 1)); // Flyer: a drone round bounces on
+// Chrome's Mirror Steel: the share of a hit returned (her special weapon's
+// level, stats.mirror), plus a resource pickup's surge
+const reflectPct = () => (stats.mirror ? stats.mirror.pct : 0.15) + (player.mirrorSurge > 0 ? MIRROR.surge : 0);
 
 // Called from computeStats(): z = primary level, f = special level
 function computeKitStats(z, f, cdMul, costMul) {
@@ -83,15 +91,37 @@ function computeKitStats(z, f, cdMul, costMul) {
     dmgMul: 1.4 + 0.08 * (f - 1),
     freezeShots: f >= 6,
   };
+  // v3.4 CHROME: the Piledriver (z) and Mirror Steel (f). A swing is the
+  // wind-up, then the recovery after the smash (the time between two smashes).
+  const swing = (z >= 4 ? 0.85 : 1) * (z >= 7 ? 0.85 : 1) * cdMul;
+  stats.hammer = {
+    damage: 34 + (z >= 2 ? 8 : 0) + (z >= 5 ? 10 : 0) + (z >= 8 ? 14 : 0),
+    radius: 120 * (z >= 3 ? 1.25 : 1) * (z >= 7 ? 1.15 : 1),
+    windup: 0.36 * swing,
+    recover: 0.5 * swing,
+    shatter: z >= 5, // the smash knocks enemy shots near the impact out of the air
+    crush: z >= 6 ? 1.3 : 1, // stunned enemies take this much more
+    quake: z >= 8, // shockwaves roll out along the floor
+  };
+  stats.mirror = {
+    pct: byLevel([0.15, 0.15, 0.2, 0.2, 0.25, 0.25, 0.35], f),
+    stagger: f >= 3, // reflections stagger minions
+    splash: f >= 5, // ...and splash to two more enemies
+    charge: f >= 6, // ...and charge her next smash
+  };
+  computeFlyerStats(z, f, cdMul, costMul); // v3.4 FLYER: drones and Shock Stomp (flyer.js)
 }
 
 // The passive on the HUD: one line, or two for Hackerman (glitch, then the
 // hijack chance of each glitch); passiveLine() joins them for small panels
 function passiveLines() {
   const p = player;
-  if (p.char === "paine") return [`PIERCE ${Math.round(pierceChance() * 100)}%`];
-  if (p.char === "tetsu") return [`REFLECT ${Math.round(reflectPct() * 100)}%`];
-  return [`GLITCH ${Math.round(glitchChance() * 100)}%`, `HIJACK ${Math.round(hijackChance() * 100)}%`]; // (radius, caps: see the DATABASE)
+  const pct = (k) => Math.round(k * 100) + "%";
+  if (p.char === "paine") return [`PIERCE ${pct(pierceChance())}`];
+  if (p.char === "tetsu") return [`VERDICT ${pct(verdictChance())}`];
+  if (p.char === "chrome") return [`STUN ${pct(stunChance())}`]; // (Mirror Steel's share sits in the meter: drawKitMeter)
+  if (p.char === "flyer") return [`RICOCHET ${pct(ricochetChance())}`];
+  return [`GLITCH ${pct(glitchChance())}`, `HIJACK ${pct(hijackChance())}`]; // (radius, caps: see the DATABASE)
 }
 const passiveLine = () => passiveLines().join(" ");
 
@@ -275,32 +305,278 @@ function updateHeatWaves(dt) {
   }
 }
 
-// ============================================================== RONIN =======
-// Mirror Steel: a slice of every hit goes straight back to whoever dealt it.
-// Reflected damage is never reflected again (enemies don't reflect), so no loops.
-function roninReflect(src, incoming) {
-  if (!src || src === player || src.dead || !(src.hp > 0)) return;
-  const pct = reflectPct();
-  const dmg = incoming * pct;
+// ============================================================= CHROME =======
+// (v3.4) Piledriver: a hydraulic hammer. Fire to swing: a visible wind-up
+// (the aim keeps tracking, like the bow's draw), then the SMASH lands at a
+// point in front of her, toward the aim, and hits everything within the
+// impact's radius (on the floor when the point is near it). Each minion it
+// hits rolls Concussion, her passive, for a 1 s stun. Bosses never stun: any
+// stun cancels the Overseer's laser and the vent window that rewards dodging
+// it (the same rule as Mirror Steel's stagger).
+const HAMMER = {
+  reach: 96, // px from her chest to the impact
+  pitch: [-1.2, 1.25], // rad: how far up / down from level she can aim it
+  ground: 110, // an impact this close above a floor lands on it
+  bossMul: 0.6, // bosses are huge melee targets (Tetsu's blade: 0.55)
+  stun: 1, // s
+  kb: 560, // the shove, away from the impact
+  lift: -340,
+  slow: 0.55, // her run speed while she winds up
+  pose: 0.3, // s the smash / recover frames hold after the impact
+};
+// Mirror Steel (her special weapon, passive): see stats.mirror for the levels
+const MIRROR = {
+  max: 0.5, // the share the HUD meter's bar is scaled to
+  surge: 0.15, // a resource pickup's surge adds this share...
+  surgeTime: 8, // ...for this long (she has no meter to fill)
+  charge: 1.4, // level 6: a reflection charges the next smash
+  splash: 260, // px: level 5's splash reaches this far
+};
+
+// Like bowAim(): a queued tap is only peeked at, consumed by the smash
+function hammerAim() {
+  if (input.shots.length) {
+    const t = input.shots[0];
+    const pc = centerOf(player);
+    return { x: t.x - pc.x, y: t.y - (pc.y - 10), assist: false };
+  }
+  if (zapHeld()) return holdAim();
+  if (settings.autoFire) return autoAim(HAMMER.reach + stats.hammer.radius + 60, 0);
+  return null;
+}
+
+function updateHammer(dt) {
+  const p = player;
+  const S = stats.hammer;
+  p.zapCd -= dt;
+  p.smashT = Math.max(0, (p.smashT || 0) - dt);
+  if (p.smash) {
+    // let go of fire mid-swing (auto-fire off): she lowers the hammer
+    if (!input.shots.length && !zapHeld() && !settings.autoFire) {
+      p.smash = null;
+      p.fireAnim = 0;
+      return;
+    }
+    const aim = hammerAim() || p.smash.aim;
+    p.smash.aim = aim;
+    p.smash.t += dt;
+    faceToward(aim.x, Math.atan2(aim.y, aim.x));
+    if (p.smash.t >= p.smash.dur) {
+      p.smash = null;
+      if (input.shots.length) input.shots.shift();
+      hammerSmash(aim);
+    }
+    return;
+  }
+  if (p.zapCd > 0) return;
+  const aim = hammerAim();
+  if (!aim) return;
+  const dur = S.windup * (p.overdrive > 0 ? 0.6 : 1);
+  p.smash = { t: 0, dur, aim };
+  faceToward(aim.x, Math.atan2(aim.y, aim.x));
+  startAttackAnim(dur + HAMMER.pose);
+  synth.play("hammerWindup");
+}
+
+// Which attack frame to show: wind-up and overhead (0-1), the SMASH, then
+// the recovery (2-3)
+function hammerFrame() {
+  const p = player;
+  if (p.smash) return p.smash.t / p.smash.dur < 0.55 ? 0 : 1;
+  return p.smashT > HAMMER.pose * 0.45 ? 2 : 3;
+}
+
+// Where a smash toward `aim` lands: { x, y, a, grounded }
+function hammerImpact(aim) {
+  const p = player;
+  const pc = centerOf(p);
+  const dir = p.facing;
+  // the front half only: level, tipped up or down by the aim
+  const pitch = clamp(Math.atan2(aim.y, Math.abs(aim.x) < 1e-3 ? 1e-3 : Math.abs(aim.x)), HAMMER.pitch[0], HAMMER.pitch[1]);
+  const x = pc.x + dir * Math.cos(pitch) * HAMMER.reach;
+  let y = pc.y - 6 + Math.sin(pitch) * HAMMER.reach;
+  const floor = surfaceBelow(x, Math.min(y, p.y + p.h) - 4);
+  const grounded = floor - y < HAMMER.ground;
+  if (grounded) y = floor - 14;
+  return { x, y, a: Math.atan2(Math.sin(pitch), dir * Math.cos(pitch)), grounded, floor };
+}
+
+function hammerSmash(aim) {
+  const p = player;
+  const S = stats.hammer;
+  const at = hammerImpact(aim);
+  const R = S.radius;
+  const charged = p.mirrorCharge > 0;
+  p.mirrorCharge = 0;
+  const dmg = S.damage * (charged ? MIRROR.charge : 1);
+  p.smashT = HAMMER.pose;
+  p.zapCd = S.recover * (p.overdrive > 0 ? 0.6 : 1);
+  p.fireAngle = at.a;
+  let stunned = 0;
+  for (const e of enemies) {
+    if (e.dead || e.hijackT > 0 || !circleHitsBox(at.x, at.y, R, e)) continue; // (your hijacked ones are spared)
+    const c = centerOf(e);
+    const dir = Math.sign(c.x - at.x) || p.facing;
+    let d = dmg * (e.stun > 0 ? S.crush : 1);
+    if (e.boss) {
+      damageEnemy(e, d * HAMMER.bossMul, { source: "hammer", fromX: at.x });
+      continue;
+    }
+    // Concussion: a roll for every minion hit (bosses never stun, see HAMMER)
+    const stun = Math.random() < stunChance();
+    damageEnemy(e, d, { source: "hammer", kbX: dir * HAMMER.kb, kbY: HAMMER.lift, fromX: at.x, breaksGuard: true, knock: true });
+    if (stun && !e.dead) {
+      e.stun = Math.max(e.stun || 0, HAMMER.stun);
+      stunned++;
+      if (stunned <= 3) popup("STUN", c.x, e.y - 36, "#ff4fd8", 18, 0.6);
+    }
+    burst(c.x, c.y, 6, "#ff4fd8", 300);
+  }
+  crates.forEach((c) => c.alive && circleHitsBox(at.x, at.y, R, c) && damageCrate(c, dmg));
+  // level 5: the blast knocks enemy shots out of the air around the impact
+  if (S.shatter) {
+    for (let j = enemyShots.length - 1; j >= 0; j--) {
+      const s = enemyShots[j];
+      if (s.tick || s.kind === "meteor" || s.kind === "snipe" || Math.hypot(s.x - at.x, s.y - at.y) > R * 0.85) continue;
+      burst(s.x, s.y, 5, "#ffd1f4", 200);
+      enemyShots.splice(j, 1);
+    }
+  }
+  // level 8: shockwaves roll out both ways along the floor it hit (flyer.js)
+  if (S.quake && at.grounded) [-1, 1].forEach((d) => spawnGroundWave(at.x, at.floor, d, { damage: dmg * 0.5, color: "#ff4fd8", source: "hammer" }));
+  kitFx.push({ type: "smash", x: at.x, y: at.y, r: R, grounded: at.grounded, charged, life: 0.4, max: 0.4 });
+  ring(at.x, at.y, R, charged ? "#ffffff" : "#ff4fd8");
+  burst(at.x, at.y, charged ? 22 : 14, charged ? "#ffffff" : "#ffb3ef", 420);
+  if (at.grounded) dust(at.x, at.y + 12, 14, 2);
+  p.vx *= 0.25; // planted
+  squash(1.2, 0.85);
+  camera.shake = Math.max(camera.shake, charged ? 12 : 8);
+  if (coop.active.id) gamepads.rumble(coop.active.slot, 0.5, 0.4, 120);
+  synth.play("hammerSmash", { rate: charged ? 0.85 : 1 });
+  if (stunned) synth.play("stun");
+}
+
+// (heroes.js: on top of the run speed) she slows down to wind the hammer up
+const kitSpeedMul = () => (player.smash ? HAMMER.slow : 1);
+
+// MIRROR STEEL (her special weapon, passive): a share of every hit goes
+// straight back to whoever dealt it. Reflected damage never comes back
+// (enemies don't reflect), so no loops. Its levels: stats.mirror.
+function mirrorSteel(src, incoming) {
+  const p = player;
+  p.mirrorFlash = 0.35; // (the HUD meter and the touch button light up)
+  if (!src || src === p || src.dead || !(src.hp > 0) || src.hijackT > 0) return;
+  const M = stats.mirror;
+  const dmg = incoming * reflectPct();
   if (dmg <= 0) return;
-  const pc = centerOf(player);
+  const pc = centerOf(p);
   const c = centerOf(src);
   damageEnemy(src, dmg, { source: "reflect" });
-  const L = playerLevel();
-  // Mirror Edge: staggers minions. Not bosses: any stun cancels the
-  // Overseer's laser, and with it the vent window that rewards dodging it.
-  if (L >= REFLECT_STAGGER_LEVEL && !src.boss) src.stun = Math.max(src.stun || 0, 0.4);
-  if (L >= REFLECT_SPLASH_LEVEL) {
-    // Riposte: the reflection splashes to two more enemies nearby
-    enemies
-      .filter((e) => !e.dead && e !== src && Math.hypot(centerOf(e).x - c.x, centerOf(e).y - c.y) < 260)
-      .slice(0, 2)
-      .forEach((e) => damageEnemy(e, dmg * 0.5, { source: "reflect" }));
+  // level 3: staggers minions. Not bosses: any stun cancels the Overseer's
+  // laser, and with it the vent window that rewards dodging it.
+  if (M.stagger && !src.boss) src.stun = Math.max(src.stun || 0, 0.4);
+  if (M.splash) {
+    // level 5: the reflection splashes to two more enemies nearby
+    let n = 0;
+    for (const e of enemies) {
+      if (n >= 2 || e.dead || e === src || e.hijackT > 0) continue;
+      const o = centerOf(e);
+      if (Math.hypot(o.x - c.x, o.y - c.y) >= MIRROR.splash) continue;
+      damageEnemy(e, dmg * 0.5, { source: "reflect" });
+      kitFx.push({ type: "reflect", x1: c.x, y1: c.y, x2: o.x, y2: o.y, life: 0.25, max: 0.25 });
+      n++;
+    }
   }
+  if (M.charge) p.mirrorCharge = 1; // level 6: the next smash hits 40% harder
   kitFx.push({ type: "reflect", x1: pc.x, y1: pc.y - 10, x2: c.x, y2: c.y, life: 0.3, max: 0.3 });
   burst(c.x, c.y, 8, "#e8ecff", 320);
   popup(`REFLECT ${Math.round(dmg)}`, c.x, src.y - 20, "#e8ecff", 20, 0.8);
   synth.play("reflect");
+  if (dmg >= 6 && Math.random() < 0.2) say("special");
+}
+
+// The special button for an IC whose special weapon is passive (Chrome): it
+// does nothing but say so, now and then
+function passiveSpecial(dt) {
+  const p = player;
+  p.mirrorFlash = Math.max(0, (p.mirrorFlash || 0) - dt);
+  p.mirrorSurge = Math.max(0, (p.mirrorSurge || 0) - dt);
+  p.passiveHint = Math.max(0, (p.passiveHint || 0) - dt);
+  if (specialPressed() && p.passiveHint <= 0) {
+    p.passiveHint = 3;
+    popup(`${CH().special.name.toUpperCase()}: ALWAYS ON`, p.x + p.w / 2, p.y - 24, "#e8ecff", 18, 0.9);
+  }
+}
+
+// ------------------------------------------------- Resource, HUD, buttons ---
+// An IC whose special weapon is passive has no resource (Chrome)
+const passiveSpecialIC = (ic) => !!(CHARACTERS[ic] && CHARACTERS[ic].special.passive);
+
+// The resource pickup (pickups.js applyPowerup): Chrome has no meter to fill,
+// so hers is a MIRROR SURGE instead. True when it was handled here.
+function kitResourcePickup() {
+  const p = player;
+  if (!passiveSpecialIC(p.char)) return false;
+  const pc = centerOf(p);
+  p.mirrorSurge = MIRROR.surgeTime;
+  p.mirrorFlash = 0.6;
+  popup(`MIRROR SURGE +${Math.round(MIRROR.surge * 100)}%`, pc.x, p.y - 30, "#e8ecff", 28, 1.2);
+  burst(pc.x, pc.y, 18, "#e8ecff", 340);
+  ring(pc.x, pc.y, 140, "#ff4fd8");
+  synth.play("mirrorSurge");
+  legendFirst("legend.ic.chrome.surge");
+  return true;
+}
+
+// Is a skill worth offering the team? Heat Sink fills a resource and
+// cheapens a special: no use to a team with nothing but passive specials
+const skillUseful = (u) => u.id !== "sink" || teamICs().some((ic) => !passiveSpecialIC(ic));
+
+// THE LEGEND's line for an IC's moment, once a session (a neon note)
+const legendSaid = new Set();
+function legendFirst(group) {
+  if (legendSaid.has(group) || typeof narrator === "undefined" || !narrator.group(group).length) return;
+  legendSaid.add(group);
+  narrator.say(narrator.variant(group), null, { note: true, context: { screen: "game", event: group.split(".").pop() } });
+}
+
+// The resource area of a HUD panel: the IC's meter and its name, or for a
+// passive special weapon its state (Chrome: "MIRROR" with the share returned
+// in the bar, lit when it reflects or surges); Flyer's drones under it.
+// Returns the x where the label ends (the passive line goes after it).
+function drawKitMeter(x, y, w, h, labelX, size) {
+  const p = player;
+  const ch = CH();
+  let label = ch.resource.name;
+  let color = ch.resource.color;
+  if (ch.special.passive) {
+    const pct = reflectPct();
+    label = "MIRROR";
+    color = p.mirrorSurge > 0 ? "#ffffff" : "#e8ecff";
+    drawBar(x, y, w, h, pct / MIRROR.max, 0, p.mirrorSurge > 0 ? "#ff4fd8" : color);
+    const lit = Math.max(p.mirrorFlash || 0, p.mirrorSurge > 0 ? 0.25 + 0.15 * Math.sin(game.time * 10) : 0);
+    if (lit > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, lit * 1.6)})`;
+      ctx.fillRect(x, y, w * clamp(pct / MIRROR.max, 0, 1), h);
+    }
+    hudText(`${Math.round(pct * 100)}%`, x + w * clamp(pct / MIRROR.max, 0, 1) + 8, y + h / 2, Math.max(10, h - 4), "#ffffff", "left", "middle");
+  } else {
+    drawBar(x, y, w, h, p.heat / TUNING.heat.max, 0, color);
+  }
+  hudText(label, labelX, y, size, color);
+  if (p.char === "flyer") drawDronePips(x, y + h + 6, w); // (flyer.js)
+  ctx.font = fontPx(size);
+  return labelX + ctx.measureText(label).width;
+}
+
+// The touch SPECIAL button (main.js syncSpecialButton): its label, the ring
+// (the resource) and its state. A passive special weapon shows its state on
+// a button that can't be pressed: Mirror Steel's share, lit when it reflects.
+function specialButtonView() {
+  const ch = CH();
+  const p = player;
+  if (ch.special.passive) return { label: `${ch.special.label} ${Math.round(reflectPct() * 100)}%`, fill: clamp(reflectPct() / MIRROR.max, 0, 1), on: p.mirrorFlash > 0 || p.mirrorSurge > 0, passive: true };
+  return { label: ch.special.label, fill: clamp(p.heat / TUNING.heat.max, 0, 1), on: ch.special.hold ? input.buttons.flame : false, passive: false };
 }
 
 // ========================================================== HACKERMAN =======
@@ -489,6 +765,11 @@ function resetKitState() {
   if (p.dilation > 0) endDilation();
   p.draw = null;
   p.releaseT = 0;
+  // v3.4: Chrome's swing and charge, Flyer's dive and drones (flyer.js)
+  p.smash = null;
+  p.smashT = 0;
+  p.mirrorCharge = 0;
+  resetFlyerKit();
 }
 
 function endDilation() {
@@ -594,7 +875,9 @@ function updateDowned(e, dt) {
 // Runs per player (main.js); the screen flash fades in update()
 function updateKits(dt) {
   updateHeatWaves(dt);
+  updateGroundWaves(dt); // v3.4: Flyer's and Chrome's floor shockwaves (flyer.js)
   for (let i = kitFx.length - 1; i >= 0; i--) if ((kitFx[i].life -= dt) <= 0) kitFx.splice(i, 1);
+  updateDrones(dt); // v3.4: Flyer's Hornet Drones (flyer.js), also while she's down
   // Time Dilation: green code streams fall around Hackerman
   const p = player;
   if (p.dilation > 0) {
@@ -646,6 +929,8 @@ function drawKitFx(time) {
   kitFx.forEach((f) => {
     const k = f.life / f.max;
     if (f.type === "empFlash" || f.type === "empArc") return drawEmpFx(f, k, lite);
+    if (f.type === "smash") return drawSmashFx(f, k, lite);
+    if (f.type === "groundWave" || f.type === "slam") return drawFlyerFx(f, k, lite); // (flyer.js)
     if (f.type === "tether") {
       // the hijack: a green line from the burst to its new pawn
       if (f.e.dead) return;
@@ -768,6 +1053,36 @@ function drawEmpFx(f, k, lite) {
     ctx.stroke();
   }
   ctx.restore();
+}
+
+// Chrome's smash: a crater flash, cracks radiating along the floor it hit, a
+// shock ring (white when Mirror Steel charged it)
+function drawSmashFx(f, k, lite) {
+  const t = 1 - k; // 0 -> 1
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = k;
+  ctx.strokeStyle = f.charged ? "rgba(255,255,255,0.9)" : "rgba(255,79,216,0.85)";
+  ctx.lineWidth = 10 * k + 2;
+  ctx.beginPath();
+  ctx.ellipse(f.x, f.y, f.r * (0.4 + 0.6 * t), f.r * (f.grounded ? 0.32 : 1) * (0.4 + 0.6 * t), 0, 0, Math.PI * 2);
+  ctx.stroke();
+  if (f.grounded) {
+    // cracks along the floor
+    ctx.strokeStyle = "rgba(255,200,245,0.9)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < (lite ? 4 : 7); i++) {
+      const side = i % 2 ? 1 : -1;
+      const len = f.r * (0.45 + ((i * 37) % 50) / 100);
+      ctx.moveTo(f.x, f.y + 10);
+      ctx.lineTo(f.x + side * len * 0.5, f.y + 10 - ((i * 13) % 9));
+      ctx.lineTo(f.x + side * len, f.y + 12);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  glow(f.x, f.y, f.r * 0.9, f.charged ? "rgba(255,255,255,0.55)" : "rgba(255,79,216,0.45)", k);
 }
 
 // Screen-space: the bullet-time tint and the in/out flash

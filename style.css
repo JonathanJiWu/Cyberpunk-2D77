@@ -340,6 +340,23 @@ body.touch.state-playing .touch-controls {
   filter: brightness(1.3);
 }
 
+/* v3.4: a passive special weapon (Chrome's Mirror Steel) can't be pressed:
+   the button shows its state (the share returned, lit when it reflects) and
+   lets touches through to the aim stick under it */
+.btn-flame.passive {
+  pointer-events: none;
+  color: #e8ecff;
+  opacity: 0.55;
+  border-style: dashed;
+  background: radial-gradient(circle closest-side, rgba(11, 4, 22, 0.7) 72%, transparent 74%),
+    conic-gradient(rgba(232, 236, 255, 0.85) calc(var(--heat) * 360deg), rgba(255, 255, 255, 0.08) 0);
+}
+
+.btn-flame.passive.on {
+  opacity: 0.95;
+  box-shadow: 0 0 18px rgba(255, 79, 216, 0.85);
+}
+
 /* Right stick (twin-stick aim + fire) */
 .aim-zone {
   position: fixed;
@@ -2644,10 +2661,11 @@ body.touch.portrait .breach {
 
 .char-select {
   --t: max(8px, 0.58em); /* dossier text: never below the font's crisp 8px */
+  --ics: 5; /* v3.4: five ICs (the tiles' column / row) */
   display: grid;
   grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr);
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 0.6em 0.9em;
+  grid-template-rows: repeat(var(--ics), minmax(0, 1fr));
+  gap: 0.5em 0.9em;
   margin: 0 0 1.2em;
   text-align: left;
 }
@@ -2662,7 +2680,7 @@ body.touch .char-select {
 
 .char-select > .cs-stage {
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span var(--ics);
 }
 
 /* ---- Tiles */
@@ -3299,7 +3317,7 @@ body.touch .char-select {
    stage, the art beside the name, the dossier full width below */
 @container (max-width: 999px) {
   .char-select {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--ics), minmax(0, 1fr));
     grid-template-rows: auto auto;
     gap: 0.6em;
   }

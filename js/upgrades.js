@@ -70,7 +70,7 @@ function dropDataCore(x, y) {
 }
 
 // ------------------------------------------------------------- Loadout ------
-const validLoadout = () => settings.loadout.filter((id, i, a) => UPGRADES.some((u) => u.id === id) && a.indexOf(id) === i).slice(0, 2);
+const validLoadout = () => settings.loadout.filter((id, i, a) => UPGRADES.some((u) => u.id === id && skillUseful(u)) && a.indexOf(id) === i).slice(0, 2);
 const isPreferred = (id) => validLoadout().includes(id);
 
 // Called at the start of a run (after resetPlayer): loadout skills start a
@@ -98,7 +98,7 @@ const cardSteps = (u, rare) => Math.max(1, Math.min(roomLeft(u), rare ? RARE_STE
 // the rest (if there aren't three of those) are plain.
 function rollChoices() {
   const allRare = progress.rareCache || isMilestone();
-  const pool = UPGRADES.filter((u) => roomLeft(u) >= 1).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 }));
+  const pool = UPGRADES.filter((u) => roomLeft(u) >= 1 && skillUseful(u)).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 })); // (v3.4 skillUseful: no Heat Sink for a team without a resource, kits.js)
   const picks = [];
   const draw = (from) => {
     let r = Math.random() * from.reduce((a, p) => a + p.w, 0);
@@ -571,7 +571,7 @@ function renderLoadout() {
   loadoutGrid.textContent = "";
   loadoutGrid.dataset.ic = skillIC(); // whose primary / special the wall shows
   loadoutICs = teamICs().join("+");
-  UPGRADES.forEach((u) => {
+  UPGRADES.filter(skillUseful).forEach((u) => {
     const card = hardwareCard(u, { tag: chosen.includes(u.id) ? `SLOT ${chosen.indexOf(u.id) + 1}` : "+ ADD" });
     card.setAttribute("aria-pressed", String(chosen.includes(u.id)));
     const level = card.querySelector(".card-level");

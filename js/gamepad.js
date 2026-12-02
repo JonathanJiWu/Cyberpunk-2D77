@@ -675,7 +675,7 @@ function padHintRows() {
     ["L-STICK", "MOVE    R-STICK: AIM+FIRE"],
     [padPrompt("A"), "JUMP x2  (DOWN+JUMP: DROP)"],
     [padPrompt("RT"), ch.primary.name.toUpperCase()],
-    [padPrompt("LT"), ch.special.name.toUpperCase() + (ch.special.hold ? " (HOLD)" : "")],
+    [padPrompt("LT"), ch.special.name.toUpperCase() + (ch.special.hold ? " (HOLD)" : ch.special.passive ? " (PASSIVE)" : "")],
     [padPrompt("START"), "PAUSE"],
   ];
 }
