@@ -2,8 +2,8 @@
 // =============================================================================
 // The player: platformer movement, aiming, the shared weapons unlocked
 // through upgrades (orbit, missiles, stomp, chain), damage and drawing.
-// The IC kits live in heroes.js (Tetsu) and kits.js (Paine, Sudo); base
-// stats in database.js.
+// The IC kits live in heroes.js (Tetsu), kits.js (Paine, Sudo, Chrome) and
+// flyer.js (Flyer); base stats in database.js; stand-in art in icart.js.
 // =============================================================================
 
 // The player object IS its hitbox (x, y, w, h). The hero is drawn 80x120
@@ -129,6 +129,7 @@ function resetPlayer() {
 // The current player's body and kit, fresh and at full HP, as IC `char`.
 // The team's upgrades are kept (co-op's player 2 joins with them).
 function freshPlayer(char) {
+  resetFlyerKit(); // (v3.4: the old body's drones go)
   player.char = char;
   computeStats();
   Object.assign(player, {
@@ -173,6 +174,13 @@ function freshPlayer(char) {
     flameFlash: 0,
     dilation: 0, // Hackerman's Time Dilation
     dilationMax: 0,
+    smash: null, // v3.4 Chrome: the hammer's wind-up (kits.js)
+    smashT: 0,
+    mirrorCharge: 0,
+    mirrorFlash: 0,
+    mirrorSurge: 0,
+    stomp: null, // v3.4 Flyer: Shock Stomp's hop / dive (flyer.js)
+    slamT: 0,
     specialWasHeld: false,
     lowHpSaid: false,
     runDust: 0,
@@ -184,6 +192,7 @@ function freshPlayer(char) {
 }
 
 function gainHeat(amount) {
+  if (CH().special.passive) return; // (v3.4 Chrome: a passive special weapon, no resource)
   player.heat = Math.min(TUNING.heat.max, player.heat + amount * stats.heatGainMul * (CH().resource.gain || 1));
 }
 
@@ -193,8 +202,8 @@ function updatePlayer(dt) {
   const T = TUNING.player;
   const move = moveAxis();
 
-  // Run
-  const target = move.x * stats.speed;
+  // Run (Chrome slows down to wind up her hammer: kitSpeedMul)
+  const target = move.x * stats.speed * kitSpeedMul();
   const a = T.accel * dt;
   p.vx = p.vx < target ? Math.min(target, p.vx + a) : Math.max(target, p.vx - a);
   p.moving = Math.abs(move.x) > 0.1;
@@ -263,7 +272,7 @@ function updatePlayer(dt) {
     p.vx = p.dash.vx;
     p.vy = p.dash.vy;
   }
-  const landed = moveBody(p, dt, p.dash ? 0 : T.gravity, T.maxFall);
+  const landed = moveBody(p, dt, p.dash ? 0 : T.gravity, p.stomp && p.stomp.phase === "dive" ? STOMP.dive : T.maxFall); // (Flyer's dive outruns the fall cap)
   if (p.onGround) {
     p.jumps = 0;
     p.coyote = T.coyoteTime;
@@ -303,6 +312,11 @@ function updatePlayer(dt) {
   } else if (p.char === "sudo") {
     updateDilation(dt);
     updateEmitter(dt);
+  } else if (p.char === "chrome") {
+    passiveSpecial(dt); // Mirror Steel is passive (kits.js mirrorSteel, from hurtPlayer)
+    updateHammer(dt);
+  } else if (p.char === "flyer") {
+    updateStomp(dt); // (her drones: flyer.js updateDrones, from updateKits)
   } else {
     updateHeatWave(dt);
     updateBow(dt);
@@ -396,8 +410,9 @@ function updatePlayerShots(dt) {
     if (!gone) {
       for (const e of enemies) {
         if (e.dead || e.hijackT > 0 || s.hit.has(e) || !circleHitsBox(s.x, s.y, s.r, e)) continue; // (shots pass through your hijacked ones)
-        if (s.kind === "arrow" || s.kind === "em") {
+        if (s.kind === "arrow" || s.kind === "em" || s.kind === "dart") {
           if (s.kind === "arrow") arrowHit(s, e);
+          else if (s.kind === "dart") dartHit(s, e); // v3.4: a Hornet Drone's round (flyer.js)
           else emHit(s, e);
           s.hit.add(e);
           if (s.pierce-- <= 0) {
@@ -564,7 +579,7 @@ function hurtPlayer(damage, fromX, fromY, src) {
   const incoming = damage;
   damage *= stats.armorMul;
   if (p.guard > 0) damage *= 0.5; // Tetsu's guard stance
-  if (p.char === "tetsu") roninReflect(src, incoming);
+  if (CH().special.passive) mirrorSteel(src, incoming); // v3.4 Chrome's Mirror Steel (kits.js)
   p.hp = Math.max(0, p.hp - damage);
   p.invuln = TUNING.player.hurtInvuln;
   gainHeat(damage * TUNING.heat.perDamageTaken);
@@ -604,6 +619,9 @@ function drawPlayer(time) {
   if (p.flameFlash > 0) glow(cx, p.y + p.h / 2, 120, "rgba(255,120,30,0.7)", p.flameFlash / 0.6); // her suit vents heat
   if (p.char === "sudo" && p.dilation > 0) glow(cx, p.y + p.h / 2, 110, "rgba(90,255,122,0.4)");
   if (p.overdrive > 0) glow(cx, p.y + p.h / 2, 90, "rgba(255,225,77,0.45)");
+  if (p.char === "chrome" && (p.mirrorSurge > 0 || p.mirrorFlash > 0)) glow(cx, p.y + p.h / 2, 100, "rgba(232,236,255,0.45)", p.mirrorSurge > 0 ? 0.7 + 0.3 * Math.sin(time * 9) : p.mirrorFlash / 0.35); // the chrome shines
+  if (p.char === "chrome" && p.mirrorCharge > 0) glow(cx, p.y + p.h / 2, 70, "rgba(255,79,216,0.55)", 0.6 + 0.4 * Math.sin(time * 14)); // the next smash is charged
+  drawBurners(time); // v3.4 Flyer's burner flames (flyer.js)
 
   drawPlayerTrail(); // Sandevistan afterimages
   // Katana on your back
@@ -633,6 +651,7 @@ function drawPlayer(time) {
   ctx.globalAlpha = 1;
   drawAttackFx(cx, time);
   drawHeroAura(cx, p.y + p.h / 2, time);
+  drawDrones(time); // v3.4 Flyer's Hornet Drones (flyer.js)
 
   if (p.shield > 0) {
     const a = p.shield < 1.5 && Math.floor(p.shield * 8) % 2 === 0 ? 0.3 : 0.8;
@@ -663,9 +682,23 @@ function drawPlayer(time) {
   }
 }
 
-// The hero's v3.2 sheet (80x120 frames, drawn 1:1) once it has loaded, else null
+// The hero's v3.2 sheet (80x120 frames, drawn 1:1) once it has loaded; for
+// an IC whose sheet isn't in yet (v3.4: Chrome, Flyer), its painted stand-in
+// in the same layout (icart.js); else null
 function heroArt(ch = CH()) {
-  return ch.art && isReady(IMG[ch.art.img]) ? ch.art : null;
+  if (ch.art && isReady(IMG[ch.art.img])) return ch.art;
+  return fallbackArtOf(ch);
+}
+function fallbackArtOf(ch) {
+  for (const id in FALLBACK_ART) if (CHARACTERS[id] === ch) return fallbackArt(id);
+  return null;
+}
+
+// How a frame of fw x fh is drawn: 1:1 (the v3.2 sheets, any width: centred
+// on the feet, soles 7 px above the bottom), or an old 32x48 frame at 2.5x
+function heroDrawSize(fw, fh) {
+  const k = fh >= 100 ? 1 : 120 / fh;
+  return { w: fw * k, h: fh * k };
 }
 
 // One walk cell of the current hero's sheet, whichever is loaded (afterimages)
@@ -700,7 +733,16 @@ function heroFrame() {
   if (art) {
     const bow = p.char === "paine" && (p.draw || p.releaseT > 0);
     const sheet = IMG[art.img];
-    if ((p.fireAnim > 0 || bow) && !p.lookUp) {
+    // v3.4: Flyer's Shock Stomp has its own rows (rise, dive, SLAM, recover),
+    // Chrome's swing its 4 phases (wind-up, overhead, SMASH, recover)
+    const st = art.stomp;
+    if (st && (p.stomp || p.slamT > 0) && sheetRows(sheet, art.fh) > Math.max(st.rows[0], st.rows[1])) {
+      const fx = p.stomp ? (p.stomp.phase === "hop" ? 0 : 1) : p.slamT > STOMP.pose * 0.5 ? 2 : 3;
+      return { sheet, row: st.rows[p.facing < 0 ? 0 : 1], fx, tint: null, fw: art.fw, fh: art.fh };
+    }
+    const hammer = p.char === "chrome" && (p.smash || p.smashT > 0);
+    if (hammer && !p.lookUp) return { sheet, row: ch.sprite.attackRows[p.facing < 0 ? 0 : 1], fx: hammerFrame(), tint: null, fw: art.fw, fh: art.fh };
+    if ((p.fireAnim > 0 || bow) && !p.lookUp && p.char !== "chrome") {
       const fx = bow ? bowFrame() : Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4));
       const side = p.facing < 0 ? 0 : 1;
       const k = bow ? aimStep(art, p.fireAngle || 0, p.facing) : -1;
@@ -801,7 +843,8 @@ function drawHeroSprite(cx, bottom, time, tintOverride) {
   ctx.scale(p.sx, p.sy * breathe);
   const fw = f.fw || 32;
   const fh = f.fh || 48;
-  const ok = drawFrame(f.sheet, f.fx * fw, f.row * fh, fw, fh, -40, -115, 80, 120, tintOverride || f.tint, f.flip);
+  const d = heroDrawSize(fw, fh); // (v3.4: a frame wider than 80 stays centred on the feet)
+  const ok = drawFrame(f.sheet, f.fx * fw, f.row * fh, fw, fh, -d.w / 2, 5 - d.h, d.w, d.h, tintOverride || f.tint, f.flip);
   ctx.restore();
   return ok;
 }
@@ -888,6 +931,21 @@ function drawPlayerProjectiles() {
       return;
     }
     if (s.kind === "em") return drawEmPellet(s); // an EMP Blaster pellet (kits.js)
+    if (s.kind === "dart") {
+      // v3.4: a Hornet Drone's round, an amber tracer (white when it ricochets)
+      glow(s.x, s.y, 20, s.bounced ? "rgba(255,255,255,0.7)" : "rgba(255,176,46,0.7)");
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = s.bounced ? "#ffffff" : "#ffd27a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(s.x - Math.cos(s.angle) * 22, s.y - Math.sin(s.angle) * 22);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     // Enemy shots parried back (Monoblade / katana) keep the look they came in with
     if (s.kind === "shuriken") {
       if (s.spin === undefined) s.spin = 0; // (the parry copies no spin)

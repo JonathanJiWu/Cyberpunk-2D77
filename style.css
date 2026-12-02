@@ -340,6 +340,23 @@ body.touch.state-playing .touch-controls {
   filter: brightness(1.3);
 }
 
+/* v3.4: a passive special weapon (Chrome's Mirror Steel) can't be pressed:
+   the button shows its state (the share returned, lit when it reflects) and
+   lets touches through to the aim stick under it */
+.btn-flame.passive {
+  pointer-events: none;
+  color: #e8ecff;
+  opacity: 0.55;
+  border-style: dashed;
+  background: radial-gradient(circle closest-side, rgba(11, 4, 22, 0.7) 72%, transparent 74%),
+    conic-gradient(rgba(232, 236, 255, 0.85) calc(var(--heat) * 360deg), rgba(255, 255, 255, 0.08) 0);
+}
+
+.btn-flame.passive.on {
+  opacity: 0.95;
+  box-shadow: 0 0 18px rgba(255, 79, 216, 0.85);
+}
+
 /* Right stick (twin-stick aim + fire) */
 .aim-zone {
   position: fixed;
@@ -2646,10 +2663,11 @@ body.touch.portrait .breach {
 
 .char-select {
   --t: max(8px, 0.58em); /* dossier text: never below the font's crisp 8px */
+  --ics: 5; /* v3.4: five ICs (the tiles' column / row) */
   display: grid;
   grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr);
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 0.6em 0.9em;
+  grid-template-rows: repeat(var(--ics), minmax(0, 1fr));
+  gap: 0.5em 0.9em;
   margin: 0 0 1.2em;
   text-align: left;
 }
@@ -2664,7 +2682,7 @@ body.touch .char-select {
 
 .char-select > .cs-stage {
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span var(--ics);
 }
 
 /* ---- Tiles */
@@ -3301,7 +3319,7 @@ body.touch .char-select {
    stage, the art beside the name, the dossier full width below */
 @container (max-width: 999px) {
   .char-select {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--ics), minmax(0, 1fr));
     grid-template-rows: auto auto;
     gap: 0.6em;
   }
@@ -3364,13 +3382,14 @@ body.touch .char-select {
   }
 }
 
-/* Phones held upright: tiles are portrait-over-name columns */
-@container (max-width: 560px) {
+/* Narrow panels (v3.4: five tiles in a row): tiles are portrait-over-name
+   columns */
+@container (max-width: 999px) {
   .char-card {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: 0.5em;
-    padding: 0.6em 0.4em 0.7em;
+    gap: 0.45em;
+    padding: 0.55em 0.3em 0.65em;
     text-align: center;
   }
   .char-card::before {
@@ -3387,7 +3406,7 @@ body.touch .char-select {
     align-items: center;
   }
   .char-name {
-    font-size: 1.3em;
+    font-size: 1.15em;
   }
   .cs-tile-role {
     display: none;
@@ -3400,6 +3419,30 @@ body.touch .char-select {
     right: auto;
     bottom: auto;
     left: 0.3em;
+  }
+}
+
+/* Phones held upright: five narrow tiles, a face and a name each (the
+   picked one is lit, so no SELECTED chip; titles are in the dossier) */
+@container (max-width: 560px) {
+  .char-select {
+    column-gap: 4px;
+  }
+  .char-card {
+    gap: 0.35em;
+    padding: 0.45em 0.2em 0.55em;
+  }
+  .cs-tile-art {
+    width: min(5.6em, 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .char-name {
+    font-size: max(8px, 0.9em);
+  }
+  .char-title,
+  .cs-tile-state {
+    display: none;
   }
   .cs-stage {
     grid-template-columns: minmax(0, 44%) minmax(0, 1fr);

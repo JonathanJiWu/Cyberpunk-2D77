@@ -257,6 +257,7 @@ function updateOverseer(e, dt) {
         const k = Math.min(1, (e.stateTime - charge) / sweep);
         e.beam.angle = e.beam.from + (e.beam.to - e.beam.from) * k;
         if (!bossLocked()) eachTarget(() => !(player.camo > 0) && beamHitsFrom(eye, e.beam.angle, OVERSEER.beamWidth) && hurtPlayer(OVERSEER.beamDamage, eye.x, eye.y, e));
+        if (!bossLocked()) dronesHitLine(eye.x, eye.y, Math.cos(e.beam.angle), Math.sin(e.beam.angle), 0, 2600, OVERSEER.beamWidth, OVERSEER.beamDamage, e); // v3.4: a Flyer's drones in the beam (flyer.js)
         if (Math.random() < 0.5) {
           const gx = eye.x + Math.cos(e.beam.angle) * 900;
           const gy = Math.min(GROUND_Y, eye.y + Math.sin(e.beam.angle) * 900);

@@ -103,7 +103,7 @@ const CHARACTERS = {
       img: "tetsu3", fw: 80, fh: 120, idle: 4, air: 5, fx: { gleam: [26.6, -39.6] },
       swing: { rows: [[4, 5], [6, 7], [8, 9]], dash: 4, height: 10 },
     },
-    title: "Chrome Ronin",
+    title: "Neon Ronin", // (v3.4: "Chrome Ronin" until CHROME joined)
     color: "#4da6ff",
     portrait: 1,
     sprite: { img: "tetsu", fallback: "player", attackRows: [4, 5], tint: "rgba(60,140,255,0.35)" },
@@ -146,7 +146,8 @@ const CHARACTERS = {
       ],
       guide: { role: "MOBILITY", what: "Slicing dash through foes", edge: "Untouchable mid-dash", mechanic: "Half damage after a dash", note: "Costs focus" },
     },
-    passive: "Mirror Steel: reflects 15% of all incoming damage back at the attacker (+2% per level, max 40%). Level 4: reflections stagger minions. Level 8: they splash to 2 nearby enemies. Heavy chrome: 150 HP, blocks 45% of damage.",
+    // (v3.4: Mirror Steel went to CHROME, as her special weapon)
+    passive: "Verdict: every slash has a 10% chance (+2% per level, max 40%) to land a VERDICT for double damage. Heavy chrome: 150 HP, blocks 45% of damage.",
     quotes: {
       start: ["Steel remembers.", "Walk with me.", "Two blades. One verdict.", "Two cuts. Zero regressions.", "Acceptable loss. Unacceptable comeback.", "The mask stays on."],
       levelUp: ["Sharper.", "Stronger steel.", "The path continues.", "Refactored."],
@@ -234,9 +235,151 @@ const CHARACTERS = {
     },
     lore: "Never touched grass, never lost a CTF. Sudo built his EMP Blaster out of a microwave, a car battery and spite, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks, in a black leather jacket and round glasses. His backpack is 90% battery.",
   },
+
+  // ------------------------------------------------------------ v3.4 ------
+  // CHROME and FLYER. Their sheets follow the v3.4 art contract (img/chrome3.png,
+  // img/flyer3.png: 80x120 frames unless art.fw says wider, drawn centred on the
+  // feet). Until a sheet is loaded with loadImage(art.img, ...) in core.js,
+  // js/icart.js paints a stand-in in the same layout (artFallback), and a
+  // portrait / bust for the menus; `sprite` is the last resort.
+  chrome: {
+    name: "CHROME",
+    // attack rows 4/5: wind-up, overhead, SMASH, recover; fx.hammer: the
+    // hammer's head on the smash frame, the impact's centre (kits.js
+    // hammerImpact keeps it 60-110 px ahead: set it from the art)
+    art: { img: "chrome3", fw: 80, fh: 120, idle: 4, air: 5, fx: { hammer: [64, -8] } },
+    title: "Ironclad",
+    color: "#ff4fd8",
+    portrait: 3,
+    sprite: { img: "tetsu", fallback: "player", attackRows: [4, 5], tint: "rgba(255,79,216,0.45)" },
+    hp: 180,
+    armor: 0.35,
+    speed: 350,
+    jump: 1000,
+    // No meter: her special weapon is passive (special.passive). The name only
+    // labels it where a resource would be named (the select, the DATABASE).
+    resource: { name: "PASSIVE", color: "#e8ecff", gain: 0 },
+    primary: {
+      id: "zap",
+      name: "Piledriver",
+      icon: { sheet: "icons", cell: 4 },
+      max: 8,
+      desc: [
+        "A hydraulic hammer: a slow wind-up, then a smash that hits everything near the impact and can stun minions for 1s.",
+        "+8 smash damage.",
+        "25% wider impact.",
+        "Swing 15% faster.",
+        "+10 damage; the smash shatters enemy shots near the impact.",
+        "Stunned enemies take 30% more smash damage.",
+        "Swing 15% faster; 15% wider impact.",
+        "+14 damage; the smash sends shockwaves rolling along the floor.",
+      ],
+      guide: { role: "OFFENSE", what: "Hydraulic hammer smash", edge: "Big hits on a whole area", mechanic: "Can stun minions for 1s", note: "Slow swing: start early" },
+    },
+    special: {
+      id: "flame",
+      label: "MIRROR",
+      hold: false,
+      passive: true, // always on: no button, no meter (kits.js mirrorSteel)
+      name: "Mirror Steel",
+      icon: { sheet: "fx2", cell: 7 },
+      max: 6,
+      desc: [
+        "Passive, always on: 15% of the damage you take goes straight back to the attacker. No button, no meter.",
+        "Returns 20%.",
+        "Reflections stagger minions for 0.4s.",
+        "Returns 25%.",
+        "Reflections splash to 2 nearby enemies.",
+        "Returns 35%, and each reflection charges your next smash: +40% damage.",
+      ],
+      guide: { role: "DEFENSE", what: "Returns damage you take", edge: "Always on: no button", mechanic: "Hits back whoever hit you", note: "No meter to fill" },
+    },
+    passive: "Concussion: every smash has a 20% chance (+2% per level, max 50%) to stun each minion it hits for 1s. Bosses don't stun. Heavy chrome: 180 HP, blocks 35% of damage.",
+    quotes: {
+      start: ["Hammer's warm. Let's work.", "Chrome doesn't crack.", "Swing first. Explain at standup.", "Heavy deploy incoming.", "Go on. Hit me."],
+      levelUp: ["More pressure. Good.", "Pistons tuned.", "Heavier.", "Bolted on."],
+      special: ["Right back at you.", "Mirror finish.", "Return to sender.", "That's yours."],
+      lowHp: ["Just a dent.", "Still standing. Still swinging."],
+      boss: ["Big chassis. Bigger hammer.", "Your eye, my hammer. Let's talk."],
+      bossNull: ["Can't hit what isn't there? Watch me flatten the floor.", "No shadow, no problem. Everything gets hit."],
+      boss2: ["Horns? Good handles.", "Greatest of all time? Prove it."],
+      respawn: ["Hammered out the dents.", "Back. Annoyed."],
+      kills: ["{n} flattened.", "{n}. Next."],
+      win: "Flattened. Every last one.",
+      lose: "Should've... swung... sooner...",
+    },
+    lore: "Chrome ran a demolition crew in the old Stacks until Goldhorn decided her crew was what needed clearing. A street ripperdoc rebuilt her in plated chrome, pistons and spite, and she kept the hammer: a hydraulic piledriver heavier than most people. Now she tears down whatever Goldhorn builds on top of people, and she never ducks. Every hit that lands on her gets sent back.",
+  },
+
+  flyer: {
+    name: "FLYER",
+    // attack rows 4/5: the "drones, fire" command; rows 6/7 (left / right):
+    // Shock Stomp: rise, dive, SLAM, recover. fx.burners: the two nozzles,
+    // fx.dock: where a drone docks to repair
+    art: { img: "flyer3", fw: 80, fh: 120, idle: 4, air: 5, fx: { burners: [[-22, -16], [22, -16]], dock: [0, -64] }, stomp: { rows: [6, 7] } },
+    drones: { img: "drones3", fw: 32, fh: 24 }, // hover x2, firing, damaged, docked (facing right)
+    title: "Burner Ace",
+    color: "#ffb02e",
+    portrait: 4,
+    sprite: { img: "widow", fallback: "player", attackRows: [4, 5], tint: "rgba(255,176,46,0.45)" },
+    hp: 90,
+    armor: 0.25,
+    speed: 540,
+    jump: 1500,
+    resource: { name: "FUEL", color: "#4d8bff", gain: 0.9 },
+    primary: {
+      id: "zap",
+      name: "Hornet Drones",
+      icon: { sheet: "icons", cell: 2 },
+      max: 8,
+      desc: [
+        "Three mini drones fly with you and fire low-damage rounds. Enemies near a drone attack it instead of you; a hurt drone docks to repair.",
+        "+1 round damage.",
+        "Drones fire 20% faster.",
+        "+50% drone HP; they repair faster.",
+        "+2 round damage; they taunt from further away.",
+        "Rounds pierce one enemy.",
+        "Drones fire 20% faster.",
+        "+3 round damage.",
+      ],
+      guide: { role: "OFFENSE", what: "Three drones shoot for you", edge: "They draw enemy attacks", mechanic: "Hurt drones dock to repair", note: "Low damage per round" },
+    },
+    special: {
+      id: "flame",
+      label: "STOMP",
+      hold: false,
+      name: "Shock Stomp",
+      icon: { sheet: "icons", cell: 4 },
+      max: 6,
+      desc: [
+        "The craft hops up and slams down on its burners: a shockwave that hurts and shoves enemies. Untouchable from hop to slam. Uses fuel.",
+        "30% more damage; a wider blast.",
+        "Cheaper: costs less fuel.",
+        "The slam sends two shockwaves rolling along the floor.",
+        "30% more damage; a wider blast.",
+        "The burners scorch everything the blast hits: it burns.",
+      ],
+      guide: { role: "OFFENSE", what: "Burner dive, then a slam", edge: "Untouchable hop to slam", mechanic: "Shockwave where you land", note: "Costs fuel" },
+    },
+    passive: "Ricochet: every drone round has a 12% chance (+2% per level, max 40%) to bounce on to a second enemy. Light craft: 90 HP, blocks 25% of damage, the highest jump.",
+    quotes: {
+      start: ["Burners hot. Wheels up.", "Drones, form up.", "Cleared for takeoff. Didn't ask.", "Altitude is an attitude.", "Hornets, wake up."],
+      levelUp: ["New firmware for the swarm.", "Patched mid-flight.", "Faster. Higher. Louder.", "Swarm upgraded."],
+      special: ["Coming in hot!", "Stomp!", "Mind the landing!", "Touchdown!"],
+      lowHp: ["Hull breach. I'm fine.", "Mayday. Ish."],
+      boss: ["Big eye in my airspace. Nope.", "Hornets, swarm the optic."],
+      bossNull: ["Hornets, find the one with a shadow.", "Copies don't scare my drones."],
+      boss2: ["Big goat. I fly higher.", "Final approach. Burners max."],
+      respawn: ["Backup craft online.", "Rebooted. Refueled. Annoyed."],
+      kills: ["{n} confirmed.", "Swarm score: {n}."],
+      win: "Mission complete. Landing gear down.",
+      lose: "Out of fuel... out of sky...",
+    },
+    lore: "Flyer ran medicine over the rooftops in a patched-up jump skiff, and kept flying when Goldhorn closed the skylanes to anyone without a corporate tag. Three salvaged hornet drones ride with her now, each with a name and an attitude. Her burners have scorched the Goldhorn logo off more than one billboard. Small pilot, loud engine, no permit.",
+  },
 };
 
-const CHARACTER_ORDER = ["paine", "tetsu", "sudo"];
+const CHARACTER_ORDER = ["paine", "tetsu", "sudo", "chrome", "flyer"];
 
 // ------------------------------------------------------ IC dossiers ------
 // What the character select (js/select.js) shows about each IC: who they are,
@@ -259,8 +402,8 @@ CHARACTERS.tetsu.profile = {
   personality: "Quiet behind the mask, patient, unbreakable. Speaks rarely and never swings without a plan.",
   background: "Corporate security until his employer called his last job an acceptable loss. Rebuilt in chrome, he now guards the people the towers forgot.",
   weapon: "Twin Monoblades, two long katanas humming electric blue: a three-hit combo that ends in a spinning finisher. Every swing knocks shots away.",
-  passive: { icon: { sheet: "fx2", cell: 7 }, text: "A share of every hit you take is reflected at the attacker." },
-  playstyle: "Walk into the crowd. Parry the shots, cut a path with the dash, and let Mirror Steel punish every hit.",
+  passive: { icon: { sheet: "fx", cell: 1 }, text: "A slash can land a VERDICT: double damage. The chance grows with your level." },
+  playstyle: "Walk into the crowd. Parry the shots, cut a path with the dash, and let the Verdict fall.",
   mechanics: ["3rd swing spins 360° and breaks shields", "Untouchable mid-dash, half damage for 2 s after", "Heavy chrome: the most HP and armor"],
   resource: "Builds as you deal and take damage. Iaido Dash spends it.",
 };
@@ -274,6 +417,28 @@ CHARACTERS.sudo.profile = {
   playstyle: "Pick your range: close in to shred one target, back off to spray and slow a crowd. Save RAM for Time Dilation when the screen fills up.",
   mechanics: ["The blast spreads as it flies: point-blank, every pellet lands", "Time Dilation: the world crawls, you hit 40% harder", "Glass cannon: the lowest HP and armor"],
   resource: "Builds as you deal and take damage. Time Dilation spends it.",
+};
+CHARACTERS.chrome.profile = {
+  role: "BRUISER",
+  difficulty: 1,
+  personality: "Loud, blunt and impossible to knock over. Laughs when she gets hit, then hits back harder.",
+  background: "Demolition crew until Goldhorn's towers needed her block cleared. Rebuilt in chrome, she now demolishes whatever they build on top of people.",
+  weapon: "A hydraulic hammer: a slow wind-up, then a smash that hits everything near the impact and can stun.",
+  passive: { icon: { sheet: "fx", cell: 6 }, text: "Concussion: smashes can stun minions for 1 s. The chance grows with your level." },
+  playstyle: "Wade in and plant your feet. Start the swing before they arrive, let Mirror Steel punish every hit you take, and flatten the crowd.",
+  mechanics: ["Slow swing, big area: smash where they'll be", "Mirror Steel is always on: no button, no meter", "Heavy chrome: the most HP, the slowest feet"],
+  resource: "No meter: Mirror Steel is passive and always on.",
+};
+CHARACTERS.flyer.profile = {
+  role: "SKIRMISHER",
+  difficulty: 2,
+  personality: "Fast-talking, fearless and always moving. Treats gravity as a suggestion and her drones as family.",
+  background: "A rooftop courier who kept flying after Goldhorn closed the skylanes. Her burners and three salvaged drones keep the deliveries, and the resistance, moving.",
+  weapon: "Three mini drones that fly with her and shoot on their own, draw enemy attacks and dock to repair.",
+  passive: { icon: { sheet: "fx", cell: 0 }, text: "Ricochet: drone rounds can bounce on to a second enemy. The chance grows with your level." },
+  playstyle: "Stay fast and stay high. Let the drones soak the crowd's attention, keep them shooting, and slam down with Shock Stomp when the crowd bunches up.",
+  mechanics: ["The highest jump: the craft's burners", "Drones taunt nearby enemies, then dock to repair", "Shock Stomp: untouchable from hop to slam"],
+  resource: "Builds as you deal and take damage. Shock Stomp spends it.",
 };
 
 // ------------------------------------------------------------- Enemies ------
@@ -616,11 +781,17 @@ const CARD_ART = {
     paine: { art: 0 }, // a compound bow: GPU-shroud limbs, fan cams
     tetsu: { art: 2, kind: "cpu", part: "DUAL-CHANNEL KATANA KIT" }, // twin katanas, circuit-etched blades
     sudo: { art: 4, kind: "psu", part: "EMP CAPACITOR BANK 77kV" }, // a scatter emitter on a PSU
+    // v3.4: until their own cells are appended to cards.png (the art contract),
+    // the new ICs borrow the closest pictures: an impact, an orbiting swarm
+    chrome: { art: 8, kind: "psu", part: "PILEDRIVER HYDRAULIC PSU" },
+    flyer: { art: 6, kind: "cooler", part: "HORNET SWARM FAN HUB x3" },
   },
   flame: {
     paine: { art: 1 }, // a flame wave out of a chip's heat pipes
     tetsu: { art: 3, kind: "ssd", part: "QUICKDRAW NVMe GEN7" }, // a dash off an NVMe-drive blade
     sudo: { art: 5, kind: "chip", part: "UNDERCLOCK CPU 0.5GHz" }, // a CPU-die clock, hands slowed
+    chrome: { art: 13, kind: "ram", part: "MIRROR-FINISH ECC PLATING" }, // (v3.4 stand-ins, see zap)
+    flyer: { art: 8, kind: "psu", part: "AFTERBURNER PSU 2077W" },
   },
   orbit: { art: 6 }, // RAM sticks orbiting a fan hub
   missile: { art: 7 }, // NVMe drives with fins and exhaust
@@ -648,7 +819,7 @@ const SKILL_GUIDE = {
   stomp: { role: "OFFENSE", what: "Landing fires a shockwave", edge: "Knocks whole crowds back", mechanic: "Triggers on jump landings", note: "Only if you keep jumping" },
   chain: { role: "OFFENSE", what: "Lightning arcs foe to foe", edge: "Hits packs, needs no aim", mechanic: "Hits up to 7 enemies", note: "Weak vs a lone boss" },
   heart: { role: "DEFENSE", what: "+20 max HP, heals 20", edge: "Survive boss combos", mechanic: "Heals on every install", note: "Pairs with Nano Armor" },
-  legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "Reach the high road sooner" },
+  legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "Rooftops in fewer jumps" }, // (v3.4: Shock Stomp is Flyer's own now)
   magnet: { role: "UTILITY", what: "Pulls XP in from afar", edge: "Faster level-ups", mechanic: "+40% pickup range a level", note: "No damage: invest early" },
   armor: { role: "DEFENSE", what: "Take 8% less damage", edge: "Every hit hurts less", mechanic: "Stacks with base armor", note: "Best with Cyber Heart" },
   sink: { role: "UTILITY", what: "Earn 25% more {resource}", edge: "Special up far more often", mechanic: "Special costs less, too", note: "Useless without specials" },
@@ -687,6 +858,8 @@ const HUMOR = {
     "Tetsu's twin blades swat bullets mid-swing. The third swing spins and breaks shields.",
     "Paine's bow swings to follow her aim, and every arrow flies at full draw.",
     "Updraft vents, lifts and catwalks: the city goes all the way up. So do the drones.",
+    "Chrome's hammer is slow. Start the swing before they arrive, and let them hit the mirror.",
+    "Flyer's drones draw the crowd's attacks. A hurt one docks on her craft to repair.",
   ],
 };
 
@@ -715,7 +888,7 @@ const CITY_TEXT = {
 
 // ------------------------------------------------------------ Discovery -----
 // Which database entries the player has unlocked (remembered between visits)
-const discovered = new Set(["paine", "tetsu", "sudo"]);
+const discovered = new Set(CHARACTER_ORDER);
 try {
   JSON.parse(localStorage.getItem("cp2d77-db") || "[]").forEach((id) => discovered.add(id));
 } catch (err) {

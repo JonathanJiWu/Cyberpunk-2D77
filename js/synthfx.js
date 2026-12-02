@@ -1012,6 +1012,128 @@ const synth = (() => {
       },
     },
   });
+  // -------------------------------------------------------- v3.4 NEW ICs ---
+  Object.assign(SOUNDS, {
+    // TETSU's Verdict: a bright, ringing "shing" on top of the cut
+    verdict: {
+      gap: 0.12, max: 2, vary: 0.03, wet: 0.25, g: 0.9,
+      fn(k) {
+        k.click(0, 0.25, 6000);
+        k.bell(0, 2650, [1, 2.76, 5.4, 8.9], [0.12, 0.07, 0.035, 0.015], 0.7);
+        k.osc({ f: [[0, 5200], [0.3, 4700]], e: perc(0.04, 0.32) });
+      },
+    },
+    // CHROME: the hammer's hydraulics charge (a hiss and a rising servo)...
+    hammerWindup: {
+      gap: 0.2, max: 2, vary: 0.04, wet: 0.08, g: 1.1,
+      fn(k) {
+        k.noise({ filt: { t: "bandpass", f: [[0, 2400], [0.3, 4200]], q: 2 }, e: [[0, 0], [0.05, 0.22], [0.32, 0]] }); // the hiss
+        k.osc({ type: "sawtooth", f: [[0, 90], [0.3, 210]], filt: { t: "lowpass", f: [[0, 500], [0.3, 1400]], q: 5 }, e: [[0, 0], [0.04, 0.09], [0.34, 0]] }); // the servo
+        k.click(0.3, 0.15, 2500); // the lock
+      },
+    },
+    // ...and the smash: a deep thud, a ringing anvil and rubble
+    hammerSmash: {
+      gap: 0.15, max: 2, vary: 0.04, wet: 0.3, g: 0.8,
+      fn(k) {
+        const d = k.drive(3, 0.6);
+        k.thump(0, 120, 30, 0.6, 1, d);
+        k.noise({ buf: "brown", filt: { t: "lowpass", f: [[0, 1800], [0.5, 120]] }, e: hit(0.9, 0.55), to: d });
+        k.bell(0, 330, [1, 2.2, 3.7, 5.1], [0.14, 0.09, 0.05, 0.03], 0.8); // steel on stone
+        for (let i = 0; i < 4; i++) k.noise({ at: rnd(0.04, 0.3), filt: { t: "bandpass", f: rnd(1400, 3200), q: 4 }, e: hit(rnd(0.08, 0.15), 0.04) }); // rubble
+      },
+    },
+    // the Concussion: a dazed little "tweet-tweet" over the impact
+    stun: {
+      gap: 0.25, max: 1, vary: 0.05, wet: 0.2, g: 0.7,
+      fn(k) {
+        [0, 0.09, 0.18].forEach((at, i) => k.osc({ at, type: "triangle", f: [[0, 2300 + i * 220], [0.07, 1700 + i * 220]], e: perc(0.12, 0.08) }));
+      },
+    },
+    // a resource pickup becomes a Mirror surge: shimmering chimes
+    mirrorSurge: {
+      gap: 0.3, max: 1, vary: 0.02, wet: 0.35, g: 0.9,
+      fn(k) {
+        [76, 83, 88, 95].forEach((m, i) => k.chime(i * 0.05, midi(m), 0.08, 0.5));
+        k.noise({ filt: { t: "highpass", f: [[0, 4000], [0.5, 9000]] }, e: [[0, 0], [0.1, 0.06], [0.6, 0]] });
+      },
+    },
+    // FLYER's drones: a tiny "pew"...
+    droneShot: {
+      gap: 0.035, max: 3, vary: 0.08, wet: 0.04, g: 0.9,
+      fn(k) {
+        k.osc({ type: "square", f: [[0, 2400], [0.07, 700]], filt: { t: "lowpass", f: 5000 }, e: perc(0.07, 0.08) });
+        k.click(0, 0.12, 4000);
+      },
+    },
+    // ...a hit on a drone: a tinny clank and sparks...
+    droneHit: {
+      gap: 0.06, max: 2, vary: 0.06, wet: 0.08, g: 0.8,
+      fn(k) {
+        k.bell(0, 1900, [1, 2.3, 3.6], [0.1, 0.06, 0.03], 0.18);
+        k.noise({ buf: "crackle", filt: { t: "highpass", f: 3000 }, e: hit(0.3, 0.12) });
+      },
+    },
+    // ...docking (servo, clamp, a charging chime), deploying (rotors spin up)...
+    droneDock: {
+      gap: 0.15, max: 2, vary: 0.03, wet: 0.15, g: 0.9,
+      fn(k) {
+        k.osc({ type: "sawtooth", f: [[0, 600], [0.12, 300]], filt: { t: "lowpass", f: 1800 }, e: perc(0.06, 0.14) });
+        k.click(0.12, 0.25, 2000);
+        k.chime(0.16, midi(84), 0.06, 0.35);
+      },
+    },
+    droneDeploy: {
+      gap: 0.12, max: 2, vary: 0.04, wet: 0.1, g: 0.9,
+      fn(k) {
+        k.osc({ type: "sawtooth", f: [[0, 180], [0.3, 760]], filt: { t: "lowpass", f: [[0, 600], [0.3, 3000]], q: 3 }, e: [[0, 0], [0.05, 0.07], [0.34, 0]], am: { f: [[0, 20], [0.3, 60]], d: 0.4 } });
+        k.chime(0.28, midi(88), 0.05, 0.3);
+      },
+    },
+    // ...and one shot down: a small pop and a falling whine
+    droneDown: {
+      gap: 0.2, max: 2, vary: 0.05, wet: 0.2, g: 0.8,
+      fn(k) {
+        const d = k.drive(2, 0.7);
+        k.thump(0, 200, 60, 0.25, 0.6, d);
+        k.noise({ filt: { t: "lowpass", f: [[0, 4000], [0.4, 300]] }, e: hit(0.5, 0.4), to: d });
+        k.osc({ type: "square", f: [[0, 1400], [0.5, 200]], filt: { t: "lowpass", f: 2500 }, e: perc(0.05, 0.5) });
+      },
+    },
+    // Ricochet: a quick "pting"
+    ricochet: {
+      gap: 0.08, max: 2, vary: 0.1, wet: 0.15, g: 0.8,
+      fn(k) {
+        k.osc({ f: [[0, 3600], [0.18, 1900]], fm: { f: 4700, d: [[0, 1500], [0.18, 50]] }, e: perc(0.1, 0.2) });
+      },
+    },
+    // Burners: the hop / jump flare (a whoosh over a low rumble)...
+    burnerHop: {
+      gap: 0.12, max: 2, vary: 0.05, wet: 0.1, g: 1,
+      fn(k) {
+        k.noise({ buf: "pink", filt: { t: "bandpass", f: [[0, 500], [0.15, 2200], [0.45, 700]], q: 1 }, e: [[0, 0], [0.04, 0.5], [0.45, 0]] });
+        k.thump(0, 90, 45, 0.25, 0.35);
+      },
+    },
+    // ...the dive (a falling roar)...
+    stompDive: {
+      gap: 0.2, max: 1, vary: 0.03, wet: 0.12, g: 0.9,
+      fn(k) {
+        k.noise({ buf: "pink", filt: { t: "bandpass", f: [[0, 2600], [0.4, 600]], q: 1.4 }, e: [[0, 0], [0.05, 0.5], [0.42, 0]] });
+        k.osc({ type: "sawtooth", f: [[0, 900], [0.4, 220]], filt: { t: "lowpass", f: 2200 }, e: [[0, 0], [0.04, 0.05], [0.42, 0]] });
+      },
+    },
+    // ...and the slam: a boom, the burners' blast and the shockwave rolling out
+    stompSlam: {
+      gap: 0.2, max: 2, vary: 0.03, wet: 0.3, g: 0.75,
+      fn(k) {
+        const d = k.drive(3, 0.6);
+        k.thump(0, 110, 28, 0.7, 1, d);
+        k.noise({ buf: "brown", filt: { t: "lowpass", f: [[0, 1500], [0.6, 100]] }, e: hit(1, 0.65), to: d });
+        [-0.6, 0.6].forEach((p, i) => k.noise({ at: 0.02 + i * 0.03, buf: "pink", filt: { t: "bandpass", f: [[0, 400], [0.4, 2600], [0.8, 700]], q: 1.2 }, e: [[0, 0], [0.08, 0.3], [0.8, 0]], to: k.pan(p) }));
+      },
+    },
+  });
   Object.keys(SOUNDS).forEach((name) => (SOUNDS[name] = Object.assign({ gap: 0.03, max: 4, vary: 0.03, wet: 0, g: 1, steal: true, loop: false, len: 2 }, SOUNDS[name])));
 
   const GROUPS = [
@@ -1023,6 +1145,7 @@ const synth = (() => {
     ["v3.2 ENEMIES", ["forkLeap", "forkSplit", "lobberFire", "packetLand", "monolithSlam", "plateBreak", "armorClang", "hotfixHeal", "hotfixShield", "bubblePop", "ratePulse", "throttled"]],
     ["GENERAL / UI", ["bossIntro", "bossDefeated", "reroll", "install", "uiMove", "uiSelect", "uiBack", "padConnect", "lifeLost", "levelUp", "levelSurge"]],
     ["CITY", ["ventGust", "liftChime"]],
+    ["v3.4 NEW ICs", ["verdict", "hammerWindup", "hammerSmash", "stun", "mirrorSurge", "droneShot", "droneHit", "droneDock", "droneDeploy", "droneDown", "ricochet", "burnerHop", "stompDive", "stompSlam"]],
   ];
   GROUPS.push(["v3.4 WEAPONS", ["weaponCrate", "weaponCrateOpen", "weaponScreen", "weaponInstall"]]);
 

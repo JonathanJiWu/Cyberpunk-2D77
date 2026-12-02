@@ -89,16 +89,20 @@ function dropDataCore(x, y) {
 // ------------------------------------------------------------- Loadout ------
 const DEFAULT_LOADOUT = ["orbit", "armor"];
 
-// The saved picks that are skills. v3.4: a save from before holding a weapon
-// or Shock Stomp (RETIRED_SKILLS) keeps its other pick and fills the gap from
-// the default, so it still drops in with two
-function validLoadout() {
-  const saved = Array.isArray(settings.loadout) ? settings.loadout : [];
-  const picks = saved.filter((id, i, a) => isSkill(id) && a.indexOf(id) === i);
+// The picks in `saved` that `keep` accepts. v3.4: a save from before holding
+// a weapon or Shock Stomp (RETIRED_SKILLS) keeps its other pick and fills the
+// gap from the default, so it still drops in with two
+function loadoutFrom(saved, keep) {
+  const picks = saved.filter((id, i, a) => keep(id) && a.indexOf(id) === i);
   if (saved.some((id) => RETIRED_SKILLS.includes(id))) DEFAULT_LOADOUT.forEach((id) => picks.length < 2 && !picks.includes(id) && picks.push(id));
   return picks.slice(0, 2);
 }
-settings.loadout = Array.isArray(settings.loadout) ? validLoadout() : DEFAULT_LOADOUT.slice();
+// The saved picks that are skills the team can use (kits.js skillUseful: no
+// Heat Sink for a team without a resource meter)
+const validLoadout = () => loadoutFrom(Array.isArray(settings.loadout) ? settings.loadout : [], (id) => UPGRADES.some((u) => u.id === id && skillUseful(u)));
+// An old save's weapons / stomp fall back now. (No team yet while the page
+// loads, so this only asks for skills: skillUseful needs the game.)
+settings.loadout = Array.isArray(settings.loadout) ? loadoutFrom(settings.loadout, isSkill) : DEFAULT_LOADOUT.slice();
 const isPreferred = (id) => validLoadout().includes(id);
 
 // Called at the start of a run (after resetPlayer): loadout skills start a
@@ -126,7 +130,7 @@ const cardSteps = (u, rare) => Math.max(1, Math.min(roomLeft(u), rare ? RARE_STE
 // the rest (if there aren't three of those) are plain.
 function rollChoices() {
   const allRare = progress.rareCache || isMilestone();
-  const pool = UPGRADES.filter((u) => roomLeft(u) >= 1).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 }));
+  const pool = UPGRADES.filter((u) => roomLeft(u) >= 1 && skillUseful(u)).map((u) => ({ u, w: isPreferred(u.id) ? PREFERRED_WEIGHT : 1 })); // (v3.4 skillUseful: no Heat Sink for a team without a resource, kits.js)
   const picks = [];
   const draw = (from) => {
     let r = Math.random() * from.reduce((a, p) => a + p.w, 0);
@@ -763,7 +767,7 @@ function renderLoadout() {
   loadoutGrid.textContent = "";
   loadoutGrid.dataset.ic = skillIC(); // whose primary / special the wall shows
   loadoutICs = teamICs().join("+");
-  UPGRADES.forEach((u) => {
+  UPGRADES.filter(skillUseful).forEach((u) => {
     const card = hardwareCard(u, { tag: chosen.includes(u.id) ? `SLOT ${chosen.indexOf(u.id) + 1}` : "+ ADD" });
     card.setAttribute("aria-pressed", String(chosen.includes(u.id)));
     const level = card.querySelector(".card-level");
@@ -901,11 +905,15 @@ function renderRespec() {
   respecApply.disabled = left !== 0;
   respecApply.textContent = left ? `Spend ${left} more` : "Apply";
   respecList.textContent = "";
-  UPGRADES.forEach((u) => {
+  // (v3.4: a skill that isn't offered any more, kits.js skillUseful, is only
+  // listed while you own levels of it, so they can be refunded)
+  const rows = UPGRADES.filter((u) => skillUseful(u) || lv(u.id) > 0);
+  rows.forEach((u) => {
     const info = upgradeInfo(u);
     const level = respec.draft[u.id];
     const row = document.createElement("div");
     row.className = "respec-row";
+    row.dataset.id = u.id;
     row.innerHTML = `<span class="card-icon" style="${iconStyle(info.icon)}"></span><span class="respec-name"></span><span class="respec-pips"></span><button type="button" class="respec-btn" data-d="-1" aria-label="Remove a point">-</button><button type="button" class="respec-btn" data-d="1" aria-label="Add a point">+</button>`;
     row.querySelector(".respec-name").textContent = skillName(u); // (co-op: both ICs' own)
     row.querySelector(".respec-pips").textContent = "■".repeat(level) + "□".repeat(info.max - level);
@@ -916,7 +924,7 @@ function renderRespec() {
       b.addEventListener("click", () => {
         respec.draft[u.id] = clamp(level + Number(b.dataset.d), baseLevel(u.id), info.max);
         renderRespec();
-        const again = respecList.children[UPGRADES.indexOf(u)].querySelectorAll("button")[b.dataset.d === "1" ? 1 : 0];
+        const again = respecList.children[rows.indexOf(u)].querySelectorAll("button")[b.dataset.d === "1" ? 1 : 0];
         if (!again.disabled) again.focus({ preventScroll: true });
       })
     );

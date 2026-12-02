@@ -211,6 +211,14 @@ function drawIcon(sheet, size, cell, x, y, s) {
 // so they're smoothed rather than having whole pixel rows dropped.
 function drawPortrait(cell, x, y, s) {
   const [sheet, size] = portraitSheet();
+  // v3.4: an IC whose cell isn't in the sheet yet gets its painted stand-in (icart.js)
+  const stand = !portraitCellReady(sheet, size, cell) && icFallbackPortrait(icOfPortrait(cell));
+  if (stand) {
+    ctx.imageSmoothingEnabled = s < 64;
+    ctx.drawImage(stand, x, y, s, s);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
   if (size <= s || !isReady(IMG[sheet])) return drawIcon(sheet, size, cell, x, y, s);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
@@ -270,15 +278,11 @@ function drawHUD(time) {
     ctx.fill();
     if (on) glow(lx + 13 * chip, cy, 18 * chip, "rgba(255,255,255,0.35)");
   }
-  const res = CH().resource;
-  const heatColor = res.color;
-  drawBar(44, 120, 300, 18, p.heat / TUNING.heat.max, 0, heatColor);
-  const resLabel = res.name;
-  hudText(resLabel, 360, 120, 18, heatColor);
-  ctx.font = fontPx(18);
+  // the resource meter (v3.4: or Chrome's MIRROR, and Flyer's drones: kits.js)
+  const resRight = drawKitMeter(44, 120, 300, 18, 360, 18);
   // the IC's passive, as it grows with level (ends before the boss bar at x 640;
   // Hackerman's second line, the hijack chance, goes just below it)
-  passiveLines().forEach((line, i) => hudText(line, Math.max(460, 360 + ctx.measureText(resLabel).width + 18), 122 + i * 19, 15, i ? "#5aff7a" : "#c9b6ff"));
+  passiveLines().forEach((line, i) => hudText(line, Math.max(460, resRight + 18), 122 + i * 19, 15, i ? "#5aff7a" : "#c9b6ff"));
   drawEnemiesHud2(VW, time); // v3.2: "429 THROTTLED" (enemies2.js)
 
   // Active power-ups
@@ -455,13 +459,13 @@ function drawHints(VW, VH) {
     // with auto-fire on, the right stick still aims and fires (twin-stick)
     const right = settings.touchAim === "tap" && !settings.autoFire ? "TAP: FIRE   HOLD: RAPID FIRE" : "RIGHT STICK: AIM + FIRE";
     hudText(`LEFT STICK: MOVE (FLICK UP: JUMP)`, VW / 2, VH - 176, 20, "#ffffff", "center");
-    hudText(`${right}   CORNER: ${CH().special.label}`, VW / 2, VH - 150, 20, "#ffffff", "center");
+    hudText(`${right}   ${CH().special.passive ? `${CH().special.name.toUpperCase()}: ALWAYS ON` : `CORNER: ${CH().special.label}`}`, VW / 2, VH - 150, 20, "#ffffff", "center");
   } else {
     const rows = pad || [
       ["A D", "MOVE    W S  AIM"],
       ["SPACE", "JUMP x2  (S+SPACE: DROP)"],
       ["J", `${CH().primary.name.toUpperCase()} (L-CLICK)`],
-      ["K", `${CH().special.name.toUpperCase()} (R-CLICK)`],
+      ["K", `${CH().special.name.toUpperCase()} (${CH().special.passive ? "PASSIVE: ALWAYS ON" : "R-CLICK"})`],
     ];
     const box = { x: VW / 2 - 430, y: 250, w: 860, h: 40 + rows.length * 40 };
     ctx.fillStyle = "rgba(10,3,24,0.75)";

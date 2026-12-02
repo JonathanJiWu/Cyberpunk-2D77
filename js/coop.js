@@ -577,10 +577,8 @@ function drawCoopHud(VW, time) {
     const status = coopStatus(c);
     drawBar(x, y + 50, 400, 24, status ? 0 : p.hp / stats.maxHp, status ? 0 : p.ghostHp / stats.maxHp, p.hp / stats.maxHp < 0.3 && Math.sin(time * 12) > 0 ? "#ff2f6d" : c.color);
     hudText(status || `${Math.ceil(p.hp)}/${stats.maxHp}`, x + 10, y + 55, 16, "#ffffff");
-    const res = ch.resource;
-    drawBar(x, y + 86, 240, 12, p.heat / TUNING.heat.max, 0, res.color);
-    hudText(res.name, x + 254, y + 84, 14, res.color);
-    hudText(passiveLine(), x, y + 108, 12, "#c9b6ff");
+    drawKitMeter(x, y + 86, 240, 12, x + 254, 14); // (kits.js: the resource, or Chrome's MIRROR; Flyer's drones)
+    hudText(passiveLine(), x, y + (p.char === "flyer" ? 116 : 108), 12, "#c9b6ff");
   });
 }
 
@@ -641,12 +639,13 @@ function drawCoopJoin(VW, VH, time) {
   hudText("PLAYER 2 // CHOOSE YOUR INDIVIDUAL CONTRIBUTOR", x + 32, y + 28, Math.min(26, Math.floor((w - 330) / 46)), c.color);
   hudText(`DROP IN ${Math.ceil(left)}`, x + w - 32, y + 28, 22, "#ffffff", "right");
   drawBar(x + w - 252, y + 66, 220, 8, left / COOP.joinTimeout, 0, c.color);
-  // the three ICs: the one on show lit in its colour, the others dimmed
+  // every IC: the one on show lit in its colour, the others dimmed
   const pad = 32;
-  const gap = 22;
+  const n = CHARACTER_ORDER.length;
+  const gap = n > 3 ? 14 : 22;
   const top = y + 100;
   const cardH = Math.round(clamp(h - 100 - 60 - 250, 170, h * 0.52));
-  const cw = (w - pad * 2 - gap * 2) / 3;
+  const cw = (w - pad * 2 - gap * (n - 1)) / n;
   CHARACTER_ORDER.forEach((id, i) => {
     const ch = CHARACTERS[id];
     const on = id === j.char;
@@ -671,9 +670,9 @@ function drawCoopJoin(VW, VH, time) {
     }
     ctx.fillStyle = "rgba(8,2,20,0.92)";
     ctx.fillRect(cx, top + cardH - 92, cw, 92);
-    hudText(ch.name, cx + 18, top + cardH - 80, 30, ch.color);
+    hudText(ch.name, cx + 14, top + cardH - 80, Math.min(30, Math.floor((cw - 28) / Math.max(5, ch.name.length))), ch.color); // (five cards: narrower)
     // (the title, or for an IC without one, Paine, the role: no empty line)
-    hudText(fitText((ch.title || (ch.profile && ch.profile.role) || "").toUpperCase(), cw - 36, 15), cx + 18, top + cardH - 40, 15, "#ffffff");
+    hudText(fitText((ch.title || (ch.profile && ch.profile.role) || "").toUpperCase(), cw - 28, 15), cx + 14, top + cardH - 40, 15, "#ffffff");
     ctx.lineWidth = on ? 5 : 2;
     ctx.strokeStyle = on ? ch.color : "rgba(255,255,255,0.25)";
     ctx.strokeRect(cx, top, cw, cardH);
@@ -694,12 +693,13 @@ function drawCoopJoin(VW, VH, time) {
   const dy = top + cardH + 22;
   const tx = x + pad;
   const tw = w - pad * 2;
-  const role = [pf.role, pf.difficulty ? `DIFFICULTY ${DIFFICULTY[pf.difficulty]}` : "", `${pick.resource.name} POWERS THE SPECIAL`].filter(Boolean).join("  //  ");
+  const fuel = pick.special.passive ? "SPECIAL WEAPON: PASSIVE, ALWAYS ON" : `${pick.resource.name} POWERS THE SPECIAL WEAPON`;
+  const role = [pf.role, pf.difficulty ? `DIFFICULTY ${DIFFICULTY[pf.difficulty]}` : "", fuel].filter(Boolean).join("  //  ");
   hudText(fitText(role, tw, 16), tx, dy, 16, pick.color);
   if (pf.personality) hudText(fitText(pf.personality, tw, 15), tx, dy + 30, 15, "#f1dcff");
   const sg = pick.special.guide || {};
   const rows = [
-    [pick.primary.icon, "WEAPON", pick.primary.name, pf.weapon || pick.primary.desc[0]],
+    [pick.primary.icon, "PRIMARY", pick.primary.name, pf.weapon || pick.primary.desc[0]],
     [pick.special.icon, "SPECIAL", pick.special.name, sg.what ? `${sg.what}. ${sg.edge}.` : pick.special.desc[0]],
   ];
   if (pf.passive) rows.push([pf.passive.icon, "PASSIVE", passiveName(pick), pf.passive.text]);
@@ -710,7 +710,7 @@ function drawCoopJoin(VW, VH, time) {
     const cell = icon.sheet === "fx" || icon.sheet === "fx2" ? 32 : 24;
     drawIcon(icon.sheet, cell, icon.cell, tx, ry - 4, 32);
     hudText(kind, tx + 48, ry, 14, pick.color);
-    hudText(name.toUpperCase(), tx + 170, ry, 16, "#ffffff");
+    hudText(fitText(name.toUpperCase(), 270, 16), tx + 170, ry, 16, "#ffffff");
     wrapText(text, tw - 470, 14, lines).forEach((line, n) => hudText(line, tx + 450, ry + 1 + n * 21, 14, "#c9b6ff"));
   });
   // the prompts, on player 2's own pad (✕ ○ come from a fallback font: bigger)

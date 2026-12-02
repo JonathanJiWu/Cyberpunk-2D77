@@ -16,7 +16,7 @@ const LIVES_OPTIONS = [1, 3];
 const livesSetting = () => (LIVES_OPTIONS.includes(Number(settings.lives)) ? Number(settings.lives) : LIVES_OPTIONS[0]);
 let MAX_LIVES = livesSetting(); // this run's (resetLives); in co-op, the team's shared pool
 let intro = { active: false, phase: "", t: 0, vx: 0, vy: 0, kind: "drop" }; // per player in co-op (coop.js)
-const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2 };
+const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // (v3.4: rows 3-4 once the art appends them)
 
 // --------------------------------------------------------------- The drop ---
 function startIntro(kind = "drop") {
@@ -146,7 +146,9 @@ function introFrame() {
   if (intro.phase === "leap") fx = 0;
   else if (intro.phase === "land") fx = intro.t < 0.12 ? 1 : intro.t < 0.75 ? 2 : 3;
   else return null;
-  return { sheet, row: LANDING_ROWS[player.char] || 0, fx, tint: null, flip: player.facing < 0, fw: big ? 80 : 32, fh: big ? 120 : 48 };
+  const row = LANDING_ROWS[player.char] || 0;
+  if (sheetRows(sheet, big ? 120 : 48) <= row) return null; // (an IC without a landing row yet lands in its own frames)
+  return { sheet, row, fx, tint: null, flip: player.facing < 0, fw: big ? 80 : 32, fh: big ? 120 : 48 };
 }
 
 // ------------------------------------------------------------------ Lives ---

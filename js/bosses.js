@@ -158,6 +158,7 @@ function bossContact(e, damage) {
     const c = centerOf(e);
     if (hurtPlayer(damage, c.x, c.y, e)) e.contactCd = 0.6;
   });
+  if (!bossLocked() && e.contactCd <= 0 && dronesHitBody(e, damage)) e.contactCd = 0.6; // v3.4: a Flyer's drones in its way (flyer.js)
 }
 
 // ------------------------------------------------------------ Shockwaves ----
@@ -188,6 +189,7 @@ function updateShockwaves(dt) {
           if (hurtPlayer(s.damage, s.x - s.dir * 40, s.y, s.owner)) s.hit.add(p);
         }
       });
+      if (!bossLocked()) dronesHitWave(s); // v3.4: a Flyer's drones flying low enough (flyer.js)
     }
     if (pawn || hijackPawns.length) {
       for (const o of enemies) {

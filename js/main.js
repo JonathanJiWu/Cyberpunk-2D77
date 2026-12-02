@@ -406,15 +406,15 @@ const gameSpeed = () => (SPEED_OPTIONS.includes(Number(settings.gameSpeed)) ? Nu
 let lastTime = performance.now();
 // The touch SPECIAL button: its ring, state and label. The DOM is only
 // touched when something changed (in 1% steps), not every frame.
-const specialBtnState = { heat: "", hot: null, on: null };
+const specialBtnState = { heat: "", hot: null, on: null, passive: null };
 function syncSpecialButton() {
-  const special = CH().special;
+  const view = specialButtonView(); // kits.js (v3.4: a passive special weapon shows its state)
   const st = specialBtnState;
-  const heat = (player.heat / TUNING.heat.max).toFixed(2);
-  const on = special.hold ? input.buttons.flame : false;
+  const heat = view.fill.toFixed(2);
   if (heat !== st.heat) flameBtn.style.setProperty("--heat", (st.heat = heat));
-  if (on !== st.on) flameBtn.classList.toggle("on", (st.on = on));
-  if (flameBtn.textContent !== special.label) flameBtn.textContent = special.label;
+  if (view.on !== st.on) flameBtn.classList.toggle("on", (st.on = view.on));
+  if (view.passive !== st.passive) flameBtn.classList.toggle("passive", (st.passive = view.passive));
+  if (flameBtn.textContent !== view.label) flameBtn.textContent = view.label;
 }
 function frame(now) {
   requestAnimationFrame(frame);

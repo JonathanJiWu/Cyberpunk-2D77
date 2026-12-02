@@ -383,6 +383,7 @@ function nullSlash(e, x, y, r, damage) {
   nullFx.slashes.push({ x, y, r, facing: e.facing, life: 0.22, max: 0.22 });
   nullSound("nullSlash");
   if (!bossLocked()) eachTarget(() => player.camo <= 0 && circleHitsBox(x, y, r, player) && hurtPlayer(damage, e.x + e.w / 2, e.y + e.h / 2, e));
+  if (!bossLocked()) dronesHitCircle(x, y, r, damage, e); // v3.4: a Flyer's drones (flyer.js)
 }
 
 function nullShuriken(owner, x, y, a, speed, damage, holo) {
@@ -467,6 +468,7 @@ function nullContact(e, damage) {
     const c = centerOf(e);
     if (hurtPlayer(damage, c.x, c.y, nullSrc(e))) e.contactCd = 0.6;
   });
+  if (!bossLocked() && e.contactCd <= 0 && !e.parked && dronesHitBody(e, damage)) e.contactCd = 0.6; // v3.4: a Flyer's drones (flyer.js)
 }
 
 function updateNullReal(e, dt) {
@@ -986,6 +988,7 @@ function updateNullFx(dt) {
         hurtPlayer(NULLB.railDamage, r.x, r.y, r.owner);
       }
     });
+    if (!bossLocked()) dronesHitLine(r.x, r.y, r.ux, r.uy, from, r.head, 16, NULLB.railDamage, r.owner, r.hit); // v3.4: a Flyer's drones on the line (flyer.js)
     if (r.head >= r.len && !r.sparked) {
       r.sparked = true;
       burst(r.x + r.ux * r.len, Math.min(GROUND_Y, r.y + r.uy * r.len), 10, "#d9c2ff", 320);
