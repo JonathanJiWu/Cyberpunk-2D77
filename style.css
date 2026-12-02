@@ -1455,9 +1455,10 @@ body.touch .reroll-key:not(.reroll-pad) {
 }
 
 /* ------------------------------------------------- Pre-drop loadout */
-/* A poster wall of 4 x 3 cards next to (or, upright, above) a sidebar with
-   the title, a spec sheet for the card you point at, THE LEGEND and the
-   buttons. 4 columns x 3 rows of 3:4 posters make a square wall. */
+/* A poster wall of 3 x 3 skill cards next to (or, upright, above) a sidebar
+   with the title, a spec sheet for the card you point at, THE LEGEND and the
+   buttons. 3 columns x 3 rows of 3:4 posters make a 3:4 wall (upright: in a
+   square, the size the v3.3 4 x 3 wall had). */
 .loadout-panel {
   flex-direction: row;
   align-items: stretch;
@@ -1470,17 +1471,17 @@ body.touch .reroll-key:not(.reroll-pad) {
   container: wall / size;
   flex: 0 1 auto;
   height: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4; /* v3.4: 3 x 3 skills (the weapons left the wall) */
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(3, auto);
   justify-content: center;
   align-content: center;
   gap: var(--wall-gap);
 }
 .loadout-grid .card {
   --desc-lines: 2;
-  width: min(calc((100cqw - 3 * var(--wall-gap)) / 4), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
+  width: min(calc((100cqw - 2 * var(--wall-gap)) / 3), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
   animation: none;
 }
 /* every description takes two lines, so every picture on the wall is the same size */
@@ -1756,6 +1757,7 @@ body.portrait .loadout-grid {
   flex: 0 1 auto;
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
   min-height: min(calc(100vw - 16px), 300px);
 }
 body.portrait .loadout-side .levelup-foot {
@@ -4296,4 +4298,53 @@ body.portrait .legend-intro .legend-bubble {
   .li-skip {
     animation: none;
   }
+}
+
+/* ------------------------------------------------- v3.4 SYSTEMS */
+/* The WEAPON UPGRADE screen: the level-up's overlay with a gunmetal-and-gold
+   coat (upgrades.js openWeaponUpgrade). No reroll here. */
+.levelup.weapon-up {
+  background:
+    linear-gradient(180deg, rgba(8, 4, 2, 0.95), rgba(8, 4, 2, 0.55) 12%, rgba(8, 4, 2, 0) 24%),
+    radial-gradient(ellipse at center, rgba(60, 34, 0, 0.66), rgba(8, 3, 12, 0.93));
+}
+.levelup.weapon-up .levelup-panel h2 {
+  color: #ffd166;
+  text-shadow: 0 0 14px #ff9b21, 3px 3px 0 #ff2fd6;
+  letter-spacing: 0.06em;
+}
+.levelup.weapon-up .levelup-panel > p {
+  color: #ffe9b8;
+}
+.card.is-weapon {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.5), 0 0 22px rgba(255, 190, 70, 0.45), inset 0 0 22px rgba(0, 0, 0, 0.55);
+}
+.card.is-weapon .hw-tag {
+  border-color: #ffd166;
+  color: #ffd166;
+}
+/* BOTH +1 in co-op: each IC's two weapons, a 2 x 2 block */
+.poster-art.is-quad {
+  --art-w: min(50cqw, 100cqh);
+}
+.poster-art.is-quad .hw-art:nth-child(1),
+.poster-art.is-quad .hw-art:nth-child(3) {
+  left: 25%;
+}
+.poster-art.is-quad .hw-art:nth-child(2),
+.poster-art.is-quad .hw-art:nth-child(4) {
+  left: 75%;
+}
+.poster-art.is-quad .hw-art:nth-child(1),
+.poster-art.is-quad .hw-art:nth-child(2) {
+  top: 25%;
+}
+.poster-art.is-quad .hw-art:nth-child(3),
+.poster-art.is-quad .hw-art:nth-child(4) {
+  top: 75%;
+}
+.poster-art.is-quad .card-icon {
+  left: auto;
+  right: 0;
 }

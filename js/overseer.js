@@ -58,6 +58,7 @@ function overseerDefeated(e) {
   });
   spawnPowerup(player.x + player.w / 2, player.y - 200);
   dropDataCore(e.x + e.w / 2, e.y + e.h / 2); // one more level (upgrades.js)
+  queueWeaponUpgrade("overseer", WEAPON_UP.bossDelay); // and its armory: a WEAPON UPGRADE (upgrades.js)
 }
 
 function chooseOverseerAttack(e) {

@@ -28,6 +28,8 @@ function resetGame() {
   resetLives();
   gems.length = 0;
   powerups.length = 0;
+  resetWeaponCrates(); // (pickups.js)
+  resetRunStats(); // what the score counts (leaderboard.js)
   clearEffects();
   Object.assign(game, { time: 0, overTime: 0, won: false, kills: 0, hurtFlash: 0, landFlash: 0, banner: null, boss: null, cinematic: null, toast: null, slowmo: null, bossesDefeated: 0 });
   player.hidden = false;
@@ -109,6 +111,7 @@ function update(dt) {
     playerDown();
   });
   if (!down && game.state === "playing" && progress.pending > 0) openLevelUp();
+  else if (!down && game.state === "playing" && weaponUpgradeDue()) openWeaponUpgrade(); // a boss's or a crate's WEAPON UPGRADE (upgrades.js)
 }
 
 // ------------------------------------------------------------ Game flow -----

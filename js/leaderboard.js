@@ -28,6 +28,28 @@ const LB_SCORE = { kill: 10, second: 2, level: 100, boss: 1000, win: 5000, lifeL
 
 const lbNum = (v) => (Number.isFinite(+v) ? Math.max(0, +v) : 0);
 
+// ---------------------------------------------------- What the run did ----
+// Gathered while it plays (enemies.js and bosses.js call these): the kills
+// by value (an enemy's XP, an elite's x3), the damage dealt (never more than
+// the HP a target had left: no overkill; enemies hitting a hijacked one don't
+// count) and how long each boss lasted, from its entrance to its fall.
+const runStats = { killXp: 0, damage: 0, bossTimes: {} };
+function resetRunStats() {
+  runStats.killXp = 0;
+  runStats.damage = 0;
+  runStats.bossTimes = {};
+}
+function scoreKill(e, xp) {
+  runStats.killXp += xp;
+}
+function scoreDamage(e, amount, source) {
+  if (source === "enemy" || !(e.hp > 0)) return;
+  runStats.damage += Math.min(amount, e.hp);
+}
+function scoreBoss(e) {
+  runStats.bossTimes[e.type] = Math.round((game.time - (e.bornAt || 0)) * 10) / 10;
+}
+
 function scoreRun(run) {
   const s = LB_SCORE;
   const score =

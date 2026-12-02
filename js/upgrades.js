@@ -1,6 +1,7 @@
 "use strict";
 // =============================================================================
-// XP and the Vampire Survivors style level-up: pick 1 of 3 random upgrades.
+// XP, the Vampire Survivors style level-up (pick 1 of 3 random skills) and
+// the WEAPON UPGRADE screen.
 //   - v3.3: fewer level-ups, each one a bigger deal. The XP needed grows
 //     every level (config.js xpForLevel): a dozen or so level-ups in a
 //     winning run instead of ~28. A card installs a whole module: +2 levels
@@ -8,6 +9,13 @@
 //     is rare. Each level-up heals 20% of your max HP, and you land back in
 //     the fight with a SURGE that shoves the crowd back and burns the bullets
 //     around you. The Overseer and NULL drop a DATA CORE: one more level.
+//   - v3.4: the IC's two WEAPONS (its primary and special) are not skills
+//     any more. They level up only on the WEAPON UPGRADE screen, the
+//     level-up's overlay in a different coat (same state, cards and
+//     chooseUpgrade): after the Overseer and NULL go down (PRIMARY +2 /
+//     SPECIAL +2 / BOTH +1) and from a WEAPON CRATE (+1 to one, pickups.js).
+//     A maxed weapon is never offered: a SUPPLY CACHE takes its place. The
+//     level-up cards, the loadout wall and the respec are skills only.
 //   - Cards look like PC hardware (HARDWARE in database.js).
 //   - Your two LOADOUT skills (picked before the drop) start a module (+2)
 //     up, show up 3x as often and are more likely to be RARE.
@@ -21,9 +29,11 @@ const progress = { level: 1, xp: 0, pending: 0, rerolls: 3 };
 const levelUpEl = document.getElementById("levelup");
 const cardsEl = document.getElementById("cards");
 const rerollBtn = document.getElementById("reroll-btn");
-let currentChoices = []; // [{ id, u, rare, steps }]
+let currentChoices = []; // [{ id, u, rare, steps }] (a weapon card: weapon: true)
 let levelUpShownAt = 0;
 let pickLock = false;
+const weaponOffers = []; // queued WEAPON UPGRADE screens: { source, at (game time) }
+let weaponScreen = null; // the open screen's source ("overseer", "nullptr", "crate"); null on a level-up
 
 const MAX_REROLLS = 3;
 const PREFERRED_WEIGHT = 3;
@@ -40,7 +50,11 @@ const HEAL_CARD = { id: "_heal", name: "Repair Kit", icon: 6, max: 99, desc: [`H
 const levelUpHeal = () => Math.round(stats.maxHp * LEVEL_UP_HEAL);
 const isMilestone = (level = progress.level) => level > 1 && level % MILESTONE_EVERY === 0;
 
-if (!Array.isArray(settings.loadout)) settings.loadout = ["orbit", "armor"];
+// The two kinds of upgrade: the skills (UPGRADES) and the IC weapons
+// (WEAPONS: "zap", the primary, and "flame", the special)
+const isSkill = (id) => UPGRADES.some((u) => u.id === id);
+const isWeapon = (id) => id === "zap" || id === "flame";
+const WEAPON = { zap: WEAPONS[0], flame: WEAPONS[1] };
 
 function resetProgress() {
   progress.rareCache = false;
@@ -48,6 +62,9 @@ function resetProgress() {
   progress.xp = 0;
   progress.pending = 0;
   progress.rerolls = MAX_REROLLS;
+  progress.weaponUps = 0; // weapon levels gained this run (screens and crates)
+  weaponOffers.length = 0;
+  weaponScreen = null;
   pickLock = false;
 }
 
@@ -70,7 +87,18 @@ function dropDataCore(x, y) {
 }
 
 // ------------------------------------------------------------- Loadout ------
-const validLoadout = () => settings.loadout.filter((id, i, a) => UPGRADES.some((u) => u.id === id) && a.indexOf(id) === i).slice(0, 2);
+const DEFAULT_LOADOUT = ["orbit", "armor"];
+
+// The saved picks that are skills. v3.4: a save from before holding a weapon
+// or Shock Stomp (RETIRED_SKILLS) keeps its other pick and fills the gap from
+// the default, so it still drops in with two
+function validLoadout() {
+  const saved = Array.isArray(settings.loadout) ? settings.loadout : [];
+  const picks = saved.filter((id, i, a) => isSkill(id) && a.indexOf(id) === i);
+  if (saved.some((id) => RETIRED_SKILLS.includes(id))) DEFAULT_LOADOUT.forEach((id) => picks.length < 2 && !picks.includes(id) && picks.push(id));
+  return picks.slice(0, 2);
+}
+settings.loadout = Array.isArray(settings.loadout) ? validLoadout() : DEFAULT_LOADOUT.slice();
 const isPreferred = (id) => validLoadout().includes(id);
 
 // Called at the start of a run (after resetPlayer): loadout skills start a
@@ -202,7 +230,7 @@ function skillRole(u) {
   const g = upgradeInfo(u).guide;
   const role = g && typeof g.role === "string" ? g.role.trim().toUpperCase() : "";
   if (ROLES.includes(role)) return role;
-  return u.id === "_heal" ? "DEFENSE" : u.weapon ? "OFFENSE" : "UTILITY";
+  return u.id === "_heal" || u.id === "_cache" ? "DEFENSE" : u.attack || isWeapon(u.id) || u.id === "_both" ? "OFFENSE" : "UTILITY";
 }
 
 // [[label, text, key], ...] for the guide lines this skill has
@@ -315,6 +343,8 @@ function hardwareCard(u, { rare, key, tag } = {}) {
 function openLevelUp() {
   progress.pending--;
   progress.level++;
+  weaponScreen = null;
+  levelUpEl.classList.remove("weapon-up");
   currentChoices = rollChoices();
   cardsEl.classList.remove("rerolled");
   rerollBtn.classList.remove("spin", "denied");
@@ -339,17 +369,7 @@ function openLevelUp() {
 function renderCards() {
   cardsEl.textContent = "";
   currentChoices.forEach((c, i) => {
-    const owned = lv(c.id);
-    const steps = c.steps || cardSteps(c.u, c.rare);
-    const maxed = c.id !== "_heal" && owned + steps >= upgradeInfo(c.u).max;
-    // (co-op: the primary / special card upgrades both players' own ICs)
-    const tag = c.rare ? `RARE // +${steps} LEVELS` : isPreferred(c.id) ? "LOADOUT PICK" : coopActive() && ownSkill(c.u) ? "BOTH ICs" : null;
-    const card = hardwareCard(c.u, { rare: c.rare, key: i + 1, tag });
-    card.querySelector(".card-level").textContent = c.id === "_heal" ? "" : `${owned ? `LV ${owned} > ` : "NEW! LV "}${owned + steps}${maxed ? " MAX" : ""}`;
-    const team = teamCard(c.u, steps); // co-op: each IC's own primary / special
-    if (team) card.querySelector(".card-name").textContent = team.name;
-    card.querySelector(".card-desc").textContent = c.id === "_heal" ? HEAL_CARD.desc[0] : team ? team.desc : describe(c.u, steps);
-    if (!owned && c.id !== "_heal") card.classList.add("is-new");
+    const card = c.weapon ? weaponCard(c, i + 1) : skillCard(c, i + 1);
     card.style.setProperty("--d", `${i * 70}ms`);
     card.addEventListener("click", () => chooseUpgrade(i));
     // THE LEGEND explains the card you point at (a long press on touch: narrator.js)
@@ -360,11 +380,25 @@ function renderCards() {
   updateRerollBtn();
 }
 
+// A level-up card: a skill (or the Repair Kit)
+function skillCard(c, key) {
+  const owned = lv(c.id);
+  const steps = c.steps || cardSteps(c.u, c.rare);
+  const maxed = c.id !== "_heal" && owned + steps >= upgradeInfo(c.u).max;
+  const tag = c.rare ? `RARE // +${steps} LEVELS` : isPreferred(c.id) ? "LOADOUT PICK" : null;
+  const card = hardwareCard(c.u, { rare: c.rare, key, tag });
+  card.querySelector(".card-level").textContent = c.id === "_heal" ? "" : `${owned ? `LV ${owned} > ` : "NEW! LV "}${owned + steps}${maxed ? " MAX" : ""}`;
+  card.querySelector(".card-desc").textContent = c.id === "_heal" ? HEAL_CARD.desc[0] : describe(c.u, steps);
+  if (!owned && c.id !== "_heal") card.classList.add("is-new");
+  return card;
+}
+
 // The reroll button: "3 LEFT" (greyed "NO REROLLS LEFT" at 0), the R key
-// and, with a controller, its button.
+// and, with a controller, its button. (None on the weapon screen.)
 const rerollCount = document.getElementById("reroll-count");
 const rerollPad = document.getElementById("reroll-pad");
 function updateRerollBtn() {
+  rerollBtn.hidden = !!weaponScreen;
   const left = progress.rerolls;
   rerollBtn.disabled = left <= 0;
   rerollCount.textContent = left > 0 ? `${left} LEFT` : "NO REROLLS LEFT";
@@ -382,7 +416,7 @@ function replayClass(el, cls) {
 }
 
 function rerollChoices() {
-  if (game.state !== "levelup" || pickLock) return;
+  if (game.state !== "levelup" || pickLock || weaponScreen) return;
   if (progress.rerolls <= 0) {
     replayClass(rerollBtn, "denied");
     narrator.reroll(true);
@@ -404,6 +438,7 @@ rerollBtn.addEventListener("click", rerollChoices);
 
 // The upgrades are the team's: in co-op every player gets the new stats and the heal
 function applyChoice(c) {
+  if (c.weapon) return applyWeaponChoice(c); // (a weapon screen: it leaves NULL's RARE CACHE for the next level-up)
   if (!isMilestone()) progress.rareCache = false; // spent (a milestone was all rare anyway: it keeps)
   const steps = c.id === "_heal" ? 0 : c.steps || cardSteps(c.u, c.rare);
   if (c.id !== "_heal") upg[c.id] = Math.min(upgradeInfo(c.u).max, lv(c.id) + steps);
@@ -446,11 +481,12 @@ function chooseUpgrade(i, instant) {
   }
   const stamp = document.createElement("span");
   stamp.className = "hw-installed";
-  stamp.textContent = c.rare ? "OVERCLOCKED!" : "INSTALLED";
+  stamp.textContent = c.rare ? "OVERCLOCKED!" : c.weapon ? (c.id === "_cache" ? "CLAIMED" : "UPGRADED") : "INSTALLED";
   chosen.appendChild(stamp);
   levelUpEl.classList.add("installing");
   sfx.levelUp.play({ rate: c.rare ? 2.2 : 1.8 });
-  sfx.chain.play({ rate: 1.5 });
+  if (c.weapon && typeof synth !== "undefined") synth.play("weaponInstall");
+  else sfx.chain.play({ rate: 1.5 });
   vibrate(c.rare ? [20, 30, 40] : 25);
   setTimeout(() => {
     pickLock = false;
@@ -461,14 +497,16 @@ function chooseUpgrade(i, instant) {
 
 function finishLevelUp(c) {
   if (game.state !== "levelup") return;
-  const big = c.rare || isMilestone();
+  const big = !c.weapon && (c.rare || isMilestone());
   // (co-op: every player surges, and each sees their own skill's name)
   forEachPlayer(() => inWorld(coop.active) && levelUpSurge(c, big));
   camera.shake = Math.max(camera.shake, big ? 12 : 7);
-  if (isMilestone()) game.banner = { text: `MILESTONE // LEVEL ${progress.level}`, time: 1.8, color: "#ff2fd6" };
+  if (big && isMilestone()) game.banner = { text: `MILESTONE // LEVEL ${progress.level}`, time: 1.8, color: "#ff2fd6" };
   if (typeof synth !== "undefined") synth.play("levelSurge", { volume: big ? 1 : 0.8 });
   if (Math.random() < 0.5) say("levelUp");
   levelUpEl.hidden = true;
+  levelUpEl.classList.remove("weapon-up");
+  weaponScreen = null;
   setState("playing");
 }
 
@@ -505,6 +543,157 @@ function levelUpSurge(c, big) {
   popup(upgradeInfo(c.u).name.toUpperCase() + (c.steps ? ` +${c.steps}` : ""), pc.x, p.y - 40, color, 26, 1.3);
   if (p.levelHeal > 0) popup(`+${p.levelHeal} HP`, pc.x, p.y - 4, "#ff2f6d", 22, 1.1);
   p.levelHeal = 0;
+}
+
+// ------------------------------------------------------ Weapon upgrades -----
+// The only way a weapon levels up. The screen opens a moment after the
+// Overseer or NULL goes down (overseer.js, null.js), or as soon as someone
+// picks up a WEAPON CRATE (pickups.js). The weapons are the team's (upg.zap,
+// upg.flame), like everything else: in co-op a card upgrades each player's own.
+const BOTH_CARD = { id: "_both", name: "Both Weapons", icon: 0, max: 99, desc: [] };
+const CACHE_CARD = { id: "_cache", name: "Supply Cache", icon: 6, max: 99, desc: [`Heal ${Math.round(WEAPON_UP.cacheHeal * 100)}% and grab a burst of XP: half a level.`] };
+
+// How far a weapon goes for the team (co-op: the higher of the two ICs' max)
+const weaponMax = (id) => Math.max(...teamICs().map((ic) => upgradeInfo(WEAPON[id], ic).max));
+const weaponRoom = (id) => Math.max(0, weaponMax(id) - lv(id));
+
+function queueWeaponUpgrade(source, delay = 0) {
+  weaponOffers.push({ source, at: game.time + delay });
+}
+// (update() in main.js opens it, after any level-up that's waiting)
+const weaponUpgradeDue = () => weaponOffers.length > 0 && game.time >= weaponOffers[0].at;
+
+// A boss: PRIMARY +2 / SPECIAL +2 / BOTH +1; a crate: PRIMARY +1 / SPECIAL +1.
+// A maxed weapon isn't offered: the SUPPLY CACHE takes its place (with both
+// maxed there's no choice to make: the cache is handed out straight away).
+function weaponChoices(source) {
+  const step = source === "crate" ? WEAPON_UP.crate : WEAPON_UP.boss;
+  const open = ["zap", "flame"].filter((id) => weaponRoom(id) > 0);
+  const out = open.map((id) => ({ id, u: WEAPON[id], weapon: true, rare: false, steps: Math.min(step, weaponRoom(id)) }));
+  if (source !== "crate" && open.length === 2) out.push({ id: "_both", u: BOTH_CARD, weapon: true, rare: false, steps: WEAPON_UP.both });
+  if (open.length === 1) out.push({ id: "_cache", u: CACHE_CARD, weapon: true, rare: false, steps: 0 });
+  return out;
+}
+
+const WEAPON_SUB = {
+  overseer: "Overseer down: its armory is open",
+  nullptr: "NULL freed: its private stash is yours",
+  crate: "Weapon crate cracked open",
+};
+
+function openWeaponUpgrade() {
+  const offer = weaponOffers.shift();
+  const choices = weaponChoices(offer.source);
+  if (!choices.length) {
+    supplyCache(true); // both weapons maxed
+    return;
+  }
+  weaponScreen = offer.source;
+  currentChoices = choices;
+  cardsEl.classList.remove("rerolled");
+  levelUpEl.classList.remove("milestone");
+  levelUpEl.classList.add("weapon-up");
+  renderCards();
+  const step = offer.source === "crate" ? WEAPON_UP.crate : WEAPON_UP.boss;
+  const how = offer.source === "crate" ? `+${step} to one weapon` : `+${step} to one weapon, or +${WEAPON_UP.both} to both`;
+  document.getElementById("levelup-title").textContent = "WEAPON UPGRADE";
+  const maxed = choices.some((c) => c.id === "_cache") ? " A maxed weapon swaps for a supply cache." : "";
+  document.getElementById("levelup-sub").textContent = `${WEAPON_SUB[offer.source] || "Weapon upgrade"}. ${how[0].toUpperCase() + how.slice(1)}.${maxed}`;
+  levelUpEl.hidden = false;
+  levelUpEl.classList.remove("installing");
+  pickLock = false;
+  levelUpShownAt = performance.now();
+  if (typeof synth !== "undefined") synth.play("weaponScreen");
+  else sfx.levelUp.play({ rate: 1 });
+  clearInput();
+  setState("levelup");
+  narrator.weaponOpen(offer.source, currentChoices); // THE LEGEND reacts (narrator.js)
+  if (!touchMode) narrator.quietly(() => cardsEl.firstElementChild.focus({ preventScroll: true }));
+}
+
+function applyWeaponChoice(c) {
+  if (c.id === "_cache") return supplyCache(false);
+  (c.id === "_both" ? ["zap", "flame"] : [c.id]).forEach((id) => {
+    const to = Math.min(weaponMax(id), lv(id) + c.steps);
+    progress.weaponUps += to - lv(id);
+    upg[id] = to;
+  });
+  forEachPlayer(() => computeStats());
+}
+
+// The SUPPLY CACHE: every player heals 40% of their max HP, and the team
+// gets an XP chip's worth of half the current level. `alone`: handed out
+// without a screen (both weapons maxed), so it says so out loud.
+function supplyCache(alone) {
+  forEachPlayer(() => {
+    if (coop.active.out) return;
+    const heal = Math.round(stats.maxHp * WEAPON_UP.cacheHeal);
+    player.hp = Math.min(stats.maxHp, player.hp + heal);
+    if (alone) popup(`+${heal} HP`, player.x + player.w / 2, player.y - 4, "#ff2f6d", 22, 1.1);
+  });
+  gainXp(Math.max(1, Math.round(xpForLevel(progress.level + progress.pending) * WEAPON_UP.cacheXp)));
+  if (alone) {
+    const pc = centerOf(player);
+    popup("WEAPONS MAXED // SUPPLY CACHE", pc.x, player.y - 40, "#ffd166", 24, 1.6);
+    burst(pc.x, pc.y, 24, "#ffd166", 420);
+    if (typeof synth !== "undefined") synth.play("weaponInstall");
+  }
+}
+
+// What a weapon card says for one IC: the next levels (both: one line per
+// weapon, each named unless the card is already busy naming two ICs)
+function weaponText(c, ic, named = true) {
+  if (c.id !== "_both") return describe(c.u, c.steps, ic);
+  return ["zap", "flame"].map((id) => `${named ? upgradeInfo(WEAPON[id], ic).name + ": " : ""}${describe(WEAPON[id], c.steps, ic)}`).join(" ");
+}
+
+// A weapon screen card: the weapon's own art and name for the IC (co-op:
+// each player's own, side by side), its levels and what they do
+function weaponCard(c, key) {
+  const ids = c.id === "_both" ? ["zap", "flame"] : isWeapon(c.id) ? [c.id] : [];
+  const slot = (id) => WEAPON[id].slot;
+  const tag = c.id === "_cache" ? "HEAL + XP" : c.id === "_both" ? `BOTH WEAPONS +${c.steps}` : `${slot(c.id)} WEAPON +${c.steps}`;
+  const card = hardwareCard(ids.length ? WEAPON[ids[0]] : HEAL_CARD, { key, tag });
+  card.dataset.id = c.id;
+  card.classList.add("is-weapon");
+  const team = teamICs();
+  const name = card.querySelector(".card-name");
+  const desc = card.querySelector(".card-desc");
+  if (!ids.length) {
+    // the supply cache
+    name.textContent = CACHE_CARD.name;
+    card.querySelector(".hw-part").textContent = "SUPPLY CACHE // FIELD RATIONS";
+    card.querySelector(".card-level").textContent = "WEAPON MAXED";
+    desc.textContent = CACHE_CARD.desc[0];
+    return card;
+  }
+  card.querySelector(".card-level").textContent = ids
+    .map((id) => {
+      const to = Math.min(weaponMax(id), lv(id) + c.steps);
+      return `LV ${lv(id)} > ${to}${to >= weaponMax(id) ? " MAX" : ""}`;
+    })
+    .join(" · ");
+  if (c.id === "_both") {
+    // both weapons' art (co-op: each IC's two)
+    const poster = card.querySelector(".poster-art");
+    poster.querySelectorAll(".hw-art").forEach((a) => a.remove());
+    const arts = team.flatMap((ic) => ids.map((id) => cardArt(cardHardware(WEAPON[id], ic))));
+    poster.prepend(...arts);
+    poster.classList.toggle("is-duo", arts.length === 2);
+    poster.classList.toggle("is-quad", arts.length > 2);
+    poster.classList.toggle("is-fallback", !!poster.querySelector(".hw-art.is-fallback"));
+    card.querySelector(".hw-part").textContent = "DUAL INSTALL // WEAPON KIT";
+    const guide = card.querySelector(".card-guide");
+    if (guide) guide.remove(); // (the guide lines are the primary's: not this card's)
+    name.textContent = team.length > 1 ? BOTH_CARD.name : ids.map((id) => upgradeInfo(WEAPON[id]).name).join(" + ");
+  } else name.textContent = skillName(c.u); // (co-op: "Cyber Bow + Twin Monoblades")
+  if (team.length > 1) {
+    // co-op with two ICs: what it does for each (the guide lines would be one IC's only)
+    const guide = card.querySelector(".card-guide");
+    if (guide) guide.remove();
+    desc.textContent = team.map((ic) => `${CHARACTERS[ic].name}: ${weaponText(c, ic, false)}`).join(" ");
+  } else desc.textContent = weaponText(c, team[0]);
+  return card;
 }
 
 // Keyboard: 1 / 2 / 3, arrow keys + Enter, R to reroll
@@ -563,8 +752,11 @@ function closeLoadout() {
   overlay.hidden = false;
 }
 
-// A loadout pick starts a module above the base (3 for the primary/special)
+// A loadout pick starts a module above the base
 const startLevel = (u) => Math.min(upgradeInfo(u).max, baseLevel(u.id) + LOADOUT_STEP);
+// What a skill is on its card: an ATTACK (it hits things on its own) or a
+// PASSIVE stat boost ("weapon" only ever means an IC weapon)
+const skillKind = (u) => (u.attack ? "ATTACK" : "PASSIVE");
 
 function renderLoadout() {
   const chosen = validLoadout();
@@ -575,13 +767,10 @@ function renderLoadout() {
     const card = hardwareCard(u, { tag: chosen.includes(u.id) ? `SLOT ${chosen.indexOf(u.id) + 1}` : "+ ADD" });
     card.setAttribute("aria-pressed", String(chosen.includes(u.id)));
     const level = card.querySelector(".card-level");
-    level.innerHTML = `<span class="lv-kind">${u.weapon ? "WEAPON" : "PASSIVE"} · </span>`;
+    level.innerHTML = `<span class="lv-kind">${skillKind(u)} · </span>`;
     level.append(`LV ${startLevel(u)}`);
-    // what it does (the spec sheet adds the loadout level); a co-op team with
-    // two ICs upgrades each one's own primary / special
-    const team = teamCard(u, 1, (ic) => descAt(u, 1, ic));
-    if (team) card.querySelector(".card-name").textContent = team.name;
-    card.querySelector(".card-desc").textContent = team ? team.desc : descAt(u, 1);
+    // what it does (the spec sheet adds the loadout level)
+    card.querySelector(".card-desc").textContent = descAt(u, 1);
     card.addEventListener("click", () => toggleLoadout(u.id));
     card.addEventListener("pointerenter", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -615,7 +804,7 @@ function showLoadoutSpec(id) {
   loadoutSpec.innerHTML = `<span class="spec-head"><span class="role-tag"></span><b class="spec-name"></b></span><span class="spec-sub"></span><span class="spec-desc"></span><span class="spec-rows"></span><span class="spec-slot"></span>`;
   loadoutSpec.querySelector(".role-tag").textContent = role;
   loadoutSpec.querySelector(".spec-name").textContent = skillName(u).toUpperCase();
-  loadoutSpec.querySelector(".spec-sub").textContent = `${hw.part} · ${u.weapon ? "WEAPON" : "PASSIVE"} · STARTS AT LV ${startLevel(u)} OF ${info.max}`;
+  loadoutSpec.querySelector(".spec-sub").textContent = `${hw.part} · ${skillKind(u)} · STARTS AT LV ${startLevel(u)} OF ${info.max}`;
   const start = startLevel(u);
   loadoutSpec.querySelector(".spec-desc").textContent = descAt(u, 1) + (start > 1 ? ` LV ${start}: ${descAt(u, start)}` : "");
   fillGuide(loadoutSpec.querySelector(".spec-rows"), skillGuideRows(u));
@@ -682,6 +871,7 @@ function handleLoadoutKey(e) {
 
 // ------------------------------------------------------------- Respec -------
 // Refund every skill point (levels above the base) and spend them again.
+// (Skills only: the weapons are earned on their own screen and keep their levels.)
 const respecEl = document.getElementById("respec");
 const respecList = document.getElementById("respec-list");
 const respecPoints = document.getElementById("respec-points");
@@ -736,7 +926,7 @@ function renderRespec() {
 
 function applyRespec() {
   if (respec.total - spent(respec.draft) !== 0) return;
-  Object.keys(upg).forEach((k) => delete upg[k]);
+  UPGRADES.forEach((u) => delete upg[u.id]); // (the skills: the weapons keep their levels)
   Object.entries(respec.draft).forEach(([id, n]) => n && (upg[id] = n));
   forEachPlayer(() => {
     computeStats();

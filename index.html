@@ -144,9 +144,9 @@
               <dt class="kb-only">Space</dt>
               <dd class="kb-only">Jump. Press again in the air to double jump</dd>
               <dt class="kb-only">J / Left click</dt>
-              <dd class="kb-only">Your primary attack. Clicking aims at the cursor</dd>
+              <dd class="kb-only">Your primary weapon. Clicking aims at the cursor</dd>
               <dt class="kb-only">K / Right click</dt>
-              <dd class="kb-only">Your special (Paine: Flame On; Tetsu: Iaido Dash; Sudo: Time Dilation)</dd>
+              <dd class="kb-only">Your special weapon (Paine: Flame On; Tetsu: Iaido Dash; Sudo: Time Dilation)</dd>
               <dt class="kb-only">P / M</dt>
               <dd class="kb-only">Pause / mute</dd>
 
@@ -164,22 +164,24 @@
               <dt class="pad-only">Right stick</dt>
               <dd class="pad-only">Aim and fire that way, even with auto-fire on</dd>
               <dt class="pad-only"><span data-pad="RT">RT</span> / <span data-pad="LT">LT</span></dt>
-              <dd class="pad-only">Your primary attack / your special. <span data-pad="RB">RB</span> / <span data-pad="LB">LB</span> work too</dd>
+              <dd class="pad-only">Your primary / special weapon. <span data-pad="RB">RB</span> / <span data-pad="LB">LB</span> work too</dd>
               <dt class="pad-only" data-pad="START">MENU</dt>
               <dd class="pad-only">Pause. In menus <b data-pad="A">A</b> selects, <b data-pad="B">B</b> goes back, <b data-pad="Y">Y</b> rerolls and <b data-pad="BACK">VIEW</b> opens the DATABASE</dd>
 
               <dt>Auto-fire</dt>
               <dd>Shoots the nearest enemy for you (aiming yourself still works)</dd>
               <dt>Auto special</dt>
-              <dd>Uses your special by itself when enemies get close and you have enough of its resource</dd>
+              <dd>Uses your special weapon by itself when enemies get close and you have enough of its resource</dd>
               <dt>Heat / Focus / RAM</dt>
               <dd>Specials cost your Individual Contributor's resource. It doesn't refill by itself: earn it by dealing and taking damage</dd>
               <dt>XP</dt>
-              <dd>Grab the chips enemies drop to level up and install an upgrade (R rerolls, 3 per run). Pause to respec or hot-swap your Individual Contributor</dd>
+              <dd>Grab the chips enemies drop to level up and install a skill (R rerolls, 3 per run). Pause to respec or hot-swap your Individual Contributor</dd>
+              <dt>Weapons</dt>
+              <dd>Your primary and special weapon level up only after a boss goes down and from the rare weapon crate</dd>
               <dt>2P co-op</dt>
               <dd>A second controller joins as player 2: press its <b data-pad="START">MENU</b> or <b data-pad="A">A</b>, on a menu or mid-run. Playing on the keyboard with one pad? Pause and pick "Pad to P2". XP, levels, upgrades and lives are shared</dd>
               <dt>Lives &amp; bosses</dt>
-              <dd>You get 3 lives. The Overseer shows up at 2:30; beat it and NULL comes for you, then the Demon GOAT, the final boss</dd>
+              <dd>One life by default (3 in the settings). The Overseer shows up at 2:30; beat it and NULL comes for you, then the Demon GOAT, the final boss</dd>
             </dl>
           </details>
           <div id="secrets" class="secrets">
@@ -229,7 +231,7 @@
           <div id="loadout-grid" class="loadout-grid"></div>
           <div class="loadout-side">
             <h2 id="loadout-title">PRE-DROP LOADOUT</h2>
-            <p>Pick 2 starting skills (<b id="loadout-count">0/2</b>). They start two levels up, show up 3x as often and roll RARE 3x as often.</p>
+            <p>Pick 2 starting skills (<b id="loadout-count">0/2</b>). They start two levels up, show up 3x as often and roll RARE 3x as often. Your weapons level up from bosses and weapon crates.</p>
             <div id="loadout-spec" class="loadout-spec"></div>
             <div class="levelup-foot">
               <div id="legend-loadout" class="legend" aria-live="polite">
@@ -272,7 +274,7 @@
             <button type="button" data-tab="characters" aria-pressed="true">ICs</button>
             <button type="button" data-tab="enemies" aria-pressed="false">Enemies</button>
             <button type="button" data-tab="bosses" aria-pressed="false">Bosses</button>
-            <button type="button" data-tab="skills" aria-pressed="false">Skills</button>
+            <button type="button" data-tab="skills" aria-pressed="false">Weapons &amp; Skills</button>
           </div>
           <div id="codex-body" class="codex-body"></div>
         </div>

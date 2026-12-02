@@ -989,6 +989,7 @@ function updateNullFx(dt) {
       nullFx.cache = { x: d.x + d.w / 2, y: d.y + d.h / 2, t: 0 };
       nullReward();
       dropDataCore(d.x + d.w / 2, d.y + d.h / 2); // one more level, with the RARE CACHE (upgrades.js)
+      queueWeaponUpgrade("nullptr", WEAPON_UP.bossDelay); // and its stash: a WEAPON UPGRADE (upgrades.js)
     }
     if (d.t > 1.6) nullFx.death = null;
   }

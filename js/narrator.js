@@ -279,13 +279,26 @@ legendLines("legend.skill.sink", "neutral", [
   "Maxed: 125% more {resource}, specials 30% cheaper. Throw it around.",
 ]);
 legendLines("legend.skill.clock", "neutral", [
-  "Overclock: every weapon recharges 7% faster. Void the warranty. Feel alive.",
+  "Overclock: your primary weapon and attack skills recharge 7% faster. Void the warranty.",
   "7% faster again. Their benchmarks just became fiction.",
   "Faster again: missiles, lightning, your own weapon. Heat is a feature.",
   "More clock. The fans are screaming. So are the drones.",
   "Maxed: 35% faster recharge. Ship it hot.",
 ]);
 legendLines("legend.skill.heal", "neutral", [`Repair Kit: ${REPAIR_HEAL} HP on top of the level-up heal. You maxed the catalog: dessert.`]);
+
+// ----------------------------------------------------------- v3.4 SYSTEMS ---
+// The WEAPON UPGRADE screen (after the Overseer and NULL, or a WEAPON
+// CRATE; a weapon card's explanation is its legend.skill.<ic>.zap/flame
+// line), the crate itself, the LIVES setting and the score.
+legendLines("legend.weapon.open.overseer", "smirk", ["The Overseer's armory, wide open. Upgrade a weapon. It won't be needing them.", ["Its eye is dark and its armory isn't locked. Take what you need.", "neutral"]]);
+legendLines("legend.weapon.open.nullptr", "skeptic", ["NULL's private stash. Officially it doesn't exist, so nobody misses it.", ["A payroll entry that never existed, paying for your weapons. Poetic.", "smirk"]]);
+legendLines("legend.weapon.open.crate", "smirk", ["A weapon crate. Goldhorn ships these to its own guards. Redistribute it.", "Crate's open. Pick a weapon and make it louder.", "Somebody misplaced a weapon crate. Their loss, your +1."]);
+legendLines("legend.weapon.open.maxed", "smirk", ["One weapon's maxed. Finish the other, or take the supply cache and breathe."]);
+legendLines("legend.weapon.both", "neutral", [`Both weapons, ${WEAPON_UP.both} level each. Spread the upgrade around. Somebody should.`]);
+legendLines("legend.weapon.cache", "neutral", [`Supply cache: ${Math.round(WEAPON_UP.cacheHeal * 100)}% patched and half a level of XP. Maxed weapons can wait.`]);
+legendLines("legend.weapon.pick", "smirk", ["Upgraded. Weapons are the one thing in this city you don't rent.", "Locked in. Your gear, your rules.", "That's a weapon level they'll never invoice you for."]);
+legendLines("legend.crate.first", "smirk", ["A WEAPON CRATE. Rare. Grab it: weapons only level up from these and from bosses.", ["Weapon crate down. Your weapons level up from bosses and these. Go get it.", "neutral"]]);
 
 // ---------------------------------------------------------------- Engine ---
 const narrator = {
@@ -448,6 +461,7 @@ const narrator = {
   // own: the one being played, or on the loadout the one picked (skillIC).
   skillId(id, level) {
     if (id === "_heal") return "legend.skill.heal.1";
+    if (id === "_both" || id === "_cache") return `legend.weapon.${id.slice(1)}.1`; // (the weapon screen's other two cards)
     const own = id === "zap" || id === "flame";
     return own ? `legend.skill.${skillIC()}.${id}.${level}` : `legend.skill.${id}.${level}`;
   },
@@ -532,6 +546,7 @@ const narrator = {
   // After the pick (the skill's new level is already applied)
   levelUpPick(c) {
     clearTimeout(this.focusTimer);
+    if (c.weapon) return this.weaponPick(c);
     const max = c.id !== "_heal" && lv(c.id) >= upgradeInfo(c.u).max;
     const fresh = c.id !== "_heal" && lv(c.id) === (c.steps || cardSteps(c.u, c.rare));
     const own = c.id === "zap" || c.id === "flame" ? `legend.pick.own.${skillIC()}.${c.id}` : "";
@@ -550,6 +565,32 @@ const narrator = {
     this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, note: c.rare || max || surge, context: { screen: "levelup", event: "pick", card: c.id, rare: c.rare, level: lv(c.id) } });
   },
   surgeTold: false,
+
+  // ------------------------------------------- v3.4: the weapon screen --
+  // It opens: a line for where it came from (a maxed weapon gets its own)
+  weaponOpen(source, choices) {
+    this.fresh(levelUpLegend);
+    let group = choices.some((c) => c.id === "_cache") ? "legend.weapon.open.maxed" : `legend.weapon.open.${source}`;
+    if (!this.group(group).length) group = "legend.weapon.open.crate";
+    if (group !== "legend.weapon.open.maxed" && Math.random() < 0.3) group = "legend.open.signature"; // (your own gear's on the table)
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 2, hold: 900, force: true, context: { screen: "weapon", event: "open", source, cards: choices.map((c) => c.id) } });
+  },
+  // The pick: the IC's own line for that weapon, a maxed one, or a generic one
+  weaponPick(c) {
+    const own = isWeapon(c.id) ? `legend.pick.own.${skillIC()}.${c.id}` : "";
+    let group = "legend.weapon.pick";
+    if (c.id === "_cache") group = "legend.pick.heal";
+    else if (isWeapon(c.id) && lv(c.id) >= weaponMax(c.id)) group = "legend.pick.max";
+    else if (own && this.group(own).length && Math.random() < 0.6) group = own;
+    this.say(this.variant(group), null, { el: levelUpLegend, priority: 3, hold: 600, instant: true, force: true, context: { screen: "weapon", event: "pick", card: c.id, level: isWeapon(c.id) ? lv(c.id) : 0 } });
+  },
+  // The first WEAPON CRATE of a session: what it is, as a note in the game
+  crateDropped() {
+    if (this.crateTold) return;
+    this.crateTold = true;
+    this.say(this.variant("legend.crate.first"), null, { note: true, context: { screen: "game", event: "crate" } });
+  },
+  crateTold: false,
 
   reroll(denied) {
     clearTimeout(this.focusTimer);

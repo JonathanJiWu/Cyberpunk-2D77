@@ -513,7 +513,7 @@ const ENEMY_TYPES = {
     maxAlive: 1,
     from: 125,
     weight: 1,
-    desc: "Walking signal tower. Inside its jamming field your weapons fire at half speed and your special is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
+    desc: "Walking signal tower. Inside its jamming field your primary weapon and attack skills fire at half speed and your special weapon is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
     lore: "The ISP's answer to free speech: everyone gets bandwidth, just never enough to matter. It throttles protest streams to a crawl and calls it fair use.",
   },
   monolith: {
@@ -648,11 +648,11 @@ const SKILL_GUIDE = {
   stomp: { role: "OFFENSE", what: "Landing fires a shockwave", edge: "Knocks whole crowds back", mechanic: "Triggers on jump landings", note: "Only if you keep jumping" },
   chain: { role: "OFFENSE", what: "Lightning arcs foe to foe", edge: "Hits packs, needs no aim", mechanic: "Hits up to 7 enemies", note: "Weak vs a lone boss" },
   heart: { role: "DEFENSE", what: "+20 max HP, heals 20", edge: "Survive boss combos", mechanic: "Heals on every install", note: "Pairs with Nano Armor" },
-  legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "More air for Shock Stomp" },
+  legs: { role: "MOBILITY", what: "Run faster, jump higher", edge: "Outrun swarms and lasers", mechanic: "+8% speed per level", note: "Reach the high road sooner" },
   magnet: { role: "UTILITY", what: "Pulls XP in from afar", edge: "Faster level-ups", mechanic: "+40% pickup range a level", note: "No damage: invest early" },
   armor: { role: "DEFENSE", what: "Take 8% less damage", edge: "Every hit hurts less", mechanic: "Stacks with base armor", note: "Best with Cyber Heart" },
   sink: { role: "UTILITY", what: "Earn 25% more {resource}", edge: "Special up far more often", mechanic: "Special costs less, too", note: "Useless without specials" },
-  clock: { role: "UTILITY", what: "Weapons recharge faster", edge: "Speeds up every weapon", mechanic: "-7% cooldowns per level", note: "Better with more weapons" },
+  clock: { role: "UTILITY", what: "Faster recharge", edge: "Primary and attack skills", mechanic: "-7% cooldowns per level", note: "Best with attack skills" },
 };
 
 // ---------------------------------------------------------------- Humor ------

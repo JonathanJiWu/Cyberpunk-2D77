@@ -1,7 +1,7 @@
 "use strict";
 // =============================================================================
-// Pickups: XP chips dropped by enemies (pulled in by your magnet range) and
-// power-ups dropped by crates / enemies.
+// Pickups: XP chips dropped by enemies (pulled in by your magnet range),
+// power-ups dropped by crates / enemies and (v3.4) the rare WEAPON CRATE.
 //
 // XP chips are shiny computer hardware, by value: a RAM stick (small), an
 // NVMe SSD (medium) or a CPU (big). They bob and slowly turn with a specular
@@ -128,6 +128,7 @@ function updatePickups(dt) {
       powerups.splice(i, 1);
     }
   }
+  updateWeaponCrates(dt, takers);
 }
 
 function collectGem(g) {
@@ -209,6 +210,187 @@ function applyPowerup(type) {
       });
       enemyShots.length = 0;
       break;
+  }
+}
+
+// ----------------------------------------------------------- Weapon crate ---
+// v3.4: the drop that levels up a weapon (the Overseer and NULL do too). Rare:
+// a small chance per kill, more from an elite or a breakable crate, and a
+// pity timer so one always turns up every so often; one on the field at a
+// time. It glows where it lands under a beam of gold light, with an arrow on
+// the HUD while it's off screen (render.js), and blinks before it fades.
+// Touching it opens the WEAPON UPGRADE screen (upgrades.js) for the team.
+// Art: IMG.weaponCrate (img/weapon-crate.png, 4 frames of 48x48, an idle
+// glow loop) once it's registered in core.js; until then it's painted here.
+const weaponCrates = [];
+const crateLog = { last: 0, dropped: 0, taken: 0 }; // this run: game time of the last drop, how many
+const CRATE_SIZE = 72; // drawn size (the 48px art at 1.5x)
+
+function resetWeaponCrates() {
+  weaponCrates.length = 0;
+  crateLog.last = 0;
+  crateLog.dropped = crateLog.taken = 0;
+}
+
+// A kill (enemies.js) or a smashed crate (world.js) might drop one.
+// kind: "kill", "elite" or "crate". Returns whether it did.
+function maybeWeaponCrate(x, y, kind) {
+  const C = WEAPON_CRATE;
+  if (weaponCrates.length || game.time < C.firstAfter || game.time - crateLog.last < C.minGap) return false;
+  const pity = game.time - crateLog.last >= C.pity;
+  const chance = kind === "elite" ? C.eliteChance : kind === "crate" ? C.crateChance : C.chance;
+  if (!pity && Math.random() >= chance) return false;
+  spawnWeaponCrate(x, y);
+  return true;
+}
+
+function spawnWeaponCrate(x, y) {
+  const s = 56; // hitbox
+  weaponCrates.push({ x: clamp(x - s / 2, 0, WORLD_W - s), y: Math.min(y - s / 2, GROUND_Y - s), w: s, h: s, vx: rand(-60, 60), vy: -560, life: WEAPON_CRATE.life, t: 0, onGround: false, standingOn: null });
+  crateLog.last = game.time;
+  crateLog.dropped++;
+  burst(x, y, 26, "#ffd166", 460);
+  burst(x, y, 14, "#ff2fd6", 320);
+  ring(x, y, 170, "#ffd166");
+  if (typeof synth !== "undefined") synth.play("weaponCrate");
+  game.toast = { text: "WEAPON CRATE DROPPED // GRAB IT", time: 3 };
+  narrator.crateDropped(); // the first of a session: THE LEGEND says what it is
+}
+
+function updateWeaponCrates(dt, takers) {
+  for (let i = weaponCrates.length - 1; i >= 0; i--) {
+    const c = weaponCrates[i];
+    c.t += dt;
+    c.vx *= 0.97;
+    moveBody(c, dt, 1600, 900);
+    if (c.onGround) c.vx = 0;
+    c.life -= dt;
+    const taker = takers.find((k) => overlaps(c, k.ctx.player));
+    if (taker) {
+      weaponCrates.splice(i, 1);
+      withPlayer(taker.ctx, () => takeWeaponCrate(c));
+    } else if (c.life <= 0) {
+      weaponCrates.splice(i, 1);
+      burst(c.x + c.w / 2, c.y + c.h / 2, 12, "#8a7a52", 200);
+    }
+  }
+}
+
+function takeWeaponCrate(c) {
+  crateLog.taken++;
+  const cx = c.x + c.w / 2;
+  const cy = c.y + c.h / 2;
+  burst(cx, cy, 34, "#ffd166", 520);
+  burst(cx, cy, 18, "#ff2fd6", 380);
+  ring(cx, cy, 220, "#ffd166");
+  ring(cx, cy, 120, "#ffffff");
+  camera.shake = Math.max(camera.shake, 8);
+  popup("WEAPON CRATE", cx, c.y - 24, "#ffd166", 30, 1.2);
+  if (typeof synth !== "undefined") synth.play("weaponCrateOpen");
+  vibrate([20, 30, 50]);
+  queueWeaponUpgrade("crate"); // (the screen opens at the end of this update)
+}
+
+// The crate's look until img/weapon-crate.png is wired in: a gunmetal ammo
+// crate in 3/4 view with gold corners, a magenta neon band and a gold
+// crosshair badge, a shine sweeping across it over the 4 frames (48x48 each)
+let crateArt = null;
+function crateSprites() {
+  if (crateArt) return crateArt;
+  crateArt = { frames: [], beam: null, star: makeSparkle() };
+  for (let f = 0; f < 4; f++) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 48;
+    const g = c.getContext("2d");
+    const px = (x, y, w, h, color) => {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    };
+    px(5, 12, 38, 32, "#07060d"); // outline
+    px(6, 13, 36, 8, "#3a4462"); // the lid (top face)
+    px(6, 13, 36, 2, "#56638a");
+    px(6, 21, 36, 22, "#1d2234"); // the front
+    px(6, 21, 36, 1, "#0b0d16");
+    px(6, 27, 36, 4, f % 2 ? "#ff5be3" : "#ff2fd6"); // the neon band (it flickers)
+    px(6, 27, 36, 1, "#ffc2f4");
+    [[6, 13], [38, 13], [6, 39], [38, 39]].forEach(([x, y]) => px(x, y, 4, 4, "#ffd166")); // gold corners
+    px(19, 22, 10, 14, "#07060d"); // the badge: a gold crosshair
+    px(20, 23, 8, 12, "#ffd166");
+    px(21, 24, 6, 10, "#3a2a08");
+    px(23, 24, 2, 10, "#ffe9a8");
+    px(21, 28, 6, 2, "#ffe9a8");
+    px(12, 34, 6, 2, "#56638a"); // stencil marks
+    px(30, 34, 6, 2, "#56638a");
+    // the shine: a bright diagonal band, further across each frame
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = "rgba(255,255,255,0.35)";
+    g.beginPath();
+    const sx = 2 + f * 12;
+    g.moveTo(sx, 12);
+    g.lineTo(sx + 6, 12);
+    g.lineTo(sx - 4, 44);
+    g.lineTo(sx - 10, 44);
+    g.closePath();
+    g.fill();
+    crateArt.frames.push(c);
+  }
+  // a tall beam of gold light over it ("loot!"), fading upward and sideways
+  const b = document.createElement("canvas");
+  b.width = 16;
+  b.height = 256;
+  const g = b.getContext("2d");
+  const v = g.createLinearGradient(0, 0, 0, 256);
+  v.addColorStop(0, "rgba(255,209,102,0)");
+  v.addColorStop(0.7, "rgba(255,180,80,0.55)");
+  v.addColorStop(1, "rgba(255,120,220,0.95)");
+  g.fillStyle = v;
+  g.fillRect(0, 0, 16, 256);
+  g.globalCompositeOperation = "destination-in";
+  const h = g.createLinearGradient(0, 0, 16, 0);
+  h.addColorStop(0, "rgba(0,0,0,0)");
+  h.addColorStop(0.5, "rgba(0,0,0,1)");
+  h.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = h;
+  g.fillRect(0, 0, 16, 256);
+  crateArt.beam = b;
+  return crateArt;
+}
+
+function drawWeaponCrates(time) {
+  if (!weaponCrates.length) return;
+  const art = crateSprites();
+  const sheet = isReady(IMG.weaponCrate) ? IMG.weaponCrate : null;
+  for (const c of weaponCrates) {
+    if (c.life < 8 && Math.floor(c.life * 6) % 2 === 0) continue; // blinking: about to fade
+    const cx = c.x + c.w / 2;
+    const bottom = c.y + c.h - (c.onGround ? 6 + 4 * Math.sin(time * 3) : 0); // it hovers a little
+    const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+    const prevOp = ctx.globalCompositeOperation;
+    if (!perfMode()) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.45 + 0.25 * pulse;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(art.beam, cx - 22, bottom - 420, 44, 420);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = prevOp;
+    }
+    glow(cx, bottom - CRATE_SIZE / 2, 90 + 14 * pulse, "rgba(255,190,70,0.85)", 0.8);
+    ctx.imageSmoothingEnabled = false;
+    const frame = Math.floor(time * 6) % 4;
+    if (sheet) ctx.drawImage(sheet, frame * 48, 0, 48, 48, cx - CRATE_SIZE / 2, bottom - CRATE_SIZE, CRATE_SIZE, CRATE_SIZE);
+    else ctx.drawImage(art.frames[frame], cx - CRATE_SIZE / 2, bottom - CRATE_SIZE, CRATE_SIZE, CRATE_SIZE);
+    if (!perfMode()) {
+      // two sparkles circling it
+      ctx.globalCompositeOperation = "lighter";
+      for (let k = 0; k < 2; k++) {
+        const a = time * 2.4 + k * Math.PI;
+        const r = 10 + 4 * Math.sin(time * 7 + k);
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(art.star, cx + Math.cos(a) * 48 - r, bottom - CRATE_SIZE / 2 + Math.sin(a) * 22 - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = prevOp;
+    }
   }
 }
 
@@ -520,6 +702,7 @@ function setStretch(s, ox, oy, x, y, ux, uy, along, across) {
 }
 
 function drawPickups(time) {
+  drawWeaponCrates(time);
   if (gems.length || xpFx.pops.length) drawXpChips(time);
   powerups.forEach((p) => {
     if (p.life < 3 && Math.floor(p.life * 8) % 2 === 0) return; // blink before vanishing

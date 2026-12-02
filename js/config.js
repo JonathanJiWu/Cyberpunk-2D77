@@ -45,23 +45,52 @@ const TUNING = {
 
 // Enemies, bosses and the playable characters live in js/database.js.
 
-// -------------------------------------------------------------- Upgrades -----
-// Vampire Survivors style: every level-up you pick 1 of 3 random upgrades.
-// desc[n] describes what level n+1 gives. "zap" and "flame" are each
-// character's primary and special: their name, icon and text come from
-// CHARACTERS in js/database.js.
+// --------------------------------------------------------------- Weapons -----
+// v3.4: every IC has two WEAPONS, a PRIMARY and a SPECIAL. Their name, icon,
+// text and max level always come from CHARACTERS in js/database.js
+// (upgradeInfo in upgrades.js); these two entries only name the slots. The
+// team's levels live in upg.zap and upg.flame (both start at 1) and the kits
+// read them with lv("zap") / lv("flame"). Weapons are not skills: they never
+// show up on a level-up card or the loadout wall. They level up only on the
+// WEAPON UPGRADE screen, after the Overseer and NULL go down, and from the
+// rare WEAPON CRATE (upgrades.js, pickups.js).
+const WEAPONS = [
+  { id: "zap", slot: "PRIMARY", name: "Primary Weapon", icon: 0, max: 8, desc: [] },
+  { id: "flame", slot: "SPECIAL", name: "Special Weapon", icon: 1, max: 6, desc: [] },
+];
+const WEAPON_UP = {
+  boss: 2, // a boss's screen: PRIMARY +2 / SPECIAL +2 / BOTH +1
+  both: 1,
+  crate: 1, // a crate's: PRIMARY +1 / SPECIAL +1
+  bossDelay: 1.6, // seconds after the kill (its slow-mo and banner play first)
+  cacheHeal: 0.4, // a weapon that's maxed is swapped for a SUPPLY CACHE: heal 40% of max HP...
+  cacheXp: 0.5, // ...and an XP chip worth half of the current level
+};
+// The WEAPON CRATE: a rare drop (pickups.js). The chance is per kill (an
+// elite's or a breakable crate's is higher); the pity timer makes sure one
+// turns up every so often. Tuned with the balance bot: 3-5 in a winning run.
+const WEAPON_CRATE = {
+  chance: 0.004,
+  eliteChance: 0.05,
+  crateChance: 0.08,
+  firstAfter: 45, // seconds into the run before the first can drop
+  minGap: 50, // seconds between two drops
+  pity: 110, // this long without one: the next kill drops it
+  life: 60, // seconds it waits on the floor (it blinks for the last 8)
+};
+
+// ---------------------------------------------------------------- Skills -----
+// Vampire Survivors style: every level-up you pick 1 of 3 random skills.
+// desc[n] describes what level n+1 gives. `attack`: a skill that hits things
+// on its own (the rest are passive stat boosts). v3.4: the IC weapons (above)
+// and Shock Stomp (now Flyer's special weapon) left this list.
 const UPGRADES = [
-  // The IC's own primary and special: their name, icon, max level and text
-  // always come from CHARACTERS (upgradeInfo in upgrades.js); these two
-  // entries only give them a place in the upgrade list.
-  { id: "zap", name: "Primary", icon: 0, max: 8, weapon: true, desc: [] },
-  { id: "flame", name: "Special", icon: 1, max: 6, weapon: true, desc: [] },
   {
     id: "orbit",
     name: "Orbit Shards",
     icon: 2,
     max: 6,
-    weapon: true,
+    attack: true,
     desc: [
       "A neon shard circles you, slicing enemies.",
       "+1 shard.",
@@ -76,7 +105,7 @@ const UPGRADES = [
     name: "Seeker Missiles",
     icon: 3,
     max: 6,
-    weapon: true,
+    attack: true,
     desc: [
       "Auto-fires a homing missile at the nearest enemy.",
       "Faster reload, +2 damage.",
@@ -87,25 +116,11 @@ const UPGRADES = [
     ],
   },
   {
-    id: "stomp",
-    name: "Shock Stomp",
-    icon: 4,
-    max: 5,
-    weapon: true,
-    desc: [
-      "Landing from a jump sends out a shockwave.",
-      "Bigger, stronger shockwave.",
-      "Bigger, stronger shockwave.",
-      "Bigger, stronger shockwave.",
-      "Huge shockwave.",
-    ],
-  },
-  {
     id: "chain",
     name: "Chain Lightning",
     icon: 5,
     max: 6,
-    weapon: true,
+    attack: true,
     desc: [
       "Lightning arcs between nearby enemies.",
       "+1 jump, recharges faster.",
@@ -120,8 +135,12 @@ const UPGRADES = [
   { id: "magnet", name: "Magnet Coil", icon: 8, max: 5, desc: ["Pick up XP from 40% further away."] },
   { id: "armor", name: "Nano Armor", icon: 9, max: 5, desc: ["Take 8% less damage."] },
   { id: "sink", name: "Heat Sink", icon: 10, max: 5, desc: ["Earn 25% more {resource}; your special costs less."] },
-  { id: "clock", name: "Overclock", icon: 11, max: 5, desc: ["All weapons recharge 7% faster."] },
+  { id: "clock", name: "Overclock", icon: 11, max: 5, desc: ["Your primary weapon and attack skills recharge 7% faster."] },
 ];
+
+// The skills that left the pool in v3.4: a saved loadout holding one falls
+// back to a default pick (upgrades.js validLoadout)
+const RETIRED_SKILLS = ["zap", "flame", "stomp"];
 
 // XP needed to go from level n to n+1: 12, 24, 38, 52, 68, 84, 102, 120...
 // each level asks for a bit more than the one before (+12, +14, +14, +16...).
