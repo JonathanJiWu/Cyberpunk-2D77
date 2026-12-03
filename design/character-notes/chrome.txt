@@ -30,11 +30,10 @@ BODY & FACE
 - A chrome plate on her right temple (2 bolts, a magenta seam).
 
 OUTFIT & GEAR
-- Sleeveless graphite armour vest: chest plate, segmented belly
-  plates, raised collar. Magenta seams down the front and round the
-  hem (bust: also the collar, armholes and belly plates).
+- Graphite armour vest, sleeveless: chest plate, segmented belly
+  plates, raised collar; magenta seams (front, hem; bust: collar too).
 - Right arm all chrome: a piston rod across the elbow, a magenta seam
-  down the forearm. Left arm bare muscle under a spiked chrome gauntlet.
+  down the forearm. Left arm bare muscle, a spiked chrome gauntlet.
 - Spiked chrome pauldrons with magenta rims, 3 spikes each (sprites).
 - Sprites only: a spine rig (4 chrome plates), a belt with a chrome
   buckle, slate cargo pants with thigh pockets, spiked chrome knee
@@ -42,10 +41,9 @@ OUTFIT & GEAR
 - Piledriver: a hydraulic sledge. Gunmetal head, a chrome band round
   each end, a magenta core window through it; the striking face is a
   chrome piston ram that fires out on the smash; exhaust on the back.
-- Haft: a hydraulic cylinder on the side away from the strike, 2 hoses
-  from the head, a dark plum wrapped grip, a chrome pommel. Sprite:
-  40px fist to head centre, head 20x13x11px, ~51px long (half her
-  height).
+- Haft: hydraulic cylinder on the side away from the strike, 2 hoses,
+  dark plum wrapped grip, chrome pommel. Sprite: 40px fist to head
+  centre, head 20x13x11px, ~51px long (half her height).
 
 STORY & PERSONALITY
 - Lore: ran a demolition crew in the old Stacks until Goldhorn cleared
@@ -63,46 +61,39 @@ ABILITIES & VFX
 - Piledriver: the aim tracks through a visible wind-up (she slows to
   55%), then the SMASH hits all in the radius: shove 560, lift 340,
   breaks guards; bosses take 60%. Damage 34 (L1) to 66 (L8); radius
-  120px, 150 (L3), 172 (L7); wind-up 0.36s, recovery 0.5s (x0.85 at
-  L4 and L7). L5 shatters shots, L6 stunned foes take 30% more, L8
-  sends floor shockwaves.
+  120px, 150 (L3), 172 (L7); wind-up 0.36s, recovery 0.5s, both x0.85
+  at L4 and L7. L5 shatters shots, L6 +30% on stunned, L8 shockwaves.
 - Impact point: 60-110px ahead of her centre (fx.hammer, clamped),
-  tipped by the aim (69 degrees up to 72 down); near a floor it lands
-  on the floor.
+  tipped by the aim, 69 degrees up to 72 down; lands on a near floor.
 - Smash VFX: a flattened magenta ring growing to the radius (white
   when charged), pale pink floor cracks, sparks, dust; squash, shake.
-- Concussion: 20% + 2% per level (max 50%) per minion hit: a 1s stun,
-  a magenta STUN popup, a violet tint under spinning stars (fx.png 6).
-  Bosses never stun. HUD: STUN xx%.
+- Concussion: 20% + 2% per level (max 50%) per minion hit, 1s stun;
+  STUN popup, violet tint, spinning stars (fx.png 6). Not bosses.
 - Mirror Steel: 15% of each hit (before armor) goes back to the
-  attacker; 20/25/35% at L2/L4/L6. L3 staggers minions 0.4s, L5
-  splashes 50% to 2 foes within 260px, L6 charges her next smash
-  (+40%). No button, no meter; a resource pickup is a MIRROR SURGE
-  (+15% for 8s).
+  attacker; 20/25/35% at L2/L4/L6. L3 staggers minions 0.4s; L5
+  splashes 50% to 2 foes within 260px; L6 charges the next smash +40%.
+  No button or meter; a resource pickup: MIRROR SURGE, +15% for 8s.
 - Mirror VFX: a pale #e8ecff beam from her chest to the attacker with
   a thin red core, a spinning silver shard (fx2.png 7), "REFLECT n";
   her body flashes pale, pulses in a surge, glows magenta when charged.
-- Cards (cards.png 17, 18): a PSU sledgehammer head, its ram firing; a
-  mirror-polished CPU heat spreader bouncing a red bolt back magenta.
+- Cards: cards.png 17 (a PSU sledgehammer head, its ram firing), 18 (a
+  mirror-polished CPU heat spreader bouncing a red bolt back magenta).
 
 ANIMATION & EXPRESSION
 - Run (4f, 10 fps): heavy jog, hammer on the right shoulder, left arm
   pumping. Idle: wide stance, left fist on hip. Air: both hands on the
   haft, knees up. Back view shows the spine rig; frame 0 looks up.
 - Swing (4f): wind-up (head low behind her, torso twisted), overhead
-  (cocked up behind), SMASH (deep lunge, the ram on the street in
-  front: the impact), recover. Cols 0/1 split the wind-up 55/45%;
-  SMASH holds 0.165s, recover 0.135s.
+  (cocked up behind), SMASH (deep lunge, ram on the street in front:
+  the impact), recover. Wind-up 55/45%; SMASH 0.165s, recover 0.135s.
 - Hero landing (4f): leap (hammer down), impact (crouch, the ram fires
   into the street), hold (eye glint #ffd8f6), rise (hammer swung up).
-- Portrait pose: waist-up 3/4 view facing right, hammer on her right
-  shoulder in the chrome fist. Squash and stretch, speech bubbles.
+- Portrait pose: waist-up 3/4 view facing right, hammer on her shoulder.
 - G: expressions (none drawn yet): wind-up = jaw set; smash = open
   shout; hit = a grin; low HP = annoyed smirk; win = a big laugh.
 
 PALETTE / MATERIALS / LIGHT
-- Neon #ff4fd8, hot core #ffd8f6 (bust #ffe0f8), bust rim #ff9be8;
-  sprite rim #c2299e to #ff4fd8.
+- Neon #ff4fd8, hot core #ffd8f6 (bust #ffe0f8), rim #ff9be8 (bust).
 - Skin: bust #a2643f (shade #76432b, deep #4e2618, light #cb8c60);
   sprite ramp #1c0d10 to #cf8f66.
 - Hair: bust #e6e4f4 (shade #aaa6ca, deep #6e6a94); sprite #3a3848 to
@@ -114,10 +105,9 @@ PALETTE / MATERIALS / LIGHT
   #4c4658. Hammer steel #3e3850, grip #4a2438. Pants #141722 to
   #56617a; boots #060508 to #36303f.
 - Materials: mirror chrome (bright sky, a dark horizon band, the
-  street's magenta below); satin graphite armour; matte cargo cloth;
-  flat emissive magenta with a pale core. Light: key from the top
-  left (cool #d4c8ff), magenta rim from behind on the right; her
-  magenta collar lights her jaw (bust).
+  street's magenta below); satin graphite; matte cloth; flat neon with
+  a pale core. Light: key top left (cool #d4c8ff), magenta rim from
+  behind on the right; in the bust her collar's magenta lights her jaw.
 
 SPRITE SPEC
 - img/chrome3.png, 672x720: 6 rows x 6 cols of 112x120 (wide for the
@@ -136,8 +126,7 @@ SPRITE SPEC
   top-left: facing left, her chrome arm is the left one.
 - Code adds the glows (ring, cracks, beam, body glow): don't paint
   them in. Must read at 1x on the neon city and at phone size (~40%).
-- Fallback: js/icart.js paints a 192x144 stand-in sheet (fx.hammer
-  (80, -10)), bust and portrait until the images load.
+- Fallback: a 192x144 stand-in painted by js/icart.js (see GAPS).
 
 GAPS
 - X: impact point. The ram lands 27px ahead of her feet (fx.hammer);
@@ -153,8 +142,7 @@ GAPS
 - X: the reflect beam's core and fx2.png 7's trail are Paine's red.
 - X: the Piledriver's icon (icons.png 4) is the old Shock Stomp boot
   with amber rings, shared with Flyer's Shock Stomp.
-- X: Tetsu's dossier still says "the most HP and armor"; Chrome has
-  more HP (180 vs 150).
+- X: Tetsu's dossier: "the most HP and armor"; Chrome has 180 to 150.
 - ?: swing trail: fx.heads is exported for one; nothing draws it.
 - ?: age (reads as an adult), height, heritage, real name, her crew;
   how much of her is chrome under the vest; Tetsu's ripperdoc too?
