@@ -1,0 +1,198 @@
+NULL - BOSS DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files (see SOURCES); the
+owner's reference images cover no boss.
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Second boss; materializes 35s after the Overseer falls. Own card:
+  "NULL" / "> the assassin who isn't there". DATABASE: "NULL //
+  SECOND BOSS". Code id "nullptr". Pronoun "it".
+- HP 3200 (x1.4 in co-op), touch 16, run 440 / 500 / 560 by phase.
+- Boss color violet #b06cff: card, HP bar, glyphs, slashes, rim
+  light, the screen wash.
+- A glitch-ninja assassin: a hooded cloak that sheds pixels, a black
+  faceplate with a glowing empty-set sign, twin violet energy blades.
+- It misdirects: copies, blinks, smoke; "never quite where you are
+  looking" (null.js).
+- Silhouette keys: a small close hood, the cloak streaming behind, a
+  lean armored body, two short glowing blades held low, the sign.
+- Kept apart from the Cyber Ninja minion: graphite, helmeted, magenta
+  visor and scarf, magenta rim (tools/art_npcs.py).
+
+BODY / FORM
+- Lean, long-limbed human figure, ~6 heads: a 13px hood on a 74px
+  figure (64x96 frame). 166px tall in game, ~1.7x Paine (~100).
+- Narrow chest and waist, long legs.
+- Face: a glossy black oval faceplate, a small gloss highlight, the
+  empty-set sign glowing on it (white core, violet ring and slash);
+  dimmed in the hurt and defeat frames.
+- No skin, hair or eyes show anywhere.
+- Moves like a rival IC: runs, double-jumps, backflips away when you
+  crowd it, kicks off walls; it never floats.
+
+OUTFIT & GEAR
+- Hood and cloak: near-black violet, violet lining on the inner edge,
+  3 folds, a tattered hem of long and short points that dissolves
+  into loose pixels.
+- Suit: matte violet-black. Slate-violet armor: segmented chest plate
+  with a lit top edge, a small near pauldron, forearm bracers, knee
+  pads, shin guards.
+- Belt with one glowing violet stud; a glowing violet seam down the
+  front; split-toe boots.
+- Shuriken bandolier across the chest: 2 steel stars on the strap.
+- Twin energy blades: short dark grips, ~12px violet blades with a
+  white core (~27px in game). Held low at rest, swept back when it
+  runs; the near one is put away to throw (frame 10); both vanish for
+  the rail aim (11) and defeat (13).
+- Shuriken: steel 8-point stars; 3 leave its hand in frame 10.
+- Rail pistol: a short dark gun, violet vents, a cyan muzzle orb;
+  frame 11 only.
+
+STORY & PERSONALITY
+- Lore: officially there is no assassin. Its employee ID dereferences
+  to nothing, its payroll entry is empty, its badge photo is a dead
+  pixel. Every corp has paid it at least once, Goldhorn most of all;
+  none remember hiring it. Ticker: "BOARD: NO ASSASSIN ON PAYROLL".
+- Voice: quiet, deadpan null-pointer jokes. "You can't dereference
+  me." "I'm not here. I'm a dangling pointer." "git blame says:
+  nobody." "The Board sends its regards. Officially, it doesn't."
+- Copy popped: "Wrong pointer." "That was a shallow copy." Phases:
+  "fork(); fork(); fork();" "Undefined behavior." "Segmentation fault
+  (core dumped)." Death: "free(me);".
+- The cast: "Only the real one casts a shadow." (Paine), "No name. No
+  face. The blade finds the real one." (Tetsu)
+- THE LEGEND, after: "The assassin the Board never hired left a core.
+  Spend it. Officially, it isn't here."
+- Ends: "NULL DEREFERENCED", then "NULL FREED"; the win text: "NULL is
+  freed". A run it ends: "NullPointerException: you."
+- G: still and silent between bursts of speed; precise, never showy;
+  the glitch is its only flourish.
+
+ATTACKS, PHASES & VFX
+- Entrance (4.6s): violet, pale violet, cyan and magenta square
+  fragments with streaks fly in from 320-820px and swirl onto a
+  growing violet glow. At 1.5s it forms (frame 8): violet and white
+  rings, white flash, screen tears. At 3.1s it splits.
+- Card: a dark band with violet scanlines, an empty-set icon, "NULL"
+  decoding from glyphs (#%&*@!?<>/01) with a pink / cyan split, the
+  subtitle typed out, "0x00000000 // SIGSEGV" in pink #ff6b9a.
+- Copies: 2 / 3 / 4 by phase, 10-12s each. Every figure dashes to its
+  own slot 230-280px apart; the real one can take any slot.
+- Tells: only the real one casts a shadow (a black floor ellipse
+  ~128x26) and it barely glitches. Copies flicker (alpha ~0.86,
+  dipping to 0.3), carry a red / cyan RGB split (+-5px) and jitter.
+- Hit a copy: it pops (violet pixels, cyan and magenta sparks, a ring,
+  "DECOY"); the real one shows a white glow, a bobbing white down-
+  arrow and "REAL" for 1.5s.
+- Copies attack weakly: a hand glow, then 2 holo shuriken (5 dmg,
+  red / cyan ghosts); or a violet glow and magenta flicker, then a
+  lunge (8 dmg, violet afterimages).
+- Blink: dissolves in sliding horizontal bands (0.28s; 0.16 chained).
+  A glyph marks the return point: a violet light pillar (72x260), a
+  flattened empty-set ring that turns white when nearly ready, a
+  spinning dashed ring, rising sparks; 0.7 / 0.55 / 0.42s.
+- Behind you (175px): blinks in, slashes a violet crescent (radius
+  150, white core, 26 dmg) and lunges.
+- Above you: a second, smaller sign up high and falling chevrons; it
+  hangs 0.14s, plunges at 2600 px/s (28 dmg), lands with a slash and
+  a violet ring.
+- Fan: plants; the glint: a lilac glow and a spinning white star at
+  its hand, 0.45 / 0.38 / 0.32s. Then 5 / 7 / 7 shuriken at mixed
+  speeds (560-900 px/s, 10 dmg): pale #ece0ff stars in a violet glow.
+  P3 throws a second wave into the gaps.
+- Snipe: double-jumps to a rooftop perch, crouches (frame 11). A thin
+  violet aim line tracks you 1.1 / 0.9 / 0.75s, then locks white (5px
+  core, 16px violet haze) for 0.32s as the muzzle glow grows. The rail
+  shot: a 4200 px/s white-violet streak that pierces, 34 dmg; muzzle
+  burst, recoil; it fades in 0.75s.
+- Smoke: a throw (frame 10), 11 grey-violet puffs (70-120px, 2.4s);
+  it reappears elsewhere in a small puff. From P2 it leaves a copy.
+- P2 at 60%: "NULL IS NOW MULTITHREADED"; copies collapse into it,
+  violet ring, tears; it splits again at once; faster blinks, some
+  doubled.
+- P3 at 25%: "STACK OVERFLOW" (red #ff2457), red ring and aura. 3
+  chained blinks (behind, above, behind; glyphs labeled "stack[n]"),
+  then CORE DUMP: frame 12, pulsing yellow tint, leaking pixels,
+  "CORE DUMPED", +50% damage for 1.5s.
+- HUD: "NULL" scrambles while hidden; the bar flickers with dead-pixel
+  blocks; "REAL TARGET: ?" or "LOCKED", "COPIES xN"; "NULL !!" (P2),
+  "NULL // STACK OVERFLOW" (P3).
+- Death: frame 13 (kneeling) comes apart band by band over 1.4s,
+  pixels rising; slow-mo. The RARE CACHE chip (yellow square, violet
+  center, magenta glow) flies to the player.
+- While it lives: a violet screen wash (the other bosses get red).
+
+ANIMATION
+- img/null2.png: 0-1 idle (2 fps), 2-5 run (12 fps), 6 air, 7 blink
+  out (dissolves feet first), 8 blink in (pixel streams converge), 9
+  slash (baked crescent), 10 throw, 11 rail aim (crouched), 12 hurt
+  (arms flung up), 13 defeated (kneels, dissolving).
+- Reuse: 8 for the split windup, forming and reappearing; 9 for the
+  taunt, lunge and plunge; 10 for the smoke; 12 for stun and core
+  dump; 7 for a fading copy; 6 for the backflip.
+- Code: dissolves drawn as 24 bands that slide apart and drop out;
+  afterimages (frames 3, 9) tinted violet; mirrored to face left.
+
+PALETTE / MATERIALS / LIGHT
+- Cloak #050308, #0c0814, #150f24, #211835, #30244c; lining #22103f,
+  #381868, #542294.
+- Suit #08060d, #151022, #221a36, #33284e, #4a3b6e, #6b5896.
+- Armor #0e0d19, #1d1c2e, #2f2e48, #47466a, #6a6896, #a4a1cf.
+- Faceplate #020206, #0b0b14, #17172b, #2b2b4a, #4c4c7c, #8a8ab8.
+- Glow (blades, sign, seam) #5c25ad, #9c4dff, #b06cff, #d9b5ff,
+  #ffffff. Steel #2e2e44, #5c5c7c, #9a9ab8, #dcdcf0. Muzzle #0e9fc6,
+  #19f5ff, #b5fcff.
+- Glitch pixels #9c4dff, #d9b5ff, #19f5ff, #5c25ad; split scan row:
+  cyan leading, pink #ff2f8c trailing.
+- Effects: glyphs #c99bff, text #d9c2ff, shuriken #ece0ff, smoke
+  rgba(96,80,124) to rgba(58,44,82), core dump #ffe14d.
+- Materials: matte cloth, satin armor, a glossy black faceplate,
+  emissive blades and sign.
+- Light: key from the top left; a violet #b06cff rim on the front and
+  top edges; a selective dark outline.
+- G: the blades and the sign are its only white-hot points; the rest
+  stays dark and reads by the rim.
+
+SPRITE SPEC
+- img/null2.png, 896x96: 14 frames of 64x96, facing right, feet on
+  row 94. Drawn at 2.25x (144x216): (-72, -213.75) from the feet.
+- Hitbox 64x196; idle figure 29x74px (65x166 in game).
+- Anchors (code, from the feet, facing right): hand (44, -126) =
+  frame 10's throw at (52, 38); muzzle (64, -84) = frame 11's at
+  about (60, 57). Both match the art; keep them on any redraw.
+- Joints come from make_sprites.NULL_POSES (shared with null.png).
+- Left frames are plain mirrors.
+- Baked: slash crescent, stars, muzzle orb, dissolves, glitch specks.
+  Code adds the shadow, glyphs, aim line, rail, smoke, the copies'
+  split, the reveal marker, aura and tints.
+- Fallbacks: img/null.png (v3.1, same layout: round hood, triangle
+  cloak, 3-star bandolier), then a sheet painted in null.js.
+  DATABASE shows frame 0 at 120px.
+- G: keep the baked cyan / magenta specks sparse: an RGB split is the
+  copies' tell.
+- G: must read at 1x on the dark city and at phone size (~40%).
+
+GAPS
+- X: CORE DUMP: null.js says it kneels; it shows frame 12, the
+  standing hurt pose. The split windup ("a crouch") shows frame 8,
+  standing.
+- X: the hitbox is 196px tall, the figure 166px: ~30px of the box is
+  air above the hood.
+- X: README Credits: make_sprites.py drew "both bosses"; there are
+  three, and null2.png comes from tools/art_npcs.py.
+- ?: where the blades and the rail pistol go when not drawn.
+- ?: what is under the mask; human, machine or neither; age, size.
+- ?: killed or freed: "NULL DEREFERENCED" vs "NULL FREED", "free(me);"
+  and "NULL is freed".
+- ?: no frames for the smoke throw, backflip, wall kick, plunge or a
+  kneeling core dump.
+
+SOURCES
+- js/database.js (BOSSES.nullptr, the ICs' bossNull quotes, HUMOR,
+  CITY_TEXT), js/null.js (incl. its painted fallback), js/bosses.js,
+  js/render.js, js/enemies.js, js/narrator.js, js/main.js,
+  js/core.js, README.md (Learn the tells, Credits), PATCH_NOTES.md
+  (v3.1 NULL added, v3.2 redrawn).
+- tools/art_npcs.py (null_frame2, materials), tools/make_sprites.py
+  (NULL_POSES, null.png); img/null2.png, img/null.png.
