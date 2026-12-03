@@ -54,9 +54,10 @@ RESTYLE
 - Arrows: a clean painted shaft with a lit top edge, crisp red
   fletching, a faceted head with a pale core; ~56px long in a 64px
   cell, tip near the right edge.
-- One IC's colour per IC cell: Paine red (arrows, drops), Tetsu blue
-  (crescent), Sudo green or his violet glitch, Chrome magenta
-  (shard), Flyer amber (muzzle flash).
+- IC cells in their IC's colours where the notes settle them: Paine
+  red (arrows, drops), Tetsu's pale blue (crescent); Chrome's shard,
+  Flyer's flash and Sudo's EM are open (OWNER below). The stun stars
+  keep the stun's yellow and cyan (every stunned foe wears them).
 - Never paint what the code draws: glows, release flashes, rings,
   trails, the Flame On rings, the reflect beam, screen washes.
 
@@ -103,6 +104,7 @@ PROMPT SEEDS (G:)
   silver mirror shard; one empty cell. Anime-influenced painted
   game art, clean dark ink outline on solid shapes, hard-edged cel
   shading, hot pale cores. No glow halo, no text, no watermark."
+- Swap in the OWNER's colours for the EM, shard and flash cells.
 
 OUTPUTS
 - img/fx.png 512x64 and img/fx2.png 512x64: 8 cells of 64x64 each,

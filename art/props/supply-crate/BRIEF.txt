@@ -5,7 +5,7 @@ Key: plain = established. G: = guidance. OWNER: = the owner decides.
 REPLACES
 - img/crate.png 64x32: 2 frames of 32x32: 0 whole, 1 damaged. Drawn
   x2 (64x64) by js/world.js drawCrates at (x-2, y-4) over a 60x60
-  hitbox, so the case stands on the frame's last row. 12 crates
+  hitbox, so the case stands on the frame's last row. 18 crates
   (config.js LEVEL.crates): the street, platforms, the summit.
 - Frame 1 shows at hp < 6 of 10. Smashed: gone, then back after
   LEVEL.crateRespawn. Drops a power-up (70%), else XP, and now and

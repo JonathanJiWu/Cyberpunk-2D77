@@ -16,9 +16,10 @@ REPLACES
     drawEnemyShots, player.js).
   - 3 unused (a cyan star).
 - img/fire.png 852x1185 (a 2021 upload): one flame, shrunk to 160px
-  wide at load (core.js prescale). The Wyrm's fireball (58x80 at r
-  20), the GOAT's breath puffs and meteors (64x88, 72x100), parried
-  fireballs and meteors. Turned so the image's bottom leads: the
+  wide at load (core.js prescale). Drawn 52-72px wide: the Wyrm's
+  fireball and the GOAT's breath puffs (52x72), its meteors (64x88),
+  parried fireballs and meteors (58x80, 72x100); 58x80 x the shot's
+  radius / 20 in enemies.js. Turned so the image's bottom leads: the
   round head at the bottom, the tongues trailing up; the shot's
   centre at 50% x, ~68% y (the code's -0.68 / -54 / -66 offsets).
 - img/blue-flame.png 940x849 (2021): the first player's energy ball,
@@ -30,7 +31,8 @@ REPLACES
 
 KEEP (what each says in play)
 - Read by colour and shape at 40-44px, at any angle, against the
-  city and in a crowd. Danger is warm, the player's own help cool:
+  city and in a crowd. Theirs read as danger (red, orange), yours in
+  the city's neon (magenta, cyan, blue):
   - orbit shard: yours, a magenta #ff2fd6 crystal blade.
   - seeker missile: yours, a small cyan-lit missile (the card's
     "NVMe drives with fins and exhaust", ui/cards cell 7).
@@ -61,7 +63,8 @@ OWNER DECIDES
   turned or shrunk cells (core.js, shared with effects and icons).
 - OWNER: the Overseer's bolts share the Drone's red bolt (its notes:
   "pink-red"; the boss is cyan): (a) keep one bolt, (b) a cyan
-  Overseer bolt in cell 3 (code: overseer.js's shots draw it).
+  Overseer bolt in cell 3 (code: its own shot kind in overseer.js,
+  drawn by enemies.js drawEnemyShots).
 - Not here: the Wyrm fires from 20px ahead of its centre, its snout
   is ~58px ahead (enemies.txt X:): enemies/wyrm moves the anchor.
 
@@ -106,7 +109,7 @@ OUTPUTS
   (orbit shards, a parried laser, missiles), js/enemies.js
   drawEnemyShots; js/core.js comments. The flames: no code change
   while their anchors hold (else the 0.68 / 0.66 / 0.46 offsets in
-  enemies.js, player.js and goat.js).
+  enemies.js drawEnemyShots and player.js drawPlayerProjectiles).
 - Tests: "parried enemy shots keep their look" counts blue-flame
   draws, not sizes: unchanged. Nothing pins these sizes.
 - The 2021 fire.png and blue-flame.png move to original/ (OWNER (a)).

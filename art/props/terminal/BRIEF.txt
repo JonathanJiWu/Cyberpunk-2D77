@@ -4,7 +4,8 @@ Key: plain = established. G: = guidance. OWNER: = the owner decides.
 
 REPLACES
 - img/terminal.png 48x40: 2 frames of 24x40: 0 ready (green text on
-  its screen), 1 breached (a red X: used, cooling down 60s). Drawn
+  its screen), 1 breached (a red X: cooling down after a hack, 60s
+  if it worked, 30s if the trace caught you). Drawn
   x3 (72x120) by js/secrets.js drawSecretsBack at (x - 36, floor -
   120), its base on its floor. Never mirrored.
 - 4 terminals: 3 on the street (config.js EASTER.terminals: x 2150,
