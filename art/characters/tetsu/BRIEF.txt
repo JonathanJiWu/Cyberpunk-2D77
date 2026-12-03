@@ -8,8 +8,7 @@ REPLACES
   on the feet at (-40, -115): his whole sprite in a run.
 - img/hero-landing3.png row 1 (y 120-239 of 320x600): 4 frames of
   80x120, the run-start drop and every respawn.
-- img/bust-tetsu.png 576x720: select stage and tiles, co-op join, the
-  DATABASE face (bustFace crop).
+- img/bust-tetsu.png 576x720: select stage, tiles, co-op join, DATABASE.
 - img/portraits3.png cell 1: the HUD face (64x64 shown 40x40), the
   co-op panel. Becomes his own 5-face strip (OUTPUTS).
 - RETIRE when DONE: img/tetsu.png (32x48 fallback; Chrome's too).
