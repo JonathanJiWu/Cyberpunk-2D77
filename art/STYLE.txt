@@ -1,0 +1,344 @@
+ART STYLE GUIDE - THE LOOK OF ALL REPLACEMENT ART
+Cyberpunk 2D77 v3.4.0. The target for every new image in the game,
+read from the owner's new Paine art (img/paine/, commit d8eb835).
+Key: plain line = rule (from that art, the code or the lead's
+decisions). G: = guidance. ?: = open: settle it in the BRIEF.
+Each character keeps its identity: design/character-notes/<id>.txt.
+New style, same person, machine or monster.
+
+HARD RULES
+- Original characters only: no likeness of a real person, and no
+  character, costume or signature look from a game, film, anime or
+  comic. Homage in spirit only (the easter eggs). The notes name the
+  look-alikes to avoid (Chrome: not Zarya, Vi, Reinhardt; Flyer: not
+  D.Va; THE LEGEND: no silver cyber-arm, aviators or "Samurai").
+- No real brands, logos or landmarks. Sign text: invented glyphs or
+  the game's own words (GOLDHORN, VERITY, RAMEN, SUDO, TRUTH...).
+- PG: full-coverage clothing, no pin-up poses or framing, no gore.
+  Damage is scuffs, scratches, cracked plates, sparks and smoke.
+- Readability: every sprite reads at 1x on the dark neon city and at
+  phone size (~40%). Silhouette first.
+- IC colours, each owning its hue: Paine #ff2457 (red), Tetsu
+  #4da6ff (blue), Sudo #5aff7a (green), Chrome #ff4fd8 (magenta),
+  Flyer #ffb02e (amber). Bosses, enemies and NPCs keep the colours
+  their notes give.
+- Drop-in: today's sheet sizes and layouts, or the BRIEF names every
+  code field and test that changes (tests/game.test.cjs pins many).
+
+THE REFERENCE: PAINE, d8eb835
+- 8 AI-made 896x1200 .webp images: 3 sprite sheets on a flat slate
+  background #415363 (movement 6x4 cells, combat 5x4, reactions 2
+  bands of 5) and 5 portraits (default, aim, Flame On, hurt,
+  victory) in one rainy neon alley. tools/art_paine.cjs imports them.
+- Portraits: anime-influenced painted illustration. Clean ink line
+  art, cel shadows with soft blends on skin and gloss, glossy black
+  techwear, bold neon panel lines that bloom, glowing red eyes, a
+  darker, cooler, softer city behind. This is the target look.
+- Sheets: "HD pixel art": figures ~255px tall in 149x300 cells
+  (combat 179x300), an art pixel ~3 source px, a dark outline, hard
+  shading steps. In game (80x120, 1:1) they become painted sprites.
+- Don't copy from the sheets: arrows, sparks, dust and fire rings
+  painted into frames; figures touching or crossing cell edges; a
+  fine all-over circuit pattern on the suit (a red mottle at 1x).
+- G: a style line for prompts: "anime-influenced painted
+  illustration, clean ink line art, cel shading, dark armoured
+  techwear, glowing <IC colour> neon panel lines, <eye light>, rainy
+  neon city at night, <IC colour> rim light".
+
+RENDERING
+- Line: a dark ink outline round the silhouette and each major part,
+  heavier outside, thinner inside. In game: 1px of near-black tinted
+  to the local colour (Paine #0a020d to #160d18), never flat grey.
+- Shading: 3-4 value steps per material, hard-edged; soft blends only
+  on skin and glossy curves (portraits). Occlusion where parts meet.
+- Detail: armour plates, straps, buckles, pouches, panel seams. A
+  detail under 2px at game size merges into the suit, so in sprites:
+  big shapes first, then a few details that read at 1x.
+- Materials: matte-to-satin black techwear with a cool grey-blue gloss
+  (#677083 to #8a93a5); gunmetal plates lit on their top edges;
+  glossy hair with sharp light bands; skin smooth, rose-cool in shade.
+- Neon: emissive lines in the IC colour along panel seams, in bold
+  angular runs (right angles, 45-degree chamfers, hexagon plates): a
+  flat bright stripe (Paine #ea5569), a pale hot core (#ff85a1 to
+  near white), dark edges. Portraits: a soft bloom onto the black.
+  Sprites: the stripe only, no bloom (it won't key; the code glows).
+- Neon in game: 2px wide or more, few and long (torso sides, arms,
+  outer legs, collar), plus one big shape in the IC colour.
+- Eye light: every face carries a lit point in its colour, eyes or
+  eye-gear (Paine red irises, Chrome magenta optics, Tetsu's blue
+  slit, Sudo's green lens glare, Flyer's amber goggles). Portraits:
+  iris, darker ring, pale catchlight, heavy upper lash line. Sprites:
+  a bright 1-2px dot.
+- Whites: specular on gloss (pale, cool), hot cores in neon, eye
+  catchlights. Nothing else is near white.
+
+LIGHT AND PALETTE
+- Night. Values stay low: figures are dark and read by neon, rim
+  light and highlights, never by a bright body colour.
+- Key: cool, from the top left. Rim: the IC colour from behind on
+  the right. Fill: the city's cool cyan bounce on the left
+  (portraits). Neon lights the skin next to it (collar to jaw).
+- Sprites: the same top-left key on every frame, a 1px rim in the IC
+  colour on the right edge, no cast shadow.
+- G: keep the sprite key high and frontal: left frames are mirrors
+  (the light flips with them) and a frontal key hides the flip.
+- Base colours: near-black violet and graphite (#0a020d to #3b3452),
+  cool gunmetal and chrome; skin and hair per the notes.
+- An IC's colour is never another IC's accent. Enemies may use the
+  city's neon family (#ff2fd6 magenta, #19f5ff cyan, #ff2457 red
+  lights) on small lights, not as a body colour that reads as an IC.
+- Bosses: Overseer cyan #19f5ff with magenta #ff2fd6 seams and one
+  red eye #ff2457 (red is its rage); NULL violet #b06cff, white-hot
+  only on its blades and sign; Demon GOAT boss red #ff2457 on its own
+  orange-red fur (#ae1f08, #e2310e), brown hide, chrome horns, cyan
+  seams that turn red in rage.
+- NPCs: THE LEGEND hologram cyan #19f5ff only; the billboard
+  hologram a cyan bob and cyan neon on violet, hot-pink lips, a pink
+  rim. Enemies: one loud accent each (enemies.txt).
+- Reserved by the code's state washes: white (hit), violet (stun),
+  green (hijack, EM slow), gold (elite glow). Not an enemy's main
+  accent unless its notes say so (the Hotfix stays white and green).
+
+HOW THE GAME DRAWS SPRITES
+- The world is 1920x1080 logical. Sprites are frames in a sheet,
+  drawn facing right; the game mirrors them for left (the Reaper and
+  the Wyrm use rows instead: 1 left, 2 right; the Rate Limiter is
+  never mirrored). drawFrame draws with smoothing off.
+- ICs: 80x120 frames (Chrome 112x120) drawn 1:1, centred on the
+  feet at (-fw/2, -115); hitbox 44x104. Enemies, bosses and props:
+  small frames scaled up 1.3-3.4x today.
+- State washes are flat tints over the frame (hit, hijack, stun,
+  slow, wind-ups); elites draw x1.15 with a gold glow.
+
+SPRITES: OUTPUT RULES
+- Transparent PNG: clear round the figure, edges soft by 1px at most;
+  no background, floor, cast shadow or frame line.
+- One scale per sheet: never fit a frame to its cell. The idle height
+  sets it; crouches are shorter, reaches taller.
+- Feet on the baseline in every grounded frame (ICs: soles on row
+  113 of 120, outline 114), at one feet x: no slide between frames
+  except a real step.
+- Airborne and crouch frames keep the body where the pose puts it: a
+  tuck lifts the feet; it never drops the body to the floor line.
+- Cast heights, soles to crown, game px: Tetsu ~108 (kasa), Paine
+  ~100, Chrome ~98 + a ~6 crest, Sudo ~95 (slouched), Flyer ~84 (~92
+  in her skiff). Bosses: Overseer 230, NULL 166, GOAT 316 (horns).
+- Inside the frame: nothing cut by an edge (a long blade turns toward
+  or away from us instead), no slivers of a neighbouring frame.
+- Anchors (bow tip, muzzle, blade gleam, hammer face, burners, boss
+  cannon, eye, mouth...) are code points measured from the feet. Draw
+  the part where the anchor is, or the BRIEF moves the anchor.
+- Never paint what the code draws (the notes' "Code adds" lists):
+  projectiles in flight, release and muzzle flashes, glows, halos,
+  rings, shockwaves, auras, trails, afterimages, tints, popups. Paint
+  only the notes' "Baked" / "Painted in" effects.
+- Left frames: plain mirrors of the right ones (the importer makes
+  them). G: an asymmetric detail (Chrome's chrome arm) may need its
+  own left frames; say so in the BRIEF.
+
+SPRITES: FRAME SIZES
+- One density for the world: 1 art px = 1 game px, as the ICs have
+  been since v3.2. New enemy, boss and prop frames are drawn at the
+  size the game shows them, scale 1. Code: the sheet's fw, fh and
+  scale (ENEMY_TYPES, BOSSES, the draw call) and tests pinning sizes.
+- ICs (1:1 already): 80x120, Chrome 112x120; landing 4 frames of
+  80x120; Flyer's drones 32x24; HUD face 64x64; bust 576x720.
+- Enemies, today -> new (frame at scale 1):
+  crawler 40x28 x2.5 -> 100x70     reaper 50x48 x2.2 -> 110x106
+  drone 32x32 x2.5 -> 80x80        forkbomb 28x28 x2.3 -> 64x64
+  ninja 40x48 x2.1 -> 84x100       wyrm 96x96 x1.3 -> 124x124
+  lobber 48x40 x2.2 -> 106x88      bomber 32x32 x2.2 -> 70x70
+  hotfix 36x28 x2.2 -> 80x62       enforcer 56x56 x2.3 -> 128x128
+  ratelimiter 36x72 x2.2 -> 80x158 sniper 40x40 x2.2 -> 88x88
+  monolith 64x64 x2.6 -> 166x166   (elites draw them x1.15)
+- A frame may grow to fit what today's cuts (the Lobber's muzzle, the
+  Rate Limiter's orb, the Sniper's flash, the Monolith's fists): the
+  BRIEF gives the size and the new draw offset.
+- Bosses: Overseer 64x96 x2.5 -> 160x240; NULL 64x96 x2.25 ->
+  144x216; Demon GOAT 96x96 x3.4 -> 326x326. Same frame order.
+- NPCs: THE LEGEND's head 96x96 -> 192x192 (CSS; 2x for high-DPI
+  screens); his bust 192x240 -> 576x720 like the ICs'; the billboard
+  96x128 x5.6 -> 192x256 x2.8, smoothed (a projection).
+- Props: supply crate 32 x2 -> 64; weapon crate 48 x2 -> 96;
+  power-ups 16 x3 -> 48; XP chips 32 -> 64 (shown 50-62px);
+  projectiles 16 -> 48 (shown 40-44px); fx cells 32 -> 64 (shown
+  26-64px); the flames (fire.png, blue-flame.png) ~200px wide.
+- Easter eggs: katana 40x12 -> 80x24; dove 16 -> 48; terminal 24x40
+  -> 72x120; ripperdoc booth 64x72 -> 160x180; moon 64 -> 200.
+- UI: skill-card cells 112x56 -> 336x168 (shown ~3x at 1920x1080,
+  pixelated today); icons 24 -> 48 (shown 40-54px); controls hint
+  361x391 -> 290x314 (shown 145x157). Code: the cell sizes passed to
+  drawIcon / drawCell, the pixelated CSS, the cards test.
+- ?: smoothing. Crisp at 1:1; rough at x1.15 (elites) and the odd
+  phone scale. Decide per BRIEF whether drawFrame smooths these.
+
+SPRITES: SOURCE SHEETS
+- Made on the directory's template (art/SPEC.txt): its canvas, grid,
+  labels, baseline and height guide. One figure per cell, in the
+  template's order, all at the guide's size.
+- One flat, even background colour over the whole sheet: the one the
+  template shows (spec.json names it); the importer keys it out. No
+  gradient, floor, shadow, vignette, texture, grid lines or labels.
+- The key is far from every colour on the character. Paine's slate
+  works for red on black. G: a saturated green (#00b140) for red,
+  violet or chrome characters, magenta (#ff00ff) for green ones;
+  never near the character's own accent.
+- A clear margin round each figure (G: a tenth of the cell); the
+  feet on the template's baseline; nothing crossing into a neighbour.
+- Hard-edged shapes only: soft glow, smoke, sparks, rain, motion blur
+  and speed lines don't key cleanly (and are the code's job).
+- G: make the identity first (the default portrait), then the sheets
+  with it as the reference: same face, hair, outfit, colours, and the
+  weapon in the same hand.
+- G: check every cell before importing: hands and fingers, the weapon
+  hand, no extra or missing limbs, no text, logo or watermark.
+
+READABILITY
+- At 1x on the dark city: the silhouette reads first, then the IC
+  colour, then the face light. Test on all three city layers.
+- At ~40% (phones): only the silhouette keys, big colour shapes and
+  the brightest lights survive. Put the IC colour on a big shape too
+  (hair cuff, a torso stripe, the weapon), not only on thin lines.
+- Dark bodies need the rim: Paine's new sprites at 1x show her hair
+  and red accents; the black suit sinks into the street.
+- It must survive the code's states: the hit flash, stun, hijack and
+  slow washes, the elite glow, mirroring. A clear value structure
+  (dark body, light accents) keeps it legible under a flat tint.
+- The cast lineup: check each new sprite next to the others at 1x
+  (height, density, outline weight, colour).
+
+BUSTS AND PORTRAITS (THE ICS)
+- Per IC: 5 illustrations of 896x1200 (3:4), one per expression:
+  default, attack (Paine: aim), special, hurt, victory. Same scene,
+  framing, outfit and light in all 5; only the pose, face and
+  effects change. Each IC's notes give its expressions (G: lines).
+- Paine's set: a closed smirk; aiming, eyes narrowed; Flame On, a
+  sharp grin in a fire swirl; hurt, scuffed, a sparking dent, jaw
+  set; victory, an open grin, an arrow raised.
+- Pose: waist to mid-thigh up, 3/4 view, the weapon in the same hand
+  as in the sprites. (Paine's set holds the bow in her right hand,
+  her sprites in her left: one of them changes.)
+- Framing, from Paine's set: crown ~y 110, eyes on ~y 260 (22%), chin
+  ~y 320, face centred at x ~440-490; the figure fills ~70% of the
+  width; hair, hats and weapon tips may reach the top edge.
+- The HUD face is a square of 0.34 x the width (305px) round the
+  face: keep the whole face in it. Keep essentials out of the bottom
+  80px: the 576x720 select bust (4:5) is a crop of the 3:4 canvas.
+  (d8eb835 drew the whole 3:4 canvas into 4:5: Paine is 7% too wide.)
+- Background: the city at night, like Paine's: a rainy neon street,
+  wet ground, low fog, signs in the IC colour and cyan with invented
+  glyphs; darker, cooler and softer than the figure.
+  G: the same city, a different street per IC.
+- The figure: IC-colour rim, neon bloom, glowing eye light; the face
+  is the lightest skin area. Hurt stays PG (see HARD RULES).
+- In game: the select bust (576x720), the DATABASE face (bustFace:
+  the square's top-left corner and size, as fractions), HUD faces
+  (64x64 per expression, shown at 40px), the win panel (victory).
+- ?: the select stage was built for cut-outs (a glow and a grid floor
+  behind a transparent bust); opaque busts need its layout reworked.
+- ?: a code-drawn IC-colour frame round the HUD face (portraits3.png
+  bakes one; Paine's new faces have none).
+
+ENEMIES
+- The corps' machines and hired killers: one silhouette idea and one
+  loud accent on a dark body each (enemies.txt: Look, Palette).
+  Painted like the ICs but simpler: bigger shapes, fewer seams, the
+  accent on lights, eyes and edges.
+- Machines read as built things: plates, bolts, cables, hazard
+  stripes, lenses. The humans (the Ninja) stay masked and anonymous.
+- Pose frames do the telling: wind-up, dash, armed, fire, bash and
+  slam differ from the walk at a glance; the code adds the washes.
+- Keep frame counts and order (ENEMY_TYPES). A new frame (hurt, jump,
+  bite, death) is a code change: ?: list it in the BRIEF.
+- At 40%, the small dark ones (Sniper, Crawler, Drone) live on their
+  lights: the eye, lens and jet are their brightest pixels.
+
+BOSSES
+- 1.7-3.2x Paine's height: the biggest, most detailed sprites, still
+  one silhouette idea each (their notes' silhouette keys).
+- Overseer: polished chrome over dark violet, one red eye in a
+  hexagon head, cyan and magenta seams, 3 trailing cables. NULL:
+  near-black cloak and armour read by a violet rim; only blades and
+  sign go white-hot. Demon GOAT: a red-orange furred showman, brown
+  hide, long chrome horns, cyan seams.
+- Each attack holds one key frame (the notes' ANIMATION): make the
+  tell pose obvious; the code adds the tell glows.
+- Close the anchor gaps the notes list (the Overseer's cannon and
+  laser, the GOAT's mouth): draw the part where the code fires from,
+  or move the anchor in the BRIEF.
+- ?: boss portraits (896x1200) for the DATABASE and the intro cards;
+  today those show frame 0 of the sheet and code-drawn text.
+
+NPCS
+- THE LEGEND: a hologram mentor, cyan his only accent. The talking
+  head's 6 frames share one painted head; only the face changes (no
+  jitter). Code adds glow, flicker and scan bands. Tired and amused:
+  heavy lids, a one-sided smile, never a broad grin.
+- Billboard hologram: drawn additively, so darks vanish and lights
+  glow: paint her bright, on black. A confident ad star, never
+  sexualized. Lips stay at the kiss anchor; only her far arm
+  gestures. Code adds beams, halo, ghosts, glitch, scanlines, text.
+
+PROPS, PICKUPS AND EFFECTS
+- Pickups pop at a glance: bright, simple, one colour each, the
+  code's own: heal #ff2f6d, heat #ff9b21, overdrive #ffe14d, shield
+  #19f5ff, magnet #ff5a5a, EMP #b06cff; XP chips RAM #5aff7a, NVMe
+  #4ea8ff, CPU #ffd166; the weapon crate gold.
+- PC hardware is the theme of XP chips and cards: GPUs, PSUs, NVMe
+  drives, RAM, fans and heat pipes built into what they stand for.
+- Crates: heavy cases standing on a floor row (the weapon crate's is
+  row 45 of 48 today; 90 of 96 at 1:1).
+- Effects and projectiles: a bold shape with a hot core that reads at
+  26-64px; the code adds glow and blending. Paine's arrow: white
+  shaft, red fletching, a red glowing head (piercing: white-hot).
+- Easter eggs are homages in spirit: a plain katana, a white dove, a
+  moon, a street terminal, a ripperdoc booth. No franchise props.
+
+UI
+- Skill cards (2:1 posters, 21 cells in one strip): one object
+  centred on a dark backdrop, built from PC parts; an IC's colour on
+  its 2 weapon cards; empty edge columns (a test checks them).
+- Icons: one bold symbol, 1-2 colours plus white, a dark outline,
+  centred. No painted detail: they show at 24-54px.
+- App icons: the neon 2D/77 monogram (tools/art_favicon.py), favicon
+  16/32/48, 32, 180, 192, 512 and desktop/icon.png on #0b0416; must
+  read at 16px.
+- Controls hint: keycaps that read on the dark overlay at 145x157.
+
+CITY
+- Cyber City at night: violet-black towers, neon signs (cyan,
+  magenta, amber), red blinkers, rain and fog; the GOLDHORN tower
+  with gold horns; VERITY's signs in amber.
+- Parallax: far (x0.1, opaque, not tiled), towers (x0.3) and canyon
+  (x0.6) tile sideways, so their left and right edges must meet.
+  Each layer's bottom sits on the screen's bottom on the street.
+- Depth: the farther, the darker, bluer and softer. No layer as
+  bright or saturated as the characters' neon.
+- Animated bits (screens, flickering signs, blinkers) are drawn by
+  the code at js/cityart.js positions: keep them or re-measure them.
+- Platforms: every standable surface has the same bright top edge (a
+  white row over a cyan one): you can always tell where you can stand.
+- Ground: a street tile that repeats seamlessly (64x48, drawn 2x).
+- Game-over backdrop: 1920x1080 (endgame.jpg is 1468x1000, stretched
+  to 16:9 today).
+- ?: density. Today 1 source px = 2x2 game px, drawn crisp. Painted
+  layers at 1:1 (4x the pixels) or today's sizes drawn smoothed (soft,
+  reads as distance)? Decide in the city BRIEFs.
+
+CHECK EVERY IMPORT
+- Frames in sequence at 1x: no size pops, no foot slide, no slivers.
+- On each city layer, at 1x and ~40%, mirrored, under each wash.
+- Next to the cast at 1x; with the code's own effects on top.
+- Anchors where the code expects them; nothing cut by an edge.
+- Busts: the HUD and DATABASE crops hold the face; 5 expressions
+  line up; the 4:5 crop cuts nothing important.
+
+SOURCES
+- img/paine/ (d8eb835): the 8 .webp sources (whole and enlarged),
+  paine3.png, paine-portraits.png and paine-bust.png at 1x and 3x on
+  the city's colours; tools/art_paine.cjs; the lead's review of it.
+- design/character-notes/*.txt: identity, palette, sprite specs,
+  baked and code-drawn effects, look-alikes to avoid.
+- js/database.js (CHARACTERS, ENEMY_TYPES, BOSSES), js/core.js,
+  js/city.js, js/pickups.js, js/secrets.js, js/render.js, style.css;
+  tests/game.test.cjs (pinned sizes).
