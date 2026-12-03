@@ -1,0 +1,160 @@
+THE OVERSEER - ART BRIEF (art/bosses/overseer)
+Cyberpunk 2D77. The first boss's new art: what to paint, how to lay
+it out, what to change after the import. Read it with art/STYLE.txt
+and design/character-notes/overseer.txt.
+Key: plain = established. G: = guidance. OWNER: = your decision.
+
+REPLACES
+- img/overseer-avatar.png 896x96: 14 frames of 64x96, drawn x2.5
+  (160x240) by js/overseer.js: the whole first-boss fight, its intro
+  card, the DATABASE (frame 0 at 120px). 230px tall at idle (2.3x
+  Paine), hitbox 96x214, mirrored to face left; code tints: white
+  hit, violet stun, magenta dash windup, red rage.
+- img/overseer.png 384x96, the v2.0 floating eye: FALLBACK. RETIRE.
+
+KEEP (identity)
+- A slim chrome humanoid robot, ~4.4 heads, upright and unhurried;
+  the face is ONE red eye in a point-up hexagon head: no mouth.
+- Silhouette keys: the hexagon head; a broad polished chrome chest
+  over a narrow dark-violet segmented waist; round pauldrons; long
+  legs, block feet; 3 banded cables from the back of the waist, tips
+  lit cyan / magenta / cyan, hanging to the ankles at rest.
+- Chrome (#e6e9f5-#2b2e45): chest, pauldrons (the near one edged
+  magenta), forearms, knees, shins, feet; violet-grey metal
+  (#2a2440-#8a80c0): upper arms, thighs. Seams: cyan #19f5ff down
+  the abdomen, shins, forearms; magenta #ff2fd6 under the chest
+  plate and on the thighs; far limbs dimmer; a cyan toe light.
+- Eye: red #ff2457 iris, a black vertical slit, a white catchlight
+  top left; neon dots on the hexagon's corners, cyan and magenta.
+- No weapon held, no logo. The AI is the body (it printed itself
+  one): no cockpit, pilot or canopy.
+
+RESTYLE
+- Painted at 1:1 like the Paine reference, not pixel art: a dark ink
+  outline (#0b0416, heavier outside), 3-4 hard value steps per
+  material, occlusion where plates meet, no detail under 2px.
+- Chrome: a dark mirror of the night, sharp cool bands from the
+  top-left key, a white glint per curve; never a warm or green
+  reflection (the key spills: check). Violet under-armour satin.
+- Seams: flat 2-3px emissive stripes, pale core (#b5fcff, #ffa6f0),
+  no bloom. The eye (~14px, its brightest point: glassy red, darker
+  ring, slit, catchlight) must read at ~40%.
+- Rim: 1px cyan on the right edge (cyan its calm, red its rage).
+  Cables: 3 separate banded cables 6-8px thick, lit tips, never
+  reaching the floor line (the feet stay the lowest point).
+
+OWNER DECIDES
+- OWNER: the cannon in the other 13 frames (X: it exists only in
+  frame 8; elsewhere a fist): (a) as today, a fist that becomes the
+  cannon in 8 only; (b) a cannon housing folded along the near
+  forearm in every frame, opened forward in 8 (it reads before it
+  fires); (c) the near forearm IS the cannon everywhere, no near
+  fist (the slam uses the far fist). Art only, no code.
+- OWNER: the bolts' colour (X: the tell glows cyan, the bolts are
+  pink-red, img/projectiles.png cell 2): (a) keep pink-red; (b) cyan,
+  its own (a props/projectiles cell, the shot in overseer.js).
+- OWNER: rage (?: no rage frames, only a red tint): (a) the tint;
+  (b) a 2nd row of 14 frames: red seams, a cracked chest plate, a
+  hot red eye (overseerFrame reads row 1 when enraged; 2x the art).
+- OWNER: missing beats (?: no defeat, dash crouch, slam windup):
+  (a) none; (b) frame 14 a collapse, the eye going dark (code: a
+  death sequence; today it vanishes), 15 a dash crouch (code: the
+  dash windup). Source b keeps 2 spare cells for them.
+- OWNER: Goldhorn and "printed" (?:): (a) seamless chrome, no marks
+  (today); (b) a small gold horns mark (#ffcf4d) on the near
+  pauldron and/or faint print-layer ridges on the violet plates.
+- OWNER: a boss portrait 896x1200 for the DATABASE and intro card
+  (STYLE ?:): (a) no, frame 0 stays; (b) yes (code: codex.js).
+
+SOURCES TO MAKE
+- 2 sheets, source/overseer-a.png and overseer-b.png (or .webp):
+  1200x896 landscape, a uniform grid of 4 x 2 cells of 300x448 (1.7x
+  / 1.9x the 176x240 frame). One pose per cell in reading order,
+  every pose facing right (the game mirrors).
+- Background: flat green #00b140 (far from its chrome, violet, cyan,
+  magenta and red). No floor, shadow, gradient, lines or labels.
+- Scale: 1.5 source px per game px: the idle (a, cell 0) is 345px
+  from the soles to the hexagon's top point; every pose at that
+  scale (the template's height guide); crouches are shorter.
+- Feet: soles on y 412 (92%), centred on x 150. The air pose too:
+  its lowest point on y 412 (every frame is drawn from the hitbox's
+  bottom, as today). Frame box: 264x360, x 18-282, y 55-415:
+  everything inside it, cables too.
+- overseer-a: 0 idle, the eye on the player; 1 idle breathe (G: copy
+  cell 0, then edit: chest ~4px up, iris wider); 2 run, near leg
+  forward; 3 passing; 4 far leg forward; 5 passing (arms pump,
+  cables stream back); 6 air: a double jump, knees tucked, arms
+  out; 7 dash lean: low, torso tipped forward, arms swept back.
+- overseer-b: 8 arm cannon: planted, a braced hip shot, the near
+  forearm a cannon held level at the waist, its muzzle ring centred
+  on the cannon anchor (74,-122): x +111, y -183 source px from the
+  feet point (the template's crosshair); 9 laser brace: feet wide,
+  knees bent, head lowered so the eye's centre sits on the eye
+  anchor (10,-180): x +15, y -270; the eye white-hot (painted:
+  white core, #fff6b8, an #ff9b21 rim), no rays; 10 slam landing:
+  a knee down, the near fist planted ahead; 11 vent: kneels, the 2
+  chest flaps open on the round core (white-hot centre, orange rim)
+  centred on (0,-114): x 0, y -171, the eye dim red; 12 taunt:
+  upright, near palm up, beckoning; 13 hurt: thrown back, head
+  snapped back, a foot lifted, eye dim, a cracked plate.
+  Cells 14-15: empty, or OWNER's extra beats.
+- Never painted (the code draws them): muzzle flash, bolts, the
+  cannon glow, sparks, speed lines, afterimages, impact arcs, dust,
+  shockwaves, steam, the aim line, the beam, the aura.
+
+PROMPT SEEDS (G:)
+- Look: "anime-influenced painted sprite art, clean dark ink line
+  art, cel shading, a slim tall humanoid security robot, a point-up
+  hexagonal chrome head with one large glowing red slit-pupil eye,
+  no mouth, broad polished chrome chest and round pauldrons, narrow
+  dark violet segmented waist with a glowing cyan seam, long
+  violet-grey legs, chrome shins, block feet, three banded cables
+  trailing from the waist with glowing tips, cyan rim light"
+- Layout: "sprite sheet, 8 poses in a 4 by 2 grid, one full-body
+  pose per cell, all facing right, identical scale, feet on one
+  line, wide margins, flat solid green background #00b140, no
+  floor, no shadows, no effects, no text, no watermark"
+- a: "idle, idle breathing, a 4-frame run, a mid-air knees-tucked
+  jump, a low forward dash lean with arms swept back"
+- b: "firing a forearm cannon level at the hip, braced with the eye
+  blazing white, kneeling after a ground punch, kneeling with chest
+  plates open on a glowing core, beckoning palm up, recoiling from a
+  hit, two empty cells"
+
+OUTPUTS
+- img/overseer-avatar.png 2464x240: 14 frames of 176x240 in one row
+  (frame n at x 176n), same order, transparent, facing right. Grown
+  from STYLE's 160: today's cannon is cut by the edge and the muzzle
+  sits at x +74. Feet at x 88; soles' outline on row 237: baseline
+  238. Scale 1. Drawn at (-88, -238) from the feet.
+- Anchors to re-measure (game px from the feet, facing right): eye
+  in 9 (10,-180), muzzle in 8 (74,-122), core in 11 (0,-114). Off
+  by over ~4px: fix the art, or set js/overseer.js eyeOf, cannonOf,
+  drawOverseer's vent glow.
+- fps as today: idle 0-1 at 2, run 2-5 at 10; held: burst 8, dash
+  7, laser 9, vent 11, taunt 12, hurt 13, air 6; intro 6, 10, 12.
+- Code: js/overseer.js:OVERSEER.scale 2.5 -> 1; drawOverseer: every
+  64 / 96 / 95 * s (dw, dh, dy, dash trail, drawGlitch, drawFrame)
+  -> 176 / 240 / 238; js/database.js:BOSSES.overseer.sheet {fw: 176,
+  fh: 240}. Retire overseer.png: js/core.js loadImage("overseer"),
+  BOSSES.overseer.fallback (js/codex.js reads it until the sheet
+  loads: guard it), drawOverseer's eye-on-a-block (keep a stand-in).
+- Tests: none pin overseer-avatar.png (G: add it to the "v3.2 NPC
+  art" sizes). README.md Credits: new art, not make_sprites.py.
+- G: tinted frames are cached (js/core.js TINT_CACHE_PIXELS, 2M px)
+  and a frame is 6.9x bigger: check npm run bench and a phone in a
+  raging fight. Smooth the DATABASE thumbnail (codex.js spriteCanvas).
+
+ACCEPTANCE
+- At 1x on all three city layers and at ~40%: the hexagon and red
+  eye, the chrome chest and the cables read first.
+- Frames 0-5 loop with no size pop or foot slide; one scale (idle
+  230px); next to Paine, 2.3x her height, the same outline weight.
+- Bolts leave the muzzle (8), the laser the eye (9); the vent glow
+  sits on the core (11).
+- Nothing the code draws is painted; no slivers; nothing cut by the
+  frame; the cables never touch the floor line.
+- Reads under the white hit, violet stun, magenta dash and red rage
+  tints, and mirrored (the top-left light flips cleanly).
+- Original and PG: no logo, no known robot's look; red only on the
+  eye and in rage.

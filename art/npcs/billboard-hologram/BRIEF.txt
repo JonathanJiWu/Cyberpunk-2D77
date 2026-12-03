@@ -1,0 +1,152 @@
+BILLBOARD HOLOGRAM - ART BRIEF (art/npcs/billboard-hologram)
+Cyberpunk 2D77. The giant hologram ad's new art (her 6 frames) and
+the kisses she blows. Read it with art/STYLE.txt and
+design/character-notes/billboard-hologram.txt.
+Key: plain = established. G: = guidance. OWNER: = your decision.
+
+REPLACES
+- img/billboard2.png 576x128: 6 frames of 96x128 (0 idle, 1 idle
+  sway, 2 wave, 3 fingertips to lips, 4 blowing a kiss, 5 wink),
+  drawn x5.6 (538x717) additively over the street at world x 3460 by
+  js/secrets.js drawBillboard, mirrored to face the player, with
+  tinted cyan and magenta ghosts either side.
+- img/kiss.png 32x16: 2 cells of 16x16 (0 heart, 1 lips), drawn at
+  38-50px, rocking, in a code-drawn pink glow: the kisses she blows
+  (1 HP each, up to 30 a run).
+- img/billboard.png (v3.0) and img/hologram.png (v1.3): FALLBACKS.
+  RETIRE.
+
+KEEP (identity)
+- An original, confident neon ad star for VERITY COMPANION
+  ("EVERYTHING YOU WANT TO HEAR"): warm, flirty, on-message, a
+  product smile sincere enough to sell, synthetic enough to
+  unsettle. PG: never sexualized; full-coverage clothes.
+- Framed from the crown to the upper thighs (settles X: the old tool
+  said a bust; the game shows this), 3/4 view facing right, arms at
+  her sides; only the far arm gestures.
+- Silhouette keys: a sleek jaw-length bob, deep blue at the back to
+  cyan on top (#1a1458-#b8fdff), a side-swept fringe, a glossy shine
+  band; a high collar; cyan neon lines on violet; hot-pink lips.
+- Face: pale pink skin shaded rose to plum (#4a2050-#fff0ee), big
+  almond eyes with blue holo irises and a white glint, heavy winged
+  deep-violet liner, arched brows, a small nose, full glossy hot-pink
+  lips (#e62b96-#ffb8de) with the corners up; a small cyan geometric
+  earring on the near side.
+- A fitted violet jacket (#1c0838-#b77cf4): structured shoulders,
+  long sleeves, a belted waist, a high collar; cyan neon on the
+  collar's top, both shoulder seams, an asymmetric closure from the
+  collar down, a square ring buckle, the cuffs. Pink neon nails.
+- No logo, product, text or prop on her; no scars, tattoos or
+  visible cyberware.
+
+RESTYLE
+- The Paine portrait look, made for a projection: the game adds her
+  to the scene, so darks vanish and lights glow. Paint her bright;
+  shade in mid-tones of her own hues, never near-black.
+- Edges by light, not ink: a pink rim on her right and upper edges,
+  the cyan neon, glossy highlights (settles X: v3.0's "no dark
+  outline" vs. v3.2's outline; an outline would vanish anyway).
+- Soft blends are fine: she shows smoothed at 2.8x, not as pixels.
+  Neon lines 3px+ in the 192px frame; a shine band on the hair, a
+  gloss dot on the lips, soft beauty light from the top left.
+- At ~40% the bob, the lips and the neon lines carry her.
+- The kisses in her style, not v3.0 flat art: a glossy hot-pink
+  heart (#ff2fd6, #ffa6f0, #a8189c, a white glint) and glossy lips
+  (upper #ff2457 / #a6113e, lower magenta): bold shapes with a dark
+  rim that read at 38px; no glow (the code adds it).
+
+OWNER DECIDES
+- OWNER: her rim's pink (?: #ff4fd8 is now Chrome's IC colour):
+  (a) keep #ff4fd8; (b) #ff8fe0, her ad pink (her sign, popups and
+  hearts already use it); (c) cyan, her neon's colour.
+- OWNER: model or product (?:): (a) a human model selling it, no
+  visible tech (today); (b) the product, an AI companion: one
+  synthetic tell (a thin cyan ring in each iris), nothing more.
+- OWNER: more frames (?: none to talk, look down at the player,
+  glitch out or react): (a) the 6; (b) more, e.g. 6 looking down at
+  you (Interlinked), 7 a glitch-out: a second source on the same
+  grid, code in js/secrets.js (holo.frame).
+
+SOURCES TO MAKE
+- source/billboard.png (or .webp): 1200x896 landscape, a uniform
+  grid of 3 x 2 cells of 400x448 (2.1x / 1.75x the 192x256 frame),
+  one frame per cell in reading order, facing right.
+- Background: flat pure black #000000. She is added to the scene, so
+  black is see-through; the importer keys the black so the code's
+  tinted ghosts follow her outline (an opaque frame turns them into
+  coloured boxes). G: nothing on her near-black.
+- Scale 1.5. The frame box in each cell: 288x384, x 56-344, y 24-408.
+  Her crown ~9px under its top; the box's bottom edge crosses her
+  upper thighs: paint her on to the cell's bottom (the importer
+  cuts at the box).
+- The head the same size and place in all 6 cells; the lips' centre
+  on the kiss anchor, 54% across and 24% down the frame: (211, 116)
+  in the cell (the template's crosshair). Body x 63-228 of the box
+  (21-76 of today's 96), the wave reaching ~258.
+- 0 idle: open eyes, a closed smile, arms down; 1 idle sway (G: copy
+  cell 0, then edit: softer lids, the hair's hem and the earring
+  ~3px lower); 2 wave: the far arm up, palm toward us, fingers apart,
+  a grin with teeth; 3 fingertips to lips: two fingers of the far
+  hand at the lips, soft eyes, a pucker; 4 blowing the kiss: the far
+  palm up beside her chin, eyes open, a pucker, no hearts; 5 wink:
+  the near eye a curved line, a small hard-edged 4-point sparkle
+  beside it, a grin.
+- source/kisses.png (or .webp): 1200x896, a grid of 2 x 1 cells of
+  600x896: 0 the heart, 1 the lips, each ~420px wide, centred in its
+  cell, on flat green #00b140 (they're drawn over the street, not
+  added: they need a real key).
+- Never painted (the code draws them): beams, the halo, the
+  projector, ghosts, flicker, glitch slices, scanlines, sign text,
+  hearts in flight, glows.
+
+PROMPT SEEDS (G:)
+- billboard: "anime-influenced painted illustration, luminous like a
+  holographic advertisement, an original confident young woman,
+  framed from the head to the upper thighs, three-quarter view facing
+  right, a sleek jaw-length bob from deep blue to bright cyan with a
+  shine band and a side-swept fringe, big almond eyes with blue
+  irises, winged violet eyeliner, glossy hot-pink lips, a small cyan
+  geometric earring, a fitted violet high-collared jacket with
+  structured shoulders, long sleeves and a belt, glowing cyan neon
+  lines on the collar, shoulders, front closure and cuffs, pink
+  nails, pink rim light, bright colours on a flat pure black
+  background, 6 poses in a 3 by 2 grid, the same framing, scale and
+  head position in every cell, tasteful, PG, no text, no logo, no
+  watermark, no glow effects"
+- kisses: "two glossy icons on a flat solid green background
+  #00b140: a hot-pink heart with a white glint, and glossy kissing
+  lips; bold simple shapes, a dark rim, centred, one per half, no
+  text, no glow"
+
+OUTPUTS
+- img/billboard2.png 1152x256: 6 frames of 192x256 in one row (frame
+  n at x 192n), same order, transparent (the black keyed), facing
+  right; no baseline (the bottom edge cuts her thighs); the crown on
+  row ~6, the lips at (104, 62) in every frame.
+- js/secrets.js:BILLBOARD {scale: 5.6, fw: 96, fh: 128} -> {scale:
+  2.8, fw: 192, fh: 256}: the same 538x717 on screen; billboardRect
+  and billboardLips are fractions: unchanged.
+- Smoothed (STYLE: a projection): drawFrame turns smoothing off; draw
+  her with it on (a flag or her own draw call). The glitch slice
+  6 -> 12 source rows (the same 34px on screen).
+- img/kiss.png 96x48: 2 cells of 48x48 (0 heart, 1 lips).
+  js/secrets.js drawKisses: drawCell("kiss", k.frame, 16, ...) ->
+  48; G: smoothed (they rotate and pulse at 38-50px).
+- Timing as today: idle 0/1 every 0.8s; wave 1.2s; kiss: 3 for 0.5s,
+  4 for 0.6s (the kisses leave as it starts), 5 for 0.8s.
+- Retire billboard.png and hologram.png: js/core.js
+  loadImage("billboard") and ("hologram"), drawBillboard's fallbacks.
+- Tests (tests/game.test.cjs): "v3.2 NPC art": sizes.billboard2
+  "576x128" -> "1152x256"; its billboardOld fallback check goes; the
+  kisses-heal test stays as it is.
+- README.md Credits: the billboard is new art (not make_sprites.py).
+
+ACCEPTANCE
+- At 1x over the street, added: she glows; the bob, lips and neon
+  read; no feature lost to near-black.
+- The kisses leave her lips in frame 4, facing either way.
+- Frames 0 and 1: no jitter; only the far arm moves in 2-4.
+- The ghosts follow her outline: no tinted boxes, no black fringe.
+- The kisses read at 38px over the street, inside the code's glow.
+- PG; a confident ad star, never sexualized; original: no likeness
+  of an actress or of the homage's film character.
