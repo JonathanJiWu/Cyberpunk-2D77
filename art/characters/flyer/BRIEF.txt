@@ -1,0 +1,187 @@
+FLYER - DESIGN BRIEF FOR THE REPLACEMENT ART (+ HORNET DRONES)
+Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
+flyer.txt. Model: Paine's new art (img/paine/), minus its faults.
+Key: plain = established. G: = guidance. OWNER: = the owner's call.
+
+REPLACES
+- img/flyer3.png 480x960: 8 rows x 6 of 80x120, drawn 1:1 centred on
+  the feet (the skids) at (-40, -115): pilot and skiff in a run.
+- img/drones3.png 160x24: 5 frames of 32x24, drawn 1:1 centred on
+  each drone: hover, blink, firing, damaged, docked.
+- img/hero-landing3.png row 4 (y 480-599 of 320x600): 4 frames of
+  80x120, the drop and every respawn.
+- img/bust-flyer.png 576x720: select stage, tiles, co-op, DATABASE.
+- img/portraits3.png cell 4: the HUD face (64x64 shown 40x40), the
+  co-op panel. Becomes her own 5-face strip (OUTPUTS).
+- Keep js/icart.js's stand-ins (sheet, drones) until the art loads.
+
+KEEP (IDENTITY)
+- Owner: a small pilot, a human-sized craft that lands on burners, 3
+  mini drones, fast, jumps high. Lead: petite but clearly adult; not
+  D.Va-like (no pink, bunny, egg mech, arm cannons, gamer styling);
+  not Titanfall, Gundam or Iron Man.
+- The smallest IC (~84 px); in game she stands in the skiff, hips up:
+  pilot and craft ~92 px tall, ~52 px nose to fin.
+- Gunmetal helmet (amber stripe, ear cups), amber goggles, a dark
+  brown bob; slate flight jacket, amber arm stripes, harness, dark
+  gloves; an amber-orange scarf streaming back.
+- Skiff: chunky and open; gunmetal hull, an amber stripe each flank,
+  smoked windscreen, yoke, a wedge bow with a white-hot nose lamp, a
+  raked fin with the drone dock on top; 2 burner pods on pylons that
+  swivel (down: hover, back: skim, up: dive); struts to skids, tucked
+  in the air, squashed on a slam. The craft pitches with her.
+- Hornet Drones: gunmetal thorax, amber abdomen banded black, a dark
+  head with an amber eye, a stinger gun under the nose, 2 ducted
+  rotors on top.
+- Amber #ffb02e her only accent; the craft makes the big moves, she
+  points and grins.
+
+RESTYLE (STYLE.txt APPLIED)
+- Paine's painted look: ink tinted blue-black (G: #07080b), 3-4 hard
+  steps per material, soft blends only in portraits. Hull and helmet
+  satin gunmetal (#111318 to #858ea0), jacket matte slate #36425c,
+  glass smoked (#121a26 to #2a3a50).
+- Neon #ffb02e, 2 px+, pale core #fff0c8: the flank stripes as lit
+  lines, burner bands, nozzle rings, the helmet stripe. Portraits
+  bloom; sprites don't. Big IC-colour shapes: scarf and stripes.
+- Eye light: the amber goggles (sprites: a bright 1-2 px dot);
+  portraits per OWNER (lit lenses, or her amber-brown eyes).
+- Key cool top left (#cfdcff), frontal; #ffd27a rim on the right, 1 px
+  in sprites. At ~40%: the skiff's wedge and fin, scarf and stripes.
+- Drones at 32x24: a banded body, one amber eye, a pale flat rotor
+  disc; nothing finer.
+
+OWNER DECIDES (THE NOTES' X: AND ?:)
+- The craft in the portraits: a) she stands in the skiff's cockpit
+  (rim and windscreen across the lower frame), as in every sprite; b)
+  a waist-up pilot with 2 drones, no craft (today's bust).
+- Goggles: up, eyes showing (bust) or down (sprites). a) down in
+  sprites, up in portraits (today); b) the same in both.
+- Jacket: a bomber with shearling collar, quilting, zip, hornet patch,
+  a diagonal strap and a mic boom (bust), or plain, 2 straps (sprites).
+- Skin: light peach (bust) or tan (sprite face): one tone.
+- Lore: a "patched-up" skiff, "salvaged" drones; the art is clean. a)
+  patched (mismatched plates, tape, rivets, scuffs); b) clean.
+- Flames are painted in today (the code adds a glow); soft painted
+  flames don't key. a) hard cel flames, 2-3 flat tones, no glow (no
+  code change); b) none painted: flyer.js drawBurners draws its own
+  flames for the real sheet too (a flag).
+- ?: the drones' names: one look for all 3 (today) or 3 markings
+  (code: a sheet row per drone).
+
+SOURCES TO MAKE (source/, .png or .webp)
+- G: paint portrait-default first; make the sheets with it as the
+  reference (same helmet, goggles, scarf, skiff, drones).
+- Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
+  importer mirrors), flat key #00b140 (far from amber, slate, skin;
+  magenta would tint her gunmetal pink). ONE scale: 1 game px = 1.6
+  source px (downscale only); idle, pilot and skiff, 147 px. Each
+  cell: a 128x192 window (80x120) centred on the skids, baseline y
+  206 (92%), top y 22; nothing outside it (>= 36 px to the sides).
+  AIR and SKIM poses keep their height (SKIM: skids 10 px up).
+- movement.png, 6 cols of 200 px, in reading order:
+  row 0 side: run 1-4 (SKIM: nose down 7 degrees, pods back, flames
+    out back), idle (landed on its struts, no flame), AIR (nose up 8
+    degrees, pods down, long flames, gear tucked).
+  row 1 back: look-up (helmet tipped back), run 2-4 (SKIM), idle, AIR.
+  row 2 front (3/4): run 1-4, idle, AIR (G: unused today; true views).
+  row 3 landing: drop (AIR, burners down), impact (struts squashed,
+    flames splashing both ways), hold (same, a small hard #fff0c8
+    star on the goggles), settle; 2 cells empty.
+- combat.png, 5 cols of 240 px:
+  row 0 command (landed): hand to goggles, a sharp point forward,
+    hold, back to the yoke, REF (idle: scale only, not used).
+  row 1 Shock Stomp: rise (AIR, nose up 16 degrees, flames roaring),
+    dive (AIR, nose down 34, pods up, flames up), SLAM (struts squashed
+    on the line, flames splashing along it), recover; 1 empty.
+  Rows 2-3 empty.
+- Flames (OWNER a): #ff7a1a, #ffb02e, core #fff0c8, hard-edged,
+  inside the window. Never painted (the code draws them): nozzle
+  glows, rings, floor shockwaves, the slam flare, dust, drone glows,
+  rounds, HP bars, the dock ring, smoke, halos, motion blur.
+- drones.png: 1200x896, 3 cols x 2 rows of 400x448, same key, facing
+  right. ONE scale: 1 game px = 8 source px; a 256x192 window (32x24)
+  centred in each cell; the body ~184x88. Order: hover, blink (eye
+  dim, rotor blur shifted), firing (stinger recoiled, a hot muzzle
+  dot, no flash), damaged (tilted, red eye #ff5a2e, a cracked plate;
+  the code adds smoke), docked (rotors stopped); 1 empty. The
+  stinger's tip ~14 game px ahead of the centre (rounds leave there).
+- portrait-default, -attack, -special, -hurt, -victory: 896x1200,
+  opaque, no key; one scene, framing, outfit and light in all 5.
+  Waist-up 3/4 view facing right, 2 drones clear of the face square;
+  the helmet may touch the top; eyes ~y 260, chin ~320, face at x
+  ~440-490; face and hands out of the top and bottom 80 px; a 305 px
+  square holds helmet to chin. G: default: an open grin, one brow up.
+  attack: calling out, pointing, the drones firing. special: Shock
+  Stomp, teeth bared, burners roaring. hurt: a forced grin, scuffs, a
+  smoking drone (PG). victory: goggles up, a big grin.
+- Background: rooftops over a rainy neon street at night, low fog,
+  amber and cyan signs in invented glyphs, darker and softer than
+  her. G: a rooftop landing pad under the skylanes.
+
+PROMPT SEEDS (G:)
+- Style: "anime-influenced painted game art, clean dark ink outline,
+  hard cel shading, satin gunmetal, glowing amber neon lines".
+- Her: "petite adult pilot, gunmetal flight helmet, amber goggles,
+  dark brown bob, slate flight jacket, amber-orange scarf, standing
+  in a chunky open hover skiff with a raked fin and two swivelling
+  burner pods". Drones: "small hornet-like drones, gunmetal thorax,
+  black and amber striped abdomen, one amber eye, two rotors on top".
+- Sheets: "<style>, sprite sheet, N columns x 4 rows, one figure per
+  cell, <her>, facing right, <rows>, all the same size, skids on each
+  row's ground line, flat solid #00b140 background, no floor, shadow,
+  smoke, glow, effects, text or watermark, consistent scale".
+- Portraits: "<style>, waist-up illustration, 3/4 view, <her>, two
+  drones beside her, rainy neon rooftops at night, fog, signs with
+  invented glyphs, <expression>, no text".
+
+OUTPUTS
+- img/flyer3.png 480x960, same layout, 1:1 (1 art px = 1 game px):
+  row 0 front (movement row 2); 1 = mirror of 2; 2 right (movement
+  row 0); 3 back (movement row 1); 4/5 command left/right (combat row
+  0, cols 0-3); 6/7 stomp left/right (combat row 1). Skids on row 113.
+- img/hero-landing3.png row 4 only (movement row 3, cols 0-3).
+- img/drones3.png 160x24: drones.png cells 0-4, facing right, the
+  body centred at (16, 12).
+- img/bust-flyer.png 576x720, now opaque: portrait-default, an
+  896x1120 crop (G: y 0-1120) at x0.643, smoothed.
+- NEW img/flyer-portraits.png 320x64, opaque: default, attack,
+  special, hurt, victory (each the 305 px face square at 64x64).
+  G: the default face in portraits3.png cell 4 too, until it retires.
+- fps (code, unchanged): run 10; command 4 frames in 0.3 s; stomp
+  rise and dive while they last, SLAM 0.16 s, recover 0.16 s; drones
+  hover at 8 fps; landing: impact 0.12 s, hold to 0.75 s.
+- Re-measure (from the feet, facing right): CHARACTERS.flyer.art.fx
+  burners (idle), burnersRun, burnersAir, burnersStomp[0-3]: the 2
+  nozzles [near, far]; dock (idle) and docks [run, air]: the fin top.
+- Code: CHARACTERS.flyer.art keeps img "flyer3", fw, fh, idle 4, air
+  5, stomp {rows [6, 7], height 8}; fx re-measured; .drones stays;
+  flames per OWNER (drawBurners); .bust stays; .bustFace re-measured
+  (the face square's TOP-LEFT x, y, and size, as fractions:
+  codex.js). LANDING_ROWS.flyer (lives.js) stays 4.
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.flyer
+  field. render.js switches HUD faces only for Paine
+  (painePortraitIndex): generalize drawPortrait to every IC's strip,
+  her order (victory, special, hurt, attack, default). Flyer: attack
+  p.fireAnim > 0 (the command); special p.stomp or p.slamT > 0; hurt
+  p.hurtAnimT > 0 or HP <= 30% (set for Paine only: extend it).
+- OWNER: the win panel's victory image is Paine's only (index.html
+  #paine-victory, main.js, style.css): one per IC, or not.
+- Tests (tests/game.test.cjs): pinned sizes stay (flyer3 480x960,
+  drones3 160x24, heroLanding3 320x600, portraits3 320x64, busts
+  576x720); the stomp test reads art.stomp.rows; add the strip to
+  "IC art: the 80x120 sheets..."; "Paine art states" follows.
+
+ACCEPTANCE
+- Reads at 1x on all three city layers and at ~40%, mirrored, under
+  the hit and slow washes: skiff, fin, scarf and amber lines first.
+- One scale: no size pop between run, idle, air, command, stomp and
+  landing; skids on row 113 when landed, one feet x; SKIM and AIR
+  lifted, not dropped. No slivers; no fin or flame cut off.
+- Nothing painted that the code draws; burner glows on the nozzles,
+  docked drones on the fin, rounds from the stinger.
+- Drones read at 32x24 beside her (body, eye, rotors; hitbox 30x22).
+- Portraits: one scene and light; the HUD square and the 4:5 crop
+  keep helmet to chin; the faces read at 40 px.
+- Amber her only accent, no pink; petite, clearly adult; original (no
+  franchise mech or pilot, no real person); PG.
