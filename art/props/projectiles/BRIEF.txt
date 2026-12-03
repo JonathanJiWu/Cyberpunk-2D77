@@ -1,0 +1,125 @@
+PROJECTILES - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/projectiles/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+Paine's arrows live in fx2.png: props/effects.
+
+REPLACES
+- img/projectiles.png 64x16: 4 cells of 16x16, drawn with drawCell
+  (centred, rotated, smoothing off):
+  - 0 orbit shard: the Orbit Shards skill, 40x40, spinning at twice
+    its orbit angle round the player, a magenta glow r34
+    (js/player.js).
+  - 1 seeker missile: Seeker Missiles, 44x44, turned to its flight,
+    a cyan glow r30 (player.js).
+  - 2 bolt: the Drone's and the Overseer's shots and a parried
+    laser, 44x44 turned to its flight, a red glow r40 (enemies.js
+    drawEnemyShots, player.js).
+  - 3 unused (a cyan star).
+- img/fire.png 852x1185 (a 2021 upload): one flame, shrunk to 160px
+  wide at load (core.js prescale). Drawn 52-72px wide: the Wyrm's
+  fireball and the GOAT's breath puffs (52x72), its meteors (64x88),
+  parried fireballs and meteors (58x80, 72x100); 58x80 x the shot's
+  radius / 20 in enemies.js. Turned so the image's bottom leads: the
+  round head at the bottom, the tongues trailing up; the shot's
+  centre at 50% x, ~68% y (the code's -0.68 / -54 / -66 offsets).
+- img/blue-flame.png 940x849 (2021): the first player's energy ball,
+  shrunk to 160px; now drawn for parried shots with no look of their
+  own (76x68 at r 22), turned so the image's right leads; centre at
+  66% x, 46% y.
+- Today's art: projectiles.png tools/make_sprites.py; the flames are
+  uploads with no tool.
+
+KEEP (what each says in play)
+- Read by colour and shape at 40-44px, at any angle, against the
+  city and in a crowd. Theirs read as danger (red, orange), yours in
+  the city's neon (magenta, cyan, blue):
+  - orbit shard: yours, a magenta #ff2fd6 crystal blade.
+  - seeker missile: yours, a small cyan-lit missile (the card's
+    "NVMe drives with fins and exhaust", ui/cards cell 7).
+  - bolt: theirs, a red-pink #ff2f6d energy bolt with a white core;
+    it hits in #ff2f6d.
+  - fireball: theirs, an orange-red flame, the head leading.
+  - blue flame: a shot turned back on them, blue-white.
+- The direction of travel is obvious: a nose or head, a tail.
+
+RESTYLE
+- Bold hard-edged shapes with a hot pale core (STYLE): light reads
+  as light. G: no outline on the bolt and the flames; a thin dark
+  outline on the solid missile and shard.
+- Flames: cel-shaded tongues with hard edges in 3-4 steps (deep red,
+  orange, amber, pale yellow core), not soft smoke: they key and
+  shrink cleanly.
+- Never paint what the code draws: glows, trails, motion blur,
+  muzzle flashes, impact bursts. A painted trail would also turn
+  with the shot at the wrong pivot.
+
+OWNER DECIDES
+- OWNER: the 2021 flames: (a) replace both (the originals move to
+  original/: never deleted), (b) keep fire.png and/or blue-flame.png
+  as they are (the game's first art).
+- OWNER: cell 3 (unused): (a) leave empty, (b) drop it (3 cells).
+- OWNER: smoothing: drawn turned at 40-44px from 48px cells with
+  smoothing off, edges stair-step. (a) crisp, (b) drawCell smooths
+  turned or shrunk cells (core.js, shared with effects and icons).
+- OWNER: the Overseer's bolts share the Drone's red bolt (its notes:
+  "pink-red"; the boss is cyan): (a) keep one bolt, (b) a cyan
+  Overseer bolt in cell 3 (code: its own shot kind in overseer.js,
+  drawn by enemies.js drawEnemyShots).
+- Not here: the Wyrm fires from 20px ahead of its centre, its snout
+  is ~58px ahead (enemies.txt X:): enemies/wyrm moves the anchor.
+
+SOURCES TO MAKE
+- source/projectiles.webp, 1200x896, grid 2 x 2 (cells 600x448): 0
+  orbit shard, 1 seeker missile, 2 bolt, 3 (empty, or OWNER (b) of
+  the Overseer question). All pointing right, centred, one scale:
+  the missile ~420px long (40px in game).
+- source/fire.webp, 896x1200, one cell: one upright flame, the round
+  head at the bottom, tongues rising; ~640px wide, centred.
+- source/blue-flame.webp, 1200x896, one cell: a blue-white energy
+  ball, head to the right, tail streaming left; ~900px long.
+- Backgrounds: flat #00b140 green for projectiles and fire (no green
+  in them), flat #ff00ff magenta for the blue flame. Margins 60px.
+
+PROMPT SEEDS (G:)
+- Projectiles: "Game projectile sprite sheet, 2x2 grid on a flat
+  solid #00b140 green background, each pointing right, centred: a
+  glowing magenta crystal shard blade; a small sci-fi homing missile
+  with fins and a cyan exhaust nozzle; a red-pink energy bolt with a
+  white-hot core; one empty cell. Anime-influenced painted game art,
+  hard-edged cel shading, hot pale cores. No glow halo, no trails,
+  no motion blur, no text, no watermark, consistent scale."
+- Fire: "A single stylized fireball flame on a flat solid #00b140
+  green background: a round glowing head at the bottom, sharp flame
+  tongues rising and trailing upward. Cel-shaded hard-edged flame in
+  4 tones: deep red outline, orange, amber, pale yellow core. Anime-
+  influenced game effect art. No smoke, no sparks, no glow halo, no
+  text, no watermark."
+- Blue flame: as Fire, "a blue-white energy fireball flying right,
+  head on the right, flame tongues streaming left; dark blue edge,
+  cyan, pale blue, white core; flat solid #ff00ff background".
+
+OUTPUTS
+- img/projectiles.png 192x48: 4 cells of 48x48, transparent, nose
+  right, centred, scale 1 (drawn 40-44).
+- img/fire.png 160 x ~220 (core.js's prescale size), transparent,
+  the head's centre at (80, ~150): 68% down.
+- img/blue-flame.png 160 x ~145, transparent, head right, centre at
+  (~106, ~67): 66% across, 46% down.
+- Code: drawCell("projectiles", n, 16, ...) -> 48: js/player.js
+  (orbit shards, a parried laser, missiles), js/enemies.js
+  drawEnemyShots; js/core.js comments. The flames: no code change
+  while their anchors hold (else the 0.68 / 0.66 / 0.46 offsets in
+  enemies.js drawEnemyShots and player.js drawPlayerProjectiles).
+- Tests: "parried enemy shots keep their look" counts blue-flame
+  draws, not sizes: unchanged. Nothing pins these sizes.
+- The 2021 fire.png and blue-flame.png move to original/ (OWNER (a)).
+
+ACCEPTANCE
+- [ ] Each told apart at 40-44px, turned at 0, 45 and 90 degrees, at
+      1x and ~40%, on all three city layers.
+- [ ] Yours (shard, missile, blue flame) never read as theirs (bolt,
+      fire), and the other way round.
+- [ ] With the code's glow on top: no doubled glow, no painted trail.
+- [ ] The flames shrink to 52-72px wide without mush; the head sits
+      on the anchor (it doesn't wobble round the shot's centre).
+- [ ] Original, PG; no IC hue as the main colour.

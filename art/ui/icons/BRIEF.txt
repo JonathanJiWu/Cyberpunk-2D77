@@ -1,0 +1,122 @@
+ICONS (SKILLS AND SECRETS) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/ui/icons/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+The fx.png and fx2.png cells that double as icons are in
+props/effects.
+
+REPLACES
+- img/icons.png 288x24: 12 icons of 24x24, each on a baked tile (a
+  dark #1a0b2e rounded square, a #5a4f86 border, clear corners):
+  - 0 zap: the "Both Weapons" card's badge.
+  - 1 flame: not shown (each IC shows its own special's icon).
+  - 2 orbit: Orbit Shards; also Flyer's Hornet Drones.
+  - 3 missile: Seeker Missiles.
+  - 4 stomp (a boot: the retired Shock Stomp skill): Chrome's
+    Piledriver and Flyer's Shock Stomp.
+  - 5 chain: Chain Lightning. 6 heart: Cyber Heart, the Repair Kit,
+    the Supply Cache. 7 legs: Servo Legs; also Tetsu's Iaido Dash.
+  - 8 magnet, 9 armor, 10 sink, 11 clock: Magnet Coil, Nano Armor,
+    Heat Sink, Overclock.
+- img/secrets.png 192x24: 8 icons of 24x24, same tile, one per
+  secret (config.js SECRETS icon): 0 Mantis Blades, 1 Katana (also
+  Tetsu's Twin Monoblades), 2 Sandevistan, 3 Ghost in the Shell, 4
+  Jack In, 5 Tears in Rain, 6 Interlinked, 7 To the Moon.
+- Shown: the HUD at 44px (render.js drawIcon, smoothing off; the
+  weapons framed in the IC's colour with their level; owned secrets
+  with a cooldown dim), card badges (~60px CSS), the DATABASE (56px),
+  the select screen (.cs-icon 3.2em), the co-op panel (32px), the
+  respec rows, the menu's secrets list (.secret 3.4em: unfound ones
+  drawn at 15% brightness, grey: a dark silhouette).
+- Today's art: tools/make_sprites.py. No fallback image (a #3d3560
+  square).
+
+KEEP (what they say)
+- One bold symbol each, 1-2 colours plus white, a dark outline,
+  centred (STYLE): no painted detail, they show at 24-56px.
+- The skill in one shape: a charged orb (zap), shards round a core
+  (orbit), a missile, a zigzag arc (chain), a heart, a servo leg
+  with speed lines, a horseshoe magnet, a chest plate, cooling fins
+  with heat, a CPU with a dial (clock).
+- Secrets: each a hint by silhouette alone (the unfound ones are
+  dark): crossed arm blades, a katana, stacked afterimages, a fading
+  figure, a plug, a dove in the rain, a hologram's head, a moon.
+- Homages in spirit only: no franchise logos or emblems.
+
+RESTYLE
+- Painted icon style: a thick dark ink outline (2-3px at 48px), flat
+  cel colour with one shade step and a pale highlight; the symbol
+  fills ~80% of the cell.
+- Colours: each skill its own (the card's and the game's: shards
+  magenta and cyan, missile cyan, chain cyan-white, heart red, magnet
+  red, armor blue-silver, sink orange, clock gold); no IC hue unless
+  it is that IC's icon.
+- Nothing the code or CSS draws: the HUD frames, the level number,
+  the cooldown dim, the found glow.
+
+OWNER DECIDES
+- OWNER: the tile: (a) baked in (today: a dark rounded square and
+  border), (b) clear symbols; the HUD and CSS draw the backing (as
+  they already do for the fx icons; render.js would draw a tile
+  under each skill).
+- OWNER: X: shared pictures: Hornet Drones = Orbit Shards (flyer.txt),
+  the Piledriver and Shock Stomp = the old boot (chrome.txt), Iaido
+  Dash = Servo Legs, Twin Monoblades = the Katana secret. (a) keep
+  sharing, (b) 5 new cells (Tetsu 2, Chrome 1, Flyer 2) in the IC
+  colours, (c) every IC weapon and passive gets its own here (the fx
+  sheets become effects only: props/effects).
+- OWNER: cell 1 (flame, unshown): (a) keep painting it, (b) blank.
+- OWNER: smoothing: shown at 32-60px from 48px cells: (a) smooth
+  (CSS image-rendering auto on .card-icon, .cs-icon, .secret;
+  drawCell smoothing), (b) pixelated (today: uneven at 44 and 56).
+
+SOURCES TO MAKE
+- source/icons.webp, 1200x896, grid 4 x 3 (cells 300x298), reading
+  order cells 0-11: zap, flame, orbit, missile / stomp, chain,
+  heart, legs / magnet, armor, sink, clock.
+- source/secrets.webp, 1200x896, grid 4 x 2 (cells 300x448), cells
+  0-7: mantis, katana, sandevistan, ghost / jack in, tears,
+  interlinked, moon. Symbol centred in each cell.
+- OWNER (b)/(c): source/icons-ic.webp, 1200x896, grid 4 x 3, the new
+  cells in the order the OWNER sets (appended after cell 11).
+- Background: flat #00b140 green (no green in these: the Sandevistan
+  streaks yellow, magenta and cyan). Each symbol ~240px, margins
+  30px; tile (a): the tile painted round each symbol, same size in
+  every cell.
+
+PROMPT SEEDS (G:)
+- "Game UI icon sheet, 4x3 grid on a flat solid #00b140 green
+  background, one bold centred symbol per cell, same size: a
+  crackling cyan energy orb; a flame; magenta shards circling a cyan
+  core; a small missile; a heavy boot slamming down; a cyan zigzag
+  lightning arc; a red heart with a circuit seam; a robotic leg with
+  speed lines; a red horseshoe magnet; a blue-silver chest plate;
+  cooling fins with orange heat; a CPU chip with a gold dial.
+  Anime-influenced painted icons, thick clean dark ink outline, flat
+  cel colours, one shade step, a pale highlight. No text, no
+  letters, no watermark, no glow haze, consistent scale."
+- Secrets: same style: "crossed mechanical arm blades in magenta and
+  silver; a katana; yellow, magenta and cyan afterimage streaks; a
+  translucent fading cyan figure; a data plug with a cable; a white
+  dove in blue rain; a magenta hologram woman's head and shoulders;
+  a pale crescent moon with a tiny rocket."
+
+OUTPUTS
+- img/icons.png 576x48: 12 cells of 48x48 (+48px per new cell,
+  OWNER), transparent, symbol centred; img/secrets.png 384x48: 8
+  cells of 48x48.
+- Code: js/render.js iconCell's default 24 -> 48 and drawHUD's
+  drawIcon("secrets", 24, ...) -> 48; js/coop.js the panel's cell
+  size (fx ? 32 : 24) -> 48 for icons; js/core.js comments; style.css
+  .card-icon, .cs-icon, .secret smoothing (OWNER). New cells: upgrades
+  .js SHEET_CELLS.icons 12 -> n, database.js CHARACTERS[id].primary /
+  .special .icon. codex.js reads iconCell: no change.
+- Tests: none pin icons.png or secrets.png.
+
+ACCEPTANCE
+- [ ] Each icon reads at 32, 44 and 56px on dark panels and on the
+      HUD over the city, at 1x and on a phone.
+- [ ] The 8 secrets still hint by silhouette at 15% brightness.
+- [ ] No two icons the player sees together look alike (a weapon and
+      a skill on the HUD).
+- [ ] One outline weight, size and light across both sheets; centred,
+      no slivers, no text; original, no franchise emblem.

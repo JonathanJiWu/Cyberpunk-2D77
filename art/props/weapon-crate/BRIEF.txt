@@ -1,0 +1,100 @@
+WEAPON CRATE - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/weapon-crate/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/weapon-crate.png 192x48: 4 frames of 48x48, an idle loop at 8
+  fps (a pulsing gold outline glow and twinkles, painted in), drawn
+  x2 (96x96) by js/pickups.js drawWeaponCrates. The case stands on
+  row 45 (CRATE_FLOOR); hitbox 56x56.
+- The v3.4 rare drop: kills, elites, smashed supply crates and a
+  pity timer; one at a time; 60s on the floor, blinking the last 8.
+  Touching it opens the WEAPON UPGRADE screen for the team.
+- Today's art: tools/art_props.py. Until the sheet loads, the code
+  paints a stand-in (crateSprites: gunmetal case, gold corners, a
+  magenta band, a gold crosshair badge). Never mirrored.
+
+KEEP (what it says in play)
+- Unmistakable next to the cyan supply crates, at 1x and at 40%:
+  gold #ffd166 is its colour. The code's beam, floor ring, glow,
+  bobbing chevron, HUD arrow, popup and bursts are all gold, with
+  magenta #ff2fd6 second.
+- A different silhouette from the supply crate's cube: a weapons
+  flight case, wider than tall, a carry handle on top, gold corner
+  guards, hazard stripes along the base, one lit emblem in front.
+- "Your weapon levels up": the emblem is the message (today a gold
+  double chevron in a ring; the fallback's is a crosshair).
+- It hovers a little when grounded (the code bobs it 2-10px).
+
+RESTYLE
+- Graphite case (#1a1426 to #4a4560), satin with lit edges; gold
+  #ffd166 trim and corner guards with pale #fff3c4 highlights; gold
+  and near-black hazard stripes (4px or wider at 96px); one or two
+  small magenta lights.
+- Dark ink outline (2px at 96px), 3-4 hard value steps, cool key
+  from the top left, no cast shadow.
+- The loop: only the case's own lights change (the emblem and a
+  light strip pulse dim-mid-bright-mid, or a shine sweeps the lid).
+- Never paint what the code draws: the beam, the floor ring, the
+  glow behind it, the chevron above, the 2 circling sparkles, any
+  halo or twinkle outside the case's silhouette (today's frames
+  paint a glow outline and stars: drop them).
+
+OWNER DECIDES
+- OWNER: the loop: (a) 4 painted frames (one cell each: the case
+  must match across them), (b) one painted still; the importer makes
+  4 frames by pulsing the emblem's lit pixels or sweeping a shine,
+  (c) one frame only (code: frame 0; the code's glow pulses anyway).
+- OWNER: the emblem: rank-up chevrons (today), a crosshair (the
+  stand-in's) or a weapon silhouette (no real gun or brand).
+- OWNER: whose case: unmarked, or a stolen Goldhorn weapons case
+  (its gold horns stencilled on the lid: the corp's loot).
+
+SOURCES TO MAKE
+- source/weapon-crate.webp, 1200x896. Loop (a): grid 2 x 2 (cells
+  600x448): 0 emblem dim, 1 mid, 2 bright, 3 mid, in reading order.
+  (b) or (c): one cell (1 x 1), the case at full brightness.
+- Background: flat #00b140 green (no green on the case).
+- The case ~460px wide and ~400px tall in a 600x448 cell (scale it
+  up with the cell for 1 x 1), centred, its base on the baseline at
+  92% of the cell. Margins 60px or more.
+
+PROMPT SEEDS (G:)
+- "Game prop sheet, 4 cells in a 2x2 grid on a flat solid #00b140
+  green background: the same rugged sci-fi weapons flight case,
+  front view from slightly above: wider than tall, carry handle on
+  top, gold corner guards, gold and black hazard stripes along the
+  base, a glowing gold double-chevron emblem in a ring on the front,
+  two tiny magenta lights. Graphite metal, anime-influenced painted
+  game art, clean dark ink outline, cel shading, cool light from the
+  top left. The emblem glows dim, medium, bright, medium across the
+  4 cells; nothing else changes. No glow outside the case, no
+  sparkles, no text, no watermark, no shadow, no floor, consistent
+  scale."
+
+OUTPUTS
+- img/weapon-crate.png 384x96: 4 frames of 96x96 (loop at 8 fps:
+  pickups.js time * 8), transparent, scale 1. The case ~84 wide,
+  centred at x 48, its base on row 90 (today's row 45 x2); rows
+  91-95 empty.
+- Code: js/pickups.js CRATE_FLOOR 45 -> 90 with the top formula's
+  "/ 48" -> "/ 96" (the 48px stand-in's floor, 45 of 48, lands on the
+  same line); drawWeaponCrates: drawImage(sheet, frame * 48, 0, 48,
+  48, ...) -> frame * 96, 0, 96, 96. Loop (c): frame = 0.
+  js/core.js loadImage("weaponCrate") comment.
+- Tests: none pin weapon-crate.png (the crate tests check drops and
+  the screen, not the sheet).
+- Then retire the crate code in tools/art_props.py; keep the
+  stand-in (crateSprites) as the loading fallback.
+
+ACCEPTANCE
+- [ ] Next to the supply crate at 1x and ~40%: never confused; gold
+      reads first, then the emblem.
+- [ ] With the code's beam, ring, glow, chevron and sparkles on top,
+      the case still reads (not a gold blob).
+- [ ] 4 frames: same size, same base row, only the lights change.
+- [ ] Nothing painted outside the case's silhouette; no slivers.
+- [ ] Reads on the street and on every platform look; while it
+      blinks before fading, the silhouette still says what it is.
+- [ ] Original, no real brand or weapon logo; no IC hue as its
+      colour (gold is the weapon crate's own).

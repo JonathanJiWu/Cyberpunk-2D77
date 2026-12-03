@@ -1,0 +1,131 @@
+EFFECTS (FX SHEETS) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/effects/. Read STYLE.txt first, and
+the IC notes (paine, tetsu, sudo, chrome, flyer) for their effects.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/fx.png 256x32 and img/fx2.png 256x32: 8 cells of 32x32 each,
+  drawn with drawCell (centred, often turned, smoothing off). Most
+  cells do two jobs: an effect in the world and an icon (the HUD at
+  44px, the DATABASE at 56px, card badges, the select screen, the
+  co-op panel at 32px; CSS shows a cell by its index).
+- fx.png (cells in use: 0, 1, 6):
+  - 0 blue muzzle flash: icon of Flyer's Ricochet (passive).
+  - 1 pale slash crescent: icon of Tetsu's Verdict (passive).
+  - 2 red crescent, 3 green ring, 4 burst, 5 dust: unused.
+  - 6 stun stars (yellow and cyan sparkles): spins 40px over every
+    stunned enemy (enemies.js, enemies2.js) and the dazed GOAT
+    (goat.js); icon of Chrome's Concussion (passive).
+  - 7 hex shield: unused.
+- fx2.png (all in use):
+  - 0 arrow: Paine's arrow in flight, 64x64 turned to its flight
+    (player.js); icon of the Cyber Bow.
+  - 1 piercing arrow: in flight, 64x64.
+  - 2 EM wave: icon of Sudo's EMP Blaster.
+  - 3 glitch burst: icon of Sudo's System Glitch (passive).
+  - 4 glitch blocks: 4 at a time, 36px, in a System Glitch (kits.js);
+    icon of Sudo's Time Dilation.
+  - 5 bleed drops: 26px on bleeding foes (enemies.js); icon of
+    Paine's Precision (passive).
+  - 6 heat flame: 5-10 round Flame On's ring, 44px, turned outward
+    (kits.js); icon of Flame On.
+  - 7 mirror shard: spins at a reflect's target, 60-84px (kits.js);
+    icon of Chrome's Mirror Steel.
+- Today's art: tools/make_sprites.py. No fallback but a code shape
+  (an arrow, a "*").
+
+KEEP (what each says)
+- Paine's arrow (STYLE, paine.txt): white shaft, red fletching, a
+  red glowing head; flying right, centred on the cell (the shot's
+  position). Piercing: a white-hot head with a gold-white streak.
+- Stun stars: "dazed" at a glance over any enemy at 40px.
+- Bleed drops: red drops, small and few (26px, 30% of frames).
+- Heat flame: a flame tongue pointing up the cell (the ring turns it
+  outward); amber-orange, Paine's Flame On.
+- Mirror shard: a spinning silver shard.
+- Glitch blocks: RGB-split data blocks (Sudo's glitch).
+- As icons: one bold symbol per cell, centred, readable at 32-56px.
+
+RESTYLE
+- Bold hard-edged shapes with a hot pale core (STYLE); a dark ink
+  outline round the solid ones (arrow, shard, drops, flame) so they
+  hold as icons on dark panels; light shapes (flash, crescent,
+  stars, waves) with dark edges only, no halo.
+- Arrows: a clean painted shaft with a lit top edge, crisp red
+  fletching, a faceted head with a pale core; ~56px long in a 64px
+  cell, tip near the right edge.
+- IC cells in their IC's colours where the notes settle them: Paine
+  red (arrows, drops), Tetsu's pale blue (crescent); Chrome's shard,
+  Flyer's flash and Sudo's EM are open (OWNER below). The stun stars
+  keep the stun's yellow and cyan (every stunned foe wears them).
+- Never paint what the code draws: glows, release flashes, rings,
+  trails, the Flame On rings, the reflect beam, screen washes.
+
+OWNER DECIDES
+- OWNER: dual use: (a) keep one cell per effect-and-icon (paint
+  them icon-first: bold, outlined), (b) split: these sheets stay
+  effects, the icons get their own cells in icons.png (ui/icons;
+  code: CHARACTERS[id].primary/special/passive .icon).
+- OWNER: X: the mirror shard's trail is Paine's red (chrome.txt):
+  (a) Chrome's magenta, (b) plain silver.
+- OWNER: X: Flyer's Ricochet icon is a blue muzzle flash
+  (flyer.txt): (a) an amber ricochet spark, (b) keep blue.
+- OWNER: X: Sudo's EM is violet and cyan in the code, his emitter
+  green in the art (sudo.txt): the EM wave and glitch cells' colour:
+  (a) violet and cyan (the code's), (b) green.
+- OWNER: unused fx cells 2-5 and 7: (a) leave empty (the strip keeps
+  8 cells for CSS), (b) paint them (a second source).
+- OWNER: smoothing: turned cells with smoothing off stair-step (see
+  props/projectiles: one drawCell switch for both).
+
+SOURCES TO MAKE
+- source/effects.webp, 1200x896, grid 4 x 3 (cells 300x298), the
+  11 cells in use, reading order: fx 0 muzzle flash, fx 1 slash
+  crescent, fx 6 stun stars, fx2 0 arrow / fx2 1 piercing arrow, fx2
+  2 EM wave, fx2 3 glitch burst, fx2 4 glitch blocks / fx2 5 bleed
+  drops, fx2 6 heat flame, fx2 7 mirror shard, (spare).
+- Arrows and the muzzle flash point right; the crescent opens left
+  (it faces right); the flame points up; the rest centred.
+- One scale: a cell maps to 64x64; the arrow ~260px long (56 in
+  game). Margins 20px; nothing crosses a cell edge.
+- Background: flat #00b140 green (no green cells: the old green ring
+  is unused). OWNER (b) for fx 2-5, 7: source/effects-extra.webp,
+  same grid.
+
+PROMPT SEEDS (G:)
+- "Game effect and icon sprite sheet, 4x3 grid on a flat solid
+  #00b140 green background, one bold symbol per cell, centred, same
+  scale: a blue-white muzzle flash pointing right; a pale blue slash
+  crescent; yellow and cyan four-point stars; a sci-fi arrow flying
+  right, white shaft, red fletching, red faceted head; the same
+  arrow white-hot with a gold streak; violet and cyan wave arcs; a
+  violet-cyan glitch burst; RGB-split pixel data blocks; three
+  glossy red droplets; an amber flame tongue pointing up; a spinning
+  silver mirror shard; one empty cell. Anime-influenced painted
+  game art, clean dark ink outline on solid shapes, hard-edged cel
+  shading, hot pale cores. No glow halo, no text, no watermark."
+- Swap in the OWNER's colours for the EM, shard and flash cells.
+
+OUTPUTS
+- img/fx.png 512x64 and img/fx2.png 512x64: 8 cells of 64x64 each,
+  same cell order as today, transparent, scale 1 (drawn 26-84px:
+  the arrows at 64, 1:1).
+- Code: drawCell("fx", 6, 32, ...) -> 64 (enemies.js, enemies2.js,
+  goat.js); drawCell("fx2", n, 32, ...) -> 64 (player.js arrows,
+  enemies.js bleed, kits.js flame, shard, glitch); js/render.js
+  ICON_CELL fx and fx2 32 -> 64; js/coop.js panel (cell = fx ? 32 :
+  24) -> 64; js/core.js comments. codex.js uses iconCell; CSS works
+  in cells. The Cyber Bow's arrow anchors are in Paine's sheet
+  (characters/paine), not here.
+- Tests: none pin fx.png or fx2.png.
+
+ACCEPTANCE
+- [ ] In the world: arrows at 64px at any angle, the drops at 26px,
+      the stars spinning at 40px over a dark enemy, the flames in
+      Flame On's ring: all read at 1x and ~40%.
+- [ ] As icons at 32, 44 and 56px on dark panels: each symbol reads
+      and the IC cells carry their IC's colour.
+- [ ] The arrow's centre and tip line up with today's (no arrow
+      flying offset from its shot); no painted flash or glow.
+- [ ] Cells centred, one scale, no slivers; PG: stylized drops, no
+      gore.
