@@ -1,0 +1,165 @@
+NULL - ART BRIEF (art/bosses/null)
+Cyberpunk 2D77. The second boss's new art: what to paint, how to lay
+it out, what to change after the import. Read it with art/STYLE.txt
+and design/character-notes/null.txt.
+Key: plain = established. G: = guidance. OWNER: = your decision.
+
+REPLACES
+- img/null2.png 896x96: 14 frames of 64x96, drawn x2.25 (144x216) by
+  js/null.js: NULL, every copy it splits into, its death; the
+  DATABASE (frame 0 at 120px). 166px tall at idle (1.7x Paine),
+  hitbox 64x196, mirrored to face left; copies add a red / cyan
+  split; code tints: white hit, violet stun, yellow core dump.
+- img/null.png (v3.1): FALLBACK. RETIRE. The sheet null.js paints
+  itself (IMG.nullFallback) stays the last resort.
+
+KEEP (identity)
+- A lean, long-limbed glitch-ninja assassin, ~6 heads; still and
+  silent between bursts of speed. No skin, hair or eyes anywhere.
+- Silhouette keys: a small close hood; the cloak streaming behind; a
+  lean armoured body; two short glowing blades held low; the
+  empty-set sign on a glossy black oval faceplate.
+- Cloak near-black violet (#050308-#30244c), violet lining
+  (#22103f-#542294) inside, 3 folds, a tattered hem of long and
+  short points breaking into square pixels.
+- Suit matte violet-black; slate-violet armour (#0e0d19-#a4a1cf):
+  segmented chest plate, small near pauldron, bracers, knee pads,
+  shin guards, split-toe boots; a belt with one glowing violet stud,
+  a glowing seam down the front, a bandolier with 2 steel stars.
+- Twin energy blades: short dark grips, ~26px violet blades
+  (#9c4dff-#b06cff) with a white core; low at rest, swept back
+  running. The sign: white core, violet ring and slash; dimmed when
+  hurt or defeated. Blades and sign: its only white-hot points.
+- Not the Cyber Ninja minion: no helmet, visor, scarf or magenta.
+
+RESTYLE
+- Painted at 1:1 like the Paine reference: a near-black ink outline
+  (#020206-#0c0814), 3-4 hard steps per material; satin armour lit
+  on its top edges; cloth folds in hard cel steps; the faceplate
+  glossy black with one curved highlight band (#8a8ab8).
+- A 1px violet #b06cff rim on the front and top edges: the dark body
+  reads by it. Blades: a flat violet stripe 3-4px wide, white core,
+  hard edges, no bloom. The sign ~10px across, a 2px white core.
+- The hem's pixels: hard-edged violet squares (#9c4dff, #d9b5ff,
+  2-4px) at the hem; no loose specks, no cyan or magenta (the RGB
+  split is the copies' tell). At ~40% the blades, sign and lining
+  carry it.
+
+OWNER DECIDES
+- OWNER: the CORE DUMP kneel (X: null.js says it kneels; it shows
+  frame 12, the standing hurt): (a) a new frame 14, a kneel (a knee
+  and a hand down, head bowed, the sign flickering): nullFrame
+  "coredump" 12 -> 14; (b) it borrows 13, the defeat kneel (code:
+  12 -> 13); (c) keep 12 and fix the comment.
+- OWNER: the air over the hood (X: hitbox 196 tall, figure 166):
+  (a) keep both; (b) a taller NULL, idle ~190 (the frame grows to
+  240 tall); (c) NULLB.h 196 -> ~172 (shots over the hood miss).
+- OWNER: blades and rail pistol when not drawn (?:): (a) the blades
+  off, their grips on the hips, the pistol holstered on the near
+  thigh, in every frame; (b) glitch gear that appears only when used
+  (today's reading).
+- OWNER: the defeat (?: killed or freed, "NULL DEREFERENCED" vs
+  "NULL FREED"): (a) kneels, head bowed, sign dimmed (killed); (b)
+  kneels upright, hands open, blades dropped, the sign fading
+  (freed). The code dissolves it either way.
+- OWNER: under the mask (?:): (a) never shown, the faceplate whole
+  in every frame; (b) in defeat it cracks on darkness and a few
+  violet pixels: nothing there.
+- OWNER: a plunge frame (?: it borrows the slash): (a) no; (b) frame
+  15, head down, both blades pointed down (nullFrame: plunging ->
+  15). Source b keeps cells for 14 and 15. And a boss portrait for
+  the DATABASE (STYLE ?:), as for the Overseer.
+
+SOURCES TO MAKE
+- 2 sheets, source/null-a.png and null-b.png (or .webp): 1200x896
+  landscape, a uniform grid of 4 x 2 cells of 300x448 (1.9x / 2.1x
+  the 160x216 frame). One pose per cell in reading order, facing
+  right (the game mirrors).
+- Background: flat green #00b140 (far from violet, black, white and
+  the cyan muzzle orb). No floor, shadow, gradient, lines or labels.
+- Scale: 1.5 source px per game px: the idle (a, cell 0) is 249px
+  from the soles to the top of the hood; every pose at that scale.
+- Feet: soles on y 412 (92%), centred on x 150. The air pose too:
+  its lowest point on y 412 (drawn from the hitbox's bottom, as
+  today). Frame box: 240x324, x 30-270, y 91-415, cloak inside.
+- null-a: 0 idle: blades low, cloak hanging, a slight forward lean;
+  1 idle breathe (G: copy cell 0, then edit the hem and shoulders);
+  2-5 run: a low sprint, blades swept back, the cloak streaming
+  (contact, passing, other contact, passing); 6 air: a backflip
+  tuck, cloak flaring; 7 blink out: a half-turn away, the cloak
+  wrapping round it, blades crossed low.
+- null-b: 8 crouch: one knee deep, the near hand on the ground,
+  blades back, cloak spread: the split and lunge windups, forming,
+  reappearing (settles X: null.js's "crouch" showed standing);
+  9 slash: a lunging follow-through, the near blade swept up past
+  the mask; 10 throw: planted, the near arm thrust forward at
+  shoulder height, fingers open on the hand anchor (44,-126): x +66,
+  y -189 source px from the feet point; the near blade put away;
+  11 rail aim: crouched, a knee down, both hands holding the short
+  rail pistol level, its cyan muzzle orb (a hard-edged disc) centred
+  on (64,-84): x +96, y -126; no blades; 12 hurt: arms flung up,
+  head back, sign dimmed, squares breaking off the hem; 13 defeated:
+  kneels (OWNER), sign dimmed. Cells 14-15: empty or OWNER's.
+- Paint 7, 8 and 13 whole: the code dissolves them in bands.
+- Never painted (the code draws them): slash crescents, shuriken
+  leaving the hand, the glint, the aim line, the rail, smoke,
+  glyphs, the shadow, dissolves, specks, the aura, the copies' split.
+
+PROMPT SEEDS (G:)
+- Look: "anime-influenced painted sprite art, clean dark ink line
+  art, cel shading, a lean faceless ninja assassin, a small close
+  hood, a long near-black violet cloak with a tattered hem breaking
+  into square pixels, a glossy black oval faceplate with a glowing
+  white and violet empty-set symbol, slate-violet armour plates, a
+  bandolier with two steel throwing stars, two short violet energy
+  blades with white cores, violet rim light, no eyes, no skin"
+- Layout: "sprite sheet, 8 poses in a 4 by 2 grid, one full-body
+  pose per cell, all facing right, identical scale, feet on one
+  line, wide margins, flat solid green background #00b140, no
+  trails, no glow, no slash arcs, no projectiles, no text"
+- a: "idle, idle breathing, a 4-frame low sprint, a mid-air backflip
+  tuck, a half-turn wrapping the cloak around itself"
+- b: "a low crouch with one hand down, a slash follow-through, a
+  throwing arm thrust forward with open fingers, a kneeling aim with
+  a short pistol, recoiling with arms flung up, kneeling defeated,
+  two empty cells"
+
+OUTPUTS
+- img/null2.png 2240x216: 14 frames of 160x216 in one row (frame n
+  at x 160n), same order, transparent, facing right. Grown from
+  STYLE's 144: today's slash, throw and rail frames touch its edge
+  and the muzzle sits at x +64. Feet at x 80; soles' outline on row
+  213: baseline 214. Scale 1. Drawn at (-80, -214) from the feet.
+- Anchors to re-measure: hand in 10 (44,-126), muzzle in 11 (64,-84):
+  js/null.js nullHand, nullMuzzle (they match today's art: keep it).
+- fps as today: idle 2, run 12; held (nullFrame): 8 decoy, lunge
+  windup, forming; 9 slash, taunt, lunge, plunge; 10 fan, toss,
+  smoke; 11 snipe; 12 hurt, stun, core dump; 7 blink, fade; 6 air.
+- Code: js/null.js:NULLB.scale 2.25 -> 1; drawNull: every 64 / 96 /
+  95 * s (dw, dh, dy, trail, the copies' split, drawFrame) -> 160 /
+  216 / 214; drawNullBands: frame * 160, 216 / 24 rows (9px); the
+  death draw (32 * s, 95 * s, 64 * s, 96 * s) -> 80, 214, 160, 216;
+  nullImg(): the painted fallback stays 64x96 at x2.25: give each
+  sheet its own {fw, fh, scale, base}.
+- js/database.js:BOSSES.nullptr.sheet {fw: 160, fh: 216}, .fallback
+  {img: "nullFallback", fw: 64, fh: 96}. Retire null.png: js/core.js
+  loadImage("nullBoss"), nullImg's middle choice.
+- Tests (tests/game.test.cjs, "v3.2 NPC art"): sizes.nullBoss2
+  "896x96" -> "2240x216"; defs.nullptr and the nullOld check -> the
+  painted fallback.
+- G: up to 4 copies draw 2 tinted ghosts each: check npm run bench
+  (js/core.js TINT_CACHE_PIXELS). Smooth the DATABASE thumbnail
+  (codex.js spriteCanvas). README.md Credits: NULL is new art.
+
+ACCEPTANCE
+- At 1x on all three city layers and at ~40%: hood, sign and the 2
+  blades read; the body stays dark, outlined in violet.
+- The real one shows no cyan or magenta (but the muzzle orb): the
+  copies' split stays a clean tell.
+- Frames 2-5 loop with no foot slide; one scale (idle 166px).
+- Frame 8 reads as a crouch; the core dump kneels (OWNER's way).
+- Shuriken leave the open hand (10); the rail leaves the orb (11).
+- Nothing the code draws is painted; no slivers; no cut cloak.
+- Reads under the white hit, its own violet stun (the white sign and
+  blades keep the shape), the yellow core dump, and mirrored.
+- Original and PG; a ninja silhouette, not any known character.
