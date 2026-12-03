@@ -1,0 +1,105 @@
+LEGACY MONOLITH (monolith) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/monolith/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (LEGACY MONOLITH).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/monolith.png 448x128, frames of 64x64 (art_enemies.py, v3.2),
+  x2.6 = 166x166, mirrored. Row 0: 0 armoured (DATABASE only), 1-2
+  walk (3 fps), 3 idle, 4 slam wind-up (0.85 s), 5 slam, 6 charge
+  (and its 0.55 s wind-up). Row 1: the 3 plates (front, back, crown),
+  drawn over the body (shifted by MONO_DY), thrown off when broken.
+- HEAVY ARMOR walker from 2:45, one at a time, no knockback: slams,
+  charges, winches up to ledges. Hitbox 124x150, frame bottom on its
+  bottom, centred. No fallback image.
+
+KEEP (identity)
+- A walking mainframe seen face-on (lore: forty years old, runs half
+  the city's banking): a beige case, two tape-reel eyes,
+  blinkenlights, an orange reactor core, boxy fists. Plates: front
+  (its right chest half, facing right), back (left half), crown slab.
+- Palette: beige #5e5244 #8f806a #b9a98b #ddd0b2, core #c2510f
+  #ff9b21 #ffc56e, lights #39ff8a #ff2457 #ffe14d, plates #5a4f86.
+
+RESTYLE
+- Old hardware at night: beige in low values (cool shade, a warm worn
+  top edge), scuffs, vents, a label with invented glyphs; the reels
+  its eyes (pale glints), the core its loudest light. Plates: darker
+  violet armour bolted on, hazard stripes on the crown.
+- Fists inside the frame (X: frames 4-6 cut them): the frame grows to
+  192x184 (+13 each side, +18 on top; a centred walker needs no draw
+  offset). Feet on the baseline (X: they float 1px).
+- Something to glow under each plate (X: no core under the crown's
+  glow): the core under the front plate, a hot circuit window under
+  the back plate, a vent under the crown slab.
+- A rigid torso: the plates are overlays at the body's place plus a
+  per-frame vertical shift (MONO_DY), so the torso keeps its size and
+  x in every frame and only rises or sinks. G: paint the idle torso
+  once, paste it into every pose (an editor), then the limbs.
+- Slam wind-up: fists high in front (the code glows at frame px
+  126,54). A winch hook at the grapple line's start, frame px 133,79.
+
+OWNER DECIDES
+- OWNER: the torso rule. (a) rigid, as above (no code); (b) the torso
+  may shift sideways too: the code gets a per-frame x shift next to
+  MONO_DY in js/enemies2.js, measured from the art.
+- OWNER: new frames (none today). Candidates: stagger (rocked back as
+  a plate breaks), reel (hanging from its winch line; today it walks
+  in mid-air). (a) none: drop-in; (b) on source/extras, appended
+  after cell 6; code: frame2() in js/enemies2.js.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- source/body.webp, 1200x896, 2 cols x 2 rows of 600x448: armoured
+  idle (plates on), idle, walk 1, walk 2. Face-on, stepping right.
+- source/attacks.webp, the same grid: slam wind-up, slam, charge (a
+  shoulder-first lunge, fist forward); cell 4 flat.
+- source/plates.png, made in an editor: the 3 plates cut from the
+  armoured idle, each pasted at the same spot of cells 0-2 (front,
+  back, crown) of the same grid; cell 3 flat.
+- Background flat #ff00ff (magenta: green would eat its green lights).
+- Feet on the baseline, y 412 of each cell (92%); frame box 384x368
+  (2x 192x184); the idle ~280x300 (2x ~140x150). Every pose keeps its
+  place (torso on the template's torso box): the plates fit.
+
+PROMPT SEEDS (G:)
+- body: "Sprite sheet, 2x2 grid of equal cells, the same giant
+  walking retro mainframe robot, front view, one pose per cell, same
+  size and ground line. A boxy beige computer case, two tape-reel
+  eyes, rows of small green, red and yellow lights, a glowing orange
+  core in the chest, thick legs, big boxy fists. Cell 1: dark violet
+  armour plates bolted over the chest and a slab on top. Cells 2-4:
+  no plates, standing, walking. Anime-influenced painted
+  illustration, clean dark ink outline, cel shading, cool light from
+  the top left, bold simple shapes. Flat solid magenta #ff00ff
+  background, no shadow, no glow, no text, no watermark."
+- attacks: the body seed; cells: fists raised high, fists slammed
+  down, a shoulder-first charge.
+
+OUTPUTS
+- img/monolith.png 1344x368: row 0, 7 frames of 192x184 (0 armoured,
+  1-2 walk, 3 idle, 4 slam wind-up, 5 slam, 6 charge); row 1, the
+  plates in cells 0-2. Scale 1, facing right; soles' outline on row
+  183; hitbox in the frame x 34-158, y 34-184.
+- js/database.js:ENEMY_TYPES.monolith.sheet: fw 64->192, fh 64->184,
+  scale 2.6->1; frames 2 stays (frame2() picks the cells; the notes'
+  X: needs nothing); fps 3.
+- js/enemies2.js: MONO_DY (per frame, frame px; today's x2.6 is about
+  0,0,3,0,-5,5,3) and PLATE_AT (plate centres, frame px; today's
+  about 122,101 / 70,101 / 96,34), re-measured from the art; the slam
+  glow and grapple point need no change when drawn as above.
+- Tests: none pin monolith.png. G: js/codex.js spriteCanvas halves
+  frame 0 to 96px, smoothing off; TINT_CACHE_PIXELS: ~9x per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: bulk, core, reels.
+- One scale for all frames; feet on row 183; fists inside the frame;
+  plates sit flush on every frame, mirrored too; no slivers.
+- Nothing painted that the game draws (shockwaves, glows, sparks).
+- Survives the states: hit flash white 85%; the amber wind-up wash;
+  stun violet 50% + stars 22px above; hijack green 45+-15% + glow +
+  PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow; plates hot-tinted
+  before they break; the core glowing through a missing plate.
+- Original and PG: no real computer brand or logo.

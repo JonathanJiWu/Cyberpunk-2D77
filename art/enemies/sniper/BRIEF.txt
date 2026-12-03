@@ -1,0 +1,102 @@
+SNIPER SENTRY (sniper) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/sniper/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (SNIPER SENTRY, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/sniper.png 160x40: 4 frames of 40x40 (make_sprites.py, v2.0):
+  0-2 idle (1px bob, jet flicker, 6 fps), 3 fire (0.2 s, a 2px kick,
+  a painted muzzle flash cut by the frame edge). Drawn x2.2 = 88x88,
+  mirrored. No fallback image.
+- SNIPER flyer from 2:20 (2:00 in SHIELD WALL; 2 at most): holds
+  ~820px to your side, ~400px up; holds still and paints you with a
+  1.2 s laser sight that locks white for the last 0.25 s, then fires
+  a 1600px/s tracer. Sight and shot start at its centre. Hitbox
+  70x56, the frame centred. DATABASE card: frame 0.
+
+KEEP (identity)
+- A dark flying gun turret (lore: every one thinks it's the only one
+  up there): an oval violet hull, two yellow eye dots, a scope with a
+  yellow lens, a long barrel with a muzzle brake, two swept tail
+  fins, a cyan hover jet.
+- Palette: hull #2a2440 #3d3560 #5a4f86 #8a80c0, eyes and lens
+  #ffe14d #fff6b8, jet #19f5ff #0e9fc6 #b5fcff.
+- The darkest body in the cast: at 40% only its eyes, lens and jet
+  read. Keep it that way.
+
+RESTYLE
+- A sleek, patient machine: matte dark hull in 3 steps, a thin gloss
+  top left, panel seams; yellow eyes and lens its lights; the barrel
+  long and straight, a bold muzzle brake; the jet a hard cyan flame
+  (painted: the code draws none). A 1px bob through the idle.
+- Fire: the kick back only; the flash per OWNER below.
+
+OWNER DECIDES
+- OWNER: where the sight and shot start (X: at its centre, frame px
+  44,44, not the lens or the muzzle ~40px ahead; the barrel is level,
+  the shot angles ~25 degrees down from its post, more when you're
+  close). (a) drop-in: a big lens at the hull's centre is the sight's
+  source, the barrel tilted ~25 degrees down along the usual line;
+  (b) code: sight and shot from a muzzle anchor (js/enemies.js
+  updateSniper, drawSniperSight), the barrel level; (c) code and art:
+  aim frames, barrel at 0/25/50 degrees down picked by the aim, each
+  with its muzzle anchor; (d) code and art: a barrel sprite the code
+  turns to the aim round a pivot on the hull.
+- OWNER: the fire flash (painted today, cut by the edge). (a) painted
+  hard-edged inside a frame grown to 104x88 (+8 each side: it stays
+  centred); (b) not painted: the code flashes at the shot's origin.
+- OWNER: new frames beyond (c): downed (hull tilted, eyes dark; shown
+  while downed). (a) none; (b) on source/extras, after cell 3.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- source/idle.webp, 1200x896, 2 cols x 2 rows of 600x448: idle 1-3
+  (the jet long, short, mid), fire (kicked back 2px; flash only for
+  flash (a)). Facing right.
+- Background flat #00b140 (green: far from violet, yellow, cyan).
+- Airborne, no baseline: the hull's centre on each cell's centre (the
+  template's crosshair: the sight's source today); the figure ~252x150
+  (3x its ~84x50 in game, fins to muzzle brake) inside the template's
+  frame box (264x264, or 312x264 for flash (a)).
+- For (c): source/aim.webp, the same canvas and grid: idle and fire
+  at 25 degrees down, idle and fire at 50. For (d): source/parts.webp:
+  the hull without its barrel, and the barrel alone, level.
+- source/extras.webp only for the downed frame: cell 0, the rest flat.
+
+PROMPT SEEDS (G:)
+- idle: "Sprite sheet, 2x2 grid of equal cells, the same hovering
+  sniper turret drone, side view facing right, one pose per cell,
+  same size and centre. A dark violet oval hull, two small yellow
+  glowing eye dots, a scope with a yellow lens on top, a long rifle
+  barrel with a muzzle brake, two swept tail fins, a small cyan jet
+  flame underneath. Cells 1-3: hovering. Cell 4: recoiling back.
+  Anime-influenced painted illustration, clean dark ink outline, cel
+  shading, cool light from the top left, bold simple shapes. Flat
+  solid green #00b140 background, no laser, no muzzle flash, no glow,
+  no text, no watermark, consistent scale."
+
+OUTPUTS
+- img/sniper.png 352x88: 4 frames of 88x88 in one row (flash (a):
+  416x88, frames of 104x88), scale 1, facing right (the game
+  mirrors); hitbox in the frame x 9-79 (a: 17-87), y 16-72. (c) and
+  downed: frames appended after cell 3.
+- js/database.js:ENEMY_TYPES.sniper.sheet: fw 40->88 (or 104), fh
+  40->88, scale 2.2->1; frames 3, fireFrame 3, fps 6 unchanged.
+- Anchors: the sight's and shot's origin, js/enemies.js updateSniper
+  and drawSniperSight (today centerOf(e)), for (b)-(d). Tests: none
+  pin sniper.png.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
+  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: eyes, lens, jet.
+- One scale and centre for all frames; nothing cut by an edge; no
+  slivers.
+- The sight and tracer leave the lens or the muzzle; no painted laser.
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 30-60% + glow + PWNED tag 30px above the
+  hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
+  on a gold glow (yellow eyes stay dots, the hull dark); downed:
+  tumbles round the hitbox centre, lies tilted 0.6 rad for 1.6 s.
+- Original and PG; no IC colour as a body colour.
