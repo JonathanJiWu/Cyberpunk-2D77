@@ -1,0 +1,164 @@
+TETSU - DESIGN BRIEF FOR THE REPLACEMENT ART
+Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
+tetsu.txt. Model: Paine's new art (img/paine/), minus its faults.
+Key: plain = established. G: = guidance. OWNER: = the owner's call.
+
+REPLACES
+- img/tetsu3.png 480x1200: 10 rows x 6 of 80x120, drawn 1:1 centred
+  on the feet at (-40, -115): his whole sprite in a run.
+- img/hero-landing3.png row 1 (y 120-239 of 320x600): 4 frames of
+  80x120, the run-start drop and every respawn.
+- img/bust-tetsu.png 576x720: select stage and tiles, co-op join, the
+  DATABASE face (bustFace crop).
+- img/portraits3.png cell 1: the HUD face (64x64 shown 40x40), the
+  co-op panel. Becomes his own 5-face strip (OUTPUTS).
+- RETIRE when DONE: img/tetsu.png (32x48 fallback; Chrome's too).
+
+KEEP (IDENTITY)
+- Always masked: black lacquer oni menpo, one blue eye slit; no skin,
+  face or hair ever shows (owner: "the mask is a must").
+- Wide shallow straw kasa, wider than his shoulders, a blue neon ring.
+- The tallest IC (~108 game px to the kasa top): broad plated
+  shoulders, long legs, big boots, chrome cyber limbs.
+- Twin monoblades of blue light (#4da6ff, core #dff0ff, white tip),
+  ~45 px overall, chrome tsuba. Main blade in his right hand.
+- Indigo cloth, coat skirts that stream; left frames are mirrors.
+- Blue his only accent; a street ronin, no logos; planted, patient.
+
+RESTYLE (STYLE.txt APPLIED)
+- Paine's painted look: ink outline tinted blue-black (#060912), 3-4
+  hard value steps per material, soft blends only in portraits.
+- Lacquer (mask, sode): glossy black, sharp cool top-edge highlights
+  (#3b4260, gloss #c9d8ff). Chrome: mirror, bright sky above, a dark
+  horizon band, blue street bounce (#1d3f86) below. Straw: matte, 2-3
+  bold weave bands, never fine texture. Cloth: dull indigo #1b1f2c.
+- Neon #4da6ff, 2 px+, few and long: kasa ring, obi, coat seam, sode
+  edges; pale core, dark edges. Portraits bloom; sprites don't.
+- Eye light: the slit (portraits: 2 white-hot points; sprites: a
+  bright 1-2 px blue line). Blades: his big IC-colour shape, a solid
+  2-3 px stripe at 1x, no halo in the sprites.
+- Key top left and frontal (mirrors flip it); #8cc8ff rim on the
+  right, 1 px in sprites. At ~40% the kasa, blades and slit survive.
+
+OWNER DECIDES (THE NOTES' X: AND ?:)
+- Torso. Sprites: sleeveless indigo coat, chrome plastron, obi, sode
+  both sides. Portrait: kimono, belly lames, navy scarf, chrome plates
+  on the right shoulder, a patched cloak. Lore: "a long coat". Pick
+  a) the sprites', b) the portrait's, c) a long coat over the plastron
+  plus the scarf: one look for sheets and portraits.
+- Arms: both chrome (sprites) or the right only (portrait).
+- Off-hand blade at rest: a) both in hand always (sprites today); b)
+  sheathed on his back in idle, run and the default portrait, drawn
+  for swings (a new scabbard). No code change either way.
+- Mouth: glowing blue grin line (sprites) or unlit chrome fangs
+  (portrait). Kasa: flat, ring at the brim (sprites) or steeper, band
+  halfway up (portrait).
+- His dash sparks, ring and GUARD hexagon are drawn in Paine's red
+  (heroes.js): the special portrait in blue and the code recoloured,
+  or red kept.
+
+SOURCES TO MAKE (source/, .png or .webp)
+- G: paint portrait-default first; make the sheets with it as the
+  reference (same mask, kasa, blades, blade hands).
+- Sprite sources: 1200x896, uniform cells, 4 rows of 224 px. Flat key
+  #00b140 (far from blue, straw, chrome; check chrome for green
+  spill). Facing right (the importer mirrors). ONE scale: 1 game px =
+  1.6 source px, downscale only; his idle 173 px soles to kasa top.
+- In every cell a 128x192 frame window (80x120 game px) centred on the
+  feet: baseline y 206 (92%), window top y 22; nothing outside it
+  (>= 36 px clear to the sides, 22 px to the top). AIR poses keep
+  their height over the baseline.
+- movement.png, 6 cols of 200 px, in reading order:
+  row 0 side: run 1-4, idle (blades low, inverted V), AIR (knees up,
+    blades split).
+  row 1 back: look-up (kasa tipped back), run 2-4, idle, AIR.
+  row 2 front (3/4): run 1-4, idle, AIR (G: unused today; true views).
+  row 3 landing: leap (AIR), impact (deep crouch, blades back), hold
+    (same, a small hard star on the slit), rise; 2 cells empty.
+- combat.png, 5 cols of 240 px:
+  row 0 main blade: wind-up (over the shoulder), cut (falling),
+    follow-through (low), recover, DASH (crouched lean, blades back).
+  row 1 off-hand: wind-up (low behind), cut (rising), follow-through
+    (up past the head), recover, REF (idle: scale only, not used).
+  row 2 finisher, both blades: up in a V, out level both sides, low
+    forward, recover; 1 empty. Row 3 empty.
+- Swings are level (the code's arcs show the aim); a blade that would
+  leave the window turns toward or away from us, never cut.
+- Never painted (the code draws them): arcs, trails, motion blur,
+  sparks, the idle gleam, afterimages, dust, the dash ring, the GUARD
+  hexagon, halos. The landing's hold star is the art's own.
+- portrait-default, -attack, -special, -hurt, -victory: 896x1200,
+  opaque, no key; one street, framing, outfit and light in all 5.
+  Waist-up 3/4 view, main blade in his right hand; slit at y ~260,
+  chin ~320, face at x ~440-490 (the kasa may touch the top); face,
+  hands and blades out of the top and bottom 80 px; a 305 px square
+  round the face holds the whole mask. G: default: calm, steady slit,
+  blade on his shoulder. attack: mid-swing, both blades out, slit
+  narrowed. special: Iaido Dash, low lean, blade drawn, the slit
+  flares white. hurt: head down, slit flickering, a cracked plate,
+  sparks (PG). victory: blades lowered, a slight bow.
+- Background: rainy neon street at night, wet ground, low fog, blue
+  and cyan signs in invented glyphs, darker and softer than him. G: a
+  narrow alley in the Stacks, not Paine's street.
+
+PROMPT SEEDS (G:)
+- Style: "anime-influenced painted game art, clean dark ink outline,
+  hard cel shading, glossy black lacquer, mirror chrome, blue neon".
+- Him: "tall masked cyborg ronin, wide straw kasa with a blue neon
+  ring, black lacquer oni half-mask with one glowing blue eye slit,
+  blue-edged shoulder guards, sleeveless indigo coat with knee-length
+  skirts, chrome arms and shins, two long katanas of blue light".
+- Sheets: "<style>, sprite sheet, N columns x 4 rows, one full-body
+  figure per cell, <him>, facing right, <rows>, all the same size,
+  feet on each row's ground line, flat solid #00b140 background, no
+  floor, shadow, slash trails, motion blur, effects, text or
+  watermark, consistent scale".
+- Portraits: "<style>, waist-up illustration, 3/4 view, <him>, a blue
+  blade on his right shoulder, rainy neon street at night, wet ground,
+  fog, signs with invented glyphs, <expression>, no text".
+
+OUTPUTS
+- img/tetsu3.png 480x1200, same layout, 1:1 (1 art px = 1 game px):
+  row 0 front (movement row 2); 1 = mirror of 2; 2 right (movement
+  row 0); 3 back (movement row 1); 4/5 main swing left/right (combat
+  row 0; col 4 the dash); 6/7 off-hand; 8/9 finisher. Other cells
+  empty. Soles on row 113, outline 114.
+- img/hero-landing3.png row 1 only (movement row 3, cols 0-3).
+- img/bust-tetsu.png 576x720, now opaque: portrait-default, an
+  896x1120 crop (G: y 0-1120, keeps the kasa) at x0.643, smoothed.
+- NEW img/tetsu-portraits.png 320x64, opaque: default, attack,
+  special, hurt, victory (each the 305 px face square at 64x64).
+  G: the default face in portraits3.png cell 1 too, until it retires.
+- fps (code, unchanged): run 10; swing 4 frames in 0.24 s (finisher
+  0.32 s); landing: impact 0.12 s, hold to 0.75 s, rise.
+- Re-measure CHARACTERS.tetsu.art.fx.gleam: the main blade's tip in
+  the idle frame (row 2 col 4), from the feet, facing right.
+- Code: CHARACTERS.tetsu.art keeps img, fw, fh, idle, air and swing
+  {rows [[4,5],[6,7],[8,9]], dash 4, height 10}; .bust stays;
+  .bustFace re-measured (the face square's TOP-LEFT x, y, and size,
+  as fractions: codex.js). LANDING_ROWS.tetsu (lives.js) stays 1.
+- Code, new: loadImage the strip (core.js), a CHARACTERS.tetsu field
+  naming it. render.js switches the HUD face only for Paine
+  (painePortraitIndex, IMG.painePortraits): generalize drawPortrait
+  to every IC with a strip, Paine's order (victory, special, hurt,
+  attack, default). His states: attack p.fireAnim > 0; special
+  p.dash or p.guard > 0; hurt p.hurtAnimT > 0 or HP <= 30% (player.js
+  hurtPlayer sets hurtAnimT for Paine only: extend it).
+- OWNER: the win panel's victory image is Paine's only (index.html
+  #paine-victory, main.js, style.css): one per IC, or not.
+- Tests (tests/game.test.cjs): pinned sizes stay (tetsu3, heroLanding3
+  320x600, portraits3 320x64, busts 576x720); add the strip to "IC
+  art: the 80x120 sheets..."; "Paine art states" (painePortraitIndex,
+  the non-Paine win) follows the generalization.
+
+ACCEPTANCE
+- Reads at 1x on all three city layers and at ~40%, mirrored, under
+  the hit, stun and slow washes: kasa, slit and blades first.
+- One scale: no size pop between run, idle, air, swings, dash and the
+  landing; soles on row 113-114 in grounded frames, one feet x; AIR
+  frames lifted, not dropped. No slivers, no cut blades.
+- Nothing painted that the code draws; the gleam on the blade tip.
+- Portraits: one scene and light; the HUD square and the 4:5 crop
+  keep the whole mask; the faces read at 40 px.
+- Blue his only accent, always masked, original (no franchise ronin,
+  no real person), PG (cracks and sparks, no gore).
