@@ -1,0 +1,88 @@
+BOMBER DRONE (bomber) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/bomber/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (BOMBER DRONE, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/bomber.png 128x32: 4 frames of 32x32 (make_sprites.py, v2.0):
+  0-2 hover (14 fps), 3 armed. Drawn x2.2 = 70x70, mirrored. No
+  fallback image.
+- KAMIKAZE flyer from 1:20 (3 at most; BOMBING RUN): dives at you;
+  within 170px it arms a 0.55 s fuse (the armed frame blinks with
+  frame 0, 8 a second) and blows up (r150). Shot or downed, it
+  explodes. Hitbox 54x54, the frame centred. DATABASE: frame 0.
+
+KEEP (identity)
+- A round metal bomb (lore: a gang's repurposed delivery drone): a
+  black and yellow hazard band round its lower half, two rotor masts,
+  a red dome light on top, a cyan sensor in front, an orange nozzle.
+- Palette: metal ramp #1a0b2e #3d3560 #5a4f86 #8a80c0, hazard
+  #ffe14d, seams #2b2e45, light #ff2457 #a6113e, hot #ff86ac
+  #ffffff, sensor #19f5ff, nozzle #ff9b21.
+
+RESTYLE
+- A heavy riveted casing in 3 steps, a gloss top left; the hazard band
+  bold (diagonal stripes 4px+); a few dents and a stencil-like panel.
+- Rotors: hard-edged blades at a new angle in each hover frame (no
+  motion blur: it won't key). A 1px bob through the hover.
+- The dome is its loud light: red in hover; white-hot in the armed
+  frame, a hard bright dome. No painted glow ring or sparks: the code
+  draws the red fuse glow (r90) and the blast.
+- Frame 0 and the armed frame blink against each other: they differ
+  at a glance (the dome) and match everywhere else (no jitter).
+
+OWNER DECIDES
+- OWNER: new frames (none today). Candidates: dive (nose down, rotors
+  tilted; shown in its last rush: inside 420px it speeds up to
+  480px/s). (a) none: drop-in; (b) on source/extras, appended after
+  cell 3; code: a sheet.diveFrame and enemyFrame() in js/enemies.js.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+- G: its blast stays orange when hijacked (the notes' ?:): that is the
+  code's ring and burst (explodeBomber), not the sprite.
+
+SOURCES TO MAKE
+- source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1,
+  hover 2, hover 3 (rotor blades at 0, 30, 60 degrees), armed (dome
+  white-hot). Facing right (the sensor at the front).
+- Background flat #00b140 (green: far from yellow, red, violet).
+- Airborne, no baseline: the casing's centre on each cell's centre
+  (the template's crosshair); the figure ~174x174 (3x its ~58x58 in
+  game, rotor tips to nozzle); 100px+ clear round it.
+- source/extras.webp only for OWNER (b): the same canvas, grid, scale
+  and key; the dive in cell 0, the rest flat.
+
+PROMPT SEEDS (G:)
+- hover: "Sprite sheet, 2x2 grid of equal cells, the same flying bomb
+  drone, side view facing right, one pose per cell, same size and
+  centre. A round riveted dark metal casing with a black and yellow
+  hazard-striped band round its lower half, two small rotors on short
+  masts on top, a red dome light between them, a small cyan sensor at
+  the front, an orange nozzle underneath. Cells 1-3: rotor blades at
+  different angles, dome red. Cell 4: the dome glowing white-hot.
+  Anime-influenced painted illustration, clean dark ink outline, cel
+  shading, cool light from the top left, bold simple shapes. Flat
+  solid green #00b140 background, no motion blur, no sparks, no glow,
+  no text, no watermark, consistent scale."
+
+OUTPUTS
+- img/bomber.png 280x70: 4 frames of 70x70 in one row, scale 1,
+  facing right (the game mirrors); hitbox in the frame x 8-62, y 8-62.
+- js/database.js:ENEMY_TYPES.bomber.sheet: fw 32->70, fh 32->70,
+  scale 2.2->1; frames 3, armedFrame 3, fps 14 unchanged.
+- Anchors: none (the fuse glow and the blast sit on its centre).
+  Tests: none pin bomber.png.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
+  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: band, dome, rotors.
+- One scale and centre for all frames; the armed blink changes only
+  the dome; no slivers.
+- Nothing painted that the game draws (fuse glow, sparks, blast).
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 30-60% + glow + PWNED tag 30px above the
+  hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
+  on a gold glow (keep the dark outline round the yellow band);
+  downed: tumbles round its centre, then explodes on landing.
+- Original and PG: no real delivery brand or logo.

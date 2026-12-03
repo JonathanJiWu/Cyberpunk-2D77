@@ -1,0 +1,101 @@
+MECHA WYRM (wyrm; id dragon) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/wyrm/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (MECHA WYRM, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/dragon-cyber.png 384x384: 4 rows (0 front, 1 left, 2 right, 3
+  back) x 4 frames of 96x96, drawn x1.3 = 124x124, 7 fps; play uses
+  rows 1-2 (ENEMY_TYPES.dragon). A make_sprites.py re-skin of the
+  owner's original img/dragon.png (2021, ORIG), still its fallback.
+- Ranged flyer from 1:00 (2 at most; leads DRONE ESCORT): holds
+  ~560px to your side, ~330px up; charges 0.45 s, then lobs a fireball
+  (img/fire.png, props/projectiles) from 20px ahead of its centre.
+  Resists hijack. Hitbox 84x78, frame centred. DATABASE: row 2, 0.
+
+KEEP (identity)
+- A winged dragon in dark steel scale plate (lore: a recalled luxury
+  pet): a chrome belly edged in cyan neon, see-through cyan holo
+  wings on magenta struts, red eyes, an orange tail thruster.
+- Palette: steel #0d0b17 to #7a7893, chrome #524e78 #cdcae8, holo
+  #0e86a8 #3ef0ff, seams #19f5ff, struts #ff2fd6, eyes red.
+- From the owner's original: horned head, long neck and tail, big
+  bat wings, claws; a heavy, proud beast.
+
+RESTYLE
+- It flies (the notes' X: today it struts on planted feet): the sheet
+  becomes a 4-frame wingbeat, legs tucked, tail trailing with the
+  thruster lit, the body steady (the code bobs it), its centre on the
+  frame's centre in every frame.
+- Big shapes: head, neck, body, wings, tail. Scales as a few rows of
+  bold plates, not a fine mottle (noise at 1x). The chrome belly gets
+  sharp light bands and a 2px cyan edge; red eyes are its eye light;
+  the thruster flame is painted, hard-edged.
+- Wings: bright cyan ribs and edges, a darker teal membrane with scan
+  gaps; magenta only on the thin struts (Chrome owns #ff4fd8).
+
+OWNER DECIDES
+- OWNER: rows 0 and 3 never show. (a) keep 4x4 (drop-in): row 2 from
+  the source, row 1 its mirror, rows 0 and 3 copies of row 2; (b) one
+  row: sheet.flip true, no rowLeft/rowRight (the DATABASE reads 0).
+- OWNER: where the fireball leaves (X: the code fires 20px ahead of
+  centre, frame px 82,62; today's snout is ~58px ahead, ~30px up).
+  (a) head low and forward, jaws on that point (drop-in); (b) jaws
+  where the art likes them, the shot and charge glow moved there
+  (js/enemies.js updateEnemy and drawEnemies: a per-type mouth).
+- OWNER: new frames (none today). Candidates: breath (jaws open, neck
+  forward; shown through the charge), downed (a wreck, wings folded).
+  (a) none; (b) on source/extras, appended after col 3; code: e.g. a
+  sheet.chargeFrame and a downed frame in drawEnemies.
+- OWNER: the see-through wings (a keyed source gives solid pixels).
+  (a) a solid membrane, see-through by structure (gaps, scan lines);
+  (b) the importer lowers the membrane's alpha (~75%; a spec feature).
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- source/fly.webp, 1200x896, 2 cols x 2 rows of 600x448: wings up,
+  down-stroke, wings down, up-stroke. Facing right.
+- Background flat #00b140 (green). Check the chrome belly and the cyan
+  wings for spill: green reads as the hijack wash.
+- Airborne, no baseline: the body's centre on each cell's centre (the
+  template's crosshair); nose to tail ~295px (2.5x its ~118 in game);
+  wingtips inside the template's 310x310 frame box in every frame.
+- source/extras.webp only for OWNER (b): the same canvas, grid, scale
+  and key; approved poses in order, unused cells flat.
+
+PROMPT SEEDS (G:)
+- fly: "Sprite sheet, 2x2 grid of equal cells, the same mechanical
+  dragon flying, side view facing right, one pose per cell, same size
+  and centre. Dark steel scale-plate armour, a chrome belly edged with
+  cyan neon, red glowing eyes, wings of glowing cyan hologram panels
+  on thin magenta struts, legs tucked, a long tail with a small orange
+  thruster. Cells: wings up, sweeping down, down, sweeping up. Anime-
+  influenced painted illustration, clean dark ink outline, cel
+  shading, cool light from the top left, cyan rim light on the right
+  edge, bold simple shapes. Flat solid green #00b140 background, no
+  fire, no glow, no text, no watermark, consistent scale."
+
+OUTPUTS
+- img/dragon-cyber.png, frames of 124x124, scale 1, facing right: (a)
+  496x496, 4 rows x 4; (b) 496x124, one row. Hitbox in the frame x
+  20-104, y 23-101. fps 7 (G: 8-10 if the wingbeat drags).
+- js/database.js:ENEMY_TYPES.dragon.sheet: fw 96->124, fh 96->124,
+  scale 1.3->1; frames 4; (b) flip true, rowLeft/rowRight removed.
+- The fallback dragon.png (96x96, x1.3, rows 1-2) borrows the sheet's
+  fw/fh/scale today: give it its own (js/enemies.js, js/codex.js).
+- Anchor: the shot point (OWNER). Tests: none pin these sheets.
+- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
+  off; js/core.js TINT_CACHE_PIXELS: ~1.7x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: wings, belly, eyes.
+- One scale and centre for all frames: it beats, it doesn't bounce.
+- The fireball leaves the jaws; nothing painted the game draws (fire,
+  glows, smoke).
+- Survives the states: hit flash white 85%; charge wash white 15-40%;
+  stun violet 50% + stars 22px above; hijack green 30-60% + glow +
+  PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow; downed: tumbles round
+  the hitbox centre, lies tilted 0.6 rad for 1.6 s, frame frozen.
+- Original and PG: no franchise dragon; no IC colour as body colour.
