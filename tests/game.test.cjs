@@ -211,6 +211,7 @@ const fastForward = (page, seconds, bot) =>
     const r = await page.evaluate(() => {
       const e = spawnEnemy("drone", player.x + 600, player.y - 200);
       e.shotCd = 99;
+      e.stun = 99;
       const hp = e.hp;
       for (let i = 0; i < 90; i++) update(1 / 60);
       return { fired: playerShots.length + game.kills, hurt: e.hp < hp || e.dead };
