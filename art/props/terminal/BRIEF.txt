@@ -1,0 +1,79 @@
+DATA TERMINAL - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/terminal/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/terminal.png 48x40: 2 frames of 24x40: 0 ready (green text on
+  its screen), 1 breached (a red X: used, cooling down 60s). Drawn
+  x3 (72x120) by js/secrets.js drawSecretsBack at (x - 36, floor -
+  120), its base on its floor. Never mirrored.
+- 4 terminals: 3 on the street (config.js EASTER.terminals: x 2150,
+  4380, 5820) and 1 on the Verity Spire's summit (roofTerminals).
+- Ready: a green glow (r60, pulsing) at (x, floor - 85): (36, 35) in
+  the frame, on its screen. Near it: "HOLD S: JACK IN" (green
+  #5aff7a); held 0.8s it opens the breach (the hacking screen, an
+  HTML overlay: not this art) and the Jack In secret.
+- Today's art: tools/make_sprites.py. No fallback image (a cyan or
+  dark red box).
+
+KEEP (what it says in play)
+- "A public data terminal you can hack": a street kiosk with a
+  screen at head height, a keypad, cables into the street.
+- The two states at a glance, same kiosk: ready = a green-lit screen
+  (the hack green: the prompt and glow are green); breached = the
+  screen red with an error mark, its lights dimmed.
+- Readable at 72x120 next to Paine (~100px), on the street and on
+  the summit's roof deck.
+
+RESTYLE
+- Painted like the city: graphite and violet-black metal with lit
+  edges, a dark ink outline (2px), 3-4 hard value steps, cool key
+  from the top left, no cast shadow.
+- Screen: a flat lit panel in a dark bezel; on it invented glyphs or
+  bars, never real words (AI text garbles). A thin cyan trim light.
+- Never paint what the code draws: the glow on the screen, the
+  prompt and its ring, the breach screen.
+
+OWNER DECIDES
+- OWNER: the kiosk: (a) a pedestal kiosk (today), (b) a wall-mounted
+  panel on a post with a cable bundle.
+- OWNER: the breached state: (a) a red error screen (today), (b) a
+  dark, powered-down screen with one red standby light.
+
+SOURCES TO MAKE
+- source/terminal.webp, 1200x896, grid 2 x 1 (cells 600x896): 0
+  ready, 1 breached. The same kiosk ~360px wide and ~600px tall,
+  centred, its base on the baseline at 92% (y 824), the screen's
+  centre ~30% down from the kiosk's top.
+- Background: flat #ff00ff magenta (no magenta on the kiosk; the
+  red error screen stays a true red, far from the key). Margins
+  60px.
+
+PROMPT SEEDS (G:)
+- "Game prop sheet, 2 cells side by side on a flat solid #ff00ff
+  magenta background: the same public street data terminal kiosk,
+  front view: a dark graphite pedestal, a screen at the top in a
+  thick bezel, a small keypad, thin cyan trim, cables at the base.
+  Left: the screen glows green with abstract code bars. Right: the
+  screen glows red with a large X, other lights dimmed. Anime-
+  influenced painted game art, clean dark ink outline, cel shading,
+  cool light from the top left. Same size, one ground line. No
+  readable text, no logo, no watermark, no shadow, no floor."
+
+OUTPUTS
+- img/terminal.png 144x120: 2 frames of 72x120 (0 ready, 1
+  breached), transparent, scale 1: the base on row 119, the screen's
+  centre near (36, 35) in both.
+- Code: js/secrets.js drawSecretsBack: drawFrame(IMG.terminal, off *
+  24, 0, 24, 40, ...) -> off * 72, 0, 72, 120 (the destination
+  stays); the glow at (x, floor - 85) moves if the screen does;
+  js/core.js comment.
+- Tests: the jack-in, summit and gamepad tests open the breach, they
+  don't check the art: unchanged.
+
+ACCEPTANCE
+- [ ] Ready and breached told apart at 1x and ~40%, on the street and
+      on the summit.
+- [ ] Both frames: same kiosk, same size, same base row.
+- [ ] The code's green glow sits on the screen; no doubled glow.
+- [ ] No readable words, logos or brands; original; no slivers.
