@@ -1,0 +1,224 @@
+SUDO (HACKERMAN) - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Playable IC. Crowd control, difficulty 3/3 (the hardest). Title
+  "Hackerman" (since v3.1).
+- IC color neon green #5aff7a. Resource RAM, violet #b06cff.
+- HP 95 (v3.4, was 80; 4th of 5), armor 20% (5th), run 440 (3rd),
+  jump 900 (5th). The glass cannon.
+- Primary weapon EMP Blaster; special weapon Time Dilation; passive
+  System Glitch, whose bursts can HIJACK enemies.
+- Both hands on the blaster: right fist on the pistol grip, left on
+  the pump. Portrait: it rests on his right shoulder.
+- Silhouette keys: messy dark-blond mop, round glasses, a forward
+  slouch, a big black battery pack with an antenna, a chunky flared
+  blaster cabled to it, black leather jacket, jeans, white sneakers.
+- Owner: his own original face, hair and glasses, no real-person
+  likeness; the black leather jacket is the one borrowed cue. Never
+  the 80s-parody Hackerman (no mullet, no power glove).
+
+BODY & FACE
+- "A young hacker" (portrait tool). Slight: narrow shoulders (17px
+  apart; Tetsu 27), short legs (hips at 44px). Sprite ~91px from soles
+  to hair top in idle (slouched), ~30px wide from the front; ~6 heads.
+- Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
+  Sudo ~95, Flyer ~84 (px).
+- Posture (sprites): a slouch, head pushed forward and down.
+- Skin: portrait fair and pinkish with a soft blush; sprites warmer,
+  tan-peach.
+- Eyes (portrait): blue irises, dark pupils, white catchlights; dark
+  brown brows, the far one cocked up.
+- Mouth: a lopsided open grin, up at the far corner, upper teeth
+  showing ("nervous-cocky"); a 1px tooth grin in the sprites.
+- Hair: messy dark blond, leaf-shaped clumps from the crown, tips
+  falling down and out (no spikes up), a fringe over the brow. The
+  sprites read a lighter, sandier blond.
+- Glasses: round, thin dark frames; the lenses catch a screen's green
+  glare. Sprites: 4px dark frames with a green and a white glare pixel.
+- No facial hair, scars or tattoos.
+
+OUTFIT & GEAR
+- Jacket: glossy black leather, hanging open over a heather-grey tee,
+  collar up. Portrait: wide 80s lapels, a zip down the open edge, a
+  green ">" pin on the lapel. Sprites: waist length.
+- Tee print (portrait): a dark terminal window, 3 green dots on its
+  title bar, a green ">" prompt and "_" cursor. Sprites: a green dot.
+- Battery pack: a black box covering his back (sprite ~9x24x15px);
+  green charge bars (sprites: rows on both sides; portrait: 3 bars); a
+  thin antenna with a glowing green tip on top, his left; straps over
+  the shoulders (portrait: a metal clip with a green LED).
+- Portrait only: 80s headphones round his neck: thin grey band, orange
+  foam cups (#ff8a2e) with metal centers.
+- Sprites only: indigo jeans; white sneakers with grey soles and a
+  green LED stripe; bare hands. Portrait: a dark fist on the grip.
+- EMP Blaster (sprites, ~26px long): gunmetal receiver with a tiny
+  dark-green status screen, a stubby stock (the cell port), pistol
+  grip, a barrel wound with 3 copper coils, a pump fore-grip, a wide
+  flared muzzle with a round face of green light (~10px across); a
+  green charge line on top; a black power cable from the pack.
+- EMP Blaster (portrait): a long gunmetal tube on his shoulder, a ring
+  collar, 3 thick copper coils, a flared dish with a dark face, a green
+  neon ring, a white-green core and a green haze; a small meter on its
+  side; a black cable back to the pack.
+
+STORY & PERSONALITY
+- Lore: "Never touched grass, never lost a CTF." Built his EMP Blaster
+  out of a microwave, a car battery and spite; jacked into the city's
+  security net on a dare and found it watches the people, not the
+  threats. Now he leaks. "His backpack is 90% battery."
+- Dossier: "Wired, chatty and fearless online. One bad joke away from a
+  breakthrough." He fries whatever they send after him.
+- Terminal jokes: "sudo make me a sandwich.", "Jacket on. Blaster
+  warm.", "This is fine. This is fine." Win: "It's not a bug, it's a
+  feature." Lose: "Segmentation fault (core dumped)".
+- THE LEGEND: "Leather jacket, battery pack, a shotgun made of static.
+  Very subtle."
+- G: nervous energy, cocky grin; hunched, quick, always talking.
+- G: DIY gear: coils, cables and patches, never a polished corporate
+  weapon; the glossy jacket is his one sharp piece.
+
+ABILITIES & VFX
+- EMP Blaster: a shotgun: 5 pellets (7 from L3, 9 from L6) fan across a
+  cone of +-0.2 rad (+-0.28 at L8) that widens as they fly; 1250px/s,
+  range 640px (800 from L5); each passes through 1 enemy and slows to
+  60% for 1s (45% at L8). A blast every 0.7s (0.6 from L6); a kick.
+- Damage 5 a pellet (6 from L2, 9 from L7), full for 170px, then down
+  to 60% at full range: point-blank 25 (L1), 30 (L2), 81 (L7).
+- Blast VFX: a pale-violet flash wedge at the muzzle; pellets: white
+  streaks (#f4ecff) with cyan tails in a violet glow (#b06cff), swelling
+  in 0.3s, dimming with range; a violet wavefront arc; violet sparks; a
+  pale ring (#e9d9ff) when 5 hit one target; a green holo readout over
+  the blaster's screen while firing.
+- System Glitch: each pellet that hits has 6% (+1% per level, max 18%)
+  to glitch everyone within 150px (+10 per level, max 280) for 0.55s
+  (max 1.1s): they move every third frame. Bosses: 40% of it, at most
+  every 2.5s. VFX: a dashed violet ring, glitch-slice blocks, green and
+  cyan code glyphs; enemies jitter with red and cyan RGB ghosts.
+- HIJACK: each glitch has 30% (+2% per level, max 55%) to turn the
+  nearest enemy (2 a burst from level 5, 3 from 10) for 4-7s, 2-4 at
+  once. Pawns fight their old side, taunt enemies within 260px+ and
+  never hurt players; then a 0.4s reboot, 8s immune. Bosses and NULL's
+  copies are immune; elites and heavies resist.
+- Hijack VFX: a green tether, green sparks, "ACCESS GRANTED", a pulsing
+  green tint and glow, a "PWNED" tag with a countdown ring; white sparks
+  and "PATCHED" after; a red "ACCESS DENIED" over immune ones.
+- Time Dilation: 2.5s (3s at L6) of bullet time: the world at 25% (18%
+  from L4) while he moves at full speed and hits 40% harder (+8% a
+  level); 30 RAM (22 from L3); L6 freezes bullets right next to him.
+- Dilation VFX: green and white rings and a pale green flash on cast; a
+  green vignette with a scan line; a green aura (110px); green code rain
+  (katakana, digits, symbols, white heads) falling round him.
+- RAM: earned by dealing and taking damage; never refills on its own.
+- Card art (cards.png 4, 5): a scatter gun built from a PSU with a
+  capacitor bank; a CPU whose die is a clock with slowed hands.
+
+ANIMATION & EXPRESSION
+- Run (4f, 10fps): leaning in, head forward, blaster at the hip aimed
+  down-forward. Idle: the slouch, head turned, blaster low; now and
+  then a glint on his glasses. Air: knees up, blaster raised.
+- Back view: the pack covers his back; back frame 0 looks up.
+- Attack (4f in 0.26s): fire (level, emitter white-hot), recoil (muzzle
+  kicks up, he leans back), pump (fore-grip racked), recover.
+- Hero landing (4f): leap, impact (deep crouch, muzzle to the street),
+  hold (a pale green star on the near lens), rise.
+- Always faces his shot; recoil kick, squash and stretch, dust, speech
+  bubbles.
+- Portrait pose: waist-up 3/4 view, blaster on his right shoulder,
+  emitter up and back, grinning.
+- G: expressions (none drawn): firing = gritted grin; Time Dilation =
+  calm, eyes narrowed behind the glare; low HP = wide eyes, a sweat
+  drop ("This is fine."); win = big open grin; defeat = glasses askew.
+
+PALETTE / MATERIALS / LIGHT
+- Neon #5aff7a, hot #d4ffdc (portrait core #e4ffe9), portrait rim light
+  #a8ffba; status screen #0b3b2c.
+- Hair: portrait #9c6f3c (shade #6c4824, deep #3f2913, light #c99a5c,
+  glints #f2d49c); sprite ramp #1c120a to #c99a5c, sheen #f2d49c.
+- Skin: portrait #f1cbb5 (shade #d39e9c, deep #a86a6e); sprite ramp
+  #3b1f24 to #ffe6cf (mid #dc9d81).
+- Iris (portrait) #1e2f55, #4f78c4, #a9c6f2; brows #4a2e16; frames
+  #1c1d24; lens glare #eafff0 to #7dffa0.
+- Leather: portrait #1f1f29 (shade #0f0f15, light #484859, gloss
+  #d4d7ec); sprite ramp #050508 to #424260, sheen #9aa4d0.
+- Tee: portrait #535866, sprite #2c2c3a to #b2b2c6. Jeans #0b0e1e to
+  #3e4f86. Sneakers #4a4a66 to #ffffff. Pack #08080e to #36364c.
+- Blaster: sprite gunmetal #12141c to #98a0be, copper #3a1606 to
+  #ffd08a; portrait #4a4e5c (light #9aa0b4), copper #c46f2e (light
+  #f2a865). Headphones #ff8a2e (shade #c45a14).
+- Materials: glossy leather with sharp highlights; soft cotton; denim;
+  satin gunmetal; polished copper; flat emissive green.
+- Light: sprites: top-left key, green rim from behind on the right,
+  light AO, a cool bounce on the jacket (#1a2238). Portrait: top-left
+  key, green rim and bloom; the blaster's green glow on his near jaw;
+  monitor-green glare on the lenses.
+- G: accents stay green. The other ICs own red (Paine #ff2457), blue
+  (Tetsu #4da6ff), magenta (Chrome #ff4fd8) and amber (Flyer #ffb02e):
+  keep the orange headphones and the copper small.
+
+SPRITE SPEC
+- img/hackerman3.png, 480x720: 6 rows x 6 cols of 80x120, drawn 1:1 in
+  a 1920x1080 world.
+- Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3 run,
+  4 idle, 5 air. Rows 4/5: attack left/right, cols 0-3 fire, recoil,
+  pump, recover.
+- Landing: img/hero-landing3.png row 2, 4f of 80x120, facing right.
+- Bust: img/bust-sudo.png, 576x720 transparent; bustFace
+  [0.282, 0.096, 0.465]. HUD: img/portraits3.png cell 2, 64x64.
+- Feet bottom-center: soles on row 113, outline row 114; drawn at
+  (-40, -115) from the feet; hitbox 44x104.
+- Anchors (from the feet, facing right): muzzle per attack frame
+  (19.9, -60.5) (the blast leaves here), (12.7, -71.4), (17.4, -63.7),
+  (20.2, -53.5); idle muzzle (19.4, -47.6); keys (4.6, -63.4), the
+  status screen; glint (9.3, -81), the near lens. kits.js reads the
+  muzzle live: re-measure after any redraw (tools/art_ics.py --anchors).
+- Left frames are mirrored right frames, re-shaded so the light stays
+  top-left; the blaster stays in the same hand on screen.
+- The emitter face and LEDs are painted (#5aff7a; #d4ffdc on the fire
+  and recoil frames). Code adds the flash, pellets, readout, glint,
+  aura and code rain: don't paint them in.
+- Must read at 1x on the dark neon city and at phone size (~40%).
+  G: hair, pack and the green emitter carry him.
+- Fallbacks: img/hackerman.png, then img/sudo.png (32x48 at 2.5x).
+
+GAPS
+- X: glasses. Lore, portrait, HUD: round, thin frames, clear lenses,
+  blue eyes. Sprites: 4px dark frames that read as dark shades at 1x.
+- X: EM color. Pellets, wavefront, sparks, glitch ring and "SYSTEM
+  GLITCH" are violet #b06cff and cyan; the emitter glows green in the
+  sprites and portrait, cyan on the card. (RAM is violet.)
+- X: skin. Portrait fair pink; sprites warm tan; lore "never touched
+  grass".
+- X: hands: a dark (gloved?) fist in the portrait; bare in the sprites.
+- X: headphones only in the portrait. The idle glasses glint is cyan;
+  the art's lens glare is green.
+- X: stale texts: tools/art_ics.py still labels his materials "purple
+  hoodie, jeans, white sneakers" (an unused purple ramp); player.js
+  names a "hologram keyboard"; a "laptop" sound plays on 25% of blasts.
+  No hoodie or laptop since v3.3.
+- X: the card's blaster is a PSU with blue capacitors and a cyan
+  emitter; in game a gunmetal tube, copper coils, a green emitter.
+- ?: age (reads as a young adult), height, heritage, real name.
+- ?: the "microwave" in the blaster: no part reads as one.
+- ?: expressions beyond the grin; frames for hurt, defeat, the Time
+  Dilation cast, jump vs fall, turning.
+- ?: tattoos, scars, jewelry (none so far); voice casting.
+
+SOURCES
+- js/database.js (CHARACTERS.sudo, its profile, CARD_ART, tips),
+  js/kits.js, js/hijack.js, js/enemies.js, js/player.js,
+  js/narrator.js, PATCH_NOTES.md, README.md.
+- tools/art_portraits.cjs (bust, HUD portrait), tools/art_ics.py
+  (hackerman3, hero-landing3), tools/art_cards.py, img/fx2.png.
+- Owner, v3.3: "hackerman, leather jacket" + 80s hacker reference
+  images; the art took the jacket, a device carried on the shoulder,
+  glasses with screen glare, messy dark-blond hair, a print tee, CRT
+  green. v3.3: the EMP Blaster became a shotgun. v3.3.1: the portrait;
+  the sprite got the dark-blond hair. v3.4: 95 HP; Dilation 2.5s.
+- Retired looks: v2.0 sudo.png netrunner (orange spiky hair, round
+  cyan glasses, a headset, purple hoodie, jeans, white sneakers); v3.1
+  hackerman.png (+ battery backpack, a laptop on a chest rig, an EM
+  wave projector); v3.2 80x120, slouched under the pack.
