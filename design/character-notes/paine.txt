@@ -1,0 +1,180 @@
+PAINE - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Playable IC. Marksman, difficulty 2/3. No title: the owner retired
+  "Cyber Widow" in v3.3.
+- IC color neon red #ff2457. Resource HEAT, amber #ff9b21.
+- HP 110, armor 25%, run 480 (2nd of 5), jump 1200 (2nd of 5).
+- Primary weapon Cyber Bow; special weapon Flame On; passive Precision.
+- Bow in her left hand, draws with her right (portrait and sprites).
+- Silhouette keys: high ponytail, upright compound bow, high collar,
+  red neon lines on black.
+
+BODY & FACE
+- Slim, athletic, long-legged. Sprite ~100px tall in a 120px frame,
+  6.5-7 heads; hips at about half her height.
+- Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
+  Sudo ~95, Flyer ~84 (px).
+- Fair skin, cool rose shading; soft blush in the portrait.
+- Glowing red eyes: crimson-to-pink iris, white catchlight. Sprite
+  iris #ff3b6b reads as a glow.
+- Heavy black upper lash line; brows mostly under the bangs; small nose.
+- Default face: closed-mouth smirk, one corner up. Cool, a bit amused.
+- Hair: dark cherry red, sleek cap, high ponytail held by a metal cuff
+  with a red neon ring. The tail rises up and back, then falls in an
+  S past her shoulder; 3 tips.
+- Sharp jagged bangs swept to her far side; long lock by the near ear;
+  2 flyaway strands on the crown; glossy band of light across it.
+- The ponytail streams behind her in motion: her strongest shape.
+- No scars, tattoos or facial cyberware.
+
+OUTFIT & GEAR
+- Glossy fitted techwear jacket and trousers, violet-tinted black,
+  full coverage (the art briefs keep the cast PG).
+- Red neon lines: torso sides, arms, outer legs, collar top edge.
+- High structured collar with a small metal tab at the front.
+- Y harness: 2 shoulder straps to a sternum ring, 1 strap to the belt.
+- Strap belt; metal buckle with a lit dot.
+- Armored bracer on the left (bow) forearm; dark gloves.
+- Portrait only: segmented shoulder plate on the right shoulder
+  (neon-edged bands, a chevron, 2 rivets).
+- Sprites only: belt pouches, right-thigh pouch, knee pads, boots with
+  dark shafts; a back power pack with glowing pink-red cells on its
+  sides, 2 cells standing out, a stub antenna with a hot tip.
+- Cyber Bow: gunmetal compound bow; cams with glowing pink rings and
+  white-hot cores; neon strip down the riser and limbs; pale pink
+  string and cable; ring sight with a red fibre pin (portrait).
+  ~51px axle to axle in game (~56 with cams). Rides upright in her
+  left hand while she runs.
+- Arrow: white shaft, red fletching, red glowing head. Piercing arrow:
+  white-hot head with a gold-white streak.
+
+STORY & PERSONALITY
+- Lore: stole secrets for Goldhorn until she read one; now leaks them.
+  "She shoots first and files the bug report later."
+- Dossier: ex-corporate spy, freelancing against her old employers.
+- "Cool, precise and dry as a server room. Never wastes a word or an
+  arrow." Short deadpan lines, developer jokes ("Deploying to prod. On
+  a Friday."). Win line: "Lamb chops for dinna!"
+- G: composed upright stance, economical motion; smirk, never a grin.
+- G: discreet tailored techwear, no clutter, no corporate insignia.
+- G: the red neon is her signal ("Red lights on. Let's work."); clean
+  lines, not glow everywhere.
+- G: bow and aim line lead every action pose; the body stays steady,
+  the string hand moves.
+
+ABILITIES & VFX
+- Cyber Bow: hold to draw; one heavy arrow at full draw; aims at 9
+  angles. Knockback; downs flyers (they spin down, take fall damage);
+  ledge falls hurt; bosses can't be shoved but bleed.
+  Damage 15 (L1) to 34 (L8); draw 0.5s to 0.33s; arrows 1700 px/s,
+  2125 from L3; boss bleed 6/s for 4s, 10/s from L5, 6s from L6.
+- Bow VFX: the nocked tip glows red, brighter as the string comes back;
+  pale pink-white flash on release; arrows glow red (white if
+  piercing); bleeding bosses shed red drops.
+- Flame On: a ring of heat from her suit; burns, shoves, melts bullets;
+  3.5s cooldown. Radius 300px, damage 30 (+12% radius, +25% damage per
+  level); 36 heat (30 from L3); burn from L4; second wave at L6.
+- Flame On VFX: 3 wobbling, flattened rings (orange edge, pale amber,
+  white core), flame tongues, warm core; she squashes and kicks up dust;
+  brief invulnerability.
+- Precision: pierce 15% + 4% per level + bow bonus (60/70/80%), max 90%.
+  HUD shows PIERCE xx%; its icon is red bleed drops.
+- HEAT: earned by dealing and taking damage; never refills on its own.
+- Card art (cards.png 0, 1): the bow built from GPU shrouds with fan
+  cams; a flame wave from a CPU's heat pipes.
+
+ANIMATION & EXPRESSION
+- Run (4f): bow upright in the left hand, right arm pumps, ponytail
+  streams. Idle: upright, bow in front. Air: knees up, bow forward.
+- Front and back views; the back shows the pack's cells; back frame 0
+  looks up.
+- Shot at 9 angles (-90 to +90, 22.5 degree steps), 4 frames each:
+  draw (string toward chin), full draw (anchored at the chin corner;
+  the arrow leaves here), release (string hand flies past the jaw),
+  recover (bow arm eases back to level).
+- Aiming up she arches back; at -90 the bow is horizontal overhead.
+  Aiming down she leans over the bow.
+- Hero landing (4f): leap, impact (deep crouch), hold, rise. Plays at
+  the run-start rooftop drop and after respawns.
+- Always faces her shot; squash and stretch, dust, speech bubbles.
+- Portrait pose: waist-up 3/4 view, hand on hip, bow upright.
+- G: expressions (none drawn yet): aiming = eyes narrowed, mouth flat;
+  Flame On = sharper smirk; low HP = jaw set, no panic; win = her one
+  open grin; defeat = wry half-smile.
+
+PALETTE / MATERIALS / LIGHT
+- Neon #ff2457, hot core #ffd9e2, portrait rim light #ff6d8d.
+- Hair: portrait #7a1130 (light #a8244b, glints #ff8fa8); sprite ramp
+  #0d0207 to #741733, sheen #d8325a.
+- Skin: portrait #f8d5c6, shade #d998a6; sprite ramp #b0574f to #ffd2b4.
+- Iris (portrait, top to bottom): #5a001a, #e8103f, #ff4f75, #ffc2cf.
+- Suit: portrait #24203a (light #4a4370, deep #0a0812); sprite ramp
+  #09080d to #3b3452, highlight #6e6694.
+- Straps #2e2836; metal #4a4558 (light #9c96b4); bow limbs #1e1b29.
+- Glowing cells and cams #ff5a7e, core #ffd6e0. Ink #13050d.
+- Materials: glossy leather-like suit; glossy hair; satin gunmetal;
+  flat emissive neon with a pale core.
+- Light: portrait key from the top left (cool), red rim from behind on
+  the right, shade low on the body; the collar neon lights her jaw.
+  Sprites: fixed top-left key, red rim, light ambient occlusion, cool
+  shadows and warm lights.
+- G: accents stay red. The other ICs own blue (Tetsu #4da6ff), green
+  (Sudo #5aff7a), magenta (Chrome #ff4fd8) and amber (Flyer #ffb02e).
+
+SPRITE SPEC
+- img/widow3.png, 480x2880: 24 rows x 6 cols of 80x120, drawn 1:1 in
+  a 1920x1080 world.
+- Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3 run,
+  4 idle, 5 air. Rows 4/5: shot at the level aim, left/right; cols 0-3
+  draw, full draw, release, recover. Rows 6-14 / 15-23: the shot at
+  9 angles, left / right.
+- Landing: img/hero-landing3.png row 0, 4f of 80x120, facing right.
+- Bust: img/bust-paine.png, 576x720 transparent; bustFace
+  [0.295, 0.106, 0.463]. HUD: img/portraits3.png cell 0, 64x64.
+- Feet bottom-center: soles on row 113, outline row 114; drawn at
+  (-40, -115) from the feet.
+- Anchors (from the feet, facing right): bow (28.7, -82.8); per angle,
+  the nocked tip at full draw and mid-draw. Arrows launch from the drawn
+  tip, so re-measure after any redraw (tools/art_ics.py --anchors).
+- Left frames are mirrored right frames, re-shaded so the light stays
+  top-left.
+- Code adds the glows (tip, release flash, arrows, Flame On rings):
+  don't paint them into frames.
+- Must read at 1x on the dark neon city and at phone size (~40%).
+  G: let pouches and straps merge into the suit at small sizes.
+- Fallback: img/widow.png, 32x48 frames at 2.5x.
+
+GAPS
+- X: coat. Lore and THE LEGEND say "black coat"; the art has a fitted
+  jacket. Add a coat (changes all 24 rows) or reword the text.
+- X: hair. Portrait dark cherry red; sprites cherry-black.
+- X: skin. Portrait cool pinkish fair; sprites warm peach.
+- X: shoulder plate exists in the portrait only.
+- X: back power pack exists in the sprites only; no text names it.
+- X: Flame On source. Text: her heat-proof suit; lore: a pyro-implant.
+- X: bow card cams glow cyan/violet; sprite cams glow pink.
+- ?: age (reads as a young adult), height, heritage, real name or
+  handle.
+- ?: backstory detail: which secret, her Goldhorn role, ties to the
+  other ICs or THE LEGEND.
+- ?: the pyro-implant's look and location.
+- ?: expressions beyond the smirk; no hurt, win or defeat portraits.
+- ?: frames for hurt, defeat, Flame On cast, jump vs fall, turning.
+- ?: tattoos, scars, jewelry (none so far); voice casting.
+
+SOURCES
+- js/database.js (CHARACTERS.paine, its profile), js/kits.js,
+  js/player.js, js/narrator.js, PATCH_NOTES.md, README.md.
+- tools/art_portraits.cjs (bust, HUD portrait), tools/art_ics.py
+  (widow3, hero-landing3), img/fx2.png, img/cards.png.
+- Owner, v3.3: call her just Paine; new look after 3 reference images
+  (a leaping neon archer with a back rig; glossy black with neon lines
+  and glowing red eyes; harness straps); the bow aims with the shot.
+  v3.3.1: portraits redrawn from those references.
+- Retired looks: v3.1 Cyber Widow (orange-red bob, cyan bow); the
+  pre-v3.1 player sprite (spiky grey hair, an energy ball).
