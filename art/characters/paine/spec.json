@@ -4,7 +4,6 @@
   "category": "characters",
   "notes": "The owner's art (Dec 2026): 3 pose sheets and 5 portrait paintings, 896x1200 each. Sheet poses face right on a flat blue-grey background.",
   "background": "#3e4d5d",
-  "guide": { "baseline": 0.94, "height": 0.84 },
   "sources": {
     "movement": {
       "file": "movement.webp",
@@ -13,6 +12,8 @@
       "background": "auto",
       "grid": [6, 4],
       "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.83,
       "scale": { "ref": [1, 4], "top": 344, "height": 98 },
       "rows": [
         { "label": "front (3/4) run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
@@ -32,6 +33,8 @@
       "background": "auto",
       "grid": [5, 4],
       "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.8,
       "scale": { "ref": [0, 4], "top": 56, "height": 98 },
       "rows": [
         { "label": "aim level", "poses": ["ready", "draw", "full draw", "release", "recover"], "strip": [3] },
@@ -59,9 +62,11 @@
       "background": "auto",
       "grid": [5, 2],
       "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.68,
       "scale": { "ref": [1, 4], "top": 954, "height": 98 },
       "rows": [
-        { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "y": [0, 340] },
+        { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "y": [0, 306] },
         { "label": "victory", "poses": ["breathe", "brush off", "draw", "arrow raised", "stand"], "y": [850, 1200] }
       ]
     },
