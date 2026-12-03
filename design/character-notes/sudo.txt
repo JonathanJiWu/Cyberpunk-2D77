@@ -100,7 +100,7 @@ ANIMATION & EXPRESSION
 - Attack (4f in 0.26s): fire (level, emitter white-hot), recoil (muzzle
   kicks up, he leans back), pump (fore-grip racked), recover.
 - Hero landing (4f): leap, impact (deep crouch, muzzle to the street),
-  hold (a pale green star on the near lens), rise.
+  hold (a pale green star on the near lens), rise. At drop and respawn.
 - Always faces his shot; recoil, squash and stretch, speech bubbles.
 - Portrait pose: waist-up 3/4 view, the blaster on his right shoulder.
 - G: expressions (none drawn): firing = gritted grin; Time Dilation =
@@ -125,8 +125,9 @@ PALETTE / MATERIALS / LIGHT
 - Light: sprites: top-left key, green rim from behind on the right,
   light AO, a cool bounce on the jacket (#1a2238). Portrait: top-left
   key, green rim and bloom, the blaster's glow on his near jaw.
-- G: accents stay green; Paine owns red, Tetsu blue #4da6ff, Chrome
-  magenta, Flyer amber #ffb02e: keep the orange cups and copper small.
+- G: accents stay green. The other ICs own red (Paine #ff2457), blue
+  (Tetsu #4da6ff), magenta (Chrome #ff4fd8), amber (Flyer #ffb02e):
+  keep the orange headphones and the copper small.
 
 SPRITE SPEC
 - img/hackerman3.png, 480x720: 6 rows x 6 cols of 80x120, drawn 1:1 in
@@ -164,7 +165,7 @@ GAPS
 - X: stale texts: tools/art_ics.py labels his materials "purple hoodie,
   jeans, white sneakers" (an unused purple ramp); player.js names a
   "hologram keyboard"; a "laptop" sound plays on 25% of blasts.
-- X: the card's blaster is a PSU with capacitors and a cyan emitter.
+- X: card blaster: a PSU, capacitors, a cyan emitter (game: green).
 - ?: age (reads as a young adult), height, heritage, real name, voice;
   the "microwave" in the blaster (no part reads as one).
 - ?: expressions beyond the grin; frames for hurt, defeat, the Time
@@ -177,10 +178,10 @@ SOURCES
 - tools/art_portraits.cjs (bust, HUD portrait), tools/art_ics.py
   (hackerman3, hero-landing3), tools/art_cards.py, img/fx2.png.
 - Owner, v3.3: "hackerman, leather jacket" + 80s hacker reference
-  images; the art took the jacket, a device carried on the shoulder,
-  screen glare on glasses, messy dark-blond hair, a print tee, CRT
-  green. EMP Blaster became a shotgun. v3.3.1: portrait; sprite hair
-  to dark blond. v3.4: 95 HP; Time Dilation 2.5s from level 1.
+  images; the art took a device carried on the shoulder, screen glare
+  on round glasses, messy dark-blond hair, a print tee, CRT green. EMP
+  Blaster became a shotgun. v3.3.1: portrait; sprite hair to dark
+  blond. v3.4: 95 HP; Time Dilation 2.5s from level 1.
 - Retired looks: v2.0 sudo.png (orange spiky hair, round cyan glasses,
   headset, purple hoodie, jeans); v3.1 hackerman.png (+ battery pack,
   laptop, EM wave projector); v3.2 80x120, slouched under the pack.
