@@ -33,8 +33,7 @@ KEEP (IDENTITY)
 - Hornet Drones: gunmetal thorax, amber abdomen banded black, a dark
   head with an amber eye, a stinger gun under the nose, 2 ducted
   rotors on top.
-- Amber #ffb02e her only accent; the craft makes the big moves, she
-  points and grins.
+- Amber #ffb02e her only accent; the craft moves big, she points.
 
 RESTYLE (STYLE.txt APPLIED)
 - Paine's painted look: ink tinted blue-black (G: #07080b), 3-4 hard
@@ -48,8 +47,7 @@ RESTYLE (STYLE.txt APPLIED)
   portraits per OWNER (lit lenses, or her amber-brown eyes).
 - Key cool top left (#cfdcff), frontal; #ffd27a rim on the right, 1 px
   in sprites. At ~40%: the skiff's wedge and fin, scarf and stripes.
-- Drones at 32x24: a banded body, one amber eye, a pale flat rotor
-  disc; nothing finer.
+- Drones at 32x24: banded body, amber eye, pale rotor disc; no more.
 
 OWNER DECIDES (THE NOTES' X: AND ?:)
 - The craft in the portraits: a) she stands in the skiff's cockpit
@@ -75,10 +73,9 @@ SOURCES TO MAKE (source/, .png or .webp)
 - Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
   importer mirrors), flat key #00b140 (far from amber, slate, skin;
   magenta would tint her gunmetal pink). ONE scale: 1 game px = 1.6
-  source px (downscale only); idle, pilot and skiff, 147 px. Each
-  cell: a 128x192 window (80x120) centred on the skids, baseline y
-  206 (92%), top y 22; nothing outside it (>= 36 px to the sides).
-  AIR and SKIM poses keep their height (SKIM: skids 10 px up).
+  source px (downscale only); idle 147 px. Each cell: a 128x192
+  window (80x120) centred on the skids, baseline y 206 (92%), top y
+  22, >= 36 px to the sides; AIR and SKIM (skids 10 px up) lifted.
 - movement.png, 6 cols of 200 px, in reading order:
   row 0 side: run 1-4 (SKIM: nose down 7 degrees, pods back, flames
     out back), idle (landed on its struts, no flame), AIR (nose up 8
@@ -94,7 +91,7 @@ SOURCES TO MAKE (source/, .png or .webp)
   row 1 Shock Stomp: rise (AIR, nose up 16 degrees, flames roaring),
     dive (AIR, nose down 34, pods up, flames up), SLAM (struts squashed
     on the line, flames splashing along it), recover; 1 empty.
-  Rows 2-3 empty.
+  Rows 2-3 empty (OWNER: see OUTPUTS).
 - Flames (OWNER a): #ff7a1a, #ffb02e, core #fff0c8, hard-edged,
   inside the window. Never painted (the code draws them): nozzle
   glows, rings, floor shockwaves, the slam flare, dust, drone glows,
@@ -132,8 +129,7 @@ PROMPT SEEDS (G:)
   row's ground line, flat solid #00b140 background, no floor, shadow,
   smoke, glow, effects, text or watermark, consistent scale".
 - Portraits: "<style>, waist-up illustration, 3/4 view, <her>, two
-  drones beside her, rainy neon rooftops at night, fog, signs with
-  invented glyphs, <expression>, no text".
+  drones, rainy neon rooftops at night, fog, <expression>, no text".
 
 OUTPUTS
 - img/flyer3.png 480x960, same layout, 1:1 (1 art px = 1 game px):
@@ -148,23 +144,25 @@ OUTPUTS
 - NEW img/flyer-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
   G: the default face in portraits3.png cell 4 too, until it retires.
-- fps (code, unchanged): run 10; command 4 frames in 0.3 s; stomp
-  rise and dive while they last, SLAM 0.16 s, recover 0.16 s; drones
-  hover at 8 fps; landing: impact 0.12 s, hold to 0.75 s.
-- Re-measure (from the feet, facing right): CHARACTERS.flyer.art.fx
-  burners (idle), burnersRun, burnersAir, burnersStomp[0-3]: the 2
-  nozzles [near, far]; dock (idle) and docks [run, air]: the fin top.
+- fps (code, unchanged): run 10; command 0.3 s; SLAM and recover
+  0.16 s each; drones hover 8; landing: impact 0.12 s, hold to 0.75.
+- Re-measure (from the feet, facing right) in CHARACTERS.flyer.art:
+  fx.burners (idle), burnersRun, burnersAir, burnersStomp[0-3]: the 2
+  nozzles [near, far]; fx.dock (idle), docks [run, air]: the fin top.
 - Code: CHARACTERS.flyer.art keeps img "flyer3", fw, fh, idle 4, air
   5, stomp {rows [6, 7], height 8}; fx re-measured; .drones stays;
   flames per OWNER (drawBurners); .bust stays; .bustFace re-measured
-  (the face square's TOP-LEFT x, y, and size, as fractions:
-  codex.js). LANDING_ROWS.flyer (lives.js) stays 4.
-- Code, new: loadImage the strip (core.js) + a CHARACTERS.flyer
-  field. render.js switches HUD faces only for Paine
-  (painePortraitIndex): generalize drawPortrait to every IC's strip,
-  her order (victory, special, hurt, attack, default). Flyer: attack
-  p.fireAnim > 0 (the command); special p.stomp or p.slamT > 0; hurt
-  p.hurtAnimT > 0 or HP <= 30% (set for Paine only: extend it).
+  (the face square's TOP-LEFT x, y, size: codex.js); lives.js
+  LANDING_ROWS.flyer stays 4.
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.flyer field.
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). Hers: attack p.fireAnim > 0 (the command), special
+  p.stomp or p.slamT > 0, hurt p.hurtAnimT > 0 or HP <= 30% (player.js
+  hurtPlayer sets it for Paine only: extend it).
+- OWNER: hurt and victory sprite rows like Paine's (combat rows 2-3)
+  need code (heroFrame's reactions are Paine-only) and a taller sheet
+  (480x1200; its test pin changes).
 - OWNER: the win panel's victory image is Paine's only (index.html
   #paine-victory, main.js, style.css): one per IC, or not.
 - Tests (tests/game.test.cjs): pinned sizes stay (flyer3 480x960,
@@ -178,9 +176,8 @@ ACCEPTANCE
 - One scale: no size pop between run, idle, air, command, stomp and
   landing; skids on row 113 when landed, one feet x; SKIM and AIR
   lifted, not dropped. No slivers; no fin or flame cut off.
-- Nothing painted that the code draws; burner glows on the nozzles,
-  docked drones on the fin, rounds from the stinger.
-- Drones read at 32x24 beside her (body, eye, rotors; hitbox 30x22).
+- Nothing painted that the code draws; glows on the nozzles, docked
+  drones on the fin, rounds from the stinger; drones read at 32x24.
 - Portraits: one scene and light; the HUD square and the 4:5 crop
   keep helmet to chin; the faces read at 40 px.
 - Amber her only accent, no pink; petite, clearly adult; original (no

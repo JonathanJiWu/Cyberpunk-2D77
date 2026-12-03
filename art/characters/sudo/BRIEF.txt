@@ -47,7 +47,7 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
 - Glasses. Lore, portrait, HUD: thin round frames, clear lenses, blue
   eyes. Sprites: 4 px dark frames, read as shades. a) clear lenses,
   eyes visible, a green glare on one; b) glare-filled lenses. (The
-  code's idle glint is cyan: make it green.)
+  code's idle glint is cyan; G: green, to match.)
 - Skin: fair, pinkish (portrait) or warm tan (sprites): one tone.
 - Hands: a dark gloved fist (portrait) or bare (sprites).
 - Orange-cup headphones round his neck (portrait only): add them to
@@ -136,11 +136,11 @@ OUTPUTS
   square's TOP-LEFT x, y, and size, as fractions: codex.js).
   LANDING_ROWS.sudo (lives.js) stays 2.
 - Code, new: loadImage the strip (core.js) + a CHARACTERS.sudo field.
-  render.js switches HUD faces only for Paine (painePortraitIndex):
-  generalize drawPortrait to every IC's strip, her order (victory,
-  special, hurt, attack, default). His: attack p.fireAnim > 0,
-  special p.dilation > 0, hurt p.hurtAnimT > 0 or HP <= 30%
-  (hurtPlayer, player.js, sets hurtAnimT for Paine only: extend it).
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). His: attack p.fireAnim > 0, special p.dilation > 0,
+  hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer sets hurtAnimT
+  for Paine only: extend it).
 - OWNER: optional combat rows: hurt, victory, the Time Dilation cast
   (heroFrame's reactions are Paine-only: code; the sheet grows and its
   pinned size changes); up/down attack poses (the blast leaves

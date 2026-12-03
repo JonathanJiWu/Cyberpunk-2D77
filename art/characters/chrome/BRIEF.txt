@@ -8,8 +8,7 @@ REPLACES
   hammer), drawn 1:1 centred on the feet at (-56, -115).
 - img/hero-landing3.png row 3 (y 360-479 of 320x600): 4 frames of
   80x120 (the hammer kept inside 80), the drop and every respawn.
-- img/bust-chrome.png 576x720: select stage, tiles, co-op join,
-  DATABASE.
+- img/bust-chrome.png 576x720: select stage, tiles, co-op, DATABASE.
 - img/portraits3.png cell 3: the HUD face (64x64 shown 40x40), the
   co-op panel. Becomes her own 5-face strip (OUTPUTS).
 - Keep js/icart.js's painted stand-in (shown until chrome3 loads);
@@ -53,7 +52,8 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
   (fx.hammer); kits.js hammerImpact clamps the reach to 60-110, so the
   hit sits past the frame's edge (56). a) the ram ~45-50 px ahead,
   the clamp lowered to it; b) a 160x120 frame (fw 160, drawn at -80,
-  sheet 960x720, tests) with the ram ~64 px ahead; c) keep the gap.
+  sheet 960x720, tests; combat.png at 4 cols of 300 px) with the ram
+  ~64 px ahead; c) keep the gap.
 - Aim. The impact follows the aim (69 degrees up to 72 down) and can
   land mid-air; the frames show a ground smash. a) one ground smash
   (today); b) up, level and down smash rows (code: an aim table like
@@ -125,9 +125,8 @@ PROMPT SEEDS (G:)
   feet on each row's ground line, flat solid #00b140 background, no
   floor, shadow, impact burst, cracks, motion blur, effects, text or
   watermark, consistent scale".
-- Portraits: "<style>, waist-up illustration, 3/4 view, <her>, the
-  hammer on her right shoulder, rainy neon street at night, fog,
-  signs with invented glyphs, <expression>, no text".
+- Portraits: "<style>, waist-up illustration, 3/4 view, <her>, hammer
+  on her right shoulder, rainy neon street at night, <expression>".
 
 OUTPUTS
 - img/chrome3.png 672x720, same layout, 1:1 (1 art px = 1 game px):
@@ -141,9 +140,8 @@ OUTPUTS
   special, hurt, victory (each the 305 px face square at 64x64).
   G: the default face in portraits3.png cell 3 too, until it retires.
 - fps (code, unchanged): run 10; wind-up 0.36 s over cols 0/1
-  (55/45), SMASH 0.165 s, recover 0.135 s; landing: impact 0.12 s,
-  hold to 0.75 s, rise.
-- Re-measure (from the feet, facing right): CHARACTERS.chrome.art.
+  (55/45), SMASH 0.165 s, recover 0.135 s; landing as today.
+- Re-measure (from the feet, facing right) in CHARACTERS.chrome.art:
   fx.hammer = the ram's face on SMASH (the impact: kits.js reads its
   x as the reach); fx.heads[0-3] = the hammer head in frames 0-3.
 - Code: CHARACTERS.chrome.art keeps img "chrome3", fw 112 (160 if
@@ -151,13 +149,17 @@ OUTPUTS
   clamp per OWNER (kits.js); .bust stays; .bustFace re-measured (the
   face square's TOP-LEFT x, y, and size, as fractions: codex.js).
   LANDING_ROWS.chrome (lives.js) stays 3.
-- Code, new: loadImage the strip (core.js) + a CHARACTERS.chrome
-  field. render.js switches HUD faces only for Paine
-  (painePortraitIndex): generalize drawPortrait to every IC's strip,
-  her order (victory, special, hurt, attack, default). Chrome: attack
-  p.smash or p.smashT > 0; special p.mirrorFlash > 0 (set by every
-  hit: she grins when hit) or p.mirrorSurge > 0; hurt p.hurtAnimT > 0
-  or HP <= 30% (hurtPlayer sets hurtAnimT for Paine only: extend it).
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.chrome field.
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). Hers: attack p.smash or p.smashT > 0; special
+  p.mirrorFlash > 0 (set by every hit: she grins when hit) or
+  p.mirrorSurge > 0; hurt p.hurtAnimT > 0 or HP <= 30% (player.js
+  hurtPlayer sets hurtAnimT for Paine only: extend it).
+- OWNER: hurt and victory sprite rows like Paine's (from a third
+  source, reactions.png: 5 cols x 2 rows on this grid) need code
+  (heroFrame's reactions are Paine-only) and a taller sheet (672x960;
+  its test pin changes).
 - OWNER: the win panel's victory image is Paine's only (index.html
   #paine-victory, main.js, style.css): one per IC, or not.
 - Tests (tests/game.test.cjs): pinned sizes stay (chrome3 672x720,
@@ -173,7 +175,7 @@ ACCEPTANCE
   soles on row 113-114 in grounded frames, one feet x; AIR frames
   lifted. No slivers; no hammer cut by the frame (112; landing 80).
 - Nothing painted that the code draws; the ram meets the street where
-  the code's impact lands (fx.hammer, kits.js).
+  the impact lands (fx.hammer, kits.js).
 - Portraits: one scene and light; the HUD square and the 4:5 crop
   keep crest to chin; the faces read at 40 px.
 - Magenta her only accent, never pink hair; original (no franchise

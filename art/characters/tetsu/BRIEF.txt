@@ -136,13 +136,16 @@ OUTPUTS
   {rows [[4,5],[6,7],[8,9]], dash 4, height 10}; .bust stays;
   .bustFace re-measured (the face square's TOP-LEFT x, y, and size,
   as fractions: codex.js). LANDING_ROWS.tetsu (lives.js) stays 1.
-- Code, new: loadImage the strip (core.js), a CHARACTERS.tetsu field
-  naming it. render.js switches the HUD face only for Paine
-  (painePortraitIndex, IMG.painePortraits): generalize drawPortrait
-  to every IC with a strip, Paine's order (victory, special, hurt,
-  attack, default). His states: attack p.fireAnim > 0; special
-  p.dash or p.guard > 0; hurt p.hurtAnimT > 0 or HP <= 30% (player.js
-  hurtPlayer sets hurtAnimT for Paine only: extend it).
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.tetsu field.
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). His: attack p.fireAnim > 0, special p.dash or
+  p.guard > 0, hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer
+  sets hurtAnimT for Paine only: extend it).
+- OWNER: hurt and victory sprite rows like Paine's (from a third
+  source, reactions.png: 5 cols x 2 rows on this grid) need code
+  (heroFrame's reactions are Paine-only) and a taller sheet
+  (480x1440; its test pin changes).
 - OWNER: the win panel's victory image is Paine's only (index.html
   #paine-victory, main.js, style.css): one per IC, or not.
 - Tests (tests/game.test.cjs): pinned sizes stay (tetsu3, heroLanding3
