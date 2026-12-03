@@ -43,13 +43,14 @@ MERGES (directories that own more than one kind of thing)
 - props/easter-eggs: the katana, dove and moon, three one-off secret
   items. The ripperdoc booth and the terminal are set pieces with
   their own states: one directory each.
-- ui/icons: icons.png and secrets.png share one 24px icon style.
+- ui/icons: icons.png and secrets.png share one icon style.
   ui/app-icons: the favicons, PWA icons and the desktop icon.
 - city/props: the city-props.png atlas (platform decks, structures,
   facades, sign letters, cars) plus aerodyne.png, the flying car.
 - Superseded files go to the directory of what replaced them, to be
-  retired there: background1.jpg and BG2.jpg (city/far), city-mid
-  and skyline (city/towers), platform and facade (city/props).
+  retired there (the owner's originals moved, not deleted):
+  background1.jpg and BG2.jpg (city/far), city-mid and skyline
+  (city/towers), platform and facade (city/props).
 
 art/characters/paine/ (the Paine agent's directory; listed for the
 record, no skeleton made here)
