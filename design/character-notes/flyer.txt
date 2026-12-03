@@ -9,22 +9,23 @@ IDENTITY
   Ace". IC color amber #ffb02e; resource FUEL, blue #4d8bff.
 - HP 90 (least of 5), armor 25%, run 540 (fastest), jump 1500
   (highest). Hornet Drones; Shock Stomp (FUEL); passive Ricochet.
-- Owner: 3 mini drones that follow, shoot low damage, draw focus and
-  return to heal; a human-sized craft on burners; fast; small pilot.
+- Owner: 3 mini drones follow her, shoot low-damage rounds, draw the
+  enemies' focus, return to her to heal near death; the stomp, with a
+  human-sized craft landing on burners; jumps high; fast; small pilot.
 - Lead: petite but clearly adult; not D.Va-like (no pink, bunny, egg
   mech, arm cannons, gamer styling); not Titanfall, Gundam, Iron Man.
-- Silhouette keys: a tub-like skiff with 2 burner pods and a raked fin,
-  a small helmeted pilot standing in it, the amber scarf, 3 drones.
+- Silhouette keys: a chunky open skiff with 2 burner pods and a raked
+  fin, a small helmeted pilot standing in it, the amber scarf, 3 drones.
 
 BODY & FACE
-- Petite, adult proportions: ~84px standing, the smallest of the cast
-  (PROPS shoulders 7.6, Paine 9.0; head scale 0.142, Paine 0.168).
+- Petite: ~84px standing, the smallest of the cast (shoulders 7.6,
+  Paine 9.0); adult proportions, Paine's head-to-height ratio.
 - In game only her hips up show, in the skiff: pilot and craft stand
   ~92px, ~52px nose to fin.
 - Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
   Sudo ~95, Flyer ~84 (px).
 - Bust: light warm skin, freckles, blush; big amber-brown eyes, one
-  brow up, an open grin. Sprites: goggles over the eyes, a 1px smile.
+  brow up, an open grin. Sprites: goggles over the eyes, a tiny smile.
 - Hair: a dark brown bob under the helmet: a fringe under the rim,
   locks by the cheeks, jaw length.
 
@@ -33,17 +34,14 @@ OUTFIT & GEAR
   amber goggles in dark frames on a dark strap.
 - Slate flight jacket, amber stripes on the upper arms, dark harness
   straps, dark gloves. Bust: a bomber with a cream shearling collar,
-  quilting, a zip, a hornet patch on the right shoulder, one diagonal
-  strap; a headset with an amber ring light and a mic boom.
-- Amber-orange scarf round her neck, its tail always streaming back.
+  quilting, a zip, a hornet patch, a headset with a mic boom.
+- Amber-orange scarf round her neck, the tail streaming back.
 - Skiff (human-sized, open; she stands in it): gunmetal hull, an amber
   stripe down each flank, a dark cockpit rim with amber trim; a cowl,
-  smoked windscreen and dark yoke in front of her; a wedge bow with a
-  white-hot nose lamp; dark belly; stern block with vents.
-- A raked tail fin with the drones' dock on top (dark pad, amber pip).
-- Burner pods: 2 barrels on pylons either side, an amber band, a dark
-  intake grille, a flared dark nozzle glowing amber. They swivel: down
-  to hover and jump, back to skim, up for the dive.
+  smoked windscreen and dark yoke before her; a wedge bow, white-hot
+  nose lamp; dark belly; vented stern; raked fin, drone dock on top.
+- Burner pods: 2 barrels on pylons, amber band, dark grille, flared
+  nozzle glowing amber; swivel down (hover), back (skim), up (dive).
 - Landing gear: 2 struts to a skid on each side; tucked in the air,
   squashed on a slam. The whole craft pitches with her.
 - Hornet Drones: gunmetal thorax, amber abdomen banded black, dark
@@ -62,32 +60,27 @@ STORY & PERSONALITY
 
 ABILITIES & VFX
 - Hornet Drones: 3 fly in slots round her (ahead, behind, overhead),
-  bobbing; each fires at her aim, or on auto at its nearest foe (one
-  takes the boss). Round 6 (L1) to 12 (L8); 0.42s per drone, 0.35
-  (L3), 0.29 (L7); 1500 px/s; drone HP 40 (60 from L4); taunt 220px
-  (300 from L5); L6 rounds pierce one foe.
+  bobbing; each fires at her aim, or on auto at a boss in range, else
+  its nearest foe. Round 6 (L1) to 12 (L8); 0.42s per drone to 0.29
+  (L7); drone HP 40, 60 from L4; taunt 220px, 300 from L5; L6 pierce.
 - Taunt: minions near a flying drone attack it instead; any enemy
   attack can hit drones. Under 34% HP a drone flies home smoking,
-  docks and repairs (4s, 3s from L4); shot down, it is rebuilt in 6s.
-- Drone VFX: amber glow, white hit flash, an HP bar (red #ff5a3c when
-  low), a repair ring when docked. Rounds: amber tracers (#ffd27a).
+  docks and repairs (4s, 3s from L4); shot down, it's rebuilt in 6s.
+- Drone VFX: amber glow, white hit flash, HP bar (#ff5a3c when low);
+  docked, drawn at repair scale in a ring. Rounds: amber #ffd27a.
 - Ricochet: 12% + 2% per level (max 40%): a round bounces once to the
   nearest foe within 380px (never off a boss); the bounce flies white.
 - Shock Stomp (32 fuel, 26 from L3): hop (980 px/s; airborne, it dives
   at once), dive (2300 px/s, scorching for 50%), SLAM: radius 210px,
   damage 34 (x1.3, radius x1.15 at L2 and L5); bosses take 80%;
-  untouchable from hop to slam, +0.3s. L4: 2 floor shockwaves; L6:
-  burns.
-- Stomp VFX: amber and white rings, flames flaring both ways along the
-  floor, sparks, dust; squash on the hop and the slam.
-- Cards: cards.png 19 (3 M.2 hornet drones firing), 20 (the skiff's
-  slam on its burners, an amber shockwave).
+  untouchable hop to slam, +0.3s. L4: 2 floor shockwaves; L6: burns.
+- Stomp VFX: amber and white rings, flames flaring along the floor.
+- Cards: cards.png 19 (3 M.2 hornet drones firing), 20 (the slam).
 
 ANIMATION & EXPRESSION
 - Run (4f, 10 fps): skimming, nose down 7 degrees, pods swung back,
   flames out back. Idle: landed on its struts, no flame. Air: nose up
-  8 degrees, pods down, long flames. The scarf streams in all of them.
-- Front and back views; back frame 0 looks up.
+  8 degrees, pods down, long flames. Back frame 0 looks up.
 - Command (4f in 0.3s, at most every 1.1s, while the drones fire):
   hand to goggles, a sharp point forward, hold, back to the yoke.
 - Stomp (4f): rise (nose up 16 degrees, flames roaring), dive (nose
@@ -113,9 +106,8 @@ PALETTE / MATERIALS / LIGHT
 - Skiff and drones: hull #111318 to #858ea0, amber paint #5a2c04 to
   #ffdc8e, dark parts #07080b to #22262f, glass #121a26 to #2a3a50;
   damaged drone eye #ff5a2e; rotor blur #eef1f8.
-- Materials: satin gunmetal, matte nylon, flat glowing amber lenses and
-  nozzles, layered teardrop flames. Light: key from the top left (cool
-  #cfdcff), amber rim from behind on the right.
+- Materials: satin gunmetal, matte nylon, flat glowing amber, layered
+  flames. Light: key top left (#cfdcff), amber rim from behind, right.
 
 SPRITE SPEC
 - img/flyer3.png, 480x960: 8 rows x 6 cols of 80x120, drawn 1:1 at
@@ -132,17 +124,14 @@ SPRITE SPEC
   (fin top): idle (-18.1, -54), run (-13.8, -56.6), air (-22.8,
   -55.4). Re-measure after any redraw (tools/art_ics.py --anchors).
 - Drones: img/drones3.png 160x24, 5 frames of 32x24 facing right
-  (flip for left), body at (16, 12): 0-1 hover (1: eye off, tail
-  light on), 2 firing (white-hot eye, muzzle star), 3 damaged (tilted,
-  red eye, sparks, smoke), 4 docked (rotors off, amber pip). Drawn 1:1;
-  the stand-in 2x. Docked, 3 sit 15px apart on the dock.
-- Flames are painted in (layered teardrops, longer in air, rise and
-  dive; a ground splash on SLAM and the landing). The code adds only a
-  glow at each nozzle, biggest in the dive. Idle: glow, no flame.
+  (flip for left), body at (16, 12), hitbox 30x22: hover, blink,
+  firing, damaged (tilted, red eye, smoke), docked (rotors off). Drawn
+  1:1, the stand-in 2x; docked, 3 sit 15px apart on the dock.
+- Flames are painted in (longer in air, rise and dive; a splash on
+  SLAM and landing); code adds only a nozzle glow. Idle: no flame.
 - Left frames mirror the right ones, re-shaded so the light stays
   top-left. Must read at 1x and at phone size (~40%).
-- Fallback: a 144x144 stand-in painted by js/icart.js (see GAPS); with
-  it, the code draws the flames too.
+- Fallback: a 144x144 stand-in by js/icart.js; then code draws flames.
 
 GAPS
 - X: no craft in the bust: a waist-up pilot with 2 drones; in every
@@ -152,18 +141,15 @@ GAPS
 - X: jacket. Bust: shearling collar, quilting, zip, hornet patch, one
   diagonal strap, a mic boom; sprites: plain, 2 straps, no mic.
 - X: skin: bust light peach #ecb890; the sprite face reads tan.
-- X: stand-in (icart.js): amber helmet, cyan goggles and windscreen,
-  brown jacket, a long flat sled (~110px; the real skiff ~52) with
-  pods under the hull; drones without hornet stripes.
+- X: stand-in (icart.js): amber helmet, cyan goggles, brown jacket,
+  a flat sled ~110px long (real: ~52) with pods under it; plain drones.
 - X: lore's "patched-up" skiff and "salvaged" drones; the art is clean.
 - X: flyer.js says a downed drone "tumbles out of the sky"; it bursts
   and regrows in the dock. Its "ricochet streak" is never drawn.
 - X: icons: Hornet Drones use Orbit Shards' (icons.png 2, cyan and
   magenta); Ricochet a blue muzzle flash (fx.png 0).
-- X: card 20's pilot: blue shoulders, no scarf.
-- ?: the drones' names; her face under the goggles in game; her body
-  below the hips (never drawn).
-- ?: age (reads as a young adult), real name, heritage; resistance ties.
+- ?: the drones' names; age (reads as a young adult), real name,
+  heritage; her face under the goggles; her body below the hips.
 - ?: frames for hurt, defeat, turning, craft damage; expressions beyond
   the grin; voice casting.
 
@@ -173,5 +159,4 @@ SOURCES
 - tools/art_ics.py (FLYER, PROPS, materials), tools/art_portraits.cjs,
   tools/art_props.py, tools/art_cards.py; img/flyer3.png, drones3.png,
   bust-flyer.png, hero-landing3.png, portraits3.png, cards.png.
-- Owner, v3.4 (no reference images): her brief (IDENTITY); Shock Stomp
-  left the skills to become her special weapon.
+- Owner, v3.4 (no reference images): her brief, in IDENTITY.
