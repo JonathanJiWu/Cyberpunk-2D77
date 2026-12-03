@@ -8,7 +8,7 @@ const path = require("path");
 const { chromium, devices } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".wav": "audio/wav", ".mp3": "audio/mpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".wav": "audio/wav", ".mp3": "audio/mpeg" };
 
 // ------------------------------------------------------------ Tiny harness ---
 const results = [];
@@ -4750,7 +4750,7 @@ const fastForward = (page, seconds, bot) =>
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/bust-paine.png,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
+    assert(counts.characters.faces.join() === "img/paine/paine-bust.png,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6384,7 +6384,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: the 80x120 sheets, landings, 64px portraits and select busts load; every IC (and co-op player 2) draws from them, the old sheets are the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => ["widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
         CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
@@ -6396,13 +6396,13 @@ const fastForward = (page, seconds, bot) =>
               img.src = CHARACTERS[id].bust;
             })
         )
-      ).then((busts) => ({ busts, sizes: ["widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
+      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 480, 3240], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -6431,7 +6431,7 @@ const fastForward = (page, seconds, bot) =>
       render(performance.now() / 1000);
       return out;
     }, IC_FRAMES.toString());
-    const sheets = { paine: "widow3.png", tetsu: "tetsu3.png", sudo: "hackerman3.png" };
+    const sheets = { paine: "paine3.png", tetsu: "tetsu3.png", sudo: "hackerman3.png" };
     for (const id of ["paine", "tetsu", "sudo"]) {
       const f = r[id];
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
@@ -6462,7 +6462,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     }, IC_FRAMES.toString());
     assert(r.length === 2 && r[0].char === "paine" && r[1].char === "tetsu", "players: " + JSON.stringify(r.map((x) => x.char)));
-    assert(r[0].f.idle.sheet === "widow3.png" && r[1].f.idle.sheet === "tetsu3.png", "sheets: " + JSON.stringify(r.map((x) => x.f.idle)));
+    assert(r[0].f.idle.sheet === "paine3.png" && r[1].f.idle.sheet === "tetsu3.png", "sheets: " + JSON.stringify(r.map((x) => x.f.idle)));
     assert(r.every((x) => x.f.idle.fw === 80 && x.f.idle.fh === 120 && x.f.drawn === true), "frame sizes: " + JSON.stringify(r.map((x) => x.f.idle)));
     assert(!problems.length, problems.join("; "));
     await context.close();
@@ -6470,11 +6470,13 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: Paine's bow follows the aim (up / forward / down, both facings): the drawn row turns with the angle and the arrow leaves from the drawn tip; an older sheet falls back to the level rows", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => isReady(IMG.widow3), null, { timeout: 8000 });
+    await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 });
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate(() => {
       const p = player;
       const out = [];
+      const random = Math.random;
+      Math.random = () => 0.99;
       for (const facing of [1, -1]) {
         for (const deg of [-90, -45, 0, 45, 90]) {
           // the screen angle of the shot: straight up ... straight down, toward the facing
@@ -6495,11 +6497,11 @@ const fastForward = (page, seconds, bot) =>
         }
       }
       // an older sheet without the aim rows (a 480x720 stand-in): the level rows, the old spawn
-      const keep = IMG.widow3;
+      const keep = IMG.paine3;
       const old = document.createElement("canvas");
       old.width = 480;
       old.height = 720;
-      IMG.widow3 = old;
+      IMG.paine3 = old;
       Object.assign(p, { facing: 1, fireAngle: -Math.PI / 4, draw: { t: 0.4, aim: { x: 1, y: -1 } } });
       const fallback = { row: heroFrame().row, tip: bowTip(-Math.PI / 4) };
       p.draw = null;
@@ -6507,7 +6509,8 @@ const fastForward = (page, seconds, bot) =>
       releaseArrows(1, -1, false);
       const pc = centerOf(p);
       fallback.shot = { dx: playerShots[0].x - pc.x, dy: playerShots[0].y - (pc.y - 14) };
-      IMG.widow3 = keep;
+      IMG.paine3 = keep;
+      Math.random = random;
       render(performance.now() / 1000);
       return { out, fallback, rows: CHARACTERS.paine.art.aim.rows };
     });
@@ -6533,6 +6536,65 @@ const fastForward = (page, seconds, bot) =>
     }
     assert(r.fallback.row === 5 && r.fallback.tip === null, "fallback frame: " + JSON.stringify(r.fallback));
     assert(Math.abs(r.fallback.shot.dx - 40 * Math.SQRT1_2) < 0.01 && Math.abs(r.fallback.shot.dy + 40 * Math.SQRT1_2) < 0.01, "fallback spawn: " + JSON.stringify(r.fallback.shot));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("Paine art states: portraits switch for aim, Flame On, low health, heavy hits and victory; heavy damage cancels a bow draw", async () => {
+    const { context, page, problems } = await open(browser, url, desktop);
+    await page.waitForFunction(() => isReady(IMG.paine3) && isReady(IMG.painePortraits), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const max = stats.maxHp;
+      const state = (hp, patch = {}, won = false) => painePortraitIndex(Object.assign({ char: "paine", hp, draw: null, releaseT: 0, hurtAnimT: 0, flamePortraitT: 0 }, patch), max, won);
+      const out = {
+        default: state(max),
+        aiming: state(max, { draw: { t: 0.2 } }),
+        flame: state(max, { flamePortraitT: 0.2 }),
+        lowHp: state(max * 0.3),
+        aboveLowHp: state(max * 0.301),
+        hit: state(max, { hurtAnimT: 0.2 }),
+        victory: state(max, {}, true),
+      };
+      p.hp = max;
+      p.invuln = 0;
+      p.draw = { t: 0.2, aim: { x: 1, y: 0 } };
+      input.shots.push({ x: p.x + 300, y: p.y });
+      out.heavyAccepted = hurtPlayer(40, p.x - 100, p.y, null);
+      out.heavy = { draw: p.draw, queuedShots: input.shots.length, timer: p.hurtAnimT, portrait: painePortraitIndex(p, max) };
+      p.invuln = 0;
+      p.hurtAnimT = 0;
+      hurtPlayer(32, p.x - 100, p.y, null);
+      out.lightTimer = p.hurtAnimT;
+      p.invuln = 0;
+      flameOn(stats.heatwave.damage);
+      out.flameEffect = { timer: p.flamePortraitT, invuln: p.invuln, slowmo: game.slowmo && { time: game.slowmo.time, scale: game.slowmo.scale }, row: heroFrame().row };
+      game.state = "over";
+      game.won = true;
+      out.victoryRow = heroFrame().row;
+      return out;
+    });
+    assert(r.default === 0 && r.aiming === 1 && r.flame === 2 && r.lowHp === 3 && r.aboveLowHp === 0 && r.hit === 3 && r.victory === 4, "portrait state mapping: " + JSON.stringify(r));
+    assert(r.heavyAccepted && r.heavy.draw === null && r.heavy.queuedShots === 0 && r.heavy.timer === 0.625 && r.heavy.portrait === 3, "heavy hit feedback / bow interrupt: " + JSON.stringify(r.heavy));
+    assert(r.lightTimer === 0, "a hit below 25 effective HP showed a heavy-hit reaction: " + r.lightTimer);
+    assert(r.flameEffect.timer === 0.35 && r.flameEffect.invuln === 0.15 && r.flameEffect.slowmo.time === 0.35 && r.flameEffect.row === 24, "Flame On presentation: " + JSON.stringify(r.flameEffect));
+    assert(r.victoryRow === 26, "victory animation row: " + r.victoryRow);
+    await page.evaluate(() => {
+      settings.character = "paine";
+      game.state = "playing";
+      game.won = false;
+      win();
+      game.overTime = 1;
+      showGameOver();
+    });
+    const winArt = await page.evaluate(() => ({ hidden: paineVictoryEl.hidden, src: paineVictoryEl.getAttribute("src"), loaded: paineVictoryEl.complete && paineVictoryEl.naturalWidth > 0 }));
+    assert(!winArt.hidden && winArt.src.includes("1c1d1698") && winArt.loaded, "Paine win art: " + JSON.stringify(winArt));
+    await page.evaluate(() => {
+      coop.players.forEach((ctx) => (ctx.player.char = "tetsu"));
+      showGameOver();
+    });
+    assert(await page.evaluate(() => paineVictoryEl.hidden), "Paine's victory art appeared for a non-Paine win");
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

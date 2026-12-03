@@ -572,10 +572,10 @@ function drawCoopHud(VW, time) {
     ctx.lineWidth = 3;
     ctx.strokeRect(x - 12, y - 12, 424, 144);
     const ch = CH();
-    drawPortrait(ch.portrait, x, y, 40);
+    drawPortrait(ch.portrait, x, y, 40, p, stats.maxHp, game.won);
     hudText(`P2 ${ch.name}`, x + 50, y + 10, 20, c.color);
     const status = coopStatus(c);
-    drawBar(x, y + 50, 400, 24, status ? 0 : p.hp / stats.maxHp, status ? 0 : p.ghostHp / stats.maxHp, p.hp / stats.maxHp < 0.3 && Math.sin(time * 12) > 0 ? "#ff2f6d" : c.color);
+    drawBar(x, y + 50, 400, 24, status ? 0 : p.hp / stats.maxHp, status ? 0 : p.ghostHp / stats.maxHp, p.hp / stats.maxHp <= 0.3 && Math.sin(time * 12) > 0 ? "#ff2f6d" : c.color);
     hudText(status || `${Math.ceil(p.hp)}/${stats.maxHp}`, x + 10, y + 55, 16, "#ffffff");
     drawKitMeter(x, y + 86, 240, 12, x + 254, 14); // (kits.js: the resource, or Chrome's MIRROR; Flyer's drones)
     hudText(passiveLine(), x, y + (p.char === "flyer" ? 116 : 108), 12, "#c9b6ff");

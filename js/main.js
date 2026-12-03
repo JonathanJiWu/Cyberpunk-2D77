@@ -167,6 +167,7 @@ const overlayStats = document.getElementById("overlay-stats");
 const controlsHelp = document.getElementById("controls-help");
 const overlayBtn = document.getElementById("overlay-btn");
 const overlayBtn2 = document.getElementById("overlay-btn-2");
+const paineVictoryEl = document.getElementById("paine-victory");
 let overlayShownAt = 0;
 
 function setState(state) {
@@ -192,6 +193,7 @@ function setState(state) {
 }
 
 function showOverlay({ title, text, button, help, secondary, stats: lines }) {
+  paineVictoryEl.hidden = true;
   overlayTitle.textContent = title;
   overlayText.textContent = text;
   document.getElementById("settings").hidden = !help;
@@ -240,6 +242,7 @@ function showGameOver() {
       button: "Play Again",
       stats: lines,
     });
+    paineVictoryEl.hidden = !coop.players.some((ctx) => ctx.player.char === "paine");
   } else {
     const boss = game.boss;
     if (boss && !boss.dead) lines.push([`${BOSSES[boss.type].name} HP left`, Math.ceil((boss.hp / boss.maxHp) * 100) + "%"]);

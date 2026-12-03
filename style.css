@@ -137,6 +137,7 @@ body.state-over .hud-buttons #btn-pause {
 }
 
 .panel {
+  position: relative;
   width: min(100%, 46em);
   max-height: 100%;
   overflow-y: auto;
@@ -2651,6 +2652,30 @@ body.touch.portrait .breach {
 
 #overlay .panel > * {
   flex-shrink: 0;
+}
+
+#overlay .panel > :not(.paine-victory) {
+  position: relative;
+  z-index: 1;
+}
+
+.paine-victory {
+  position: absolute;
+  z-index: 0;
+  top: 1em;
+  right: 1em;
+  width: min(24vw, 13em);
+  max-height: 72%;
+  object-fit: cover;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .paine-victory {
+    width: 5.5em;
+    opacity: 0.48;
+  }
 }
 
 /* Narrow panels (phones, small windows): the buttons come up under the

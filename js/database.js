@@ -14,22 +14,24 @@
 const CHARACTERS = {
   paine: {
     name: "PAINE",
-    bust: "img/bust-paine.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
-    bustFace: [0.295, 0.106, 0.463], // its face: x, y, size (fractions of its width / height / width)
-    // v3.3 sheet (tools/art_ics.py): 80x120 frames drawn 1:1, idle/air in cols 4/5,
-    // effect anchors as [dx, dy] from the feet, facing right; `sprite` is the fallback.
+    bust: "img/paine/paine-bust.png",
+    bustFallback: "img/bust-paine.png",
+    bustFace: [0.49, 0.21, 0.34], // its face: x, y, size (fractions of its width / height / width)
+    // Paine's derived art (tools/art_paine.cjs): 80x120 frames drawn 1:1,
+    // idle/air in cols 4/5; the original compatible art remains the fallback.
     // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
     // (facing right) hold n angles, `step` degrees apart from `from` (-90 = straight
-    // up, +90 = straight down, measured toward the facing), cols 0-3 = draw, full
-    // draw, release, recover. tip / draw: the nocked arrow's tip at full draw (the
-    // arrow leaves from there) and mid-draw, per angle. Rows 4/5 = the level aim.
+    // up, +90 = straight down, measured toward the facing), cols 0-4 = draw through
+    // the pierce flash. `tip` / `draw` are the nocked-arrow anchors per angle.
     art: {
-      img: "widow3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28.7, -82.8] },
+      img: "paine3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28.7, -82.8] },
       aim: {
         rows: [6, 15], n: 9, from: -90, step: 22.5,
         tip: [[-4.7, -107.3], [3.1, -103], [12.7, -93.7], [22, -86.6], [28.7, -82.8], [28.9, -70.2], [21.1, -62.4], [16.1, -54.6], [8.1, -38.1]],
         draw: [[-4.7, -110.4], [4.4, -106.7], [15.7, -97.2], [26.8, -88.9], [34.6, -82.8], [34.5, -67.5], [24, -59], [17.7, -50.2], [8.1, -29.3]],
       },
+      special: { row: 24, frames: 5, fps: 15 },
+      reactions: { hurtRow: 25, victoryRow: 26, frames: 5, fps: 8 },
     },
     // (no title: she's just PAINE. The UI shows a title only when an IC has one.)
     color: "#ff2457",

@@ -209,7 +209,24 @@ function drawIcon(sheet, size, cell, x, y, s) {
 
 // An IC's HUD portrait. The 64px v3.2 portraits are shown smaller than that,
 // so they're smoothed rather than having whole pixel rows dropped.
-function drawPortrait(cell, x, y, s) {
+function painePortraitIndex(p, maxHp, won = false) {
+  if (p.char !== "paine") return null;
+  if (won) return 4;
+  if (p.flamePortraitT > 0) return 2;
+  if (p.hurtAnimT > 0 || p.hp / maxHp <= 0.3) return 3;
+  if (p.draw || p.releaseT > 0) return 1;
+  return 0;
+}
+
+function drawPortrait(cell, x, y, s, p = player, maxHp = stats.maxHp, won = false) {
+  const paineCell = painePortraitIndex(p, maxHp, won);
+  if (paineCell !== null && isReady(IMG.painePortraits)) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(IMG.painePortraits, paineCell * 64, 0, 64, 64, x, y, s, s);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
   const [sheet, size] = portraitSheet();
   // v3.4: an IC whose cell isn't in the sheet yet gets its painted stand-in (icart.js)
   const stand = !portraitCellReady(sheet, size, cell) && icFallbackPortrait(icOfPortrait(cell));
@@ -247,9 +264,9 @@ function drawHUD(time) {
   ctx.fillRect(0, 0, VW * xpFrac, 5);
 
   // Health + heat
-  const lowHp = p.hp / stats.maxHp < 0.3;
+  const lowHp = p.hp / stats.maxHp <= 0.3;
   const hpColor = lowHp && Math.sin(time * 12) > 0 ? "#ff2f6d" : "#19f5ff";
-  drawPortrait(CH().portrait, 44, 22, 40);
+  drawPortrait(CH().portrait, 44, 22, 40, p, stats.maxHp, game.won);
   const team = coopActive(); // co-op: tag player 1's panel, show when they're down
   const nameText = `${team ? "P1 " : ""}${CH().name}  LV ${progress.level}`;
   hudText(nameText, 94, 32, 24, team ? coop.players[0].color : "#ffe14d");

@@ -184,6 +184,7 @@ function updateBow(dt) {
 // Which attack frame to show: drawing (0-1), then release (2-3)
 function bowFrame() {
   const p = player;
+  if (p.pierceFlash > 0) return 4;
   if (p.draw) return p.draw.t / stats.bow.draw < 0.45 ? 0 : 1;
   return p.releaseT > 0.1 ? 2 : 3;
 }
@@ -213,13 +214,16 @@ function releaseArrows(ax, ay, assist, cone) {
   // (player.js bowTip); without the aim art, 40px out from her chest as before
   const tip = bowTip(a);
   const n = B.arrows;
+  let pierced = false;
   for (let i = 0; i < n; i++) {
     const aa = a + (i - (n - 1) / 2) * 0.09;
     const pierce = Math.random() < pierceChance();
+    pierced = pierced || pierce;
     const x = tip ? tip.x : pc.x + Math.cos(aa) * 40;
     const y = tip ? tip.y : pc.y - 14 + Math.sin(aa) * 40;
     playerShots.push({ x, y, vx: Math.cos(aa) * B.speed, vy: Math.sin(aa) * B.speed, r: 12, angle: aa, life: 1.1, damage: B.damage, pierce: pierce ? 3 : 0, piercing: pierce, hit: new Set(), kind: "arrow" });
   }
+  if (pierced) p.pierceFlash = 0.25;
   p.vx -= Math.cos(a) * 60; // a little recoil
   camera.shake = Math.max(camera.shake, 2);
   synth.play("bowRelease");
@@ -246,6 +250,7 @@ function updateHeatWave(dt) {
   const H = stats.heatwave;
   p.specialCd -= dt;
   p.flameFlash = Math.max(0, (p.flameFlash || 0) - dt);
+  p.flamePortraitT = Math.max(0, (p.flamePortraitT || 0) - dt);
   const pressed = specialPressed();
   let want = pressed;
   if (!want && settings.autoFlame && !bossLocked() && p.specialCd <= 0 && p.heat >= H.cost) {
@@ -269,8 +274,10 @@ function flameOn(damage) {
   const p = player;
   const pc = centerOf(p);
   heatWaves.push({ x: pc.x, y: pc.y, r: 20, max: stats.heatwave.radius, t: 0, dur: 0.45, hit: new Set(), damage, echo: stats.heatwave.echo });
-  p.invuln = Math.max(p.invuln, 0.2);
+  p.invuln = Math.max(p.invuln, 0.15);
   p.flameFlash = 0.6;
+  p.flamePortraitT = 0.35;
+  slowMo(0.35, 0.2);
   squash(1.25, 0.8);
   dust(pc.x, p.y + p.h, 14, 2);
   burst(pc.x, pc.y, 24, "#ff9b21", 520);

@@ -49,6 +49,9 @@ function makePlayerBody() {
     faceLock: 0,
     fireAnim: 0,
     fireAnimMax: 1,
+    hurtAnimT: 0,
+    pierceFlash: 0,
+    flamePortraitT: 0,
     speech: null,
     speechCd: 0,
     trail: [],
@@ -160,6 +163,9 @@ function freshPlayer(char) {
     faceLock: 0,
     fireAnim: 0,
     fireAngle: 0,
+    hurtAnimT: 0,
+    pierceFlash: 0,
+    flamePortraitT: 0,
     speech: null,
     speechCd: 0,
     combo: 0,
@@ -199,6 +205,8 @@ function updatePlayer(dt) {
   const p = player;
   const T = TUNING.player;
   const move = moveAxis();
+  p.hurtAnimT = Math.max(0, p.hurtAnimT - dt);
+  p.pierceFlash = Math.max(0, p.pierceFlash - dt);
 
   // Run (Chrome slows down to wind up her hammer: kitSpeedMul)
   const target = move.x * stats.speed * kitSpeedMul();
@@ -560,6 +568,16 @@ function hurtPlayer(damage, fromX, fromY, src) {
   damage *= stats.armorMul;
   if (p.guard > 0) damage *= 0.5; // Tetsu's guard stance
   if (CH().special.passive) mirrorSteel(src, incoming); // v3.4 Chrome's Mirror Steel (kits.js)
+  if (p.char === "paine") {
+    if (p.draw || p.releaseT > 0 || p.fireAnim > 0) {
+      p.draw = null;
+      p.releaseT = 0;
+      p.fireAnim = 0;
+      p.pierceFlash = 0;
+      input.shots.length = 0;
+    }
+    if (damage >= 25) p.hurtAnimT = 0.625;
+  }
   p.hp = Math.max(0, p.hp - damage);
   p.invuln = TUNING.player.hurtInvuln;
   gainHeat(damage * TUNING.heat.perDamageTaken);
@@ -711,6 +729,17 @@ function heroFrame() {
   const ch = CH();
   const art = heroArt(ch);
   if (art) {
+    if (p.char === "paine" && game.state === "over" && game.won && art.reactions) {
+      return { sheet: IMG[art.img], row: art.reactions.victoryRow, fx: Math.floor((game.overTime || 0) * art.reactions.fps) % art.reactions.frames, tint: null, fw: art.fw, fh: art.fh };
+    }
+    if (p.char === "paine" && art.special && p.flamePortraitT > 0) {
+      const fx = Math.min(art.special.frames - 1, Math.floor((0.35 - p.flamePortraitT) * art.special.fps));
+      return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, fw: art.fw, fh: art.fh };
+    }
+    if (p.char === "paine" && art.reactions && p.hurtAnimT > 0) {
+      const fx = Math.min(art.reactions.frames - 1, Math.floor((0.625 - p.hurtAnimT) * art.reactions.fps));
+      return { sheet: IMG[art.img], row: art.reactions.hurtRow, fx, tint: null, fw: art.fw, fh: art.fh };
+    }
     const bow = p.char === "paine" && (p.draw || p.releaseT > 0);
     const sheet = IMG[art.img];
     // v3.4: Flyer's Shock Stomp has its own rows (rise, dive, SLAM, recover),
