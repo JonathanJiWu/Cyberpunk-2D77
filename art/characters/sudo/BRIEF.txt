@@ -28,7 +28,7 @@ KEEP (IDENTITY)
 - Green #5aff7a his only accent; orange headphones and copper small.
 
 RESTYLE (STYLE.txt APPLIED)
-- Paine's painted look: ink tinted violet-black (#050508), 3-4 hard
+- Paine's painted look: ink tinted violet-black (G: #050508), 3-4 hard
   value steps per material, soft blends only in portraits. Leather
   glossy black #1f1f29, sharp gloss bands #d4d7ec; hair glossy
   (#c99a5c, glints #f2d49c); tee, denim matte; gunmetal satin.
@@ -49,7 +49,7 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
   eyes visible, a green glare on one; b) glare-filled lenses. (The
   code's idle glint is cyan; G: green, to match.)
 - Skin: fair, pinkish (portrait) or warm tan (sprites): one tone.
-- Hands: a dark gloved fist (portrait) or bare (sprites).
+- Hands: gloved (the portrait's dark fist?) or bare (sprites).
 - Orange-cup headphones round his neck (portrait only): add them to
   the sprites (small) or drop them.
 - Emitter green (sprites, portrait), cyan (card); the code's pellets
