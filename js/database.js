@@ -14,21 +14,29 @@
 const CHARACTERS = {
   paine: {
     name: "PAINE",
-    bust: "img/paine/paine-bust.png",
+    // The owner's painted art (art/characters/paine, imported by
+    // tools/art_import.cjs). The bust is an opaque painting with its city:
+    // the select stage fills its frame with it (bustOpaque); the old cut-out
+    // is the fallback.
+    bust: "img/paine/paine-bust.webp",
     bustFallback: "img/bust-paine.png",
-    bustFace: [0.49, 0.21, 0.34], // its face: x, y, size (fractions of its width / height / width)
-    // Paine's derived art (tools/art_paine.cjs): 80x120 frames drawn 1:1,
-    // idle/air in cols 4/5; the original compatible art remains the fallback.
+    bustOpaque: true,
+    bustFace: [0.435, 0.089, 0.268], // its face: left, top, size (fractions of its width / height / width)
+    // 112x144 frames drawn 1:1 (centred on the feet, soles 5 px above the
+    // bottom: wide enough for the drawn bow), idle/air in cols 4/5.
     // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
     // (facing right) hold n angles, `step` degrees apart from `from` (-90 = straight
-    // up, +90 = straight down, measured toward the facing), cols 0-4 = draw through
-    // the pierce flash. `tip` / `draw` are the nocked-arrow anchors per angle.
+    // up, +90 = straight down, measured toward the facing), cols 0-4 = draw, full
+    // draw, release, recover, pierce flash. The art has 3 aims (up, level, down),
+    // so the steep rows repeat the diagonals. `tip` / `draw`: the drawn arrow's
+    // tip at full / mid draw per angle (the arrow leaves from `tip`), measured by
+    // the importer from the frames as drawn (the spec's "code" section).
     art: {
-      img: "paine3", fw: 80, fh: 120, idle: 4, air: 5, fx: { bow: [28.7, -82.8] },
+      img: "paine3", fw: 112, fh: 144, idle: 4, air: 5, fx: { bow: [51.9, -79.5] },
       aim: {
         rows: [6, 15], n: 9, from: -90, step: 22.5,
-        tip: [[-4.7, -107.3], [3.1, -103], [12.7, -93.7], [22, -86.6], [28.7, -82.8], [28.9, -70.2], [21.1, -62.4], [16.1, -54.6], [8.1, -38.1]],
-        draw: [[-4.7, -110.4], [4.4, -106.7], [15.7, -97.2], [26.8, -88.9], [34.6, -82.8], [34.5, -67.5], [24, -59], [17.7, -50.2], [8.1, -29.3]],
+        tip: [[39.3, -101.5], [39.3, -101.5], [39.3, -101.5], [39.3, -101.5], [51.9, -79.5], [41.5, -23], [41.5, -23], [41.5, -23], [41.5, -23]],
+        draw: [[35.8, -100.6], [35.8, -100.6], [35.8, -100.6], [35.8, -100.6], [49.9, -75], [44, -35.6], [44, -35.6], [44, -35.6], [44, -35.6]],
       },
       special: { row: 24, frames: 5, fps: 15 },
       reactions: { hurtRow: 25, victoryRow: 26, frames: 5, fps: 8 },

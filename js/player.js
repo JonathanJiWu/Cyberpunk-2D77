@@ -729,16 +729,18 @@ function heroFrame() {
   const ch = CH();
   const art = heroArt(ch);
   if (art) {
+    // Paine's victory, Flame On and heavy-hit rows face right: mirrored when she faces left
+    const flip = p.facing < 0;
     if (p.char === "paine" && game.state === "over" && game.won && art.reactions) {
-      return { sheet: IMG[art.img], row: art.reactions.victoryRow, fx: Math.floor((game.overTime || 0) * art.reactions.fps) % art.reactions.frames, tint: null, fw: art.fw, fh: art.fh };
+      return { sheet: IMG[art.img], row: art.reactions.victoryRow, fx: Math.floor((game.overTime || 0) * art.reactions.fps) % art.reactions.frames, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     if (p.char === "paine" && art.special && p.flamePortraitT > 0) {
       const fx = Math.min(art.special.frames - 1, Math.floor((0.35 - p.flamePortraitT) * art.special.fps));
-      return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, fw: art.fw, fh: art.fh };
+      return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     if (p.char === "paine" && art.reactions && p.hurtAnimT > 0) {
       const fx = Math.min(art.reactions.frames - 1, Math.floor((0.625 - p.hurtAnimT) * art.reactions.fps));
-      return { sheet: IMG[art.img], row: art.reactions.hurtRow, fx, tint: null, fw: art.fw, fh: art.fh };
+      return { sheet: IMG[art.img], row: art.reactions.hurtRow, fx, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     const bow = p.char === "paine" && (p.draw || p.releaseT > 0);
     const sheet = IMG[art.img];

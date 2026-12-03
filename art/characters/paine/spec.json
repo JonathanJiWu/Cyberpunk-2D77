@@ -19,7 +19,11 @@
         { "label": "side run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "back run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "extras", "poses": ["leap", "superhero landing", "crouch shot", "idle (3/4)", "run"], "air": [0], "x": [[0, 170], [170, 337], [337, 570], [570, 698], [698, 896]] }
-      ]
+      ],
+      "cells": {
+        "1,2": { "region": [[298, 300], [424, 300], [424, 378], [446, 378], [446, 525], [418, 545], [418, 600], [298, 600]] },
+        "1,3": { "region": [[424, 300], [597, 300], [597, 600], [418, 600], [418, 545], [446, 525], [446, 378], [424, 378]] }
+      }
     },
     "combat": {
       "file": "combat.webp",
@@ -44,7 +48,8 @@
         "2,2": { "anchors": { "tip": [563, 829] } },
         "0,3": { "erase": [{ "line": [645, 99, 724, 99], "width": 12 }, { "poly": [[716, 84], [764, 100], [716, 116]] }] },
         "1,3": { "erase": [{ "line": [652, 381, 700, 346], "width": 7 }, { "line": [706, 342, 760, 301], "width": 24 }] },
-        "2,3": { "erase": [{ "line": [680, 801, 742, 891], "width": 14 }, [705, 822, 762, 898]] }
+        "2,3": { "erase": [{ "line": [680, 801, 742, 891], "width": 14 }, [705, 822, 762, 898]] },
+        "3,4": { "erase": [[722, 958, 738, 975]] }
       }
     },
     "reactions": {
@@ -129,6 +134,7 @@
       "type": "cells",
       "size": [320, 64],
       "cell": [64, 64],
+      "png": { "colors": 256, "dither": 0.5 },
       "cells": [
         { "from": "portrait-default", "crop": [0.49, 0.21, 0.34], "label": "default" },
         { "from": "portrait-aim", "crop": [0.5, 0.21, 0.34], "label": "aiming" },
@@ -137,7 +143,7 @@
         { "from": "portrait-victory", "crop": [0.49, 0.21, 0.34], "label": "victory" }
       ]
     },
-    { "file": "img/paine/paine-bust.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": [0.5, 0], "quality": 0.86 },
+    { "file": "img/paine/paine-bust.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 },
     { "file": "img/paine/paine-victory.webp", "type": "image", "size": [448, 600], "from": "portrait-victory", "fit": "cover", "focus": [0.5, 0], "quality": 0.82 }
   ],
   "code": {

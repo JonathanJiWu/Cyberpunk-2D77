@@ -778,6 +778,7 @@ function loadSpec(dirOrFile) {
     if (!isPair(o.size)) errors.push(`${where}: needs "size": [width, height] (the whole file)`);
     const out = { ...o, index: i, ext, path: path.join(ROOT, o.file), type: o.type || (o.rows ? "sheet" : o.cells ? "cells" : "image") };
     if (o.region && !isRect(o.region)) errors.push(`${where}.region: [x, y, width, height]`);
+    if (o.region && o.png && o.png.colors) errors.push(`${where}: a region output is saved lossless (the rest of the shared sheet must not change), so no "png.colors"`);
     if (o.region && isPair(o.size) && (o.region[0] < 0 || o.region[1] < 0 || o.region[0] + o.region[2] > o.size[0] || o.region[1] + o.region[3] > o.size[1])) errors.push(`${where}.region: outside the ${o.size.join("x")} file`);
     if (out.type === "sheet") checkSheetOutput(out, sources, errors, warnings, where);
     else if (out.type === "cells") checkCellsOutput(out, sources, errors, where);
@@ -842,6 +843,7 @@ function buildCells(src, s, errors, where) {
         strip: !!(meta.strip || list("strip").includes(c)),
         keep: meta.keep === "all" || mode === "fx",
         erase: meta.erase || [],
+        region: Array.isArray(meta.region) && meta.region.length >= 3 ? meta.region : null,
         anchors: meta.anchors || {},
         empty: !!(meta.empty || list("empty").includes(c)),
         row: rowInfo,
@@ -1248,6 +1250,24 @@ function analyzeSheet(src, img, notes) {
     const [x0, y0, x1, y1] = cell.rect;
     for (let y = Math.max(0, y0); y < Math.min(h, y1); y++) cellAt.fill(k, y * w + Math.max(0, x0), y * w + Math.min(w, x1));
   });
+  // a cell with a "region" polygon owns exactly that area (poses that
+  // interlock across a grid line: a back foot under the next pose's bow)
+  cells.forEach((cell, k) => {
+    if (!cell.region) return;
+    const P = cell.region;
+    const xs = P.map((p) => p[0]);
+    const ys = P.map((p) => p[1]);
+    for (let y = Math.max(0, Math.min(...ys)); y < Math.min(h, Math.max(...ys)); y++) {
+      for (let x = Math.max(0, Math.min(...xs)); x < Math.min(w, Math.max(...xs)); x++) {
+        let c = false;
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          if (P[i][1] > y + 0.5 !== P[j][1] > y + 0.5 && x + 0.5 < ((P[j][0] - P[i][0]) * (y + 0.5 - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+        }
+        if (c) cellAt[y * w + x] = k;
+        else if (cellAt[y * w + x] === k) cellAt[y * w + x] = -1;
+      }
+    }
+  });
   // how much of each shape lies in each cell
   const massPerCell = () => {
     const per = new Float64Array((shapes.count + 1) * (nc + 1));
@@ -1525,27 +1545,46 @@ function buildCellsOutput(out, analyses, base) {
   return { img, frames };
 }
 
-// One picture fitted into the output size: cover (fills, crops by focus),
-// contain (fits, pads clear) or stretch; crop: a source rect to start from
-function buildImage(out, analyses) {
-  const an = analyses[out.from];
-  const { w, h } = an.img;
+// How a picture maps into an image output: out = src * (sx, sy) + (tx, ty).
+// fit: cover (fills the output, cropping), contain (fits inside it) or
+// stretch; crop: the source rect to start from; focus: which part of a
+// cover crop stays in view, [fx, fy] (0-1: [0.5, 0] keeps the top middle) or
+// the name of an anchor of the source ("face"), centred as far as it can be
+function imageTransform(out, src) {
+  const [w, h] = src.size;
   const [W, H] = out.size;
   const crop = out.crop || [0, 0, w, h];
   const cw = crop[2] - crop[0];
   const chh = crop[3] - crop[1];
   const fit = out.fit || "cover";
-  const focus = out.focus || [0.5, 0.5];
   let sx = W / cw;
   let sy = H / chh;
   if (fit === "cover") sx = sy = Math.max(sx, sy);
   else if (fit === "contain") sx = sy = Math.min(sx, sy);
-  const tx = (W - cw * sx) * focus[0] - crop[0] * sx;
-  const ty = (H - chh * sy) * focus[1] - crop[1] * sy;
+  let focus = out.focus || [0.5, 0.5];
+  if (typeof focus === "string") {
+    const a = src.anchors[focus] || [w / 2, h / 2];
+    const fx = a.length === 4 ? (a[0] + a[2]) / 2 : a[0];
+    const fy = a.length === 4 ? (a[1] + a[3]) / 2 : a[1];
+    // the window's top-left in the crop, centred on the anchor, kept inside
+    const roomX = Math.max(0, cw - W / sx);
+    const roomY = Math.max(0, chh - H / sy);
+    const wx = Math.min(roomX, Math.max(0, fx - crop[0] - W / sx / 2));
+    const wy = Math.min(roomY, Math.max(0, fy - crop[1] - H / sy / 2));
+    focus = [roomX ? wx / roomX : 0.5, roomY ? wy / roomY : 0.5];
+  }
+  return { sx, sy, tx: (W - cw * sx) * focus[0] - crop[0] * sx, ty: (H - chh * sy) * focus[1] - crop[1] * sy };
+}
+
+// One picture fitted into the output size (imageTransform)
+function buildImage(out, analyses) {
+  const an = analyses[out.from];
+  const [W, H] = out.size;
+  const { sx, sy, tx, ty } = imageTransform(out, an.src);
   const fb = figureBuffer(an, null, 0);
   const buf = new Float32Array(W * H * 4);
   resampleInto(fb.buf, fb.w, fb.h, sx, tx, ty, buf, W, H, out.kernel || "lanczos3", false, sy);
-  let data = toRGBA8(buf, W, H);
+  const data = toRGBA8(buf, W, H);
   if (out.opaque !== false && !an.src.bg) for (let i = 3; i < data.length; i += 4) data[i] = 255; // (an opaque painting stays opaque)
   return { img: { w: W, h: H, data }, frames: [{ s: sx, sy, tx, ty }] };
 }
@@ -1789,12 +1828,8 @@ function templateList(spec, src) {
     const marks = [];
     for (const out of spec.outputs) {
       if (out.type === "image" && out.from === src.name) {
-        const crop = out.crop || [0, 0, W, H];
-        const s = (out.fit || "cover") === "cover" ? Math.max(out.size[0] / (crop[2] - crop[0]), out.size[1] / (crop[3] - crop[1])) : Math.min(out.size[0] / (crop[2] - crop[0]), out.size[1] / (crop[3] - crop[1]));
-        const focus = out.focus || [0.5, 0.5];
-        const vx = crop[0] - ((out.size[0] - (crop[2] - crop[0]) * s) * focus[0]) / s;
-        const vy = crop[1] - ((out.size[1] - (crop[3] - crop[1]) * s) * focus[1]) / s;
-        marks.push({ rect: [vx, vy, out.size[0] / s, out.size[1] / s], text: `${path.basename(out.file)} ${out.size.join("x")}: everything in this box shows`, color: "rgba(25,245,255,0.9)" });
+        const t = imageTransform(out, src);
+        marks.push({ rect: [-t.tx / t.sx, -t.ty / t.sy, out.size[0] / t.sx, out.size[1] / t.sy], text: `${path.basename(out.file)} ${out.size.join("x")}: everything in this box shows`, color: "rgba(25,245,255,0.9)" });
       }
       if (out.type === "cells") {
         for (const c of out.cells.filter((x) => x.from === src.name)) {
@@ -1920,14 +1955,8 @@ async function runRoundtrip(spec, opts) {
           resampleInto(premul(sub), sub.w, sub.h, k, x0, y0, canvas, W, H, "mitchell", false, undefined, true);
         }
       } else {
-        const crop0 = out.crop || [0, 0, W, H];
-        const fit = out.fit || "cover";
-        let s = Math.max(out.size[0] / (crop0[2] - crop0[0]), out.size[1] / (crop0[3] - crop0[1]));
-        if (fit === "contain") s = Math.min(out.size[0] / (crop0[2] - crop0[0]), out.size[1] / (crop0[3] - crop0[1]));
-        const focus = out.focus || [0.5, 0.5];
-        const tx = (out.size[0] - (crop0[2] - crop0[0]) * s) * focus[0] - crop0[0] * s;
-        const ty = (out.size[1] - (crop0[3] - crop0[1]) * s) * focus[1] - crop0[1] * s;
-        resampleInto(premul(cur), cur.w, cur.h, 1 / s, -tx / s, -ty / s, canvas, W, H, "mitchell", false, undefined, true);
+        const t = imageTransform(out, src);
+        resampleInto(premul(cur), cur.w, cur.h, 1 / t.sx, -t.tx / t.sx, -t.ty / t.sy, canvas, W, H, "mitchell", false, 1 / t.sy, true);
       }
     }
     // on the flat background (an illustration without one: dark grey)

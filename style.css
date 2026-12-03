@@ -3298,6 +3298,19 @@ body.touch .char-select {
   }
 }
 
+/* an opaque painted bust fills the frame (select.js coverFit): it fades in
+   rather than sliding, which would open a gap beside it */
+.cs-enter .cs-bust.cs-opaque {
+  animation-name: cs-bust-fade;
+}
+
+@keyframes cs-bust-fade {
+  from {
+    opacity: 0;
+    filter: brightness(2.5);
+  }
+}
+
 .cs-enter .cs-art-word {
   animation: cs-word-in 0.6s ease-out both;
 }
