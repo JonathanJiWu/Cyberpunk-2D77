@@ -1,0 +1,89 @@
+GLITCH CRAWLER (crawler) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/crawler/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (GLITCH CRAWLER, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/crawler.png 160x28: 4 walk frames of 40x28 (make_sprites.py),
+  drawn x2.5 = 100x70, 12 fps, mirrored for left. No fallback image.
+- The first and commonest foe (from 0:00): a melee walker that jumps
+  up to platforms. Hitbox 72x48; the frame's bottom row sits on the
+  hitbox bottom, centred. DATABASE card: frame 0 fit to 96px.
+
+KEEP (identity)
+- A low four-legged maintenance bot (lore: infected with a self-
+  replicating glitch): plated rear and front shells, a wedge skull
+  with ONE magenta eye, a snapping jaw, a data-cable tail with a lit
+  tip; a magenta flank stripe and knee servos.
+- The glitch: in frames 1 and 3 one body slice slides ~5px sideways
+  with cyan and magenta ends (a hard-edged offset band, not a blur).
+- Palette: metal ramp #1a0b2e #2a2440 #3d3560 #5a4f86 #8a80c0,
+  magenta #ff2fd6 #a8189c #5a0e5e, pink #ffa6f0, cyan #19f5ff
+  #b5fcff, eye core white.
+
+RESTYLE
+- Painted like the ICs but simpler: 4-5 big plates, a few bolts and
+  seams, dark gunmetal-violet, cool key from the top left, a 1px
+  magenta rim on the right edge, a dark ink outline (#0b0416-ish).
+- The eye is the brightest point (a white core in magenta); the flank
+  stripe and the tail tip come next: at 40% it lives on them.
+- Magenta on lights and the stripe only, never whole plates (Chrome
+  owns magenta #ff4fd8 as an IC colour).
+- Legs thin but 3px+ wide; a 1px body bob through the walk.
+
+OWNER DECIDES
+- OWNER: new frames (none today: the jaw snaps inside the walk, and
+  it runs in mid-air when it jumps). Candidates: leap (airborne, legs
+  tucked), bite (jaw wide, lunging), stunned (slumped, eye dim).
+  (a) none: drop-in. (b) the chosen ones, on source/extras, appended
+  after cell 3 (today's indices unchanged); code shows them (e.g.
+  sheet.airFrame, biteFrame; enemyFrame() in js/enemies.js).
+- OWNER: smoothing. Elites draw x1.15 with smoothing off (uneven
+  doubled pixels). (a) as today; (b) smooth when the draw scale isn't
+  1 (drawFrame in js/core.js, or the enemy draw call).
+- G: no clean, hard-edged glitch slice? Leave it out: the code's
+  red/cyan split glitches every enemy.
+
+SOURCES TO MAKE
+- source/walk.webp (or .png), 1200x896, 2 cols x 2 rows of 600x448:
+  walk 1, walk 2 (slice), walk 3, walk 4 (slice). Facing right.
+- Background flat #00b140 (green: far from violet, magenta, cyan).
+- Feet on the baseline, y 412 of each cell (92%), at one feet x.
+  The figure ~290 long x ~186 tall (3x its ~96x62 in game: nose to
+  tail, tail tip to soles); 100px+ clear round it.
+- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
+  baseline and key; approved poses in order, unused cells flat; the
+  leap keeps its lift (airborne).
+
+PROMPT SEEDS (G:)
+- walk: "Sprite sheet, 2x2 grid of equal cells, the same small four-
+  legged maintenance robot walking, side view facing right, one pose
+  per cell, same size and ground line in every cell. Low plated body,
+  wedge-shaped head with one glowing magenta eye and a jaw, a cable
+  tail with a lit tip, a magenta stripe along its flank. Anime-
+  influenced painted illustration, clean dark ink outline, cel
+  shading, dark violet gunmetal, cool light from the top left, thin
+  magenta rim light on the right edge, bold simple shapes. Flat solid
+  green #00b140 background, no floor, no shadow, no text, no
+  watermark, consistent scale."
+- extras: the walk seed, poses changed (leap / bite / stunned).
+
+OUTPUTS
+- img/crawler.png 400x70: 4 frames of 100x70 in one row (walk 1-4),
+  scale 1, facing right (the game mirrors). Soles' outline on row 69
+  (the last), feet centred; the hitbox spans x 14-86, y 22-70.
+- js/database.js:ENEMY_TYPES.crawler.sheet: fw 40->100, fh 28->70,
+  scale 2.5->1; frames 4 and fps 12 unchanged.
+- Anchors: none. Tests: none pin crawler.png.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
+  off. G: js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: silhouette, eye.
+- One scale for all 4 frames; feet on row 69, no slide, no slivers.
+- Nothing painted that the game draws (glows, sparks, dust, trails).
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 30-60% + glow + PWNED tag 30px above the
+  hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
+  on a gold glow.
+- Original and PG; no IC colour as a body colour.

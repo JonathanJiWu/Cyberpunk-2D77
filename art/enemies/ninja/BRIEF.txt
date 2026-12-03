@@ -1,0 +1,93 @@
+CYBER NINJA (ninja) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/ninja/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (CYBER NINJA, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/ninja2.png 160x48: 4 frames of 40x48 (art_npcs.py, v3.2): 0-2
+  run, 3 dash (also held through the 0.4 s wind-up). Drawn x2.1 =
+  84x100, 12 fps, mirrored. Fallback img/ninja.png (v2.0, the same
+  layout): INVENTORY.txt marks it RETIRE.
+- Melee walker from 0:45 (4 at most; PINCER): crouches, flashes pink,
+  dashes 1150px/s for 0.32 s; air-kicks up to platforms. Hitbox
+  52x92, frame bottom on its bottom, centred. DATABASE: frame 0.
+
+KEEP (identity)
+- A corporate assassin in graphite armour, masked and anonymous: a
+  helmet with a magenta visor slit, a magenta scarf, a magenta waist
+  line and forearm blade, a magenta rim light.
+- Kept apart from NULL (violet, hooded, cloaked): no hood, no cloak,
+  no violet. About 90px crown to soles (Paine ~100).
+- Palette: suit #0a0910 #242131 #4d4866 #6c6690, plates #757096
+  #a9a4cc, scarf #6a1260 #a01e86 #ff74d4, glow #ff2fd6 #ffa6f0.
+
+RESTYLE
+- Paine's techwear, simpler: satin graphite with gunmetal plates
+  (shoulders, forearms, shins), a smooth helmet; a magenta neon line
+  at the waist and along the blade (2px+); the visor slit is its eye
+  light (its brightest pixels). The scarf is its big shape at 40%.
+- Run: long strides, the scarf trailing. Dash: a low lunge, the blade
+  straight forward, the scarf straight back. The pose alone must say
+  "dash": an EM-slowed ninja winds up with no pink flash (the X:).
+- No painted streaks or trails (today's dash frame has them): the
+  code draws the #ff2fd6 dash trail and the wind-up glow.
+
+OWNER DECIDES
+- OWNER: magenta. Its accent #ff2fd6 is a step from Chrome's IC
+  magenta #ff4fd8. (a) keep it (established; a masked graphite human
+  vs Chrome's chrome and platinum crest); (b) shift the accent (the
+  wind-up wash and dash trail in js/enemies.js would follow).
+- OWNER: new frames (none today). Candidates: crouch (the wind-up:
+  the DATABASE says it crouches, the game shows the dash pose),
+  air-kick (the double jump), fall (today it runs in mid-air).
+  (a) none: drop-in. (b) the chosen ones, on source/extras, appended
+  after cell 3; code: e.g. sheet.windupFrame / airFrame and
+  enemyFrame() in js/enemies.js.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- source/run.webp, 896x1200, 2 cols x 2 rows of 448x600: run 1, run
+  2, run 3, dash. Facing right; the blade on the leading forearm.
+- Background flat #00b140 (green: far from graphite and magenta).
+- Feet on the baseline, y 552 of each cell (92%), at one feet x.
+  The runner ~198x270 (3x its ~66x90 in game), the dash ~240x200;
+  90px+ clear round each.
+- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
+  baseline and key; air-kick and fall keep their lift (airborne).
+
+PROMPT SEEDS (G:)
+- run: "Sprite sheet, 2x2 grid of equal cells, the same masked cyber
+  ninja, full body, side view facing right, one pose per cell, same
+  size and ground line. Sleek graphite armour, grey metal plates, a
+  smooth helmet with a glowing magenta visor slit, a magenta scarf, a
+  magenta-edged forearm blade. Cells 1-3: a fast run, scarf trailing.
+  Cell 4: a low forward lunge, blade straight ahead. Anime-influenced
+  painted illustration, clean dark ink outline, cel shading, cool
+  light from the top left, magenta rim light on the right edge. Flat
+  solid green #00b140 background, no shadow, no speed lines, no text,
+  no watermark, consistent scale."
+
+OUTPUTS
+- img/ninja2.png 336x100: 4 frames of 84x100 in one row, scale 1,
+  facing right (the game mirrors). Soles' outline on row 99, feet
+  centred; hitbox in the frame x 16-68, y 8-100.
+- js/database.js:ENEMY_TYPES.ninja.sheet: fw 40->84, fh 48->100,
+  scale 2.1->1; frames 3, dashFrame 3, fps 12 unchanged.
+- Retire img/ninja.png (INVENTORY): js/core.js loadImage("ninja"),
+  sheet.fallback, and tests/game.test.cjs "v3.2 NPC art" (it pins
+  ninja2 "160x48" -> "336x100", the defs "ninja2,ninja", the ninjaOld
+  draw). Kept, ninja.png needs its own fw 40, fh 48, scale 2.1.
+- Anchors: none. G: js/codex.js spriteCanvas fits frame 0 to 96px
+  with smoothing off; js/core.js TINT_CACHE_PIXELS: ~4x per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: visor, scarf, blade.
+- One scale for all frames; feet on row 99, no slide, no slivers.
+- The dash reads as a lunge without its pink flash; nothing painted
+  that the game draws (trails, streaks, glows).
+- Survives the states: hit flash white 85%; the pink wind-up wash;
+  stun violet 50% + stars 22px above; hijack green 30-60% + glow +
+  PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow.
+- Original and PG: masked, no franchise ninja, no likeness.
