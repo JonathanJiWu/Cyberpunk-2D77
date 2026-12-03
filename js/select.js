@@ -83,7 +83,7 @@ function portraitCutout(ch) {
 
 // For the canvas (the co-op join screen): the loaded bust, or the cut-out
 function icBustArt(id) {
-  const img = IMG["bust_" + id];
+  const img = isReady(IMG["bust_" + id]) ? IMG["bust_" + id] : IMG["bustFallback_" + id];
   if (isReady(img)) return { img, w: img.naturalWidth, h: img.naturalHeight, bust: true };
   const cut = portraitCutout(CHARACTERS[id] || CHARACTERS.paine);
   return cut ? { img: cut, w: cut.width, h: cut.height, bust: false } : null;
@@ -102,6 +102,11 @@ function stageArt(id) {
       img.alt = "";
       img.addEventListener("load", () => charSel.shown === id && fitStageArt());
       img.addEventListener("error", () => {
+        if (ch.bustFallback && !img.fallbackTried) {
+          img.fallbackTried = true;
+          img.src = ch.bustFallback;
+          return;
+        }
         img.failed = true;
         if (charSel.shown === id) renderStage(true);
       });

@@ -95,7 +95,12 @@ function bustFaceArt(ch, size, grow = 1) {
   img.style.width = `${100 / g}%`;
   img.style.left = `${(-left / g) * 100}%`;
   img.style.top = `${((-top * BUST_ASPECT) / g) * 100}%`;
-  img.addEventListener("error", () => img.replaceWith(portraitCanvas(ch, size)));
+  img.addEventListener("error", () => {
+    if (ch.bustFallback && !img.fallbackTried) {
+      img.fallbackTried = true;
+      img.src = ch.bustFallback;
+    } else img.replaceWith(portraitCanvas(ch, size));
+  });
   img.src = ch.bust;
   return img;
 }
