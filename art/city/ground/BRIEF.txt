@@ -1,0 +1,71 @@
+CITY: STREET GROUND - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/ground/. Read STYLE.txt (CITY) first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/ground.png 64x48, opaque: the street tile, drawn x2 (128x96)
+  by js/city.js drawGround, side by side every 128 game px, from
+  GROUND_Y - 4 (y 986) down; the bottom 2px fall off the screen.
+- Rows 0-1: the kerb's neon line, pale pink #ffb8f3 over magenta
+  #ff2fd6 (game y 986-989, just above the walking line, GROUND_Y
+  990); then dark violet wet paving: slab joints, a few cyan specks.
+- On it the code draws: neon reflections (additive glows: each pole
+  sign's colour, the street lamps' warm light, cyan and magenta
+  under every rooftop; not in Performance mode), the vents' grates,
+  red bars at the world's two ends, and everyone's feet.
+- Until it loads: a #1a0b2e fill with a 4px #ff2fd6 line. Today's
+  art: tools/make_sprites.py.
+
+KEEP (what it says)
+- The floor of the whole game: a bright magenta kerb line along the
+  top (the street's own edge; platforms have white over cyan), dark
+  wet paving under it: you always see where the street is.
+- Dark and quiet: the code's reflections show on it; feet, pickups,
+  crates and shots on it read.
+- Seamless sideways: the tile repeats across the 6400px street.
+
+RESTYLE
+- The street's front face, side-on: wet paving slabs in violet-black
+  (#0e0518 to #2a1040), a lit kerb (pale core, magenta line, a dark
+  lip under it), joints, a cool sheen in flat highlights, a few
+  cyan specks.
+- No strong repeated feature (the repeat shows), no painted neon
+  reflections (the code places them under real signs and lamps).
+
+OWNER DECIDES
+- OWNER: density: (a) 64x48 drawn x2 (today), (b) 1:1 128x96.
+- OWNER: the repeat: (a) a 128px tile (today), (b) a wider tile, e.g.
+  512x96 (less visible repeat; drawGround steps by its width).
+- OWNER: the kerb: (a) one continuous neon line (today), (b) a line
+  with breaks or markings (it must still read as one edge at 40%).
+
+SOURCES TO MAKE
+- source/ground.webp, opaque, the tile's shape and at least 1.5x its
+  size: 1200x896 for a 128x96 tile (4:3), or 1200x225 for a 512x96
+  strip; the kerb line along the top, the left and right edges
+  continuing each other (G: the importer cross-fades a ~10% overlap,
+  or fix the seam by hand).
+
+PROMPT SEEDS (G:)
+- "Seamless side-on game ground texture: the front face of a wet
+  night street in a cyberpunk city, a glowing magenta neon kerb line
+  along the very top with a pale pink core, under it dark violet-
+  black paving slabs with fine joints, a cool wet sheen, a few tiny
+  cyan specks. Anime-influenced painted game art, low contrast,
+  dark. Left and right edges tile seamlessly. No reflections of
+  signs, no text, no watermark."
+
+OUTPUTS
+- img/ground.png 128x96 (b) or 64x48 (a) or 512x96 (wide), opaque,
+  seamless left-right, the kerb line in the top 4 game px.
+- Code: js/city.js drawGround: none for 64x48 or 128x96 (it draws
+  128x96 every 128px); a wider tile: the step and size from the
+  image (x2 at density (a)). js/core.js loadImage("ground") path if
+  the format changes.
+- Tests: none pin ground.png; the city test's colours still pass.
+
+ACCEPTANCE
+- [ ] No seam along the street; the repeat isn't obvious.
+- [ ] The kerb line reads as the floor's edge at 1x and ~40%.
+- [ ] The code's reflections show; nothing painted competes.
+- [ ] Feet, crates, pickups, chips and shots read on it.

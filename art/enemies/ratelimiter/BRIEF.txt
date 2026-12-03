@@ -1,0 +1,100 @@
+RATE LIMITER (ratelimiter) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/ratelimiter/. Read with
+art/STYLE.txt and design/character-notes/enemies.txt (RATE LIMITER,
+SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/ratelimiter.png 144x72: 4 frames of 36x72 (art_enemies.py,
+  v3.2): 0 idle, 1-2 walk (5 fps), 3 pulse. Drawn x2.2 = 80x158 and
+  never mirrored (its "429" must read). No fallback image.
+- CONTROL walker from 2:05, one at a time, 110-210px off: its 429
+  field (centred 40% down its hitbox, r260, pulsing to 430) halves
+  your fire rate; a finisher or dash cuts it. It double-jumps on its
+  telescoping legs. Hitbox 58x150, frame bottom on its bottom,
+  centred. Resists hijack. DATABASE card: frame 0.
+
+KEEP (identity)
+- A walking signal tower (lore: the ISP's answer to free speech):
+  tripod legs, a lattice mast, a dark panel showing "429" in amber, a
+  dish and prong crown, a glowing amber orb on top. Symmetric.
+- Palette: metal ramp #1a0b2e #3d3560 #5a4f86 #8a80c0, "429" and orb
+  #ff9b21 #ffc56e (pulse #ffffff #ffe14d), prong tips #ff2457.
+
+RESTYLE
+- Telecom hardware: a lattice of bold struts (2px+, not a fine mesh),
+  bolted joints, cables down the mast; the panel a dark screen with
+  amber segment digits; red prong tips; the orb its brightest point
+  (a hard sphere, hot core; the code adds its glow).
+- Amber only on its lights (orb, digits): Flyer owns amber #ffb02e as
+  an IC colour.
+- Pulse frame: the digits white, the orb bigger and yellow-white, all
+  inside the frame (X: today the frame top cuts the orb). Orb centre
+  on frame px 40,18 (the code's glow), up to r10 in the pulse; the
+  prongs at least 4px below the frame top.
+- The panel's centre on the field's centre, frame px 40,68.
+- Legs as telescoping sleeves, 2-3 segments (fixes the notes' ?:).
+- Never mirrored: a top-left key is fine, both ways.
+
+OWNER DECIDES
+- OWNER: the "429". Generators garble digits. (a) painted, checked
+  in every frame; (b) the panel painted blank and the code draws
+  "429" on it (crisp; it could also go green when hijacked, cyan when
+  cut): a code change in drawEnemy2 (js/enemies2.js).
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: jump (legs telescoped out: its double jump; today it
+  walks in mid-air), cut (orb dimmed, mast sagging, while its field is
+  cut), stunned (orb dark), death (the mast buckling straight down,
+  ~0.3 s; killEnemy removes it at once today). All symmetric: it is
+  never mirrored. (a) none: drop-in; (b) on source/extras, appended
+  after cell 3; code: frame2(), a dying state for death.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- source/walk.webp, 1200x896, 4 cols x 1 row of 300x896: idle, walk
+  1, walk 2, pulse. Front view, symmetric (no facing).
+- Background flat #00b140 (green: far from amber, red and violet).
+- Feet on the baseline, y 824 of each cell (92%), centred; the figure
+  ~216x462 (3x its ~72x154 in game, prong tips to feet) inside the
+  template's 240x474 frame box; 30px+ clear at the sides.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat; the jump keeps its lift (airborne).
+
+PROMPT SEEDS (G:)
+- walk: "Sprite sheet, 4 equal tall cells side by side, the same walking
+  signal tower robot, front view, symmetric, one pose per cell, same
+  size and ground line. Three telescoping tripod legs, a dark metal
+  lattice mast, a dark screen panel halfway up showing "429" in amber
+  segment digits, a small dish and three prongs with red tips at the top
+  cradling a glowing amber orb. Cell 1 standing, cells 2-3 walking, cell
+  4 the orb bigger and white-hot, the digits white. Anime-influenced
+  painted illustration, clean dark ink outline, cel shading, cool light
+  from the top left, bold simple shapes. Flat solid green #00b140
+  background, no glow, no shadow, no watermark, consistent scale." (A
+  code-drawn "429": "a blank dark screen".)
+
+OUTPUTS
+- img/ratelimiter.png 320x158: 4 frames of 80x158 in one row, scale
+  1, never mirrored. Soles' outline on row 157, feet centred; hitbox
+  in the frame x 11-69, y 8-158.
+- js/database.js:ENEMY_TYPES.ratelimiter.sheet: fw 36->80, fh
+  72->158, scale 2.2->1; frames 2 stays (frame2() picks the cells;
+  the notes' X: needs nothing); fps 5, flip false.
+- Anchors: fieldY2 (js/enemies2.js: e.y + e.h * 0.4) and the orb glow
+  (drawUnder2: e.y + 10) need no change when drawn as above. Tests:
+  none pin ratelimiter.png.
+- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
+  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: orb, panel, mast.
+- One scale for all frames; feet on row 157, no slide; nothing cut
+  by the frame top; the "429" reads (not mirrored).
+- Nothing painted that the game draws (field, glows, orbiting 429s).
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 45+-15% + glow + PWNED tag 30px above the
+  hitbox (its field goes green too); System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow.
+- Original and PG: no real telecom logo.

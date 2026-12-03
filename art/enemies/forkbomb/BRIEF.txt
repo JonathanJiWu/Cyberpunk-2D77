@@ -1,0 +1,97 @@
+FORK BOMB (forkbomb) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/forkbomb/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (FORK BOMB, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/forkbomb.png 168x28: 6 frames of 28x28 (art_enemies.py, v3.2),
+  drawn x2.3 = 64x64, mirrored: 0-3 roll (one frame per 13px rolled),
+  4 unfurl (the 0.32 s tell), 5 leap. No fallback image.
+- SWARM walker from 0:35 (8 at most; FORK STORM): rolls in, bounces
+  up to your platform, leaps at you; dies into 2 children (3 from an
+  elite) drawn from the same frames at 0.66 (43x43). Hitbox 50x50;
+  frame bottom on the hitbox bottom, centred. DATABASE card: frame 0.
+
+KEEP (identity)
+- A ball in hazard bands: yellow-orange #c2510f #ff9b21 #ffe14d
+  #fff6b8 and dark metal #1a0b2e to #5a4f86; two red LED ports
+  #ff2457; a glint fixed at the top left.
+- Unfurl: the shell splits round a magenta core (#a8189c #ff2fd6
+  #ffa6f0) on 4 thin legs. Leap: wide open, silver teeth, legs back.
+- The roll turns the bands and ports 45 degrees a frame; the light
+  never turns (the glint and shading stay top left).
+
+RESTYLE
+- A hard painted shell: 3-4 value steps per band, a gloss top left,
+  a dark outline; bold bands (5px+) so the roll reads at 40%.
+- The band pattern repeats under a half turn (4 frames x 45 degrees
+  loop back to frame 0). G: paint one ball, turn its band layer 45
+  degrees per frame in an editor, keep the glint and shading still.
+- The ball rests on the baseline (today it floats 2px: the X:).
+- Unfurl must read under the code's pulsing pink wash: dark shell
+  halves, a bright core, legs in silhouette. An elite's gold glow sits
+  behind a yellow body: the dark outline and bands keep it a shape.
+
+OWNER DECIDES
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: squash (its hard-landing bounce and the double jump off
+  thin air), stunned (shell shut, LEDs dark), hurt (shell dented),
+  death (the shell splitting in two as it forks, ~0.3 s; killEnemy
+  removes it at once today). (a) none: drop-in. (b) the chosen ones on
+  source/extras, appended after cell 5; code: frame2() in
+  js/enemies2.js, a dying state for death.
+- OWNER: scales other than 1 drawn with smoothing off: elites x1.15
+  (doubled pixels), children x0.66 (a third of the pixels dropped).
+  (a) as today; (b) smooth when the draw scale isn't 1; (c) children
+  get art of their own: a row of 6 frames of 42x42 (code: drawEnemy2
+  reads it for children).
+
+SOURCES TO MAKE
+- source/roll.webp, 1200x896, 3 cols x 2 rows of 400x448: roll 1-4
+  (bands turned clockwise 0, 45, 90, 135 degrees: it rolls right),
+  unfurl, leap. Facing right.
+- Background flat #00b140 (green: far from yellow, magenta, violet).
+- Ground line y 412 of each cell (92%): the rolling ball and the
+  unfurled legs stand on it. The leap is airborne: its body where the
+  ball's centre is (the template's circle), legs trailing.
+- The ball ~162px across (3x its ~54 in game); unfurl ~156x180, leap
+  ~180x180; 100px+ clear round each.
+- source/extras.webp only for approved new frames, and
+  source/children.webp only for child art (c): the same canvas, grid,
+  key and size as roll.webp (the importer shrinks children to 42x42);
+  children get a simpler shell and one LED, so they still read at 36px.
+
+PROMPT SEEDS (G:)
+- roll: "Sprite sheet, 3x2 grid of equal cells, the same robot bomb
+  ball, side view facing right, one pose per cell, same ground line.
+  Cells 1-4: a rolling metal ball with bold diagonal yellow-orange
+  and dark violet hazard bands and two small red lights, the bands
+  turned a little more each cell. Cell 5: the shell split open round
+  a glowing magenta core, standing on four thin legs. Cell 6: leaping
+  forward, shell wide open like jaws with silver teeth. Anime-
+  influenced painted illustration, clean dark ink outline, cel
+  shading, light from the top left, bold simple shapes. Flat solid
+  green #00b140 background, no shadow, no glow, no text, no
+  watermark, consistent scale."
+
+OUTPUTS
+- img/forkbomb.png 384x64: 6 frames of 64x64 in one row, scale 1,
+  facing right (the game mirrors). The ball's outline on row 63;
+  hitbox in the frame x 7-57, y 14-64. (c): a row 1 of 6 x 42x42.
+- js/database.js:ENEMY_TYPES.forkbomb.sheet: fw 28->64, fh 28->64,
+  scale 2.3->1; frames 4 stays (the roll loop: frame2() picks cells 4
+  and 5 itself, so the notes' X: needs nothing); fps unused.
+- Anchors: none. Tests: none pin forkbomb.png. G: js/codex.js
+  spriteCanvas fits frame 0 to 96px with smoothing off; js/core.js
+  TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers; the roll turns.
+- One scale for all frames; the ball on row 63 in every roll frame;
+  the glint never moves; no slivers.
+- Nothing painted that the game draws (glows, sparks, fork() text).
+- Survives the states: hit flash white 85%; the pink tell wash; stun
+  violet 50% + stars 22px above; hijack green 45+-15% + glow + PWNED
+  tag 30px above the hitbox; System Glitch +-9px jitter + red/cyan
+  ghosts; elite x1.15 on a gold glow; children at 0.66.
+- Original and PG; no IC colour as a body colour.

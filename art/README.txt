@@ -1,0 +1,129 @@
+art/ - ART SOURCES AND DESIGN DIRECTORIES
+Cyberpunk 2D77. Where the game's art is designed and made, not where
+it ships. The website copies index.html, style.css, js, img, sound
+and fonts (.github/workflows/pages.yml); the desktop app packs the
+same plus desktop/ (package.json build.files). Nothing in art/ ships:
+the importer writes the images the game loads into img/.
+The owner is replacing every piece of art in the game with new art
+in the style of his new Paine art (commit d8eb835). This folder holds
+one design directory per artwork, with its brief, its importer recipe,
+its layout templates and the new source images.
+
+FILES HERE
+- README.txt: what art/ is, the map, the workflow, the status.
+- STYLE.txt: the target style and the rules every new image follows.
+- INVENTORY.txt: every file in img/: what it is, who uses it, which
+  directory owns it, replace or retire.
+- SPEC.txt: the spec.json format, the templates and the importer
+  (how to run it). Where this file and SPEC.txt differ on the
+  importer, SPEC.txt is right.
+
+THE MAP
+art/<category>/<id>/ is one design directory:
+- BRIEF.txt: the design direction (condensed like design/character-
+  notes: established facts plain, G: guidance, ?: open), the source
+  images to make and their layouts, the output targets, the
+  acceptance checklist, the code fields to update after the import.
+- spec.json: the importer's recipe, sources -> outputs (SPEC.txt).
+- templates/: layout guides made from spec.json: cells, labels,
+  baselines, the height guide, facing, the background colour.
+- source/: the new source images go here (.gitkeep until then).
+- G: original/: an owner's original file once nothing loads it.
+The 42 directories:
+- characters/  paine tetsu sudo chrome flyer
+- bosses/      overseer null demon-goat
+- npcs/        the-legend billboard-hologram
+- enemies/     crawler reaper drone forkbomb ninja wyrm lobber
+               bomber hotfix enforcer ratelimiter sniper monolith
+- props/       supply-crate weapon-crate pickups xp-hardware
+               projectiles effects easter-eggs ripperdoc-booth
+               terminal
+- ui/          cards icons app-icons controls
+- city/        far towers canyon props ground game-over
+INVENTORY.txt says which img/ files each one owns, and why some own
+several.
+
+WORKFLOW (ONE ARTWORK)
+1. Read the directory's BRIEF.txt, then STYLE.txt, then the notes
+   in design/character-notes/ the BRIEF names.
+2. Make the source images on its templates/: the same canvas, grid,
+   baseline, height guide and flat background colour.
+3. Drop them in its source/ under the names the BRIEF gives.
+4. Run the importer on the directory (SPEC.txt): it keys out the
+   background, cuts the cells, scales them and writes img/.
+5. Check it in the game: open index.html (or npm run desktop), at
+   1x and phone size, against STYLE.txt CHECK EVERY IMPORT and the
+   BRIEF's checklist. Fix the sources and import again until it
+   passes.
+6. Update the code fields the BRIEF lists (sizes, rows, anchors,
+   fallbacks) and the tests that pin them; npm test must pass.
+7. Retire what INVENTORY.txt marks RETIRE for the directory.
+   Commit the sources, the outputs and the code together.
+- Every replacement is drop-in: today's sheet sizes and layouts, or
+  the BRIEF names each code and test change.
+- Rules that never bend: original characters only, PG, readable at
+  1x and phone size, the IC colours (STYLE.txt HARD RULES).
+
+STATUS
+Steps: TO DO (nothing yet) -> BRIEF (brief, spec.json and templates
+in) -> SOURCES (new images in source/) -> IN GAME (imported, code and
+tests updated) -> DONE (checked; old files retired). Keep it current.
+DIRECTORY                 ART IN THE GAME NOW              STATUS
+characters/paine          new AI art (d8eb835)             2ND PASS
+characters/tetsu          art_ics.py, art_portraits.cjs    TO DO
+characters/sudo           art_ics.py, art_portraits.cjs    TO DO
+characters/chrome         art_ics.py, art_portraits.cjs    TO DO
+characters/flyer          art_ics.py, art_portraits.cjs,   TO DO
+                          art_props.py (drones)
+bosses/overseer           make_sprites.py                  TO DO
+bosses/null               art_npcs.py                      TO DO
+bosses/demon-goat         make_sprites.py                  TO DO
+npcs/the-legend           art_legend.py                    TO DO
+npcs/billboard-hologram   art_npcs.py, make_sprites.py     TO DO
+enemies/crawler           make_sprites.py                  TO DO
+enemies/reaper            make_sprites.py (a recolour)     TO DO
+enemies/drone             make_sprites.py                  TO DO
+enemies/forkbomb          art_enemies.py                   TO DO
+enemies/ninja             art_npcs.py                      TO DO
+enemies/wyrm              make_sprites.py (a recolour)     TO DO
+enemies/lobber            art_enemies.py                   TO DO
+enemies/bomber            make_sprites.py                  TO DO
+enemies/hotfix            art_enemies.py                   TO DO
+enemies/enforcer          make_sprites.py                  TO DO
+enemies/ratelimiter       art_enemies.py                   TO DO
+enemies/sniper            make_sprites.py                  TO DO
+enemies/monolith          art_enemies.py                   TO DO
+props/supply-crate        make_sprites.py                  TO DO
+props/weapon-crate        art_props.py                     TO DO
+props/pickups             make_sprites.py                  TO DO
+props/xp-hardware         make_sprites.py                  TO DO
+props/projectiles         make_sprites.py, 2021 flames     TO DO
+props/effects             make_sprites.py                  TO DO
+props/easter-eggs         make_sprites.py                  TO DO
+props/ripperdoc-booth     make_sprites.py                  TO DO
+props/terminal            make_sprites.py                  TO DO
+ui/cards                  art_cards.py                     TO DO
+ui/icons                  make_sprites.py                  TO DO
+ui/app-icons              art_favicon.py, make_icon.py     TO DO
+ui/controls               2021 original (wasd.png)         TO DO
+city/far                  art_city.py                      TO DO
+city/towers               art_city.py                      TO DO
+city/canyon               art_city.py                      TO DO
+city/props                art_city.py, make_sprites.py     TO DO
+city/ground               make_sprites.py                  TO DO
+city/game-over            2021 original (endgame.jpg)      TO DO
+- Paine's 2nd pass (the lead's review of d8eb835): one scale per
+  sheet instead of a fit per frame (sizes pop, feet slide, airborne
+  frames drop); real aim poses and anchors for the 9 angles; no
+  painted arrows or flashes; her landing frames; no slivers at cell
+  edges; true front and back views; the bust's framing, stretch and
+  face crop; the .webp sources out of img/; README Credits.
+- The tools named above made today's art. G: retire a tool's code
+  for a file once that file's replacement is DONE.
+
+NOTES
+- Outputs go to img/ and are committed; the game never reads art/.
+- Sources are ~200-400 KB per 896x1200 image. ?: if art/ grows past
+  ~100 MB, move source/ to Git LFS.
+- The owner's original assets (README Credits, git 2021) are never
+  deleted: INVENTORY.txt marks them ORIG or 2021.

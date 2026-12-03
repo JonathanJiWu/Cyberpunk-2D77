@@ -1,0 +1,107 @@
+CITY: TOWERS LAYER - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/towers/. Read STYLE.txt (CITY) and
+art/city/far/BRIEF.txt (HOW THE GAME DRAWS IT) first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/city-towers.png 1280x700, clear above the skyline: the middle
+  distance: mid towers, window grids, glyph signs, screens, haze.
+  Drawn x2 (2560x1400 game px) by js/city.js drawCityLayer, crisp,
+  tiled sideways. Today's art: tools/art_city.py.
+- Also this directory's (INVENTORY): img/city-mid.png (the v1.5
+  middle layer) and img/skyline.png (v1): LEGACY, loaded and never
+  drawn. RETIRE both (core.js loadImage("cityMid"), ("skyline")).
+
+HOW THE GAME DRAWS IT (js/city.js)
+- Parallax 0.3, both ways; tiled every 2560 game px (its width x2):
+  the left and right edges meet on screen, so they must join.
+- Its bottom sits on the screen's bottom on the street; climbing to
+  the summit lowers it 360px, its top edge then 40px under the
+  screen's top (the far layer's sky above: fine).
+- Behind it: the far layer, the moon, traffic lanes 0-2 (an
+  aerodyne, taxis, a GOLDHORN hauler at screen y 150, 300, -170). In
+  front: lanes 3-5 (y 460, 330, -80), the canyon, the world.
+- The street hides its bottom 94 game px at street level; the canyon
+  hides much of its lower half.
+- Animated bits (js/cityart.js CITY_ART.towers, source px): 5
+  screens (a bar sweeps down, a ticker crawls along the bottom 12
+  game px), 10 flicker boxes (a sign browns out now and then), 18
+  red blinkers (one source px darkened half the time). None in
+  Performance mode.
+
+KEEP (what it says)
+- The middle distance of a dense, tall city: a wall of towers of
+  many heights, window grids, small vertical glyph signs, a few big
+  screens (today: Verity news "ALL IS WELL", a Goldhorn ad, a noodle
+  ad, glyphs, music bars), rooftop masts with red blinkers.
+- Between the far layer and the canyon in depth: darker, bluer and
+  softer than the canyon, nearer and clearer than the far skyline.
+
+RESTYLE
+- Painted towers in cool violet-grey (#1a1430 to #3b3452) with lit
+  window grids (sparse amber, cyan, pink), thin neon trims, vertical
+  glyph signs in cyan, magenta and amber, a violet-magenta haze
+  rising from their feet.
+- Soft painting, low contrast: no sign brighter than the canyon's or
+  the characters' neon.
+- The sky above the skyline: one flat key colour (keyed out: the far
+  layer shows). Haze and glow stay inside the towers' silhouette:
+  soft edges against the key don't key cleanly.
+- Words: invented glyphs, or the game's (VERITY, GOLDHORN, RAMEN...)
+  only where they come out clean.
+
+OWNER DECIDES
+- OWNER: density: as the far layer's: (a) today's 1280x700 drawn x2,
+  smoothed, (b) 1:1 2560x1400 (CITY_PX per layer, cityart.js x2).
+- OWNER: format: PNG with alpha (today; a painting is large) or
+  WebP with alpha (city.js loadImage path).
+- OWNER: the seam: (a) paint ~10% wider; the importer cross-fades
+  the extra strip into the other edge, (b) offset the image by half
+  in an editor and paint the seam out.
+- OWNER: the screens: keep 5 (re-measured) or another number (the
+  code animates whatever cityart.js lists).
+
+SOURCES TO MAKE
+- source/towers.webp: the tile's shape (2560:1400, ~1.83:1), at least
+  1920x1050 for (a) or 3840x2100 for (b) (generate wide, upscale or
+  outpaint); plus ~10% more width for seam (a).
+- The sky above the skyline flat #00b140 green (so no green on this
+  layer). The tallest towers reach ~5% from the top; the bottom 7%
+  (behind the street) without key detail.
+- source/towers-marks.png (G:, same size): flat #ff00ff boxes over
+  each screen, #00ffff boxes over each sign that may flicker,
+  #ffff00 dots on each red blinker, for the importer to write
+  CITY_ART.towers (or measure by hand).
+
+PROMPT SEEDS (G:)
+- "Wide panorama, the middle distance of a futuristic megacity at
+  night: a dense wall of tall dark violet skyscrapers of many
+  heights, grids of lit windows in amber, cyan and pink, thin neon
+  trims, small vertical neon glyph signs, a few glowing billboard
+  screens, rooftop masts with red lights, violet-magenta haze rising
+  at their feet. Anime-influenced painted background, soft, cool,
+  low contrast. A flat solid #00b140 green sky above the skyline.
+  The left and right edges continue each other (seamless). No
+  readable text, no logos, no watermark, no people."
+
+OUTPUTS
+- img/city-towers.png (or .webp) 1280x700 (a) or 2560x1400 (b),
+  clear above the skyline, left and right edges seamless.
+- Code: js/city.js loadImage("cityTowers", ...) path; drawCityLayer
+  smoothing (a) or CITY_PX per layer (b); js/cityart.js
+  CITY_ART.towers (w, h, screens, flicker, blinks) re-measured;
+  retire city-mid.png and skyline.png (core.js); tools/art_city.py's
+  towers code retires.
+- Tests: the city test checks the layers load and draw (40+ colours
+  on a row): unchanged.
+
+ACCEPTANCE
+- [ ] Scrolling the whole street: no visible seam where tiles meet.
+- [ ] Street, mid and summit views: no hard edge at its top; the
+      key's fringe gone from the skyline.
+- [ ] Depth: darker and softer than the canyon, clearer than the far
+      layer; the traffic in front of and behind it reads.
+- [ ] The cast at 1x and ~40% stands out over it.
+- [ ] Sweeps and tickers land on screens, flickers on signs,
+      blinkers on red lights.
+- [ ] No real landmark, brand or logo; PG.

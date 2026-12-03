@@ -1,0 +1,158 @@
+SKILL CARD ART - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/ui/cards/. Read STYLE.txt first, and the
+IC notes for the 10 weapon cards.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/cards.png 2352x56: 21 cells of 112x56, the poster picture on
+  every skill card (level-up, WEAPON UPGRADE screen, loadout wall).
+  CSS shows a cell (upgrades.js iconStyle) in a 2:1 box (.hw-art):
+  ~330x165 at 1920x1080, ~220x110 at 1280x720, pixelated, with a
+  drop-shadow in the card's accent. Co-op weapon cards show each
+  IC's picture side by side (BOTH +1: a 2x2 block).
+- The skill's icon (ui/icons) sits as a badge on the picture's
+  bottom-right corner: about the right 15% and bottom 40%.
+- The cell is database.js CARD_ART[id].art (an IC's weapons:
+  CARD_ART[id][ic].art). The board and accent come from the HARDWARE
+  kind (style.css: gpu magenta, cpu cyan, ram green, ssd blue, nic
+  yellow, psu orange, cooler cyan, chip violet).
+- Fallback: img/hardware.png (8 cells of 64x40) if cards.png fails
+  (a test checks it). Today's art: tools/art_cards.py.
+
+THE 21 CELLS (CARD_ART subject; the part name and board printed)
+- 0 Paine, Cyber Bow: a compound bow, GPU-shroud limbs, fan cams.
+  NEON RX-2077 GPU, gpu. Paine's red.
+- 1 Paine, Flame On: a flame wave out of a chip's heat pipes.
+  NEURAL CHIP v7.7, chip. Red.
+- 2 Tetsu, Twin Monoblades: twin katanas, circuit-etched blades.
+  DUAL-CHANNEL KATANA KIT, cpu. Tetsu's blue.
+- 3 Tetsu, Iaido Dash: a dash off an NVMe-drive blade, a streak.
+  QUICKDRAW NVMe GEN7, ssd. Blue.
+- 4 Sudo, EMP Blaster: a scatter emitter on a PSU and capacitors.
+  EMP CAPACITOR BANK 77kV, psu. Sudo's green.
+- 5 Sudo, Time Dilation: a CPU whose die is a clock, hands slowed.
+  UNDERCLOCK CPU 0.5GHz, chip. Green.
+- 6 Orbit Shards: RAM sticks orbiting a fan hub. ORBITAL COOLER 360.
+- 7 Seeker Missiles: NVMe drives with fins and exhaust. SEEKER NIC.
+- 8 unused (the retired Shock Stomp skill's boot); the test wants
+  every cell filled (OWNER).
+- 9 Chain Lightning: a CPU arcing lightning foe to foe. ARC CPU.
+- 10 Cyber Heart: a heart-shaped PSU with cables. CYBER PSU 1200W.
+- 11 Servo Legs: servo legs with SSD panels. SERVO NVMe M.2 77TB.
+- 12 Magnet Coil: a horseshoe magnet wound with a WiFi coil, pulling
+  chips in. MAGNET WiFi 77.
+- 13 Nano Armor: a chest plate of RAM modules. NANO DDR77 ECC.
+- 14 Heat Sink: a tower cooler. HEAT SINK TOWER.
+- 15 Overclock: a CPU with a speedometer. OVERCLOCK CPU 9.9GHz.
+- 16 Repair Kit (everything maxed; also the Supply Cache): a med-kit
+  packed like a PC repair kit. REPAIR KIT (DOWNLOADED MORE RAM).
+- 17 Chrome, Piledriver: a PSU for a hammer head, its piston ram
+  firing. PILEDRIVER HYDRAULIC PSU, psu. Chrome's magenta.
+- 18 Chrome, Mirror Steel: a mirror-polished heat spreader bouncing a
+  red bolt back magenta. MIRROR-POLISH HEAT SPREADER, cpu. Magenta.
+- 19 Flyer, Hornet Drones: three M.2-bodied drones with case-fan
+  rotors, firing. HORNET SWARM FAN HUB x3, cooler. Flyer's amber.
+- 20 Flyer, Shock Stomp: the skiff slamming down on its burners.
+  AFTERBURNER BLOWERS, cooler. Amber.
+
+KEEP (what the art must do)
+- One object per card, centred, built from PC parts (STYLE): what
+  the skill IS at a glance.
+- An IC's 2 weapon cards in that IC's colour (Paine #ff2457, Tetsu
+  #4da6ff, Sudo #5aff7a, Chrome #ff4fd8, Flyer #ffb02e), true to the
+  weapon as its sprites show it.
+- Shared cards in no IC's hue: the city's neon (cyan #19f5ff,
+  magenta #ff2fd6, gold #ffd166) and the skill's own game colour
+  (shards magenta, missiles cyan, lightning cyan-white, heart red).
+- Readable at ~110x55 (small cards, phones), clean at full size.
+
+RESTYLE
+- Painted cut-outs in the busts' style: ink line, cel shading,
+  glossy black and gunmetal parts, neon panel lines in the card's
+  colour, pale hot cores; transparent round the object (the dark
+  poster and the accent glow are CSS).
+- Action in the picture is fine (flame wave, lightning, dash streak,
+  firing ram) as hard-edged shapes: no soft halo, blur or smoke.
+- The badge corner (right 15%, bottom 40%) free of the subject.
+- No text, numbers or logos (the card prints the part name).
+
+OWNER DECIDES
+- OWNER: cell 8: (a) a picture there (e.g. a spare module; the test
+  stays), (b) dropped: cells 9-20 move down one (CARD_ART; the test's
+  21 -> 20 and its cell-8 exception).
+- OWNER: X: card 0's cams glow cyan and violet, the sprites' pink
+  (paine.txt): (a) red-pink (the IC rule), (b) keep.
+- OWNER: X: card 2's blades are steel, cyan edges, gold guards; in
+  game blue light (tetsu.txt): (a) blue light, (b) steel, blue edge.
+- OWNER: X: card 4's emitter is cyan; in game green, his EM violet
+  (sudo.txt): (a) green emitter, violet blast, (b) all green.
+- OWNER: size: (a) 336x168 cells (3x: crisp at 1080p), (b) 224x112
+  (half the file, soft at 3x). Both: style.css .hw-art smoothed.
+- OWNER: (a) cut-outs (today; the empty edge columns test), (b) full
+  painted posters (the edge test and the CSS drop-shadow change).
+- OWNER: hardware.png, the fallback: (a) keep it (3 KB), (b) retire
+  it once this is DONE (the test's fallback checks change).
+
+SOURCES TO MAKE (4 images, 1200x896, grid 2 cols x 3 rows: cells
+600x298, about 2:1; cells in reading order)
+- source/cards-warm.webp, key flat #00b140 green: 0, 1, 17, 18, 19,
+  20 (red, magenta, amber; no green in them).
+- source/cards-cool.webp, key flat #ff00ff magenta: 2, 3, 4, 5, 9,
+  13 (blue, green, cyan; no magenta in them).
+- source/cards-skills-a.webp, key #ff00ff: 7, 11, 14, 15, 8, empty.
+- source/cards-skills-b.webp, key #00b140: 6, 10, 12, 16, empty,
+  empty (no green: dark-shrouded RAM, the kit's arrow cyan).
+- Each object centred, ~85% of the cell's width, 12px clear at every
+  edge, the badge corner clear; one light (cool key top left, the
+  card's colour as rim); one scale feel across all 21.
+
+PROMPT SEEDS (G:)
+- All four: "Game skill card illustrations: 6 panels in a 2x3 grid
+  on a flat solid <key> background, each a 2:1 panel with one
+  centred object built from computer hardware, its lower right
+  corner empty. Anime-influenced painted illustration, clean ink
+  line art, cel shading, glossy black and gunmetal, glowing neon
+  panel lines, hot pale cores, cool light from the top left. No
+  text, no numbers, no logos, no watermark, no haze, consistent
+  scale." Then the panels:
+- cards-warm: "a compound bow of graphics-card shrouds with fan
+  cams, red neon / a red-orange flame wave from a chip's heat pipes
+  / a hydraulic hammer head on a power supply, its ram firing,
+  magenta neon / a mirror heat spreader bouncing a red bolt back
+  magenta / three fan-rotor drones firing amber tracers / a hover
+  skiff slamming down on amber afterburners."
+- cards-cool: "twin crossed katanas of blue light, circuit-etched /
+  a blade forged from an NVMe drive, a blue dash streak / a scatter
+  emitter on a power supply and capacitors, green emitter, violet
+  blast / a CPU whose die is a clock, hands slowed, green / a CPU
+  arcing cyan lightning to three drones / a chest plate of blue and
+  silver RAM modules in a cyan hexagon field."
+- cards-skills-a: "NVMe-drive missiles with fins and cyan exhaust
+  at a red target / robotic servo legs with SSD panels / a tower
+  cooler, orange heat in, cyan air out / a CPU with a speedometer in
+  the red / a spare hardware module / empty."
+- cards-skills-b: "black-shrouded RAM sticks orbiting a fan hub,
+  magenta and cyan light bars / a heart-shaped power supply with
+  cables and a red pulse line / a red horseshoe magnet with a copper
+  coil, wireless waves pulling chips in / a white med-kit case, red
+  cross, a RAM stick, a cyan download arrow / empty / empty."
+
+OUTPUTS
+- img/cards.png 7056x168: 21 cells of 336x168 (or 4704x112), cell
+  order 0-20, transparent; the first and last pixel columns of every
+  cell empty, every cell at least 8% opaque.
+- Code: style.css .hw-art image-rendering pixelated -> auto (the
+  small-art @container rules go); js/core.js loadImage comment;
+  database.js CARD_ART only if cell 8 goes (and its stale "until
+  their own cells are appended" comment).
+- Tests: "skill card art" in tests/game.test.cjs: 21 * 112 -> 21 *
+  336 (224), 56 -> 168 (112), the cell loop's 112 / 56, the 8%
+  threshold's 112 * 56, the edge column 111 -> 335 (223).
+
+ACCEPTANCE
+- [ ] Each of the 21 reads at ~110x55 and full size as its subject.
+- [ ] IC weapon cards in their IC's colour; shared cards in none.
+- [ ] The icon badge never hides the subject; edge columns empty.
+- [ ] Duo and quad (co-op) blocks still read.
+- [ ] One style, light and scale across all 21; no text or logos.
+- [ ] The card test passes with the new sizes; PG; original.

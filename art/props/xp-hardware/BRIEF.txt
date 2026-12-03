@@ -1,0 +1,92 @@
+XP HARDWARE (XP CHIPS) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/xp-hardware/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/xp-hardware.png 128x96: 3 rows (0 RAM, 1 NVMe, 2 CPU) x 4
+  frames of 32x32: frame 0 at rest, 1-3 a white specular band
+  sweeping left to right.
+- js/pickups.js xpSprites pre-renders each frame once per screen
+  resolution at XP_TYPES size: RAM 50px, NVMe 56px, CPU 62px. Then
+  drawXpChips bobs them, turns them slowly (width 84-100%) and
+  stretches them as they zip to you; up to 300 on screen.
+- The sweep plays frames 0-3 over ~0.55s every ~1.8s (each chip out
+  of step), then rests on frame 0 (xpFrame).
+- Today's art: tools/make_sprites.py. Until it loads, paintXpPart
+  paints the same layout in code. Never mirrored.
+
+KEEP (what each says in play)
+- XP as PC hardware, by value (STYLE: PC hardware is the theme):
+  - RAM stick: value 1-3, the small one, green #5aff7a.
+  - NVMe M.2 drive: value 4-9, medium, blue #4ea8ff.
+  - CPU: value 10+, the big one, gold #ffd166 pins, a loot beam over
+    it on the floor.
+- Each read by colour and shape at 50-62px and in a crowd: RAM a
+  long stick tilted ~-13 degrees, NVMe a slimmer stick tilted ~-34,
+  the CPU a square chip seen flat-on. The value grows with the size.
+- Frame 0 is what you mostly see: the sweep only adds a highlight.
+
+RESTYLE
+- Painted hardware: glossy PCB, gold contacts, chips with lit edges,
+  a dark ink outline (2px at 64px), 3-4 hard value steps, a pale
+  cool specular.
+- One strong colour on a big shape each: RAM a green-lit heat
+  spreader along the stick; NVMe a blue label band with a cyan LED;
+  CPU a gold pin frame round a silver heat spreader with one cyan
+  mark.
+- The sweep: a soft-edged white band at ~45 degrees crossing the
+  part, inside its silhouette only.
+- No glow, glints, sparkles or beam (the code draws them: glow
+  behind, glints in frames 1-2, the CPU's loot beam, the pops).
+
+OWNER DECIDES
+- OWNER: the sweep: (a) 4 painted frames per part, (b) one still
+  per part; the importer adds the band at 4 positions (as the
+  code's paintXpPart fallback does). (b) keeps the part identical.
+- OWNER: colours: RAM green and NVMe blue are the code's XP colours
+  (XP_TYPES) and also Sudo's and Tetsu's IC hues: (a) keep (pickups
+  are not characters), (b) shift both (XP_TYPES color and glow).
+- OWNER: smoothing: 64px cells pre-rendered to 50-62px with
+  smoothing off drop rows. (a) xpSprites smooths when it shrinks,
+  (b) cells at the exact sizes (50/56/62: three strips, more code).
+
+SOURCES TO MAKE
+- source/xp-hardware.webp, 1200x896, grid 4 cols x 3 rows (cells
+  300x298): rows RAM, NVMe, CPU; cols the 4 sweep frames (OWNER
+  (a)), or col 0 only (OWNER (b)).
+- Background: flat #ff00ff magenta (green RAM; no magenta on the
+  parts). Margins 30px.
+- Each part centred, filling ~80% of its cell (~240px), all three at
+  about the same size: the code sizes them (50, 56, 62).
+
+PROMPT SEEDS (G:)
+- "Game pickup sprite sheet, 3 rows on a flat solid #ff00ff magenta
+  background, one object per cell, centred: row 1 a computer RAM
+  stick tilted slightly, green-lit heat spreader, gold contacts; row
+  2 an M.2 NVMe drive tilted diagonally, blue label band, a cyan
+  LED; row 3 a CPU chip seen from above, gold pin frame, silver heat
+  spreader, one cyan mark. Each row repeats the same object 4 times
+  with a white shine band moving left to right across it. Anime-
+  influenced painted game art, clean dark ink outline, cel shading.
+  No glow, no sparkles, no text, no watermark, no shadow,
+  consistent scale."
+
+OUTPUTS
+- img/xp-hardware.png 256x192: 3 rows (RAM, NVMe, CPU) x 4 frames
+  of 64x64, transparent; drawn at 50/56/62px (XP_TYPES.size).
+- Code: js/pickups.js XP_CELL 32 -> 64; xpSprites smoothing (OWNER);
+  js/core.js loadImage("xpHardware") comment. paintXpPart stays the
+  loading fallback.
+- Tests: the XP test stands in a 128x96 canvas and checks only that
+  the art is picked up: unchanged.
+
+ACCEPTANCE
+- [ ] RAM, NVMe and CPU told apart at 1x and ~40%, by colour and by
+      shape, alone and in a crowd of 300.
+- [ ] Squashed by the slow turn and stretched as they zip in, they
+      still read; no rows lost at 50px.
+- [ ] Frame 0 equals the rest of the row but for the band; no jitter
+      between frames.
+- [ ] With the code's glow, glints and CPU beam on top, no doubled
+      glow or sparkle.
+- [ ] Original hardware: no real brands or logos.

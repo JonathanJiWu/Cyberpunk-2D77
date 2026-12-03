@@ -1,0 +1,70 @@
+CONTROLS HINT (WASD KEYCAPS) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/ui/controls/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/wasd.png 361x391 (a 2021 upload from the game's first
+  version): grey W, A, S, D keycaps with black letters on clear.
+  Drawn 145x157, smoothed, by js/render.js drawHints on the left of
+  the keyboard hint box (860px wide, dark rgba(10,3,24,0.75), a
+  magenta border), the first 10s of a run, fading out; keyboard play
+  only (a gamepad or touch shows text rows instead).
+- Beside it the code writes the rows: "A D  MOVE  W S  AIM", "SPACE
+  JUMP x2 (S+SPACE: DROP)", "J <primary> (L-CLICK)", "K <special>
+  (R-CLICK)": keys in orange #ff9b21, labels white.
+
+KEEP (what it says)
+- Four keycaps, W A S D, letters legible at 145x157 on the dark box:
+  "these keys move you".
+- X: the 2021 art puts S on the right and D at the bottom; on a
+  keyboard A, S and D sit in a row under W, and the hint says A and
+  D move, W and S aim.
+
+RESTYLE
+- Painted keycaps: dark glossy graphite caps (#2a2440 to #4a4560)
+  with a lit top face and rounded edges, a dark ink outline, cel
+  shading, cool key from the top left.
+- Legends: the letters glow as neon (G: the hint's key orange
+  #ff9b21, with a pale core) and are the brightest thing on them.
+- No glow beyond the caps, no shadow, no backing plate (the box is
+  code).
+
+OWNER DECIDES
+- OWNER: layout: (a) a plus (W up, A left, D right, S down: the
+  directions), (b) a keyboard's inverted T (W over S; A and D beside
+  S).
+- OWNER: the letters: (a) painted (check each one: AI tools garble
+  letters), (b) blank caps; the code writes W A S D on them
+  (render.js drawHints: a hudText per cap at its centre).
+- OWNER: more caps (SPACE, J, K, now text): (a) WASD only, (b) add
+  them (the hint's layout in render.js changes).
+
+SOURCES TO MAKE
+- source/controls.webp, 896x1200, one cell: the 4 caps in the
+  chosen layout, the cluster ~800px wide and ~870px tall (the
+  output's 290:314), centred; the caps the same size, evenly spaced.
+- Background: flat #00b140 green (no green on the caps). Margins
+  40px or more.
+
+PROMPT SEEDS (G:)
+- "Four computer keyboard keycaps arranged as a plus on a flat solid
+  #00b140 green background: W on top, A on the left, D on the right,
+  S at the bottom. Dark glossy graphite caps with a lit top face,
+  each letter glowing bright orange neon with a pale core, clean
+  bold letters. Anime-influenced painted UI art, clean dark ink
+  outline, cel shading. No other letters or text, no watermark, no
+  shadow, no plate, consistent size."
+
+OUTPUTS
+- img/wasd.png 290x314 (2x its shown 145x157, STYLE), transparent.
+  Same aspect: render.js draws it as before (smoothed): no code
+  change, unless OWNER (b) or more caps.
+- The 2021 original moves to art/ui/controls/original/wasd.png (it
+  is never deleted) when the new one lands.
+- Tests: none pin wasd.png.
+
+ACCEPTANCE
+- [ ] W, A, S, D legible at 145x157 on the dark hint box, and in a
+      1280x720 window (~97x105 screen px).
+- [ ] The layout matches the hint's words (A D move, W S aim).
+- [ ] No stray letters or text; clean clear edges; original.

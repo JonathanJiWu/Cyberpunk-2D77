@@ -1,0 +1,145 @@
+CITY: PROPS ATLAS AND TRAFFIC - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/props/. Read STYLE.txt (CITY) first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/city-props.png 400x99: an atlas of pieces, drawn x2 everywhere
+  (1 source px = 2x2 game px); js/city.js reads each piece by name
+  from js/cityart.js CITY_ART.props.rects (tools/art_city.py):
+  - font8 (392x8) and font4 (196x6): 49 glyphs each (CITY_ART.props
+    .chars: space ! # % & ' + , - . / 0-9 : ? A-Z), tinted by the
+    code: every sign the code writes (awnings, sign boxes, pole and
+    roof signs, the screens' news ticker).
+  - deck_metal, _grate, _slab, _sign, _lift, _hover: 24x7 each: a
+    4px left cap, a 16px middle repeated, a 4px right cap. Rows 0-1
+    white #e9fdff over cyan #19f5ff: the standable edge.
+  - truss 16x10 and rail 16x9 (repeated sideways under and along
+    catwalks and fire escapes); mast 10x16 and railv 6x16 (repeated
+    down: lattice masts, lift guide rails).
+  - liftcar 64x46 (2 lifts, 128 game px wide); thruster0/1 12x8 (a
+    hover pad's flames, 2 frames at 12 fps); vent 48x8 (the updraft
+    grate, drawn 96x16); chevron 9x9 (UP arrows on its post).
+  - facade_a/b/c 32x32: wall tiles of the buildings under the
+    rooftops. Dark windows: the code lights runs of them on fixed
+    grids (city.js cityBuilding, source px: a at x 2+8k, y 2+8j,
+    5x5; b at x 6k, y 3+8j, 6x3; c at x 4+14k, y 4+16j, 4x7).
+  - ac 14x10, tank 16x20, dish 12x10, antenna 7x34: roof furniture.
+  - car_taxi, car_police0/1 (the lightbar's 2 frames, 6 fps): 32x12;
+    car_hauler 56x17 (a GOLDHORN trailer). Traffic, below.
+- img/aerodyne.png 128x24: 2 frames of 64x24 (running lights at 3
+  fps): the flying car (tools/make_sprites.py).
+- Also this directory's: img/platform.png (v1 platforms) and
+  img/facade.png (v1.5 walls): LEGACY, never drawn: RETIRE.
+
+HOW THE GAME USES THEM (js/city.js)
+- Each structure is built once into a canvas at source px from the
+  pieces plus code fills, outlined 1px dark, drawn x2: awnings (a
+  shop wall #160f2a, lit windows, a striped canopy and a sign box
+  in the shop's colour), sign ledges on lattice masts, scaffolds,
+  catwalks on pylons, fire escapes, balconies, lifts in their
+  shafts, hover pads, rooftops with furniture, buildings of facade
+  tiles (code shading, magenta and cyan rim lights, a cornice).
+- Traffic (TRAFFIC): taxis and police cars always fly left (drawn
+  mirrored), haulers and aerodynes right; drawn 0.6-1.6x of 64x24
+  (haulers 112x34). The code adds a pink light trail and glows at
+  the head and tail lights (TRAFFIC_LIGHTS, share of the car's box):
+  aero (0.95, 0.45) / (0.02, 0.5); taxi and police (0.98, 0.58) /
+  (0.04, 0.58); hauler (0.99, 0.62) / (0.02, 0.76).
+
+KEEP (what it says)
+- You can always tell where you can stand: every deck's top is the
+  same two bright rows (white over cyan); nothing else uses them.
+- The structures belong to the city: shop awnings, sign ledges,
+  catwalks, fire escapes, balconies, lifts, hover pads, rooftops.
+- The traffic reads as vehicles at 38-135px: a sleek aerodyne,
+  yellow taxis, police cars with a red/blue lightbar, the corp's
+  GOLDHORN haulers.
+- The fonts' glyph set and cell sizes (every sign's text).
+
+RESTYLE
+- The new style's palette and light on every piece: violet-black and
+  graphite metal with lit top edges, a dark ink line, neon in the
+  structure's colour, cool key from the top left; crisp at x2.
+- Facades match the new canyon's buildings, a step darker (they
+  stand in front of it).
+- Cars: ink line, cel shading, glossy bodies; head and tail lights
+  as flat bright shapes where the code's glows land. No lettering on
+  taxis or police (always mirrored); the hauler's GOLDHORN reads.
+- Never paint what the code draws: light trails, glows, the lamps'
+  cones, the vents' rising air, the sign boxes and text.
+
+OWNER DECIDES
+- OWNER: how far: (a) re-skin the atlas in place: same rects, the
+  pieces repainted small (drop-in); (b) 1:1 pieces: every rect x2
+  and city.js builds structures at game px (the code fills, caps,
+  strips and sizes doubled: a rework); (c) keep today's atlas (the
+  world layer stays pixel art; only the backdrops change).
+- OWNER: the fonts: (a) keep today's glyphs (copied over: AI tools
+  don't make fonts), (b) a new pixel font in the same cells.
+- OWNER: facades: (a) new tiles keep the 3 window grids above, (b)
+  new grids re-measured into city.js cityBuilding.
+- OWNER: the tiles (decks, truss, rail, mast, railv) repeat: (a)
+  pixel-painted by hand at atlas size, (b) painted larger and
+  seam-checked by the importer.
+- OWNER: the aerodyne: 64x24 frames (today) or 128x48 (crisp at its
+  1.2x lane). All traffic draws at 0.6-1.6x with smoothing off: (a)
+  accept the stair-steps, (b) smooth it (city.js drawTraffic).
+
+SOURCES TO MAKE
+- source/props-objects.webp, 1200x896, grid 4 x 3 (cells 300x298),
+  one scale (the lift car fills its cell): lift car, vent grate,
+  UP chevron, thruster flame A / thruster flame B, AC unit, water
+  tank, dish / antenna mast, (3 spare). Front views, centred.
+- source/props-vehicles.webp, 1200x896, grid 2 x 3 (cells 600x298),
+  side views facing right, one scale (the hauler ~540px long, the
+  others in proportion: taxi, police and aerodyne 64 game px to the
+  hauler's 112): taxi, police (red bar lit), police (blue bar lit) /
+  hauler, aerodyne (lights A), aerodyne (lights B).
+- source/props-facades.webp, 1200x896, grid 3 x 2 (cells 400x448):
+  facade a, b, c (each a seamless square of wall, windows on its
+  grid), 3 spare. Or hand-made tiles (OWNER).
+- Tiles (decks, truss, rail, mast, railv): per OWNER, as PNGs at
+  atlas size in source/tiles.png (the importer copies them in).
+- Backgrounds: flat #00b140 green (no green pieces). Margins 30px.
+
+PROMPT SEEDS (G:)
+- Objects: "Game prop sprite sheet, 4x3 grid on a flat solid #00b140
+  green background, one centred object per cell, front views: a
+  sci-fi lift cabin, a floor vent grate, a glowing cyan up-arrow
+  sign, two thruster flames, a rooftop air-conditioning unit, a
+  water tank on legs, a satellite dish, a thin antenna mast with a
+  red light. Dark violet-black and graphite metal, lit top edges,
+  small neon accents. Anime-influenced painted game art, clean dark
+  ink outline, cel shading. No text, no watermark, no shadow."
+- Vehicles: "Side views facing right on a flat solid #00b140 green
+  background, 2x3 grid: a yellow flying taxi, a dark flying police
+  car with its lightbar red, the same with it blue, a long cargo
+  hauler with an orange trailer marked GOLDHORN, a sleek violet
+  flying car (aerodyne) twice with its running lights alternating.
+  Hovering vehicles, no wheels. Anime-influenced painted game art,
+  clean dark ink outline, cel shading. No other text, no watermark."
+
+OUTPUTS
+- img/city-props.png: today's layout and rects (a) (the fonts copied
+  from today's), or x2 with CITY_ART.props.rects doubled (b).
+- img/aerodyne.png: 2 frames of 64x24, or 128x48 (OWNER).
+- Code: (a) none but js/cityart.js rects if a piece's size changes;
+  (b) city.js's structure builders at game px (cityCanvas sizes,
+  propDeck's 4/16/4, CITY_MAST_LEN strips, drawMasts' widths, prop2,
+  the code fills); facades: cityBuilding's grids (OWNER (b)); cars:
+  TRAFFIC_LIGHTS if the lights move; aerodyne 128x48: drawTraffic's
+  drawFrame(IMG.aerodyne, f * 64, 0, 64, 24, ...) -> 128, 48. Retire
+  platform.png and facade.png (core.js loadImage("platform"),
+  ("facade")) and tools/art_city.py's props code.
+- Tests: the city test builds every structure and checks its canvas
+  covers the platform (c.width >= p.w / 2): holds for (a) and (b).
+
+ACCEPTANCE
+- [ ] Every standable surface shows the white-over-cyan edge at 1x
+      and ~40%; nothing else in the city does.
+- [ ] The structures read in front of the new canyon; the cast reads
+      in front of them.
+- [ ] Repeated pieces (decks, trusses, rails, masts) show no seams.
+- [ ] The code's lit windows land on window openings.
+- [ ] Car lights sit under the code's glows, both ways round; no
+      mirrored lettering; no real car brand or design.
