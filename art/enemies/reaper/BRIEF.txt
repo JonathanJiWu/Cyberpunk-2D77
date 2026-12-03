@@ -39,9 +39,14 @@ OWNER DECIDES
 - OWNER: rows 0 and 3 never show. (a) keep 4x4 (drop-in): row 2 from
   the source, row 1 its mirror, rows 0 and 3 copies of row 2; (b) one
   row: sheet.flip true, no rowLeft/rowRight (the DATABASE reads 0).
-- OWNER: the scythe never strikes. (a) drift only; (b) a strike frame
-  (blade swung down and forward) on source/extras, shown while it
-  touches you (code: a strike timer, sheet.strikeFrame, enemies.js).
+- OWNER: new frames (none today: the scythe never strikes; no hurt,
+  death or stun frame; it never lands, so no jump). Candidates: strike
+  (blade swung down and forward, while it touches you), stunned (robe
+  slack, eyes dim), hurt (recoiling), death (the robe collapsing,
+  ~0.3 s; killEnemy removes it at once today). (a) none: drift only;
+  (b) the chosen ones on source/extras, appended after col 3; code:
+  e.g. a strike timer and sheet.strikeFrame, enemyFrame() in
+  js/enemies.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -52,8 +57,8 @@ SOURCES TO MAKE
 - Airborne, no baseline: the robe's centre on each cell's centre (the
   template's crosshair). The figure ~276x300 (3x its ~92x100 in game,
   blade tip to hem); 60px+ clear round it.
-- source/extras.webp only for OWNER strike (b): the same canvas, grid,
-  scale and key; the strike in cell 0, the rest left flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - drift: "Sprite sheet, 2x2 grid of equal cells, the same floating

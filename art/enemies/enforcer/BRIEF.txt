@@ -30,8 +30,9 @@ RESTYLE
 - The shield's front face on the code's edge strip in every walk frame:
   frame px x 106-112, spanning y 35-105 at least (X: today it sits
   3-9px behind the strip, which floats in front of it).
-- A grapple launcher (fixes the notes' ?:): on the shoulder behind the
-  shield's top, its muzzle at frame px 93,47, where the line starts.
+- A grapple launcher (fixes the notes' ?:): on the shoulder just
+  behind the shield, its muzzle at frame px 93,47, where the line
+  starts.
 - Bash: the lunge in the body and legs; no painted speed lines.
 
 OWNER DECIDES
@@ -39,11 +40,14 @@ OWNER DECIDES
   strip; the body drives in behind it (drop-in); (b) the shield
   thrusts ~9px out and the code moves the strip with it while
   bashing (js/enemies.js drawEnemies, the shield edge).
-- OWNER: new frames (none today). Candidates: reel (hanging from its
-  grapple line; today it walks in mid-air), stunned (shield lowered:
-  the code drops the edge strip while it is stunned).
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: reel (hanging from its grapple line; today it walks in
+  mid-air), stunned (shield lowered: the code drops the edge strip
+  while it is stunned), hurt (rocked back behind the shield), death
+  (sinking to its knees, ~0.3 s; killEnemy removes it at once today).
   (a) none: drop-in; (b) on source/extras, appended after cell 3;
-  code: enemyFrame() in js/enemies.js (nav phase from js/nav.js).
+  code: enemyFrame() in js/enemies.js (nav phase from js/nav.js), a
+  dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -56,9 +60,9 @@ SOURCES TO MAKE
   figure ~300x354 (3x its ~100x118 in game, antenna to soles) inside
   the template's 384x384 frame box; the shield's front on the box's
   strip guide.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
-  baseline and key; approved poses in order, unused cells flat; the
-  reel keeps its lift (airborne).
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat; the reel keeps its lift (airborne).
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same heavy riot
@@ -79,9 +83,9 @@ OUTPUTS
   centred; hitbox in the frame x 16-112, y 12-128.
 - js/database.js:ENEMY_TYPES.enforcer.sheet: fw 56->128, fh 56->128,
   scale 2.3->1; frames 3, bashFrame 3, fps 6 unchanged.
-- Anchors: the edge strip (e.x + e.w - 6, 20-80% of e.h) and the
-  grapple line (js/nav.js drawNavLine: 0.3w ahead, 0.3h down) need no
-  change when drawn as above; (b) moves the strip. Tests: none pin
+- Anchors: the edge strip (e.x + e.w - 6, 20-80% of e.h) and the grapple
+  line (js/nav.js drawNavLine: 0.3w ahead, 0.3h down) need no change
+  when drawn as above (bash option (b) moves the strip). Tests: none pin
   enforcer.png (its tests check the shield's blocking, not the art).
 - G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
   off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.

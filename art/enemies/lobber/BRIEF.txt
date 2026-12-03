@@ -39,10 +39,13 @@ OWNER DECIDES
   top; walkers draw up from the feet: no draw offset), muzzleX2/
   muzzleY2 (js/enemies2.js) moved to its mouth (the launch burst and
   plant glow follow); the grapple point becomes frame px 81,52.
-- OWNER: new frames (none today). Candidates: brace (the plant: legs
-  splayed, hull lowered; today the idle), jump (it runs in mid-air).
-  (a) none; (b) the chosen ones on source/extras, appended after
-  cell 3; code: frame2() in js/enemies2.js.
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: brace (the plant: legs splayed, hull lowered; today the
+  idle), jump (it runs in mid-air), stunned (tube drooping), hurt
+  (rocked back), death (the hull cracking open, ~0.3 s; killEnemy
+  removes it at once today). (a) none; (b) the chosen ones on
+  source/extras, appended after cell 3; code: frame2() in
+  js/enemies2.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -52,10 +55,11 @@ SOURCES TO MAKE
 - Background flat #ff00ff (magenta: an olive body rules out green).
 - Feet on the baseline, y 412 of each cell (92%), at one feet x.
   Hull and legs ~258x204 (3x ~86x68 in game); the tube up to the
-  template's frame box (318x264, or 318x312 for OWNER (b)); 100px+
+  template's frame box (318x264, or 318x312 for the long tube); 100px+
   clear at the sides.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
-  baseline and key; approved poses in order, unused cells flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat.
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same squat

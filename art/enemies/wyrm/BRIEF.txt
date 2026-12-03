@@ -43,10 +43,13 @@ OWNER DECIDES
   (a) head low and forward, jaws on that point (drop-in); (b) jaws
   where the art likes them, the shot and charge glow moved there
   (js/enemies.js updateEnemy and drawEnemies: a per-type mouth).
-- OWNER: new frames (none today). Candidates: breath (jaws open, neck
-  forward; shown through the charge), downed (a wreck, wings folded).
-  (a) none; (b) on source/extras, appended after col 3; code: e.g. a
-  sheet.chargeFrame and a downed frame in drawEnemies.
+- OWNER: new frames (none today: no hurt, death or stun frame; it
+  never lands). Candidates: breath (jaws open, neck forward, through
+  the charge), stunned (wings limp, eyes dim), downed (a wreck, wings
+  folded), hurt (a recoil), death (a sparking wreck for ~0.3 s;
+  killEnemy removes it at once today). (a) none; (b) the chosen ones on
+  source/extras, appended after col 3; code: e.g. a sheet.chargeFrame,
+  enemyFrame() and drawEnemies, a dying state for death.
 - OWNER: the see-through wings (a keyed source gives solid pixels).
   (a) a solid membrane, see-through by structure (gaps, scan lines);
   (b) the importer lowers the membrane's alpha (~75%; a spec feature).
@@ -61,8 +64,8 @@ SOURCES TO MAKE
 - Airborne, no baseline: the body's centre on each cell's centre (the
   template's crosshair); nose to tail ~295px (2.5x its ~118 in game);
   wingtips inside the template's 310x310 frame box in every frame.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale
-  and key; approved poses in order, unused cells flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - fly: "Sprite sheet, 2x2 grid of equal cells, the same mechanical

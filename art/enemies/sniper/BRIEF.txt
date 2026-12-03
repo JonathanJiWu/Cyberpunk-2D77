@@ -45,8 +45,12 @@ OWNER DECIDES
 - OWNER: the fire flash (painted today, cut by the edge). (a) painted
   hard-edged inside a frame grown to 104x88 (+8 each side: it stays
   centred); (b) not painted: the code flashes at the shot's origin.
-- OWNER: new frames beyond (c): downed (hull tilted, eyes dark; shown
-  while downed). (a) none; (b) on source/extras, after cell 3.
+- OWNER: new frames beyond origin (c) (none today: no hurt, death or
+  stun frame; it never lands). Candidates: downed (hull tilted, eyes
+  dark, instead of the frozen frame), stunned (barrel drooping), hurt
+  (rocked), death (a sparking wreck for ~0.3 s; killEnemy removes it
+  at once today). (a) none; (b) on source/extras, appended after the
+  rest; code: enemyFrame() in js/enemies.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -59,10 +63,11 @@ SOURCES TO MAKE
   template's crosshair: the sight's source today); the figure ~252x150
   (3x its ~84x50 in game, fins to muzzle brake) inside the template's
   frame box (264x264, or 312x264 for flash (a)).
-- For (c): source/aim.webp, the same canvas and grid: idle and fire
-  at 25 degrees down, idle and fire at 50. For (d): source/parts.webp:
-  the hull without its barrel, and the barrel alone, level.
-- source/extras.webp only for the downed frame: cell 0, the rest flat.
+- Origin (c): source/aim.webp, the same canvas and grid: idle and
+  fire at 25 degrees down, idle and fire at 50. Origin (d):
+  source/parts.webp: the hull without its barrel; the barrel, level.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - idle: "Sprite sheet, 2x2 grid of equal cells, the same hovering
@@ -74,17 +79,18 @@ PROMPT SEEDS (G:)
   Anime-influenced painted illustration, clean dark ink outline, cel
   shading, cool light from the top left, bold simple shapes. Flat
   solid green #00b140 background, no laser, no muzzle flash, no glow,
-  no text, no watermark, consistent scale."
+  no text, no watermark, consistent scale." Origin (a): add "a big
+  round lens at the hull's centre, the barrel angled 25 degrees down".
 
 OUTPUTS
 - img/sniper.png 352x88: 4 frames of 88x88 in one row (flash (a):
   416x88, frames of 104x88), scale 1, facing right (the game
-  mirrors); hitbox in the frame x 9-79 (a: 17-87), y 16-72. (c) and
-  downed: frames appended after cell 3.
+  mirrors); hitbox in the frame x 9-79 (flash (a): 17-87), y 16-72.
+  Aim (origin (c)) and downed frames: appended after cell 3.
 - js/database.js:ENEMY_TYPES.sniper.sheet: fw 40->88 (or 104), fh
   40->88, scale 2.2->1; frames 3, fireFrame 3, fps 6 unchanged.
-- Anchors: the sight's and shot's origin, js/enemies.js updateSniper
-  and drawSniperSight (today centerOf(e)), for (b)-(d). Tests: none
+- Anchors: the sight's and shot's origin, js/enemies.js updateSniper and
+  drawSniperSight (today centerOf(e)), for origin (b)-(d). Tests: none
   pin sniper.png.
 - G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
   off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.

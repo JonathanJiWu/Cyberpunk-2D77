@@ -20,10 +20,10 @@ KEEP (identity)
   #169a5c, jets #19f5ff. The one white-and-green enemy (STYLE.txt).
 
 RESTYLE
-- A cheerful medical drone: a glossy white shell in 3 steps with cool
-  shade and dark seams, the green "+" its big shape, the sensor a cyan
-  point (its eye light). A dark outline all round: white must not
-  melt into the hit flash or the city's light signs.
+- A cheerful medical drone: an off-white shell (#dcd8ef to #b3aed0,
+  pure white only on its gloss) with cool shade and dark seams, the
+  green "+" its big shape, the sensor a cyan point (its eye light). A
+  dark outline all round, so the hit flash still shows on it.
 - The halo is a hard painted ring centred on frame px 40,10, where the
   code pulses its glow; the emitter is a nozzle under the body on
   frame px 40,45, where the tether starts. Jets: small hard flames.
@@ -35,10 +35,12 @@ OWNER DECIDES
 - OWNER: its green (X: the sprite's #39ff8a, its effects #5aff7a and
   #7dffb0). (a) keep #39ff8a, a step from Sudo's IC green and the
   hijack green #5aff7a; (b) one green for the sprite and its effects.
-- OWNER: new frames (none today). Candidates: downed (tilted, jets
-  out, the "+" dark; shown while downed instead of the frozen frame).
+- OWNER: new frames (none today: no hurt, death or stun frame).
+  Candidates: downed (tilted, jets out, the "+" dark, instead of the
+  frozen frame), stunned (halo dark), hurt (rocked), death (the capsule
+  cracked and sparking, ~0.3 s; killEnemy removes it at once today).
   (a) none: drop-in; (b) on source/extras, appended after cell 5;
-  code: frame2() in js/enemies2.js.
+  code: frame2() in js/enemies2.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -51,8 +53,8 @@ SOURCES TO MAKE
 - Airborne, no baseline: the capsule's centre on each cell's centre
   (the template's crosshair); the figure ~198x162 (3x its ~66x54 in
   game, halo to jets); 100px+ clear round it.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale
-  and key; the downed pose in cell 0, the rest flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 3x2 grid of equal cells, the same small

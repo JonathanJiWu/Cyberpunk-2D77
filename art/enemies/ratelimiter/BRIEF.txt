@@ -41,10 +41,13 @@ OWNER DECIDES
   in every frame; (b) the panel painted blank and the code draws
   "429" on it (crisp; it could also go green when hijacked, cyan when
   cut): a code change in drawEnemy2 (js/enemies2.js).
-- OWNER: new frames (none today). Candidates: jump (legs telescoped
-  out: its double jump; today it walks in mid-air), cut (orb dimmed,
-  mast sagging, while its field is cut). (a) none: drop-in; (b) on
-  source/extras, appended after cell 3; code: frame2().
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: jump (legs telescoped out: its double jump; today it
+  walks in mid-air), cut (orb dimmed, mast sagging, while its field is
+  cut), stunned (orb dark), death (the mast buckling straight down,
+  ~0.3 s; killEnemy removes it at once today). All symmetric: it is
+  never mirrored. (a) none: drop-in; (b) on source/extras, appended
+  after cell 3; code: frame2(), a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -55,22 +58,22 @@ SOURCES TO MAKE
 - Feet on the baseline, y 824 of each cell (92%), centred; the figure
   ~216x462 (3x its ~72x154 in game, prong tips to feet) inside the
   template's 240x474 frame box; 30px+ clear at the sides.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
-  baseline and key; approved poses in order, unused cells flat; the
-  jump keeps its lift (airborne).
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat; the jump keeps its lift (airborne).
 
 PROMPT SEEDS (G:)
-- walk: "Sprite sheet, 4 equal tall cells side by side, the same
-  walking signal tower robot, front view, symmetric, one pose per
-  cell, same size and ground line. Three telescoping tripod legs, a
-  dark metal lattice mast, a dark screen panel halfway up showing
-  amber digits, a small dish and three prongs with red tips at the
-  top cradling a glowing amber orb. Cell 1 standing, cells 2-3
-  walking, cell 4 the orb bigger and white-hot. Anime-influenced
-  painted illustration, clean dark ink outline, cel shading, cool
-  light from the top left, bold simple shapes. Flat solid green
-  #00b140 background, no glow, no shadow, no watermark, consistent
-  scale." (For OWNER (b): "a blank dark screen", no digits.)
+- walk: "Sprite sheet, 4 equal tall cells side by side, the same walking
+  signal tower robot, front view, symmetric, one pose per cell, same
+  size and ground line. Three telescoping tripod legs, a dark metal
+  lattice mast, a dark screen panel halfway up showing "429" in amber
+  segment digits, a small dish and three prongs with red tips at the top
+  cradling a glowing amber orb. Cell 1 standing, cells 2-3 walking, cell
+  4 the orb bigger and white-hot, the digits white. Anime-influenced
+  painted illustration, clean dark ink outline, cel shading, cool light
+  from the top left, bold simple shapes. Flat solid green #00b140
+  background, no glow, no shadow, no watermark, consistent scale." (A
+  code-drawn "429": "a blank dark screen".)
 
 OUTPUTS
 - img/ratelimiter.png 320x158: 4 frames of 80x158 in one row, scale

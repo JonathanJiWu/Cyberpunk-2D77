@@ -37,12 +37,14 @@ OWNER DECIDES
   magenta #ff4fd8. (a) keep it (established; a masked graphite human
   vs Chrome's chrome and platinum crest); (b) shift the accent (the
   wind-up wash and dash trail in js/enemies.js would follow).
-- OWNER: new frames (none today). Candidates: crouch (the wind-up:
-  the DATABASE says it crouches, the game shows the dash pose),
-  air-kick (the double jump), fall (today it runs in mid-air).
-  (a) none: drop-in. (b) the chosen ones, on source/extras, appended
-  after cell 3; code: e.g. sheet.windupFrame / airFrame and
-  enemyFrame() in js/enemies.js.
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: crouch (the wind-up: the DATABASE says it crouches, the
+  game shows the dash pose), air-kick (the double jump), fall (today
+  it runs in mid-air), stunned (staggered, blade down), hurt (a flinch
+  on a heavy hit), death (dropping to one knee, ~0.3 s; killEnemy
+  removes it at once today). (a) none: drop-in. (b) the chosen ones on
+  source/extras, appended after cell 3; code: e.g. sheet.windupFrame,
+  airFrame, enemyFrame() in js/enemies.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -53,8 +55,9 @@ SOURCES TO MAKE
 - Feet on the baseline, y 552 of each cell (92%), at one feet x.
   The runner ~198x270 (3x its ~66x90 in game), the dash ~240x200;
   90px+ clear round each.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
-  baseline and key; air-kick and fall keep their lift (airborne).
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat; air-kick and fall keep their lift (airborne).
 
 PROMPT SEEDS (G:)
 - run: "Sprite sheet, 2x2 grid of equal cells, the same masked cyber

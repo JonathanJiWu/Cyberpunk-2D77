@@ -32,12 +32,14 @@ RESTYLE
 - Legs thin but 3px+ wide; a 1px body bob through the walk.
 
 OWNER DECIDES
-- OWNER: new frames (none today: the jaw snaps inside the walk, and
-  it runs in mid-air when it jumps). Candidates: leap (airborne, legs
-  tucked), bite (jaw wide, lunging), stunned (slumped, eye dim).
-  (a) none: drop-in. (b) the chosen ones, on source/extras, appended
-  after cell 3 (today's indices unchanged); code shows them (e.g.
-  sheet.airFrame, biteFrame; enemyFrame() in js/enemies.js).
+- OWNER: new frames (none today: no hurt, death, stun or jump frame;
+  the jaw snaps inside the walk, it runs in mid-air). Candidates: leap
+  (airborne, legs tucked), bite (jaw wide, lunging), stunned (slumped,
+  eye dim), hurt (a flinch on a heavy hit), death (a wreck for ~0.3 s;
+  killEnemy removes it at once today). (a) none: drop-in. (b) the
+  chosen ones on source/extras, appended after cell 3 (indices
+  unchanged); code: e.g. sheet.airFrame, enemyFrame() in
+  js/enemies.js, a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off (uneven
   doubled pixels). (a) as today; (b) smooth when the draw scale isn't
   1 (drawFrame in js/core.js, or the enemy draw call).
@@ -51,9 +53,9 @@ SOURCES TO MAKE
 - Feet on the baseline, y 412 of each cell (92%), at one feet x.
   The figure ~290 long x ~186 tall (3x its ~96x62 in game: nose to
   tail, tail tip to soles); 100px+ clear round it.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale,
-  baseline and key; approved poses in order, unused cells flat; the
-  leap keeps its lift (airborne).
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale, baseline and key; approved poses in order, unused cells
+  flat; the leap keeps its lift (airborne).
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same small four-
@@ -66,7 +68,7 @@ PROMPT SEEDS (G:)
   magenta rim light on the right edge, bold simple shapes. Flat solid
   green #00b140 background, no floor, no shadow, no text, no
   watermark, consistent scale."
-- extras: the walk seed, poses changed (leap / bite / stunned).
+- extras: the walk seed, its cells changed to the approved poses.
 
 OUTPUTS
 - img/crawler.png 400x70: 4 frames of 100x70 in one row (walk 1-4),

@@ -33,9 +33,11 @@ RESTYLE
 
 OWNER DECIDES
 - OWNER: new frames (none today). Candidates: dive (nose down, rotors
-  tilted; shown in its last rush: inside 420px it speeds up to
-  480px/s). (a) none: drop-in; (b) on source/extras, appended after
-  cell 3; code: a sheet.diveFrame and enemyFrame() in js/enemies.js.
+  tilted; its last rush: inside 420px it speeds up to 480px/s),
+  stunned (rotors stalled). Hurt and death add little: it has 6 HP and
+  dies in its own blast; it never lands. (a) none: drop-in; (b) on
+  source/extras, appended after cell 3; code: e.g. a sheet.diveFrame
+  and enemyFrame() in js/enemies.js.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 - G: its blast stays orange when hijacked (the notes' ?:): that is the
@@ -43,14 +45,15 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1,
-  hover 2, hover 3 (rotor blades at 0, 30, 60 degrees), armed (dome
-  white-hot). Facing right (the sensor at the front).
+  hover 2, hover 3 (two-blade rotors turned 0, 60, 120 degrees: an
+  even loop), armed (as hover 1, the dome white-hot). Facing right
+  (the sensor at the front).
 - Background flat #00b140 (green: far from yellow, red, violet).
 - Airborne, no baseline: the casing's centre on each cell's centre
   (the template's crosshair); the figure ~174x174 (3x its ~58x58 in
   game, rotor tips to nozzle); 100px+ clear round it.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale
-  and key; the dive in cell 0, the rest flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 2x2 grid of equal cells, the same flying bomb

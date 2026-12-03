@@ -22,9 +22,9 @@ KEEP (identity)
 
 RESTYLE
 - Police hardware: a smooth pod of 2-3 plates with seams, a few bolts
-  and a vent; dark, read by its lights. The lens is the brightest
-  thing (a red iris, a darker ring, a pale catchlight): at 40% the
-  lens and the flame carry it.
+  and a vent; dark, read by its lights, a dark outline, a 1px cyan rim
+  on the right edge. The lens is the brightest thing (a red iris, a
+  darker ring, a pale catchlight): at 40% the lens and flame carry it.
 - The flame is painted (the code draws none): a hard-edged teardrop
   with a hot core, no soft glow. Its red aura and the charge glow are
   the code's: don't paint them.
@@ -33,13 +33,15 @@ RESTYLE
   and glows. Today's lens is ~4px further out and ~12px higher.
 
 OWNER DECIDES
-- OWNER: new frames (none today: the charge is all glow). Candidates:
-  fire (a recoil kick, the lens flaring; shown ~0.2 s after a shot,
-  as the Sniper's fireFrame is), downed (a wreck tilted on its side,
-  lens dark; shown while downed instead of the frozen frame).
-  (a) none: drop-in. (b) the chosen ones, on source/extras, appended
-  after cell 3; code: sheet.fireFrame and firedT for this type, a
-  downed frame in drawEnemies (js/enemies.js).
+- OWNER: new frames (none today: the charge is all glow; no hurt,
+  death or stun frame). Candidates: fire (a recoil kick, the lens
+  flaring, ~0.2 s after a shot, like the Sniper's fireFrame), stunned
+  (listing, lens dim), downed (a wreck on its side, lens dark, instead
+  of the frozen frame), hurt (rocked back), death (a sparking wreck for
+  ~0.3 s; killEnemy removes it at once today). (a) none: drop-in. (b)
+  the chosen ones on source/extras, appended after cell 3; code:
+  sheet.fireFrame and firedT for this type, enemyFrame() and
+  drawEnemies (js/enemies.js), a dying state for death.
 - OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
   today; (b) smooth when the draw scale isn't 1.
 
@@ -51,8 +53,8 @@ SOURCES TO MAKE
 - Airborne: no baseline. The pod's centre on each cell's centre (the
   template's crosshair); the figure ~222x228 (3x its ~74x76 in game,
   antenna tip to flame tip); 100px+ clear round it.
-- source/extras.webp only for OWNER (b): the same canvas, grid, scale
-  and key; approved poses in order, unused cells flat.
+- source/extras.webp only for approved new frames: the same canvas,
+  grid, scale and key; approved poses in order, unused cells flat.
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 2x2 grid of equal cells, the same hovering
@@ -62,7 +64,7 @@ PROMPT SEEDS (G:)
   tip, a small fin at the back, a cyan light strip along its side, a
   small yellow-orange thruster flame below. Anime-influenced painted
   illustration, clean dark ink outline, cel shading, cool light from
-  the top left, thin red rim light on the right edge, bold simple
+  the top left, thin cyan rim light on the right edge, bold simple
   shapes. Flat solid green #00b140 background, no shadow, no glow, no
   text, no watermark, consistent scale."
 

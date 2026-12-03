@@ -33,10 +33,13 @@ RESTYLE
   behind a yellow body: the dark outline and bands keep it a shape.
 
 OWNER DECIDES
-- OWNER: new frames (none today). Candidates: squash (it bounces off
-  hard landings, double-jumps off thin air), stunned (shell shut, LEDs
-  dark). (a) none: drop-in. (b) the chosen ones, on source/extras,
-  appended after cell 5; code: frame2() in js/enemies2.js.
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: squash (its hard-landing bounce and the double jump off
+  thin air), stunned (shell shut, LEDs dark), hurt (shell dented),
+  death (the shell splitting in two as it forks, ~0.3 s; killEnemy
+  removes it at once today). (a) none: drop-in. (b) the chosen ones on
+  source/extras, appended after cell 5; code: frame2() in
+  js/enemies2.js, a dying state for death.
 - OWNER: scales other than 1 drawn with smoothing off: elites x1.15
   (doubled pixels), children x0.66 (a third of the pixels dropped).
   (a) as today; (b) smooth when the draw scale isn't 1; (c) children
@@ -45,21 +48,22 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/roll.webp, 1200x896, 3 cols x 2 rows of 400x448: roll 1-4
-  (bands at 0, 45, 90, 135 degrees), unfurl, leap. Facing right.
+  (bands turned clockwise 0, 45, 90, 135 degrees: it rolls right),
+  unfurl, leap. Facing right.
 - Background flat #00b140 (green: far from yellow, magenta, violet).
 - Ground line y 412 of each cell (92%): the rolling ball and the
   unfurled legs stand on it. The leap is airborne: its body where the
   ball's centre is (the template's circle), legs trailing.
 - The ball ~162px across (3x its ~54 in game); unfurl ~156x180, leap
   ~180x180; 100px+ clear round each.
-- source/extras.webp only for OWNER (b), source/children.webp only
-  for OWNER (c): the same canvas, grid, key and size as roll.webp
-  (the importer shrinks children to 42x42); children get a simpler
-  shell and one LED, so they still read at 36px.
+- source/extras.webp only for approved new frames, and
+  source/children.webp only for child art (c): the same canvas, grid,
+  key and size as roll.webp (the importer shrinks children to 42x42);
+  children get a simpler shell and one LED, so they still read at 36px.
 
 PROMPT SEEDS (G:)
-- roll: "Sprite sheet, 3x2 grid of equal cells, the same small robot
-  bomb ball, side view, one pose per cell, same size and ground line.
+- roll: "Sprite sheet, 3x2 grid of equal cells, the same robot bomb
+  ball, side view facing right, one pose per cell, same ground line.
   Cells 1-4: a rolling metal ball with bold diagonal yellow-orange
   and dark violet hazard bands and two small red lights, the bands
   turned a little more each cell. Cell 5: the shell split open round
