@@ -90,10 +90,10 @@ record, no skeleton made here)
   test pins its size). RETIRE.
 - widow.png 128x288, 8 KB: 6 rows x 4 of 32x48 (x2.5), the v3.1
   Cyber Widow. FALLBACK: Paine's sprite.img; tinted amber, Flyer's
-  last stand-in. RETIRE.
+  last resort; the DATABASE's last-resort portrait. RETIRE.
 - paine.png 128x192, 3 KB: 4 rows x 4 of 32x48, the original Player
-  sprite (2021). FALLBACK: every IC's last resort (IMG.player) and
-  the DATABASE's. ORIG. KEEP.
+  sprite (2021). FALLBACK: every IC's last resort (IMG.player). ORIG.
+  KEEP.
 - paine-attack.png 128x96, 4 KB: 2 rows x 4 of 32x48, the v2.0
   Player's energy-ball attack. LEGACY: loaded, never drawn. RETIRE.
 
@@ -159,7 +159,8 @@ SHARED BY THE 5 ICS (each IC's directory owns its row or cell)
   HUD; the select cut-out when a bust fails (a test checks it).
   RETIRE.
 - portraits.png 144x48, 3 KB: 3 cells of 48x48 (v2.0). FALLBACK, the
-  second. RETIRE.
+  second; tools/make_icon.py builds desktop/icon.png from cell 0.
+  RETIRE after the desktop icon is replaced (ui/app-icons).
 
 art/bosses/overseer/
 - overseer-avatar.png 896x96, 15 KB: 14 frames of 64x96 (x2.5): idle
@@ -172,7 +173,8 @@ art/bosses/overseer/
 art/bosses/null/
 - null2.png 896x96, 24 KB: 14 frames of 64x96 (x2.25): idle x2, run
   x4, air, blink out, blink in, slash, throw, rail aim, hurt,
-  defeated. IN USE (null.js; DATABASE). REPLACE.
+  defeated. IN USE (null.js; DATABASE; a test pins the size).
+  REPLACE.
 - null.png 896x96, 16 KB: same layout, v3.1. FALLBACK (a test checks
   it; null.js can paint one too). RETIRE.
 
@@ -191,7 +193,8 @@ art/npcs/the-legend/
   talk half, smirk, brow up. IN USE (CSS .legend-sprite: LEGEND //
   LINK, level-up, loadout, respec; a test pins the size). REPLACE.
 - legend-bust.png 192x240, 16 KB: one bust, cut by the bottom edge.
-  IN USE (index.html .li-bust, the cold open). REPLACE.
+  IN USE (index.html .li-bust, the cold open; a test pins the size
+  and its whole-pixel scaling). REPLACE.
 - legend.png 320x64, 2 KB: 5 frames of 64x64, the v3.0 look.
   FALLBACK (CSS body.legend-v1, tinted cyan; a test checks it).
   RETIRE.
@@ -328,8 +331,10 @@ art/ui/app-icons/
   icons (site.webmanifest). IN USE. REPLACE.
 - site.webmanifest 0.5 KB: the PWA manifest (names the icons, colour
   #0b0416). IN USE, not art. KEEP (edit if the icon files change).
-- Also here, outside img/: desktop/icon.png, the Electron app icon
-  (tools/make_icon.py). All are the 2D/77 monogram (art_favicon.py).
+- The img/ icons are the neon 2D/77 monogram (tools/art_favicon.py).
+  Also here, outside img/: desktop/icon.png 512x512, the desktop
+  app's icon: the v2.0 Paine portrait (portraits.png cell 0) blown up
+  10x with a pink glow (tools/make_icon.py). REPLACE.
 
 art/ui/controls/
 - wasd.png 361x391, 2 KB: W, A, S, D keycaps, drawn 145x157 on the
@@ -397,6 +402,10 @@ FINDINGS (for the lead; none fixed here)
 - Fallback checks in tests/game.test.cjs: null.png, ninja.png,
   portraits2.png, tetsu.png, legend.png, hardware.png and the
   widow3.png size. Retiring one means changing its test.
+- Sizes the tests pin: every IC bust 576x720; paine3, paine-
+  portraits, widow3, tetsu3, hackerman3, chrome3, flyer3, drones3,
+  hero-landing3, portraits3; legend2, legend-bust, null2, billboard2,
+  ninja2; cards.png (21 cells of 112x56). A new size updates them.
 
 SOURCES
 - js/core.js and js/city.js (every loadImage), js/database.js

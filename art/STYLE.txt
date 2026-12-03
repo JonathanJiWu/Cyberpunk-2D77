@@ -305,9 +305,10 @@ UI
   its 2 weapon cards; empty edge columns (a test checks them).
 - Icons: one bold symbol, 1-2 colours plus white, a dark outline,
   centred. No painted detail: they show at 24-54px.
-- App icons: the neon 2D/77 monogram (tools/art_favicon.py), favicon
-  16/32/48, 32, 180, 192, 512 and desktop/icon.png on #0b0416; must
-  read at 16px.
+- App icons: one design at every size: favicon 16/32/48, 32, 180,
+  192, 512 and desktop/icon.png (today the web ones are the neon
+  2D/77 monogram, the desktop one an old Paine face). Dark #0b0416;
+  must read at 16px.
 - Controls hint: keycaps that read on the dark overlay at 145x157.
 
 CITY
