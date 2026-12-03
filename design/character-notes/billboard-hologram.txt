@@ -1,0 +1,160 @@
+BILLBOARD HOLOGRAM - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0, easter-egg NPC. Facts from the game files (see
+SOURCES); no owner direction on file for her.
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- The giant hologram ad over the street at world x 3460, between the
+  GOLDHORN and VERITY NEWS signs. Not an enemy, not playable; she
+  never leaves her projector.
+- Unnamed: the code says "the billboard model", "she". Her sign reads
+  VERITY COMPANION, tagline EVERYTHING YOU WANT TO HEAR. Verity "sells
+  the news and fills the billboards" (v3.2).
+- Art brief (tools/art_npcs.py): "A confident neon ad model: sleek cyan
+  bob, glam make-up, a structured high-collared jacket. Glowing,
+  stylish, PG."
+- Home of the "Interlinked" secret, a stated homage (js/secrets.js
+  header: Blade Runner 2049). She is original (README Credits: "not
+  likenesses of real people").
+- Silhouette keys: sleek cyan-blue bob, high collar, cyan neon lines
+  on violet, hot-pink lips; giant, translucent, glitching.
+
+BODY & FACE
+- Adult woman, slim, PG. Framed from the crown to the upper thighs;
+  arms hang at her sides.
+- Head about 34 of the frame's 128px (3.8 heads shown); in game about
+  190px tall, nearly twice an IC's full height.
+- 3/4 view facing right; the game mirrors her to face the player.
+- Pale pink skin shaded rose to plum; a pale cheekbone glow and a
+  touch of blush on the near cheek.
+- Big almond eyes: blue holo irises with a white glint, heavy
+  deep-violet liner with a wing, lashes, arched dark brows.
+- Small nose with a bridge highlight. Full glossy hot-pink lips,
+  corners up, a cupid's bow; mouth centre at (52, 31) (code anchor).
+- Hair: a sleek bob to the jaw, deep blue at the back to cyan on top;
+  a side-swept fringe from a part; a glossy shine band across the
+  crown; a near-side lock over the ear to the jaw.
+- A small cyan geometric earring under the near-side hair.
+- No scars, tattoos or visible cyberware.
+
+OUTFIT & STYLING
+- Fitted violet jacket, full coverage: structured shoulders, long
+  sleeves, a belted waist, a high collar around the neck.
+- Cyan neon lines: the collar's top edge, both shoulder seams, an
+  asymmetric closure from the collar to the belt and on down, a square
+  ring buckle, wrist cuffs.
+- Pink neon fingernails. No logo, product or prop on her: the ad copy
+  floats above her head.
+
+STORY & PERSONALITY
+- Verity's ad for VERITY COMPANION, "EVERYTHING YOU WANT TO HEAR";
+  in the cold open, "Verity owns the truth."
+- Her one line, when you look up at her: "You look lonely..."
+- Secret text: "You looked up at the giant hologram. She noticed."
+- Gestures: a wave, fingertips to the lips, a blown kiss, a wink (PG).
+- G: warm, flirty, always on-message; a polished product smile,
+  sincere enough to sell, synthetic enough to unsettle. Never sinister,
+  never sexualized.
+
+ROLE IN GAME & VFX
+- Turns: within 1100px she faces the player.
+- Kisses: in range, from 3s into a run and then 5-7.5s after each one,
+  she blows 3 kisses (heart, lips, heart). They drift, home in after
+  0.6s and heal 1 HP each on touch, at most 30 HP a run.
+- Wave: after 4s idle, now and then, for 1.2s.
+- Interlinked: on the street within 200px of her, look up for 2s (hold
+  Up on a keyboard, or stand still 0.8s first): the IC turns its back
+  and looks up; note "You look lonely...", popup CELLS INTERLINKED,
+  +15 XP, the secret; she glows brighter for 5s. Once a run.
+- Projector: a dark violet base (140x30px) with a colour-cycling strip;
+  3 fanned light beams (cyan, magenta, violet) up to her; a big
+  colour-cycling halo behind her.
+- Hologram: drawn additively at 54-70% alpha, pulsing; cyan and
+  magenta ghosts 7px either side; the odd 14px jitter; a 6-row band
+  shoved up to 30px; dark scanlines rolling down.
+- Ad copy: VERITY COMPANION on a pink neon box sign above her;
+  EVERYTHING YOU WANT TO HEAR on a smaller cyan one just over her
+  head, pulsing.
+- Performance mode drops the beams, halo, ghosts, slice and scanlines.
+
+ANIMATION & EXPRESSION
+- 0 idle: open eyes, closed smile. 1 idle sway: softer lids; hair hem
+  and earring dip 1px.
+- 2 wave: far arm up, open palm toward us, fingers apart; a grin with
+  teeth.
+- 3 fingertips to the lips: two fingers up, soft eyes, pucker.
+- 4 blowing the kiss: palm up beside her chin, eyes open, pucker.
+- 5 wink: the near eye a curved line with a sparkle beside it; grin.
+- Only her far arm gestures; the near arm always rests.
+- Timing: idle 0/1 swap every 0.8s; wave 1.2s; kiss 3 (0.5s), 4
+  (0.6s, the hearts leave as it starts), 5 (0.8s).
+- G: no frame talks or looks down at the player.
+
+PALETTE / MATERIALS / LIGHT
+- Skin #4a2050 #8a3c6e #c86a8e #eb98ac #fcc4cc #fff0ee.
+- Hair #1a1458 #1c3a8a #0f74b4 #14b4e0 #3ceeff #b8fdff.
+- Jacket #1c0838 #341062 #4e1a8e #6a28b8 #8c44dc #b77cf4.
+- Lips #5a0a3c #a8146a #e62b96 #ff6ab8 #ffb8de.
+- Eyes #3a2a6a #8f8ac8 #d8dcf4 #ffffff; iris #12205a #1e58b0 #24a8e6
+  #7ef2ff; liner #120626 #2a1050 #4a2080.
+- Neon (emissive) #0e9fc6 #19f5ff #b5fcff #ffffff; nails #a8189c
+  #ff2fd6 #ffa6f0; wink sparkle #ffe6ff.
+- Glossy hair (a shine band) and lips (a gloss dot); emissive neon.
+- Light: key from the top left (soft beauty light on the face);
+  hot-pink rim #ff4fd8 on her right and upper-right edges; selective
+  dark outline.
+- In game the blend is additive: darks drop out; skin, hair and neon
+  glow. Beams rgba(25,245,255) / rgba(255,47,214) / rgba(176,108,255);
+  the halo and base strip cycle hue 40 degrees a second.
+- Kisses: heart #ff2fd6, #ffa6f0, #a8189c, white glint; lips upper
+  #ff2457 / #a6113e, lower magenta; pink glow rgba(255,110,200,.7).
+- Text: ad name, popup and heart bursts #ff8fe0; tagline #19f5ff; the
+  note #9ffcff.
+- G: keep values bright; anything dark vanishes in the projection.
+
+SPRITE SPEC
+- img/billboard2.png, 576x128: 1 row of 6 frames of 96x128, facing
+  right. Drawn 5.6x (538x717px) in the 1920x1080 world, smoothing off.
+- Centred on x 3460, bottom 30px above the street, on the projector;
+  drawn while within 500px of the screen.
+- Lips anchor: kisses leave from (x +/- 4% of the width, 24% down),
+  art (52, 31): keep the mouth there in any redraw.
+- Code adds the beams, halo, base, ghosts, flicker, glitch, scanlines,
+  sign text and hearts: don't paint them in.
+- Fallbacks: img/billboard.png (v3.0, same layout), then
+  img/hologram.png (2 frames of 48x96, idle only, drawn 6x).
+- Kisses: img/kiss.png, 32x16: cell 0 heart, cell 1 lips; drawn about
+  44px (+/-6) with a pink glow, rocking.
+- Generator: tools/art_npcs.py (deterministic, PIL).
+- G: at phone size (~40%) the bob, lips and neon lines carry her.
+
+GAPS
+- X: name. Art tool: the ad is "COMPANION 2D77"; in-game sign: VERITY
+  COMPANION.
+- X: framing. Art tool: "a bust cut at the bottom edge"; the frames
+  show her to the upper thighs.
+- X: fallbacks are older designs: billboard.png (v3.0) faces front,
+  blunt cyan bob, pale pink skin, both eyes shut in the kiss frame;
+  hologram.png (v1.3) is a full figure in an ankle-length dress, a
+  hand to her hair.
+- X: v3.0 rule "hologram palette only, no dark outline"; the v3.2 art
+  is full colour with an outline (lost to additive blending anyway).
+- ?: her rim #ff4fd8 is Chrome's IC colour (v3.4); she predates Chrome.
+- ?: Verity's signs are orange #ff9b21; her ad copy is pink and cyan.
+- ?: her name; whether she is the product (an AI companion) or a model
+  selling it; lines beyond "You look lonely...".
+- ?: frames to talk, look down at the player, glitch out or react.
+- ?: the kiss sprites are v3.0 flat art next to her v3.2 art.
+
+SOURCES
+- js/secrets.js (updateBillboard, drawBillboard, drawKisses,
+  Interlinked), js/config.js (EASTER, SECRETS, street signs),
+  js/core.js, js/world.js (sign sprites), js/player.js (look-up pose).
+- tools/art_npcs.py (billboard2), tools/make_sprites.py (billboard,
+  kiss, hologram).
+- PATCH_NOTES.md: v1.3 the easter eggs; v3.0 the giant projection
+  (beams, colour cycling, ghosts, scanlines, glitch slices) and the
+  kisses; v3.2 redrawn, "a confident, PG neon ad star"; kisses capped
+  at 30 HP a run.
+- README.md (Interlinked, Performance mode, Credits).
