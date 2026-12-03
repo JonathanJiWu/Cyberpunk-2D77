@@ -28,7 +28,7 @@ BODY / FORM
 - Eye states: normal; pulse (wider iris, idle frame 1); hot (white-
   yellow, red halo, 8 white spokes: laser); dim (dark red: vent, hurt).
 - Cable "coat tail": 3 banded cables from the back of the waist, tips
-  lit cyan / magenta / cyan; they hang to the shins at rest and
+  lit cyan / magenta / cyan; they hang to the ankles at rest and
   stream back when it runs.
 - Runs, double-jumps onto rooftops, drops down after you.
 
