@@ -1,0 +1,167 @@
+SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
+Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
+sudo.txt. Model: Paine's new art (img/paine/), minus its faults.
+Key: plain = established. G: = guidance. OWNER: = the owner's call.
+
+REPLACES
+- img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1
+  centred on the feet at (-40, -115): his whole sprite in a run.
+- img/hero-landing3.png row 2 (y 240-359 of 320x600): 4 frames of
+  80x120, the run-start drop and every respawn.
+- img/bust-sudo.png 576x720: select stage, tiles, co-op join, DATABASE.
+- img/portraits3.png cell 2: the HUD face (64x64 shown 40x40), the
+  co-op panel. Becomes his own 5-face strip (OUTPUTS).
+- RETIRE when DONE: img/hackerman.png, img/sudo.png (32x48 fallbacks).
+
+KEEP (IDENTITY)
+- His own original face; the black leather jacket is the one borrowed
+  cue; never the 80s-parody hacker (no mullet, no power glove).
+- Messy dark-blond mop (clumps falling down and out, a fringe, no
+  spikes), round thin-framed glasses with a green glare, a lopsided
+  nervous-cocky grin. Slight, ~95 game px, slouched, head forward.
+- Leather jacket open over a heather-grey terminal tee, indigo jeans,
+  sneakers with a green LED stripe; a big black battery pack (green
+  charge bars, an antenna with a green tip, a cable to the blaster).
+- EMP Blaster, a DIY shotgun: gunmetal, a tiny green status screen, 3
+  copper coils, pump, a flared muzzle with a round face of green
+  light. Right fist on the grip, left hand on the pump.
+- Green #5aff7a his only accent; orange headphones and copper small.
+
+RESTYLE (STYLE.txt APPLIED)
+- Paine's painted look: ink tinted violet-black (G: #050508), 3-4 hard
+  value steps per material, soft blends only in portraits. Leather
+  glossy black #1f1f29, sharp gloss bands #d4d7ec; hair glossy
+  (#c99a5c, glints #f2d49c); tee, denim matte; gunmetal satin.
+- Not armoured: no panel lines on his clothes. Neon #5aff7a lives on
+  his gear (pack bars, antenna tip, the blaster's charge line, screen
+  and emitter, sneaker LEDs): 2 px+, pale core #d4ffdc. Portraits
+  bloom; sprites don't. The emitter's green disc (~10 px at 1x) is
+  his big IC-colour shape.
+- Eye light: the green lens glare (portraits #eafff0 to #7dffa0;
+  sprites a bright 1-2 px dot on the near lens). G: sneakers light
+  grey, not white (only gloss, neon and catchlights go near white).
+- Key top left and frontal (mirrors flip it); #a8ffba rim on the
+  right, 1 px in sprites. At ~40% the mop, pack and disc survive.
+
+OWNER DECIDES (THE NOTES' X: AND ?:)
+- Glasses. Lore, portrait, HUD: thin round frames, clear lenses, blue
+  eyes. Sprites: 4 px dark frames, read as shades. a) clear lenses,
+  eyes visible, a green glare on one; b) glare-filled lenses. (The
+  code's idle glint is cyan; G: green, to match.)
+- Skin: fair, pinkish (portrait) or warm tan (sprites): one tone.
+- Hands: gloved (the portrait's dark fist?) or bare (sprites).
+- Orange-cup headphones round his neck (portrait only): add them to
+  the sprites (small) or drop them.
+- Emitter green (sprites, portrait), cyan (card); the code's pellets
+  and wavefront are violet #b06cff and cyan. a) as today; b) the
+  blast recoloured green (green also marks the hijack and slow).
+- ?: the lore's "microwave": a visible part (a keypad status screen,
+  a door-glass panel on the receiver) or none.
+
+SOURCES TO MAKE (source/, .png or .webp)
+- G: paint portrait-default first; make the sheets with it as the
+  reference (same face, glasses, hair, the blaster in the same hands).
+- Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
+  importer mirrors), flat key #ff00ff (far from green, orange, copper;
+  check gloss for pink spill). ONE scale: 1 game px = 1.6 source px
+  (downscale only); idle 152 px. Each cell: a 128x192 frame window
+  (80x120) centred on the feet, baseline y 206 (92%), top y 22; nothing
+  outside it (>= 36 px to the sides). AIR poses keep their height.
+- movement.png, 6 cols of 200 px, in reading order:
+  row 0 side: run 1-4 (leaning in, blaster at the hip aimed down-
+    forward), idle (slouch, head turned, blaster low), AIR (knees up,
+    blaster raised).
+  row 1 back (the pack): look-up (head tipped back), run 2-4, idle, AIR.
+  row 2 front (3/4): run 1-4, idle, AIR (G: unused today; true views).
+  row 3 landing: leap (AIR), impact (deep crouch, muzzle down), hold
+    (same, a small hard star on the near lens), rise; 2 cells empty.
+- combat.png, 5 cols of 240 px: row 0 attack: fire (level, emitter
+  white-hot #d4ffdc), recoil (muzzle kicks up, he leans back), pump
+  (fore-grip racked), recover, REF (idle: scale only, not used).
+  Rows 1-3 empty (OWNER: optional rows, OUTPUTS).
+- Painted in: the emitter face and LEDs (bright on fire, recoil).
+  Never painted (the code draws them): flash wedge, pellets,
+  wavefront, the holo readout, the lens glint, aura, code rain, rings,
+  tethers, smoke, halos.
+- portrait-default, -attack, -special, -hurt, -victory: 896x1200,
+  opaque, no key; one street, framing, outfit and light in all 5.
+  Waist-up 3/4 view, blaster on his right shoulder; crown ~y 110,
+  eyes ~260, chin ~320, face at x ~440-490; face, hands and emitter
+  out of the top and bottom 80 px; a 305 px square round the face
+  holds hair to chin. G: default: the lopsided grin. attack: firing,
+  gritted grin, emitter blazing. special: Time Dilation, calm, eyes
+  narrowed behind the glare, slowed green code round him. hurt: wide
+  eyes, a sweat drop, a cracked lens, a smoking pack (PG). victory:
+  a big open grin, blaster raised.
+- Background: rainy neon street at night, wet ground, low fog, green
+  and cyan signs in invented glyphs, darker and softer than him. G: a
+  market lane under tangled cables, not Paine's street.
+
+PROMPT SEEDS (G:)
+- Style: "anime-influenced painted game art, clean dark ink outline,
+  hard cel shading, glossy black leather, neon green lights".
+- Him: "slight young adult hacker, messy dark-blond hair, round thin
+  glasses with a green glare, black leather jacket over a grey
+  terminal-print tee, jeans, black battery backpack with green bars
+  and an antenna, homemade shotgun, copper coils, flared green
+  emitter".
+- Sheets: "<style>, sprite sheet, N columns x 4 rows, one full-body
+  figure per cell, <him>, slouched, facing right, <rows>, all the
+  same size, feet on each row's ground line, flat solid #ff00ff
+  background, no floor, shadow, muzzle flash, effects, text or
+  watermark, consistent scale".
+- Portraits: "<style>, waist-up illustration, 3/4 view, <him>, the
+  blaster on his right shoulder, rainy neon street at night, fog,
+  signs with invented glyphs, <expression>, no text".
+
+OUTPUTS
+- img/hackerman3.png 480x720, same layout, 1:1 (1 art px = 1 game
+  px): row 0 front (movement row 2); 1 = mirror of 2; 2 right
+  (movement row 0); 3 back (movement row 1); 4/5 attack left/right
+  (combat row 0, cols 0-3). Soles on row 113, outline 114.
+- img/hero-landing3.png row 2 only (movement row 3, cols 0-3).
+- img/bust-sudo.png 576x720, now opaque: portrait-default, an
+  896x1120 crop (G: y 0-1120) at x0.643, smoothed.
+- NEW img/sudo-portraits.png 320x64, opaque: default, attack,
+  special, hurt, victory (each the 305 px face square at 64x64).
+  G: the default face in portraits3.png cell 2 too, until it retires.
+- fps (code, unchanged): run 10; attack 4 frames in 0.26 s; landing:
+  impact 0.12 s, hold to 0.75 s, rise.
+- Re-measure CHARACTERS.sudo.art.fx (from the feet, facing right):
+  muzzles[0-3] = the emitter face's centre in attack frames 0-3
+  (muzzle = muzzles[0]: the blast leaves there); idleMuzzle; keys =
+  the status screen in frame 0; glint = the near lens in idle.
+- Code: CHARACTERS.sudo.art keeps img "hackerman3", fw, fh, idle 4,
+  air 5; fx re-measured; .bust stays; .bustFace re-measured (the face
+  square's TOP-LEFT x, y, and size, as fractions: codex.js).
+  LANDING_ROWS.sudo (lives.js) stays 2.
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.sudo field.
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). His: attack p.fireAnim > 0, special p.dilation > 0,
+  hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer sets hurtAnimT
+  for Paine only: extend it).
+- OWNER: optional combat rows: hurt, victory, the Time Dilation cast
+  (heroFrame's reactions are Paine-only: code; the sheet grows and its
+  pinned size changes); up/down attack poses (the blast leaves
+  fx.muzzle at any angle, the frames aim level: an aim table, code).
+- OWNER: the win panel's victory image is Paine's only (index.html
+  #paine-victory, main.js, style.css): one per IC, or not.
+- Tests (tests/game.test.cjs): pinned sizes stay (hackerman3 480x720,
+  heroLanding3 320x600, portraits3 320x64, busts 576x720); add the
+  strip to "IC art: the 80x120 sheets..."; the EMP Blaster anchor
+  test reads the new fx (muzzles[0] x must stay > 10); "Paine art
+  states" follows the generalization.
+
+ACCEPTANCE
+- Reads at 1x on all three city layers and at ~40%, mirrored, under
+  the hit, slow and hijack washes: mop, pack, green disc first.
+- One scale: no size pop between run, idle, air, attack and landing;
+  soles on row 113-114 in grounded frames, one feet x; AIR frames
+  lifted, not dropped. No slivers, no cut barrel or antenna.
+- Nothing painted that the code draws; the blast leaves the emitter;
+  the readout sits over the screen; the glint on the lens.
+- Portraits: one scene and light; the HUD square and the 4:5 crop
+  keep hair to chin; the faces read at 40 px.
+- Green his only accent; his own face (no real person, no parody
+  hacker); original; PG (cracks and smoke, no gore).
