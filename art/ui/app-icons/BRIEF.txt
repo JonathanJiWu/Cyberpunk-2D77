@@ -53,10 +53,10 @@ OWNER DECIDES
   dock; package.json build.icon).
 
 SOURCES TO MAKE
-- source/app-icon.webp (or .png), 1024x1024, opaque: the whole
-  design on its tile, the mark inside the central 80% (safe from
-  masks and rounding). No key colour: the importer cuts the clear
-  corners (OWNER (a)).
+- source/app-icon.webp (or .png), 1024x1024 (1536 for a 1024 desktop
+  icon), opaque: the whole design on its tile, the mark inside the
+  central 80% (safe from masks and rounding). No key colour: the
+  importer cuts the clear corners (OWNER (a)).
 - OWNER (c) small sizes: source/app-icon-48.png, -32.png, -16.png,
   hand-pixelled at their sizes, on #0b0416.
 - G: AI tools garble letters: for the monogram, generate the tile,

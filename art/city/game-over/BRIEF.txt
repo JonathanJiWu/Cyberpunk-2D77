@@ -42,9 +42,10 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/game-over.webp (OWNER (c): game-over-win.webp and
-  game-over-lose.webp): 16:9, at least 1920x1080 (generate wide,
-  upscale), opaque. The middle ~60% of the width and ~70% of the
-  height calm and dark; detail at the edges and in the sky.
+  game-over-lose.webp): 16:9, opaque, at least 2880x1620 (1.5x the
+  output: generate wide, then upscale). The middle ~60% of the width
+  and ~70% of the height calm and dark; detail at the edges and in
+  the sky.
 
 PROMPT SEEDS (G:)
 - "Wide 16:9 anime-influenced painted background, a cyberpunk
