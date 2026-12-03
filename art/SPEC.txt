@@ -1,0 +1,341 @@
+art/SPEC.txt - THE SPEC FORMAT AND THE IMPORTER
+Cyberpunk 2D77. How a design directory's spec.json turns its source
+images into the files the game loads, with tools/art_import.cjs.
+Where art/README.txt and this file differ on the importer, this one
+is right. The full real example: art/characters/paine/spec.json.
+
+THE IDEA
+- Every artwork has a directory art/<category>/<id>/: BRIEF.txt (what
+  to paint), spec.json (the recipe), templates/ (layout guides made
+  from the recipe), source/ (the images; .gitkeep until they come).
+- spec.json describes the SOURCES (the images the owner makes: their
+  size, grid, poses, background, scale) and the OUTPUTS (the files in
+  img/ the game reads: their size, frame size, which source cell goes
+  into which frame). The importer does the rest: keying, cutting,
+  scaling, placing, mirroring, compressing.
+- Write the spec before the art exists. --check and --roundtrip prove
+  it against today's images; --templates gives the artist the layout.
+
+COMMANDS
+Run from the repo root (npm passes what follows "--" on):
+  npm run art:check -- art/enemies/drone       validate; which sources
+                                               are there; outputs; code
+  npm run art:roundtrip -- art/enemies/drone   prove the mapping with
+                                               today's images (no art)
+  npm run art:templates -- art/enemies/drone   write templates/*.png
+  npm run art -- art/enemies/drone             import: write img/...
+  npm run art:paine                            Paine's import
+No directory: every art/*/*/spec.json (a spec whose source/ is still
+empty is skipped by the import). Options (node tools/art_import.cjs):
+- --out <dir>: write the outputs under <dir> instead of the repo (a
+  dry run; compare before you commit).
+- --debug <dir>: previews: each sheet source keyed, with its cells
+  (yellow), row ground lines (cyan), every pose's feet (cyan cross),
+  anchors (magenta) and what was dropped (red); each sheet at 2x.
+- --json: one machine-readable report (the tests use it).
+- --keep (roundtrip): keep the temp folder with the fake sources.
+The import prints each file's size before -> after, the scale it
+used per source, notes (dropped slivers, poses cut off by a frame
+edge, touching poses cut apart) and the code fields (CODE below).
+It needs Node and Playwright's Chromium (npm install): Node does all
+pixel work; the browser only decodes WebP/JPEG, encodes WebP/JPEG and
+draws the templates' text. PNG in and out is exact.
+
+WORKFLOW (ONE ARTWORK)
+1. OUTPUTS first: the files the game loads, at today's size and
+   layout (drop-in), or a new size the BRIEF justifies and lists code
+   for. New art is 1:1 (STYLE.txt: 1 art px = 1 game px), so a sheet
+   that was drawn at 2.5x gets frames 2.5x bigger and drawScale 1.
+2. SOURCES: a layout that fits the poses with room (SOURCE LAYOUT).
+3. npm run art:check: fix every ERROR; read the warnings.
+4. npm run art:roundtrip: every output row "ok". A FAIL means a
+   wrong row, column, mirror, mode or crop (see ROUNDTRIP).
+5. npm run art:templates: commit templates/ with the spec and BRIEF.
+6. The art arrives in source/ (the names the spec gives). Import with
+   --out and --debug first; look at the previews; then import for
+   real. Fix the spec (cells, erase, region, anchors) or the art.
+7. Paste the code fields; check in the game (1x and a phone); update
+   the tests that pin sizes; npm test. Commit sources, outputs, code.
+
+SOURCE LAYOUT (CHOOSING THE NUMBERS)
+- Pick the scale first: sourcePx = source px per game px (1.5-2.5;
+  more is more detail and bigger images). AI image tools make about
+  1000-1500 px per side, so count the poses: a 1200x896 sheet of 4
+  rows x 6 cells has 200x224 cells.
+- A cell must hold the output frame's drawing area at that scale,
+  plus a margin: frame width x sourcePx <= cell width, and from the
+  baseline up, (frame baseline) x sourcePx <= baseline y in the cell.
+  The widest pose (a drawn bow, a swung hammer) decides it, not the
+  idle.
+- The ground line: 92% down each cell (the default "baseline": 0.92).
+  Grounded poses stand on it; airborne poses are drawn lifted above
+  it by the height they have in the game.
+- One flat background colour per sheet, far from every colour on the
+  character (STYLE.txt: #00b140 green, #ff00ff magenta, Paine's slate
+  #3e4d5d). Illustrations (portraits, busts, backgrounds) are full
+  paintings: "background": "none".
+- Facing: sprites face right; left rows are mirrors (mirror: true).
+- Nothing may cross a cell edge. The importer copes with some of it
+  (WHAT THE IMPORTER DOES), but overlapping poses lose pixels.
+
+SPEC.JSON: THE TOP LEVEL
+{ "id", "name", "category", "notes": text for people;
+  "background": "#rrggbb" default for sheet sources;
+  "baseline": 0.92, "figureHeight": 0.78 defaults for sources;
+  "sources": { name: SOURCE, ... };
+  "outputs": [ OUTPUT, ... ];
+  "code": { field: CODE, ... } }
+
+SOURCE (A SHEET)
+- "file": "movement.png" (in source/; .png, .webp, .jpg). "label".
+- "size": [w, h]: the canvas the layout is drawn for (the template's
+  size). An image of the same shape but another size is resized to it
+  (a note says so); another shape is an error.
+- "background": "#rrggbb" (keyed out), "auto" (the median of the
+  image's border pixels) or "none". "key": { "lo": 14, "hi": 44 }:
+  colour distance under lo is background; lo-hi next to it is a soft
+  edge (its background tint is taken back out). Raise lo for a noisy
+  background; inside a figure nothing is keyed.
+- "grid": [cols, rows]: equal cells. "facing": "right" or "left".
+- "baseline": the ground line, a fraction of a cell's height (default
+  0.92). "figureHeight": the height guide (soles to the crown of the
+  head), a fraction of a cell's height (default 0.78). Templates draw
+  both; poses off the ground use the row's ground line (below).
+- "scale": ONE scale for the whole source, never a fit per frame:
+  - { "sourcePx": 1.6 }: 1.6 source px = 1 game px. The simplest for
+    new art made on a template.
+  - { "ref": [row, col], "height": 98 }: that cell's pose (its solid
+    box) is 98 game px tall. "top": y (source px) measures from the
+    crown of the head instead of the box top (ponytails, raised arms).
+  - { "span": [y0, y1], "height": 98 }: y0-y1 is 98 game px.
+  - { "factor": 0.4 }: game px per source px.
+  - "fit": every pose fills its frame (icons, cards; not characters).
+- "anchorX": how a grounded pose is placed across (also per row/cell):
+  "feet" (default): the middle of its lowest solid rows (6 game px:
+  both soles of a stance) goes to the frame's centre; "body": the
+  middle of the hips and chest (35-70% up), for run cycles, whose
+  feet swap; "cell": the cell's centre, as the artist placed it.
+- "rows": one entry per grid row, all optional:
+  { "label": "side run",
+    "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"],
+    "air": [5]       cols drawn off the ground (keep their height),
+    "fx": [2, 3]     cols with effects around the figure (placed like
+                     air; detached sparks kept),
+    "fit": [ ]       cols that fill their frame,
+    "strip": [3]     cols whose detached painted projectiles/flashes
+                     are dropped (the game draws its own),
+    "empty": [ ]     cols left empty,
+    "anchorX": "body",
+    "y": [y0, y1]    this row's band when rows aren't even,
+    "x": [[x0, x1], ...]  each pose's span when columns aren't even,
+    "groundY": y     this row's ground line in source px (default: the
+                     median of its grounded poses' soles) }
+- "cells": per cell, by "row,col", all optional:
+  { "label", "mode": "ground" | "air" | "fx" | "fit", "anchorX",
+    "strip": true, "empty": true, "keep": "all" (no sliver dropping),
+    "rect": [x0, y0, x1, y1]  where the pose really is,
+    "region": [[x, y], ...]   a polygon: the pixels this cell owns
+                              when poses interlock across a grid line,
+    "erase": [ [x0, y0, x1, y1] | { "poly": [[x, y], ...] } |
+               { "line": [x0, y0, x1, y1], "width": px } ]
+                              cleared before anything else (a painted
+                              arrow, a stray spark),
+    "anchors": { "tip": [x, y] }  named points (source px) for CODE }
+  All coordinates are source pixels; measure them in any image
+  editor, or on a --debug preview.
+
+SOURCE (AN ILLUSTRATION)
+- No "grid": "file", "size", "label", "background": "none" (opaque
+  painting) or a key colour (a figure to cut out).
+- "anchors": { "face": [x0, y0, x1, y1] }: rects or points for CODE
+  (the face box gives a bust's bustFace) and for image "focus".
+
+OUTPUT (A SHEET)
+{ "file": "img/drone3.png", "type": "sheet",
+  "size": [W, H] the whole file, "frame": [fw, fh] any size,
+  "baseline": the frame row the soles stand on (default fh - 5: the
+  hero sprites are drawn with the frame's bottom 5 px under the feet;
+  use what the game's draw code uses for this sprite),
+  "drawScale": 1 (what the game draws it at; anything else warns),
+  "png": { "colors": 256, "dither": 0.5 } quantize (lossy, about a
+  quarter of the size; look at it) or {} lossless (the default: the
+  best filter and deflate, a palette when it fits),
+  "kernel": "lanczos3" (default), "mitchell", "catrom" or "box",
+  "region": [x, y, w, h] only these pixels are rewritten; the rest of
+  the existing file stays identical (a shared sheet: one IC's row of
+  hero-landing3.png). Saved lossless; "png.colors" is refused.
+  "rows": [
+    { "row": 2, "label": "right", "from": "movement", "src": 1,
+      "cols": [0, 1, 2, 3, 4, 5] },     frame col i = source col
+                                        cols[i] of row src (null:
+                                        empty; omit: all, in order)
+    { "row": 1, "from": "movement", "src": 1, "mirror": true },
+    { "row": 0, "frames": [ { "from": "movement", "cell": [3, 0] },
+                            null,
+                            { "from": "combat", "cell": [0, 4],
+                              "mirror": true } ] }
+  ] }
+- A source cell may feed many frames (a held pose, mirrored rows).
+- Mirrored frames flip around the frame's centre: the feet stay put.
+
+OUTPUT (CELLS FROM ILLUSTRATIONS)
+{ "file": "img/x-portraits.png", "type": "cells", "size": [320, 64],
+  "cell": [64, 64], "png": { "colors": 256 },
+  "cells": [ { "from": "portrait-default", "label": "default",
+               "crop": [cx, cy, side] } ] }
+- crop: a square centred on (cx, cy), side wide; fractions of the
+  source's width, height, width; kept inside the image. Or "rect":
+  [x0, y0, x1, y1] in source px. "at": [col, row] (default: in
+  order). "region" works here too.
+
+OUTPUT (ONE IMAGE)
+{ "file": "img/x-bust.webp", "type": "image", "size": [576, 720],
+  "from": "portrait-default", "fit": "cover", "focus": "face",
+  "quality": 0.86 }
+- fit: "cover" (fills; crops what doesn't fit), "contain" (fits; the
+  rest clear) or "stretch" (avoid). One uniform scale: never squashed.
+- focus: [fx, fy] (0-1: which part of a cover crop stays; [0.5, 0]
+  keeps the top middle) or an anchor's name: centred on it as far as
+  the picture reaches. "crop": [x0, y0, x1, y1] a source rect first.
+- .webp / .jpg: lossy at "quality" (0-1), for opaque paintings (a
+  576x720 bust: about 80 KB as WebP, 900 KB as PNG). .png otherwise.
+  An illustration with "background": "none" stays opaque.
+
+CODE
+"code": {
+  "CHARACTERS.paine.art.aim.tip": { "output": "img/paine/paine3.png",
+    "anchor": "tip", "frames": [[15, 1], [16, 1]] },
+  "CHARACTERS.paine.art.fx.bow": { "anchor": "tip", "frame": [19, 1] },
+  "CHARACTERS.paine.bustFace": { "output": "img/paine/paine-bust.webp",
+    "anchor": "face", "as": "square" } }
+- Sheet anchors print as [dx, dy] from the frame's feet point (frame
+  width / 2, baseline), as drawn in that frame: the form the game's
+  art anchors use (heroPoint). Use right-facing frames.
+- Image anchors print as fractions of the output: a point [x, y], a
+  rect [x0, y0, x1, y1], or "as": "square": [left, top, size] (top-
+  left corner and side over the width: codex.js bustFace).
+- The import prints them; paste them where the field name says.
+
+WHAT THE IMPORTER DOES TO A SHEET (IN ORDER)
+1. Keys the background; clears the "erase" shapes.
+2. Finds shapes: solid pixels (alpha >= 0.5) 8-connected; soft edges
+   and glows join the shape they touch.
+3. Gives each shape to the cell holding most of it, so a pose that
+   crosses a grid line stays whole and a neighbour's sliver goes home.
+   A shape spread over two or more cells (poses touching): first it
+   tries to cut the thinnest link (kept only if each piece then sits
+   almost wholly in one cell), else it cuts along the grid lines (or
+   the "region" polygons). A note says so.
+4. Per cell: the biggest shape is the pose. Other shapes are dropped
+   when tiny (specks), when they touch the cell's edge (slivers), and
+   in "strip" cells when they float outside the pose's box (a painted
+   arrow). "keep": "all" and "fx" cells keep them.
+5. One scale per source (SCALE). Grounded poses: soles on the frame's
+   baseline, anchorX on its centre. Air and fx poses: the cell's
+   centre and the row's ground line go to the frame's centre and
+   baseline, so a jump stays as high as it was drawn.
+6. Resamples (premultiplied, the kernel widened for downscaling) into
+   the frame; mirrors; writes the sheet; reports anything cut off.
+
+TEMPLATES
+- templates/<source>.png, the source's exact size: the flat
+  background colour, each cell (row,col and pose label), the ground
+  line (dashed: draw it lifted), the feet mark, a red height bar
+  (soles to the crown: figureHeight), a facing arrow, AIR / FX / no
+  painted arrows tags, and a legend (the colour, the scale: "252 px
+  here = 98 px in game").
+- Illustrations: the box each output shows (a bust's cover crop), the
+  HUD face squares and the anchors ("face: keep it here").
+- Paint on a copy, or give it to an image tool as the layout. The
+  delivered image has no guides: one flat colour behind the poses.
+
+CHECK
+- Spec errors (bad fields, cells out of the grid, frames outside the
+  file or region, a region with png.colors, unknown sources), each
+  source present / missing / wrong size, each output (new file,
+  exists, size), the code fields. Exit code 1 on any error.
+
+ROUNDTRIP
+- Paints today's output frames back into the spec's source layout as
+  fake sources (unmirrored, scaled so every pose fits its cell, on
+  the flat background, grounded poses on the template's ground line,
+  lifted ones at their height), imports them into a temp folder with
+  that scale, and compares each output row with today's: the overlap
+  of the solid parts at the best alignment within 6 px, how far that
+  is, and the colour difference. "ok" needs 85% overlap and <= 5 px.
+- What it catches: a wrong source row or column, a missing mirror,
+  ground vs air mixed up, a region that touches other rows, a crop in
+  the wrong place. What it can't: the spec's own scale rule ("top",
+  "span": pixels of the real art) and erase/region shapes (also real
+  art) are not used on the fakes.
+- An output whose file is a uniform resize of today's (1:1 frames
+  replacing a sheet drawn at 2.5x) is compared after scaling today's
+  up; one that doesn't exist yet is skipped.
+
+WORKED EXAMPLE: A NEW 1:1 SENTRY SHEET (HYPOTHETICAL)
+Today the game draws img/sentry.png (frames of 48x48) at 2.5x. The new
+art is 1:1: frames of 120x120, rows: 0 walk left, 1 walk right, 2
+attack right; 4 frames each; the muzzle anchor for the code.
+- Scale 2 source px per game px. The widest pose is about 100 game
+  px, the frame 120 => cells of 250 px (240 + margins). The frame is
+  120 tall with its baseline at 115 => 230 px above the ground line;
+  at 92% of a 300 px cell the line is at y 276 (276 >= 230). So: a
+  1000x600 sheet, 4 cols x 2 rows of 250x300 cells, flat #ff00ff.
+- art/enemies/sentry/spec.json:
+  { "id": "sentry", "category": "enemies", "background": "#ff00ff",
+    "sources": {
+      "sheet": { "file": "sheet.png", "size": [1000, 600],
+        "grid": [4, 2], "facing": "right", "baseline": 0.92,
+        "figureHeight": 0.66, "scale": { "sourcePx": 2 },
+        "rows": [
+          { "label": "walk", "poses": ["walk 1", "walk 2", "walk 3",
+            "walk 4"] },
+          { "label": "attack", "poses": ["hover", "wind-up", "fire",
+            "recover"], "air": [0], "strip": [2] } ],
+        "cells": { "1,2": { "anchors": { "muzzle": [640, 400] } } } } },
+    "outputs": [
+      { "file": "img/sentry.png", "type": "sheet", "size": [480, 360],
+        "frame": [120, 120], "baseline": 115, "drawScale": 1,
+        "png": { "colors": 256, "dither": 0.5 },
+        "rows": [
+          { "row": 0, "from": "sheet", "src": 0, "mirror": true },
+          { "row": 1, "from": "sheet", "src": 0 },
+          { "row": 2, "from": "sheet", "src": 1 } ] } ],
+    "code": { "ENEMY_TYPES.sentry.muzzle": { "anchor": "muzzle",
+      "frame": [2, 2] } } }
+- figureHeight 0.66: the sentry stands 100 game px = 200 source px,
+  200 / 300 = 0.66 of the cell. The hover pose is drawn 20 source px
+  (10 game px) above the line; the fire pose's gun ends at x 702.
+- npm run art:check -- art/enemies/sentry: the source "missing"; the
+  output, with today's 48x48 frames (192x144), "exists as 192x144".
+- npm run art:roundtrip -- art/enemies/sentry: "compared at the spec's
+  480x360 (x2.5)", then a line per row; all "ok" before any art.
+- npm run art:templates -- art/enemies/sentry => templates/sheet.png
+  for the artist; the BRIEF says what to paint in each cell.
+- The art arrives as source/sheet.png. npm run art -- art/enemies/
+  sentry --out /tmp/sentry --debug /tmp/sentry-debug; look at
+  /tmp/sentry-debug/*.png; then import for real. It prints (this
+  example run on a test image):
+    wrote img/sentry.png (480x360) ...
+    scale: sheet x0.5
+    note: sheet 1,2 (fire): dropped strip 609px   (the painted flash)
+    code fields: ENEMY_TYPES.sentry.muzzle: [38.5,-60.7]
+  Paste the muzzle; set the sentry's frame size to 120 and its draw
+  scale to 1 in the code (the BRIEF lists where); update the tests
+  that pin the sheet's size.
+
+PITFALLS
+- A pose wider than its cell (a bow, a hammer) overlaps the next one;
+  the importer cuts it apart, but a painted-over part is lost (the
+  notes say "cut apart" / "sliver"). Make the cells wide enough.
+- Paint no projectiles, muzzle flashes, slash arcs, glows or dust the
+  code draws (STYLE.txt); "strip" and "erase" are for repairs.
+- Same size in every cell: one scale means a crouch is shorter and a
+  reach is wider, by design. A pose that doesn't fit its frame is
+  cut off; the notes name it. Widen the output frame (Paine's are
+  112x144 for her bow) and say so in the BRIEF.
+- A region output (a row of a shared sheet) is lossless and the rest
+  of the file must not change: the importer checks every pixel.
+- "baseline" in a source is a fraction of a cell (0.92); "baseline" in
+  an output is a frame row in pixels (115). "groundY" is a source
+  row's ground line in source pixels.

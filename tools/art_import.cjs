@@ -787,6 +787,7 @@ function loadSpec(dirOrFile) {
     if (o.region && !isRect(o.region)) errors.push(`${where}.region: [x, y, width, height]`);
     if (o.region && o.png && o.png.colors) errors.push(`${where}: a region output is saved lossless (the rest of the shared sheet must not change), so no "png.colors"`);
     if (o.region && isPair(o.size) && (o.region[0] < 0 || o.region[1] < 0 || o.region[0] + o.region[2] > o.size[0] || o.region[1] + o.region[3] > o.size[1])) errors.push(`${where}.region: outside the ${o.size.join("x")} file`);
+    if (out.drawScale !== undefined && out.drawScale !== 1) warnings.push(`${where}: drawn at ${out.drawScale}x; new art is drawn at 1x (art/STYLE.txt: 1 art px = 1 game px)`);
     if (out.type === "sheet") checkSheetOutput(out, sources, errors, warnings, where);
     else if (out.type === "cells") checkCellsOutput(out, sources, errors, where);
     else if (out.type === "image") {
@@ -1774,7 +1775,7 @@ function runCheck(spec) {
         state = "unreadable";
       }
     } else if (out.region) spec.errors.push(`${out.file}: a region output needs the existing file`);
-    const what = out.type === "sheet" ? `${sheetFrames(out, spec.sources).length} frames of ${out.frame.join("x")}` : out.type === "cells" ? `${out.cells.length} cells of ${out.cell.join("x")}` : `${out.fit || "cover"} from ${out.from}`;
+    const what = out.type === "sheet" ? `${sheetFrames(out, spec.sources).length} frames of ${out.frame.join("x")}, drawn at ${out.drawScale || 1}x` : out.type === "cells" ? `${out.cells.length} cells of ${out.cell.join("x")}` : `${out.fit || "cover"} from ${out.from}`;
     lines.push(`  -> ${out.file.padEnd(34)} ${out.size.join("x").padEnd(10)} ${(what + (out.region ? `, region ${out.region.join(",")}` : "")).padEnd(40)} ${state}`);
   }
   for (const field of Object.keys(spec.code)) lines.push(`  code: ${field}`);
@@ -1900,24 +1901,27 @@ async function drawOps(W, H, ops) {
           g.lineWidth = o.width;
           g.strokeRect(...o.rect);
         } else if (o.op === "line" || o.op === "arrow") {
-          g.strokeStyle = o.color;
-          g.lineWidth = o.width;
-          g.beginPath();
-          g.moveTo(...o.from);
-          g.lineTo(...o.to);
-          if (o.op === "arrow") {
-            const a = Math.atan2(o.to[1] - o.from[1], o.to[0] - o.from[0]);
-            for (const s of [-1, 1]) {
-              g.moveTo(...o.to);
-              g.lineTo(o.to[0] - Math.cos(a + s * 0.5) * 8, o.to[1] - Math.sin(a + s * 0.5) * 8);
+          // (a dark underlay first, so a guide shows on any key colour)
+          for (const [color, width] of [["rgba(0,0,0,0.55)", o.width + 2], [o.color, o.width]]) {
+            g.strokeStyle = color;
+            g.lineWidth = width;
+            g.beginPath();
+            g.moveTo(...o.from);
+            g.lineTo(...o.to);
+            if (o.op === "arrow") {
+              const a = Math.atan2(o.to[1] - o.from[1], o.to[0] - o.from[0]);
+              for (const s of [-1, 1]) {
+                g.moveTo(...o.to);
+                g.lineTo(o.to[0] - Math.cos(a + s * 0.5) * 8, o.to[1] - Math.sin(a + s * 0.5) * 8);
+              }
             }
+            g.stroke();
           }
-          g.stroke();
         } else if (o.op === "text") {
           g.font = `bold ${o.size}px sans-serif`;
           g.textAlign = o.align || "left";
-          if (o.shadow) {
-            g.fillStyle = "rgba(0,0,0,0.7)";
+          if (o.shadow !== false) {
+            g.fillStyle = "rgba(0,0,0,0.75)";
             g.fillText(o.text, o.at[0] + 1, o.at[1] + 1, o.max);
           }
           g.fillStyle = o.color;
