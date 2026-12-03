@@ -8,7 +8,7 @@ IDENTITY
 - Playable IC, new in v3.4. Skirmisher, difficulty 2/3. Title "Burner
   Ace". IC color amber #ffb02e; resource FUEL, blue #4d8bff.
 - HP 90 (least of 5), armor 25%, run 540 (fastest), jump 1500
-  (highest). Hornet Drones; Shock Stomp (FUEL); passive Ricochet.
+  (highest). Weapons Hornet Drones and Shock Stomp; passive Ricochet.
 - Owner: 3 mini drones follow her, shoot low-damage rounds, draw the
   enemies' focus, return to her to heal near death; the stomp, with a
   human-sized craft landing on burners; jumps high; fast; small pilot.
@@ -18,8 +18,8 @@ IDENTITY
   fin, a small helmeted pilot standing in it, the amber scarf, 3 drones.
 
 BODY & FACE
-- Petite: ~84px standing, the smallest of the cast (shoulders 7.6,
-  Paine 9.0); adult proportions, Paine's head-to-height ratio.
+- Petite: ~84px standing, the smallest of the cast (PROPS shoulders
+  7.6, Paine 9.0); adult proportions: Paine's head-to-height ratio.
 - In game only her hips up show, in the skiff: pilot and craft stand
   ~92px, ~52px nose to fin.
 - Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
@@ -67,7 +67,7 @@ ABILITIES & VFX
   attack can hit drones. Under 34% HP a drone flies home smoking,
   docks and repairs (4s, 3s from L4); shot down, it's rebuilt in 6s.
 - Drone VFX: amber glow, white hit flash, HP bar (#ff5a3c when low);
-  docked, drawn at repair scale in a ring. Rounds: amber #ffd27a.
+  docked, drawn at repair scale in a ring. Rounds: #ffd27a tracers.
 - Ricochet: 12% + 2% per level (max 40%): a round bounces once to the
   nearest foe within 380px (never off a boss); the bounce flies white.
 - Shock Stomp (32 fuel, 26 from L3): hop (980 px/s; airborne, it dives
@@ -75,7 +75,7 @@ ABILITIES & VFX
   damage 34 (x1.3, radius x1.15 at L2 and L5); bosses take 80%;
   untouchable hop to slam, +0.3s. L4: 2 floor shockwaves; L6: burns.
 - Stomp VFX: amber and white rings, flames flaring along the floor.
-- Cards: cards.png 19 (3 M.2 hornet drones firing), 20 (the slam).
+- Cards: cards.png 19 (M.2-bodied drones, fan rotors), 20 (the slam).
 
 ANIMATION & EXPRESSION
 - Run (4f, 10 fps): skimming, nose down 7 degrees, pods swung back,
@@ -107,7 +107,7 @@ PALETTE / MATERIALS / LIGHT
   #ffdc8e, dark parts #07080b to #22262f, glass #121a26 to #2a3a50;
   damaged drone eye #ff5a2e; rotor blur #eef1f8.
 - Materials: satin gunmetal, matte nylon, flat glowing amber, layered
-  flames. Light: key top left (#cfdcff), amber rim from behind, right.
+  flames. Light: cool key top left (#cfdcff), amber rim behind right.
 
 SPRITE SPEC
 - img/flyer3.png, 480x960: 8 rows x 6 cols of 80x120, drawn 1:1 at
@@ -156,7 +156,7 @@ GAPS
 SOURCES
 - js/database.js (CHARACTERS.flyer, profile, CARD_ART), js/flyer.js,
   js/kits.js, js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md.
-- tools/art_ics.py (FLYER, PROPS, materials), tools/art_portraits.cjs,
-  tools/art_props.py, tools/art_cards.py; img/flyer3.png, drones3.png,
-  bust-flyer.png, hero-landing3.png, portraits3.png, cards.png.
+- tools/art_ics.py (FLYER), tools/art_portraits.cjs, tools/art_props.py,
+  tools/art_cards.py; img/flyer3.png, drones3.png, bust-flyer.png,
+  hero-landing3.png, portraits3.png, cards.png, icons.png, fx.png.
 - Owner, v3.4 (no reference images): her brief, in IDENTITY.

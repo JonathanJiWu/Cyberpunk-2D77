@@ -35,9 +35,9 @@ BODY & FACE
   glare. Sprites: 4px dark frames with a green and a white glare pixel.
 
 OUTFIT & GEAR
-- Jacket: glossy black leather, hanging open over a heather-grey tee,
-  collar up. Portrait: wide 80s lapels, a zip down the open edge, a
-  green ">" pin on the lapel. Sprites: waist length.
+- Jacket: glossy black leather, hanging open over a heather-grey tee.
+  Portrait: wide 80s lapels, a zip down the open edge, a green ">" pin
+  on the lapel. Sprites: waist length, collar turned up.
 - Tee print (portrait): a terminal window, green dots, a ">_" prompt.
 - Battery pack: a black box covering his back (sprite ~9x24x15px),
   green charge bars on its sides, a thin antenna with a glowing green
@@ -89,6 +89,7 @@ ABILITIES & VFX
   from L4), he moves at full speed and hits 40% harder (+8% a level);
   30 RAM (22 from L3); L6 freezes bullets right next to him. Green and
   white rings, a green vignette and aura, green code rain round him.
+- HUD: GLITCH xx% and HIJACK xx%; icon a violet burst (fx2.png cell 3).
 - RAM: earned by dealing and taking damage; never refills on its own.
 - Card art (cards.png 4, 5): a scatter gun built from a PSU with a
   capacitor bank; a CPU whose die is a clock with slowed hands.

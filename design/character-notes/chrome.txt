@@ -9,7 +9,7 @@ IDENTITY
 - IC color magenta #ff4fd8. No resource (her special is passive): the
   HUD shows MIRROR and the share returned, in #e8ecff.
 - HP 180 (most of 5), armor 40% (2nd), run 350 (slowest), jump 1000
-  (3rd, tied). Piledriver; Mirror Steel (passive); passive Concussion.
+  (3rd, tied). Weapons Piledriver and Mirror Steel; passive Concussion.
 - Owner: slow, spiky, thick, athletic, cyberware and muscle all over.
   Lead: not Zarya, Vi or Reinhardt; no pink hair; magenta on chrome.
 - Silhouette keys: platinum mohawk crest, spiked pauldrons, the hammer
@@ -83,9 +83,9 @@ ANIMATION & EXPRESSION
 - Run (4f, 10 fps): heavy jog, hammer on the right shoulder, left arm
   pumping. Idle: wide stance, left fist on hip. Air: both hands on the
   haft, knees up. Back view shows the spine rig; frame 0 looks up.
-- Swing (4f): wind-up (head low behind her, torso twisted), overhead
-  (cocked up behind), SMASH (deep lunge, ram on the street in front:
-  the impact), recover. Wind-up 55/45%; SMASH 0.165s, recover 0.135s.
+- Swing (4f): wind-up (head low behind her), overhead (cocked up
+  behind), SMASH (deep lunge, ram on the street in front: the impact),
+  recover. Wind-up split 55/45 (cols 0/1); SMASH 0.165s, recover 0.135s.
 - Hero landing (4f): leap (hammer down), impact (crouch, the ram fires
   into the street), hold (eye glint #ffd8f6), rise (hammer swung up).
 - Portrait pose: waist-up 3/4 view facing right, hammer on her shoulder.
@@ -101,7 +101,7 @@ PALETTE / MATERIALS / LIGHT
   #d8209e, #ff6ee0, #ffd0f4.
 - Chrome: bust gradient, top to bottom, #f4f2ff, #b8b8d2, #3a3852,
   #6a6888, #8a5a8e; sprite #16121e to #ffffff, bounce #5a1a52.
-- Vest #2a2632 (shade #17141d, light #4e4860), sprite #09080c to
+- Vest: bust #2a2632 (shade #17141d, light #4e4860); sprite #09080c to
   #4c4658. Hammer steel #3e3850, grip #4a2438. Pants #141722 to
   #56617a; boots #060508 to #36303f.
 - Materials: mirror chrome (bright sky, a dark horizon band, the
@@ -142,7 +142,7 @@ GAPS
 - X: the reflect beam's core and fx2.png 7's trail are Paine's red.
 - X: the Piledriver's icon (icons.png 4) is the old Shock Stomp boot
   with amber rings, shared with Flyer's Shock Stomp.
-- X: Tetsu's dossier: "the most HP and armor"; Chrome has 180 to 150.
+- X: Tetsu's dossier: "the most HP and armor"; her 180 HP beats his 150.
 - ?: swing trail: fx.heads is exported for one; nothing draws it.
 - ?: age (reads as an adult), height, heritage, real name, her crew;
   how much of her is chrome under the vest; Tetsu's ripperdoc too?

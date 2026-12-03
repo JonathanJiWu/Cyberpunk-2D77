@@ -22,8 +22,8 @@ BODY & FACE
   from soles to kasa top in idle, ~45px wide from the front.
 - Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
   Sudo ~95, Flyer ~84 (px).
-- No skin shows: mask, cowl, chrome limbs. His face, hair and age are
-  never seen. Owner: the mask is a must.
+- No skin shows: mask, cowl, chrome limbs. His face and hair are never
+  seen. Owner: the mask is a must.
 - Mask: black lacquer oni menpo. Portrait: heavy angular brows in a
   scowl, one visor slit of blue light with 2 white-hot eye points, a
   grin of chrome teeth with 4 fangs (2 up, 2 down). Sprite: modelled
