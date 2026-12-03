@@ -63,7 +63,8 @@ RENDERING
   near white), dark edges. Portraits: a soft bloom onto the black.
   Sprites: the stripe only, no bloom (it won't key; the code glows).
 - Neon in game: 2px wide or more, few and long (torso sides, arms,
-  outer legs, collar), plus one big shape in the IC colour.
+  outer legs, collar), and one big shape in the IC colour (see
+  READABILITY).
 - Eye light: every face carries a lit point in its colour, eyes or
   eye-gear (Paine red irises, Chrome magenta optics, Tetsu's blue
   slit, Sudo's green lens glare, Flyer's amber goggles). Portraits:
@@ -78,8 +79,8 @@ LIGHT AND PALETTE
 - Key: cool, from the top left. Rim: the IC colour from behind on
   the right. Fill: the city's cool cyan bounce on the left
   (portraits). Neon lights the skin next to it (collar to jaw).
-- Sprites: the same top-left key on every frame, a 1px rim in the IC
-  colour on the right edge, no cast shadow.
+- Sprites: the same top-left key on every frame, a 1px rim in the
+  character's colour (an IC's own) on the right edge, no cast shadow.
 - G: keep the sprite key high and frontal: left frames are mirrors
   (the light flips with them) and a frontal key hides the flip.
 - Base colours: near-black violet and graphite (#0a020d to #3b3452),
@@ -140,7 +141,8 @@ SPRITES: FRAME SIZES
 - One density for the world: 1 art px = 1 game px, as the ICs have
   been since v3.2. New enemy, boss and prop frames are drawn at the
   size the game shows them, scale 1. Code: the sheet's fw, fh and
-  scale (ENEMY_TYPES, BOSSES, the draw call) and tests pinning sizes.
+  scale (ENEMY_TYPES, BOSSES, the draw call) and tests pinning sizes;
+  a fallback sheet kept at the old size needs its own fw, fh, scale.
 - ICs (1:1 already): 80x120, Chrome 112x120; landing 4 frames of
   80x120; Flyer's drones 32x24; HUD face 64x64; bust 576x720.
 - Enemies, today -> new (frame at scale 1):
@@ -182,7 +184,8 @@ SPRITES: SOURCE SHEETS
 - The key is far from every colour on the character. Paine's slate
   works for red on black. G: a saturated green (#00b140) for red,
   violet or chrome characters, magenta (#ff00ff) for green ones;
-  never near the character's own accent.
+  never near the character's own accent. Chrome and gloss pick up
+  the key's tint (spill): check their edges and reflections.
 - A clear margin round each figure (G: a tenth of the cell); the
   feet on the template's baseline; nothing crossing into a neighbour.
 - Hard-edged shapes only: soft glow, smoke, sparks, rain, motion blur
@@ -222,9 +225,10 @@ BUSTS AND PORTRAITS (THE ICS)
   ~y 320, face centred at x ~440-490; the figure fills ~70% of the
   width; hair, hats and weapon tips may reach the top edge.
 - The HUD face is a square of 0.34 x the width (305px) round the
-  face: keep the whole face in it. Keep essentials out of the bottom
-  80px: the 576x720 select bust (4:5) is a crop of the 3:4 canvas.
-  (d8eb835 drew the whole 3:4 canvas into 4:5: Paine is 7% too wide.)
+  face: keep the whole face in it. Keep the face, hands and weapon
+  out of the top and bottom 80px: the 576x720 select bust (4:5) is an
+  896x1120 crop of the canvas, never a stretch. (d8eb835 drew the
+  whole 3:4 canvas into 4:5: Paine is 7% too wide there.)
 - Background: the city at night, like Paine's: a rainy neon street,
   wet ground, low fog, signs in the IC colour and cyan with invented
   glyphs; darker, cooler and softer than the figure.
@@ -275,9 +279,10 @@ NPCS
   jitter). Code adds glow, flicker and scan bands. Tired and amused:
   heavy lids, a one-sided smile, never a broad grin.
 - Billboard hologram: drawn additively, so darks vanish and lights
-  glow: paint her bright, on black. A confident ad star, never
-  sexualized. Lips stay at the kiss anchor; only her far arm
-  gestures. Code adds beams, halo, ghosts, glitch, scanlines, text.
+  glow: paint her bright, on black (added, black is see-through: no
+  key needed). A confident ad star, never sexualized. Lips stay at
+  the kiss anchor; only her far arm gestures. Code adds beams, halo,
+  ghosts, glitch, scanlines, text.
 
 PROPS, PICKUPS AND EFFECTS
 - Pickups pop at a glance: bright, simple, one colour each, the
@@ -319,8 +324,8 @@ CITY
 - Platforms: every standable surface has the same bright top edge (a
   white row over a cyan one): you can always tell where you can stand.
 - Ground: a street tile that repeats seamlessly (64x48, drawn 2x).
-- Game-over backdrop: 1920x1080 (endgame.jpg is 1468x1000, stretched
-  to 16:9 today).
+- End-screen backdrop (win or lose): 1920x1080 (endgame.jpg is
+  1468x1000, stretched to 16:9 today).
 - ?: density. Today 1 source px = 2x2 game px, drawn crisp. Painted
   layers at 1:1 (4x the pixels) or today's sizes drawn smoothed (soft,
   reads as distance)? Decide in the city BRIEFs.
