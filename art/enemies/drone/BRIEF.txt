@@ -46,15 +46,24 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
-- source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1-4
-  (a 1px bob, the running light at 4 steps, the flame long, short,
-  long, mid). Facing right.
+- The layout is in spec.json; templates/hover.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1-4 (a
+  1px bob, the running light at 4 steps, the flame long, short, long,
+  mid). Facing right.
 - Background flat #00b140 (green: far from red, violet, cyan, flame).
-- Airborne: no baseline. The pod's centre on each cell's centre (the
-  template's crosshair); the figure ~222x228 (3x its ~74x76 in game,
-  antenna tip to flame tip); 100px+ clear round it.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale and key; approved poses in order, unused cells flat.
+- Centred: the dashed line through each cell's middle (y 300) is the
+  pod's centre line, the tick its centre ("AIR: draw it lifted" only
+  means kept where painted). Scale 3; the red bar is the antenna tip,
+  114 px above the centre (38 in game); the frame is 240x240 px round
+  the tick.
+- The lens on spec.json's "shot" anchor, 60 px ahead of the tick on the
+  dashed line (x 284, y 300 in cell 0,0): the code's shot point.
+- source/extras.webp, only for approved new frames: 896x1200, 2 cols x 3
+  rows of 448x400: fire, stunned / downed, hurt / death, (unused);
+  centred the same way (the line at y 200 of each cell).
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 2x2 grid of equal cells, the same hovering
@@ -67,17 +76,38 @@ PROMPT SEEDS (G:)
   the top left, thin cyan rim light on the right edge, bold simple
   shapes. Flat solid green #00b140 background, no shadow, no glow, no
   text, no watermark, consistent scale."
+- G: give the image tool templates/hover.png as the layout (grid, ground
+  line, size), and the hover sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
 - img/drone.png 320x80: 4 frames of 80x80 in one row, scale 1, facing
-  right (the game mirrors); hitbox in the frame x 11-69, y 17-63.
-- js/database.js:ENEMY_TYPES.drone.sheet: fw 32->80, fh 32->80,
-  scale 2.5->1; frames 4 and fps 10 unchanged.
-- Anchor: the shot and charge glow (js/enemies.js: ec.x + e.facing *
-  20, ec.y) need no change when the lens sits on frame px 60,40.
-- Tests: none pin drone.png.
-- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
-  off. G: js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+  right (the game mirrors). spec.json baseline 40: the frame's centre
+  row on the hitbox centre (x 11-69, y 17-63 in the frame).
+- js/database.js:ENEMY_TYPES.drone.sheet: fw 32->80, fh 32->80, scale
+  2.5->1; frames 4 and fps 10 unchanged.
+- Anchor: the import prints the shot point; [20, 0] matches
+  js/enemies.js (ec.x + e.facing * 20, ec.y, and the charge glow).
+  Anything else: move the lens, or put the printed point in the code.
+- New frames, once approved: the extras cells after hover 4; widen size;
+  the code the OWNER item names.
+- Tests: none pin drone.png. Checked: art:check ok; art:roundtrip ok
+  (94% overlap, 0 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No centred mode: a flyer is AIR cells on a line through the cell's
+  middle (source baseline 0.5) mapped to the frame's centre row, so its
+  template says "draw it lifted" and calls the red bar the crown. G: a
+  "centre" mode with a crosshair.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: lens, flame, pod.
@@ -88,5 +118,8 @@ ACCEPTANCE
   PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
   red/cyan ghosts; elite x1.15 on a gold glow; downed: tumbles round
   the hitbox centre, lies tilted 0.6 rad for 1.6 s, frame frozen.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
 - Original and PG; red only on the lens and antenna tip (Paine's red
   #ff2457 never a body colour).

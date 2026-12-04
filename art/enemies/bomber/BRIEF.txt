@@ -44,16 +44,21 @@ OWNER DECIDES
   code's ring and burst (explodeBomber), not the sprite.
 
 SOURCES TO MAKE
+- The layout is in spec.json; templates/hover.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
 - source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1,
-  hover 2, hover 3 (two-blade rotors turned 0, 60, 120 degrees: an
-  even loop), armed (as hover 1, the dome white-hot). Facing right
-  (the sensor at the front).
+  hover 2 / hover 3 (two-blade rotors turned 0, 60, 120 degrees: an even
+  loop), armed (as hover 1, the dome white-hot). Facing right (the
+  sensor in front).
 - Background flat #00b140 (green: far from yellow, red, violet).
-- Airborne, no baseline: the casing's centre on each cell's centre
-  (the template's crosshair); the figure ~174x174 (3x its ~58x58 in
-  game, rotor tips to nozzle); 100px+ clear round it.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale and key; approved poses in order, unused cells flat.
+- Centred: the dashed line through each cell's middle (y 300) is the
+  casing's centre line, the tick its centre. Scale 3; the red bar is the
+  rotor tips, 87 px above the centre (29 in game); the frame is 210x210
+  px round the tick.
+- source/extras.webp, only for approved new frames: 896x1200, 2x2 of
+  448x600: dive, stunned (row 1 unused); centred the same way.
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 2x2 grid of equal cells, the same flying bomb
@@ -67,16 +72,36 @@ PROMPT SEEDS (G:)
   shading, cool light from the top left, bold simple shapes. Flat
   solid green #00b140 background, no motion blur, no sparks, no glow,
   no text, no watermark, consistent scale."
+- G: give the image tool templates/hover.png as the layout (grid, ground
+  line, size), and the hover sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/bomber.png 280x70: 4 frames of 70x70 in one row, scale 1,
-  facing right (the game mirrors); hitbox in the frame x 8-62, y 8-62.
-- js/database.js:ENEMY_TYPES.bomber.sheet: fw 32->70, fh 32->70,
-  scale 2.2->1; frames 3, armedFrame 3, fps 14 unchanged.
-- Anchors: none (the fuse glow and the blast sit on its centre).
-  Tests: none pin bomber.png.
-- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
-  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- img/bomber.png 280x70: 4 frames of 70x70 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 35: the frame's centre
+  row on the hitbox centre (x 8-62, y 8-62 in the frame).
+- js/database.js:ENEMY_TYPES.bomber.sheet: fw 32->70, fh 32->70, scale
+  2.2->1; frames 3, armedFrame 3, fps 14 unchanged.
+- New frames, once approved: the extras cells after armed; widen size;
+  enemyFrame().
+- Anchors: none (the fuse glow and blast sit on its centre). Tests: none
+  pin bomber.png. Checked: art:check ok; art:roundtrip ok (88% overlap,
+  1 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No centred mode: a flyer is AIR cells on a line through the cell's
+  middle (source baseline 0.5) mapped to the frame's centre row, so its
+  template says "draw it lifted" and calls the red bar the crown. G: a
+  "centre" mode with a crosshair.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: band, dome, rotors.
@@ -88,4 +113,6 @@ ACCEPTANCE
   hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
   on a gold glow (keep the dark outline round the yellow band);
   downed: tumbles round its centre, then explodes on landing.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
 - Original and PG: no real delivery brand or logo.

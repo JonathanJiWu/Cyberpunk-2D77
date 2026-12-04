@@ -1,0 +1,157 @@
+{
+  "id": "monolith",
+  "name": "LEGACY MONOLITH",
+  "category": "enemies",
+  "notes": "Heavy armour walker. Frames of 192x192 at 1:1 (was 64x64 x2.6: the fists were cut off). Row 0: armoured (DATABASE only), walk x2, idle, slam wind-up, slam, charge; row 1: its plates (front, back, crown) drawn over the body. anchorX cell and fixed places: every pose stays where it is painted across (its feet on the ground line); the plates (AIR) keep the exact spot they were cut from on the armoured idle, so they sit flush on the body. 'core' anchors measure the torso per frame (MONO_DY), 'plate' anchors the plate centres (PLATE_AT); targets until the art exists. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#ff00ff",
+  "sources": {
+    "body": {
+      "file": "body.webp",
+      "label": "body poses",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.67,
+      "scale": {"sourcePx": 2},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "armoured idle, idle", "poses": ["armoured idle (plates on)", "idle"]},
+        {"label": "walk", "poses": ["walk 1", "walk 2"]}
+      ],
+      "cells": {
+        "0,0": {"anchors": {"core": [300, 246]}},
+        "0,1": {"anchors": {"core": [900, 246], "grapple": [974, 202]}},
+        "1,0": {"anchors": {"core": [300, 694]}},
+        "1,1": {"anchors": {"core": [900, 694]}}
+      }
+    },
+    "attacks": {
+      "file": "attacks.webp",
+      "label": "slam and charge",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.67,
+      "scale": {"sourcePx": 2},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "slam", "poses": ["slam wind-up (fists high)", "slam"]},
+        {"label": "charge", "poses": ["charge (shoulder first)", ""], "empty": [1]}
+      ],
+      "cells": {
+        "0,0": {"anchors": {"core": [300, 246], "slam": [360, 152]}},
+        "0,1": {"anchors": {"core": [900, 246]}},
+        "1,0": {"anchors": {"core": [300, 694]}}
+      }
+    },
+    "plates": {
+      "file": "plates.png",
+      "label": "plates, cut from the armoured idle",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.67,
+      "scale": {"sourcePx": 2},
+      "rows": [
+        {
+          "label": "plates (keep their spot: AIR)",
+          "poses": [
+            "front plate: the spot it had on the armoured idle",
+            "back plate: the spot it had on the armoured idle"
+          ],
+          "air": [0, 1]
+        },
+        {
+          "label": "plates (keep their spot: AIR)",
+          "poses": ["crown slab: the spot it had on the armoured idle", ""],
+          "air": [0],
+          "empty": [1]
+        }
+      ],
+      "cells": {
+        "0,0": {"anchors": {"plate": [352, 246]}},
+        "0,1": {"anchors": {"plate": [848, 246]}},
+        "1,0": {"anchors": {"plate": [300, 558]}}
+      }
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.67,
+      "scale": {"sourcePx": 2},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "new frames", "poses": ["stagger (a plate breaks)", "reel (on its winch line)"], "air": [1]},
+        {"label": "new frames", "poses": ["stunned", "death"]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/monolith.png",
+      "type": "sheet",
+      "size": [1344, 384],
+      "frame": [192, 192],
+      "baseline": 192,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "armoured, walk 1, walk 2, idle, slam wind-up, slam, charge; facing right (the game mirrors)",
+          "frames": [
+            {"from": "body", "cell": [0, 0]},
+            {"from": "body", "cell": [1, 0]},
+            {"from": "body", "cell": [1, 1]},
+            {"from": "body", "cell": [0, 1]},
+            {"from": "attacks", "cell": [0, 0]},
+            {"from": "attacks", "cell": [0, 1]},
+            {"from": "attacks", "cell": [1, 0]}
+          ]
+        },
+        {
+          "row": 1,
+          "label": "plates: front, back, crown",
+          "frames": [
+            {"from": "plates", "cell": [0, 0]},
+            {"from": "plates", "cell": [0, 1]},
+            {"from": "plates", "cell": [1, 0]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies2.js MONO_DY (each frame's core dy minus the idle's, frames 0-6; today about 0,0,3,0,-5,5,3)": {
+      "anchor": "core",
+      "frames": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]]
+    },
+    "js/enemies2.js PLATE_AT front (frame px = [96 + dx, 192 + dy]; today about [122, 109])": {
+      "anchor": "plate",
+      "frame": [1, 0]
+    },
+    "js/enemies2.js PLATE_AT back (frame px = [96 + dx, 192 + dy]; today about [70, 109])": {
+      "anchor": "plate",
+      "frame": [1, 1]
+    },
+    "js/enemies2.js PLATE_AT crown (frame px = [96 + dx, 192 + dy]; today about [96, 41])": {
+      "anchor": "plate",
+      "frame": [1, 2]
+    },
+    "js/enemies2.js drawUnder2 slam wind-up glow (cx + facing * 30, e.y + 20; today [30, -130])": {
+      "anchor": "slam",
+      "frame": [0, 4]
+    },
+    "js/nav.js drawNavLine grapple start (0.3 w ahead, 0.3 h down; today [37.2, -105])": {
+      "anchor": "grapple",
+      "frame": [0, 3]
+    }
+  }
+}

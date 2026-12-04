@@ -50,16 +50,23 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
-- source/walk.webp, 1200x896, 2 cols x 2 rows of 600x448: idle, walk
-  1, walk 2, fire (recoil). Facing right.
+- The layout is in spec.json; templates/walk.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/walk.webp, 1200x896, 2 cols x 2 rows of 600x448: idle (also the
+  plant), walk 1 / walk 2, fire (recoil only). Facing right.
 - Background flat #ff00ff (magenta: an olive body rules out green).
-- Feet on the baseline, y 412 of each cell (92%), at one feet x.
-  Hull and legs ~258x204 (3x ~86x68 in game); the tube up to the
-  template's frame box (318x264, or 318x312 for the long tube); 100px+
-  clear at the sides.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale, baseline and key; approved poses in order, unused cells
-  flat.
+- Feet on the cyan line, y 412 of each cell. Each pose stays where it is
+  painted across (anchorX cell): the hull centred on the tick's vertical
+  line. Scale 3; the red bar is the tube's top, 222 px (74 in game); the
+  frame is 318x264 px (318x312 for the long tube).
+- Muzzle (a): the tube's mouth on spec.json's "muzzle" anchor, 50 px
+  ahead of the tick and 211 px above the line (x 350, y 201 in cell
+  0,0); the grapple launcher's nozzle on "grapple" (x 383, y 257). Long
+  tube (b): move "muzzle" onto the mouth as painted.
+- source/extras.webp, only for approved new frames: 1200x896, 3x2 of
+  400x448: brace, jump (AIR), stunned / hurt, death, (unused).
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same squat
@@ -72,19 +79,39 @@ PROMPT SEEDS (G:)
   outline, cel shading, cool light from the top left, bold simple
   shapes. Flat solid magenta #ff00ff background, no smoke, no flash,
   no shadow, no text, no watermark, consistent scale."
+- G: give the image tool templates/walk.png as the layout (grid, ground
+  line, size), and the walk sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/lobber.png: 4 frames in one row, scale 1, facing right: (a)
-  424x88 (106x88 each), (b) 424x104 (106x104). Soles' outline on the
-  last row; hitbox in the frame x 7-99, the bottom 74 rows.
+- img/lobber.png 424x88: 4 frames of 106x88 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 88 (soles on row 87); the
+  hitbox spans x 7-99, y 14-88.
+- Long tube (b): spec.json size [424, 104], frame [106, 104], baseline
+  104 (walkers grow upward: no draw offset).
 - js/database.js:ENEMY_TYPES.lobber.sheet: fw 48->106, fh 40->88 (b:
   104), scale 2.2->1; frames 3 stays (frame2() picks the cells; the
   notes' X: needs nothing); fps 7.
-- Anchors: muzzleX2/muzzleY2 (e.w * 0.18 ahead, e.h * 0.05 down) for
-  (b); the grapple point (js/nav.js drawNavLine: 0.3w ahead, 0.3h
-  down) stays. Tests: none pin lobber.png.
-- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
-  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- Anchors: the import prints the muzzle, [16.6, -70.3] from the feet
+  today (js/enemies2.js muzzleX2: e.w * 0.18 ahead; muzzleY2: e.h * 0.05
+  below the hitbox top), and the grapple start, [27.6, -51.8] (js/nav.js
+  drawNavLine). For (b), put the printed muzzle into muzzleX2/muzzleY2
+  (as fractions of e.w, e.h).
+- New frames, once approved: the extras cells after fire; widen size;
+  frame2().
+- Tests: none pin lobber.png. Checked: art:check ok; art:roundtrip ok
+  (90% overlap, 2 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: tube, stripe, visor.
@@ -96,4 +123,7 @@ ACCEPTANCE
   22px above; hijack green 45+-15% + glow + PWNED tag 30px above the
   hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
   on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
 - Original and PG; no IC colour as a body colour.

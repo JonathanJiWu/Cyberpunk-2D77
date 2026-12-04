@@ -49,15 +49,20 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
-- source/run.webp, 896x1200, 2 cols x 2 rows of 448x600: run 1, run
-  2, run 3, dash. Facing right; the blade on the leading forearm.
+- The layout is in spec.json; templates/run.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/run.webp, 896x1200, 2 cols x 2 rows of 448x600: run 1, run 2 /
+  run 3, dash. Facing right; the blade on the leading forearm.
 - Background flat #00b140 (green: far from graphite and magenta).
-- Feet on the baseline, y 552 of each cell (92%), at one feet x.
-  The runner ~198x270 (3x its ~66x90 in game), the dash ~240x200;
-  90px+ clear round each.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale, baseline and key; approved poses in order, unused cells
-  flat; air-kick and fall keep their lift (airborne).
+- Feet on the cyan line, y 552 of each cell; the importer centres each
+  pose on its hips and chest (anchorX body), so the torso holds still
+  through the run. Scale 3; the red bar is the crown, 270 px (90 in
+  game); the frame is 252x303 px.
+- source/extras.webp, only for approved new frames: 1200x896, 3 cols x 2
+  rows of 400x448: crouch, air-kick (AIR), fall (AIR) / stunned, hurt,
+  death.
 
 PROMPT SEEDS (G:)
 - run: "Sprite sheet, 2x2 grid of equal cells, the same masked cyber
@@ -70,27 +75,50 @@ PROMPT SEEDS (G:)
   light from the top left, magenta rim light on the right edge. Flat
   solid green #00b140 background, no shadow, no speed lines, no text,
   no watermark, consistent scale."
+- G: give the image tool templates/run.png as the layout (grid, ground
+  line, size), and the run sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/ninja2.png 336x100: 4 frames of 84x100 in one row, scale 1,
-  facing right (the game mirrors). Soles' outline on row 99, feet
-  centred; hitbox in the frame x 16-68, y 8-100.
-- js/database.js:ENEMY_TYPES.ninja.sheet: fw 40->84, fh 48->100,
-  scale 2.1->1; frames 3, dashFrame 3, fps 12 unchanged.
+- img/ninja2.png 336x101: 4 frames of 84x101 in one row, scale 1, facing
+  right (the game mirrors). 84x101, not STYLE.txt's 84x100: it draws
+  84x100.8 today, and 101 keeps the proportions, so the roundtrip can
+  compare. spec.json baseline 101 (soles on row 100); the hitbox spans x
+  16-68, y 9-101.
+- js/database.js:ENEMY_TYPES.ninja.sheet: fw 40->84, fh 48->101, scale
+  2.1->1; frames 3, dashFrame 3, fps 12 unchanged.
 - Retire img/ninja.png (INVENTORY): js/core.js loadImage("ninja"),
-  sheet.fallback, and tests/game.test.cjs "v3.2 NPC art" (it pins
-  ninja2 "160x48" -> "336x100", the defs "ninja2,ninja", the ninjaOld
-  draw). Kept, ninja.png needs its own fw 40, fh 48, scale 2.1.
-- Anchors: none. G: js/codex.js spriteCanvas fits frame 0 to 96px
-  with smoothing off; js/core.js TINT_CACHE_PIXELS: ~4x per tint.
+  sheet.fallback, and tests/game.test.cjs "v3.2 NPC art" (it pins ninja2
+  "160x48" -> "336x101", the defs "ninja2,ninja", the ninjaOld draw).
+  Kept, ninja.png needs its own fw 40, fh 48, scale 2.1.
+- New frames, once approved: the extras cells after the dash; widen
+  size; enemyFrame().
+- Anchors: none. Checked: art:check ok. art:roundtrip FAIL, explained:
+  overlap 84-89%, the run frames moved 3-6 px. The importer centres each
+  pose on its hips and chest, and today's runner sits 3-6 px off that;
+  with anchorX cell they come back in place, but the dash's painted
+  streaks are dropped (84%). The mapping is right.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~4x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: visor, scarf, blade.
-- One scale for all frames; feet on row 99, no slide, no slivers.
+- One scale for all frames; feet on row 100, no slide, no slivers.
 - The dash reads as a lunge without its pink flash; nothing painted
   that the game draws (trails, streaks, glows).
 - Survives the states: hit flash white 85%; the pink wind-up wash;
   stun violet 50% + stars 22px above; hijack green 30-60% + glow +
   PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
   red/cyan ghosts; elite x1.15 on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
 - Original and PG: masked, no franchise ninja, no likeness.

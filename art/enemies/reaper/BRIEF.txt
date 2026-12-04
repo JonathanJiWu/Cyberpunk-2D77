@@ -37,7 +37,7 @@ OWNER DECIDES
   ENEMY_TYPES.reaper.name, README.md, enemies.txt; (b) keep it.
   Either way no chrome plating: magenta on chrome is Chrome's look.
 - OWNER: rows 0 and 3 never show. (a) keep 4x4 (drop-in): row 2 from
-  the source, row 1 its mirror, rows 0 and 3 copies of row 2; (b) one
+  the source, row 1 its mirror, rows 0 and 3 left empty; (b) one
   row: sheet.flip true, no rowLeft/rowRight (the DATABASE reads 0).
 - OWNER: new frames (none today: the scythe never strikes; no hurt,
   death or stun frame; it never lands, so no jump). Candidates: strike
@@ -51,14 +51,20 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
+- The layout is in spec.json; templates/drift.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
 - source/drift.webp, 896x1200, 2 cols x 2 rows of 448x600: drift 1-4
   (hem and blade sway through a loop). Facing right.
 - Background flat #00b140 (green: far from violet, cyan, magenta).
-- Airborne, no baseline: the robe's centre on each cell's centre (the
-  template's crosshair). The figure ~276x300 (3x its ~92x100 in game,
-  blade tip to hem); 60px+ clear round it.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale and key; approved poses in order, unused cells flat.
+- Centred, not standing: the dashed line through each cell's middle (y
+  300) is the robe's centre line, the tick on it its centre ("AIR: draw
+  it lifted" there only means kept where painted). Scale 3 (sourcePx 3);
+  the red bar is the figure's top, 150 px above the centre (50 in game);
+  the frame is 330x318 px round the tick: stay inside it.
+- source/extras.webp, only for approved new frames: 896x1200, 2x2 of
+  448x600: strike, stunned / hurt, death; centred the same way.
 
 PROMPT SEEDS (G:)
 - drift: "Sprite sheet, 2x2 grid of equal cells, the same floating
@@ -71,19 +77,43 @@ PROMPT SEEDS (G:)
   rim light on the right edge, bold simple shapes. Flat solid green
   #00b140 background, no shadow, no glow, no text, no watermark,
   consistent scale."
+- G: give the image tool templates/drift.png as the layout (grid, ground
+  line, size), and the drift sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/reaper-cyber.png, frames of 110x106, scale 1, facing right:
-  (a) 440x424, 4 rows x 4; (b) 440x106, one row. Hitbox in the frame
-  x 23-87, y 7-99. Alpha 0.92 and fps 6 unchanged.
-- js/database.js:ENEMY_TYPES.reaper.sheet: fw 50->110, fh 48->106,
-  scale 2.2->1; frames 4; (b) flip true, rowLeft/rowRight removed.
+- img/reaper-cyber.png 440x424, frames of 110x106, scale 1, the 4-row
+  drop-in layout: row 2 facing right, row 1 its mirror; rows 0 (front)
+  and 3 (back) left empty: they never show in play. spec.json baseline
+  53: the frame's centre row on the hitbox centre (x 23-87, y 7-99 in
+  the frame). Alpha 0.92 and fps 6 unchanged.
+- One row (rows (b)): spec.json size [440, 106] and one unmirrored row
+  0; code: sheet.flip true, no rowLeft/rowRight.
+- js/database.js:ENEMY_TYPES.reaper.sheet: fw 50->110, fh 48->106, scale
+  2.2->1; frames 4.
 - The fallback death.png (50x48, x2.2, rows 1-2) borrows the sheet's
-  fw/fh/scale today: give it its own, read by js/enemies.js
-  drawEnemies and js/codex.js, or it draws cut wrong.
+  fw/fh/scale today: give it its own, read by js/enemies.js drawEnemies
+  and js/codex.js, or it draws cut wrong.
+- New frames, once approved: the extras cells after drift 4 in rows 2
+  and 1 (1 mirrored); widen size.
 - Anchors: none. Tests: none pin these sheets.
-- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
-  off. G: js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- Checked: art:check ok; art:roundtrip ok for rows 2 and 1 (90% overlap,
+  within 1.4 px); rows 0 and 3 are empty, so not compared.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No centred mode: a flyer is AIR cells on a line through the cell's
+  middle (source baseline 0.5) mapped to the frame's centre row, so its
+  template says "draw it lifted" and calls the red bar the crown. G: a
+  "centre" mode with a crosshair.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: robe, blade, eyes.
@@ -95,4 +125,6 @@ ACCEPTANCE
   hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
   on a gold glow; downed: tumbles round the hitbox centre, lies tilted
   0.6 rad for 1.6 s on its frozen frame.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
 - Original and PG: no franchise reaper; no IC colour as body colour.

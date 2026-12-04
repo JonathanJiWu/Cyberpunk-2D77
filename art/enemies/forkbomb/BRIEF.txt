@@ -43,23 +43,29 @@ OWNER DECIDES
 - OWNER: scales other than 1 drawn with smoothing off: elites x1.15
   (doubled pixels), children x0.66 (a third of the pixels dropped).
   (a) as today; (b) smooth when the draw scale isn't 1; (c) children
-  get art of their own: a row of 6 frames of 42x42 (code: drawEnemy2
-  reads it for children).
+  get art of their own: img/forkbomb-child.png, 6 frames of 42x42
+  (code: drawEnemy2 draws children from it).
 
 SOURCES TO MAKE
-- source/roll.webp, 1200x896, 3 cols x 2 rows of 400x448: roll 1-4
-  (bands turned clockwise 0, 45, 90, 135 degrees: it rolls right),
-  unfurl, leap. Facing right.
+- The layout is in spec.json; templates/roll.png, templates/extras.png,
+  templates/children.png draw it: cells and labels, the cyan ground line
+  (dashed: kept where painted), the tick, the red height bar, the facing
+  arrow. Paint at the template's size; deliver one flat colour behind
+  the poses, no guides.
+- source/roll.webp, 1200x896, 3 cols x 2 rows of 400x448: roll 1, 2, 3 /
+  roll 4, unfurl, leap; the bands turned clockwise 0, 45, 90, 135
+  degrees (it rolls right). Facing right.
 - Background flat #00b140 (green: far from yellow, magenta, violet).
-- Ground line y 412 of each cell (92%): the rolling ball and the
-  unfurled legs stand on it. The leap is airborne: its body where the
-  ball's centre is (the template's circle), legs trailing.
-- The ball ~162px across (3x its ~54 in game); unfurl ~156x180, leap
-  ~180x180; 100px+ clear round each.
-- source/extras.webp only for approved new frames, and
-  source/children.webp only for child art (c): the same canvas, grid,
-  key and size as roll.webp (the importer shrinks children to 42x42);
-  children get a simpler shell and one LED, so they still read at 36px.
+- Ground line y 412 of each cell: the rolling ball and the unfurled legs
+  stand on it; the importer centres each pose on its middle (anchorX
+  body). Scale 3; the red bar is the ball's top, 162 px (54 in game);
+  the frame is 192x192 px.
+- The leap is AIR: paint its body as high as the ball's centre (~81 px
+  above the line), legs trailing; it keeps that height.
+- source/extras.webp, only for approved new frames: 1200x896, 2x2 of
+  600x448: squash, stunned / hurt, death. source/children.webp, only for
+  child art (option c): roll.webp's layout and size, a simpler shell and
+  one LED; its scale (sourcePx 4.545) makes them 0.66x.
 
 PROMPT SEEDS (G:)
 - roll: "Sprite sheet, 3x2 grid of equal cells, the same robot bomb
@@ -73,17 +79,36 @@ PROMPT SEEDS (G:)
   shading, light from the top left, bold simple shapes. Flat solid
   green #00b140 background, no shadow, no glow, no text, no
   watermark, consistent scale."
+- G: give the image tool templates/roll.png as the layout (grid, ground
+  line, size), and the roll sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/forkbomb.png 384x64: 6 frames of 64x64 in one row, scale 1,
-  facing right (the game mirrors). The ball's outline on row 63;
-  hitbox in the frame x 7-57, y 14-64. (c): a row 1 of 6 x 42x42.
-- js/database.js:ENEMY_TYPES.forkbomb.sheet: fw 28->64, fh 28->64,
-  scale 2.3->1; frames 4 stays (the roll loop: frame2() picks cells 4
-  and 5 itself, so the notes' X: needs nothing); fps unused.
-- Anchors: none. Tests: none pin forkbomb.png. G: js/codex.js
-  spriteCanvas fits frame 0 to 96px with smoothing off; js/core.js
-  TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- img/forkbomb.png 384x64: 6 frames of 64x64 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 64: the ball's outline on
+  row 63 (fixes the X:); the hitbox spans x 7-57, y 14-64.
+- js/database.js:ENEMY_TYPES.forkbomb.sheet: fw 28->64, fh 28->64, scale
+  2.3->1; frames 4 stays (the roll loop: frame2() picks cells 4 and 5
+  itself, so the notes' X: needs nothing); fps unused.
+- Child art (option c), once painted: a second output in spec.json,
+  img/forkbomb-child.png 252x42 (6 frames of 42x42, baseline 42) from
+  children.webp (one frame size per output, so not a row of
+  forkbomb.png); code: drawEnemy2 draws children from it at scale 1.
+- New frames, once approved: the extras cells after the leap; widen
+  size; frame2().
+- Anchors: none. Tests: none pin forkbomb.png. Checked: art:check ok;
+  art:roundtrip ok (91% overlap, 1 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp and children.webp sit in spec.json unused, and their
+  cells go into the output by hand once approved. G: "optional": true on
+  a source or frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers; the roll turns.
@@ -94,4 +119,6 @@ ACCEPTANCE
   violet 50% + stars 22px above; hijack green 45+-15% + glow + PWNED
   tag 30px above the hitbox; System Glitch +-9px jitter + red/cyan
   ghosts; elite x1.15 on a gold glow; children at 0.66.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
 - Original and PG; no IC colour as a body colour.

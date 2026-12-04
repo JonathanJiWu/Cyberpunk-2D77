@@ -52,17 +52,24 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
-- source/walk.webp, 896x1200, 2 cols x 2 rows of 448x600: walk 1,
-  walk 2, walk 3, bash. Facing right, the shield in front.
+- The layout is in spec.json; templates/walk.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/walk.webp, 896x1200, 2 cols x 2 rows of 448x600: walk 1, walk 2
+  / walk 3, bash. Facing right, the shield in front.
 - Background flat #00b140 (green). Check the chrome for green spill:
   green reads as the hijack wash.
-- Feet on the baseline, y 552 of each cell (92%), at one feet x; the
-  figure ~300x354 (3x its ~100x118 in game, antenna to soles) inside
-  the template's 384x384 frame box; the shield's front on the box's
-  strip guide.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale, baseline and key; approved poses in order, unused cells
-  flat; the reel keeps its lift (airborne).
+- Feet on the cyan line, y 552 of each cell. Each pose stays where it is
+  painted across (anchorX cell): the body on the tick's vertical line.
+  Scale 3; the red bar is the antenna tip, 354 px (118 in game); the
+  frame is 384x384 px.
+- The shield's face on spec.json's "shield" rect in every walk frame:
+  126-144 px ahead of the tick, 70-278 px above the line (x 350-368, y
+  274-482 in cell 0,0); the grapple launcher's nozzle on "grapple", 86
+  px ahead and 244 px up (x 310, y 308).
+- source/extras.webp, only for approved new frames: 896x1200, 2x2 of
+  448x600: reel (AIR), stunned / hurt, death.
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same heavy riot
@@ -76,19 +83,37 @@ PROMPT SEEDS (G:)
   cool light from the top left, bold simple shapes. Flat solid green
   #00b140 background, no speed lines, no shadow, no text, no
   watermark, consistent scale."
+- G: give the image tool templates/walk.png as the layout (grid, ground
+  line, size), and the walk sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
 - img/enforcer.png 512x128: 4 frames of 128x128 in one row, scale 1,
-  facing right (the game mirrors). Soles' outline on row 127, feet
-  centred; hitbox in the frame x 16-112, y 12-128.
+  facing right (the game mirrors). spec.json baseline 128 (soles on row
+  127); the hitbox spans x 16-112, y 12-128.
 - js/database.js:ENEMY_TYPES.enforcer.sheet: fw 56->128, fh 56->128,
   scale 2.3->1; frames 3, bashFrame 3, fps 6 unchanged.
-- Anchors: the edge strip (e.x + e.w - 6, 20-80% of e.h) and the grapple
-  line (js/nav.js drawNavLine: 0.3w ahead, 0.3h down) need no change
-  when drawn as above (bash option (b) moves the strip). Tests: none pin
-  enforcer.png (its tests check the shield's blocking, not the art).
-- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
-  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- Anchors: the import prints the shield rect for walk 1 and the bash,
+  [42, -92.8, 48, -23.2] today (js/enemies.js drawEnemies: e.x + e.w - 6
+  .. e.x + e.w, 20-80% of e.h), and the grapple start, [28.8, -81.2]
+  (js/nav.js drawNavLine). Bash option (b): move the bash cell's rect
+  onto its shield; the strip moves by the difference while bashing.
+- New frames, once approved: the extras cells after the bash; widen
+  size; enemyFrame().
+- Tests: none pin enforcer.png (its tests check the shield's blocking,
+  not the art). Checked: art:check ok; art:roundtrip ok (94% overlap, 2
+  px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: shield, visor, bulk.
@@ -99,4 +124,7 @@ ACCEPTANCE
   stun violet 50% + stars 22px above; hijack green 30-60% + glow +
   PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
   red/cyan ghosts; elite x1.15 on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
 - Original and PG: no real police insignia or text.

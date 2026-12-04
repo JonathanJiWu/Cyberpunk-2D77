@@ -1,0 +1,84 @@
+{
+  "id": "drone",
+  "name": "SECURITY DRONE",
+  "category": "enemies",
+  "notes": "Ranged flyer, drawn centred on its hitbox: the dashed line through each cell's middle is the pod's centre (baseline 0.5), the frame's centre row 40. 4 hover frames of 80x80 at 1:1 (was 32x32 x2.5). The 'shot' anchor is the code's shot point (20 px ahead of the centre): the lens goes on it. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "hover": {
+      "file": "hover.webp",
+      "label": "hover loop",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.19,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "hover (centred: AIR)",
+          "poses": ["hover 1 (centred on the dashes)", "hover 2 (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "hover (centred: AIR)",
+          "poses": ["hover 3 (centred on the dashes)", "hover 4 (centred on the dashes)"],
+          "air": [0, 1]
+        }
+      ],
+      "cells": {"0,0": {"anchors": {"shot": [284, 300]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [896, 1200],
+      "grid": [2, 3],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.285,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": ["fire (recoil) (centred on the dashes)", "stunned (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "new frames",
+          "poses": ["downed (wreck) (centred on the dashes)", "hurt (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {"label": "new frames", "poses": ["death (centred on the dashes)", ""], "air": [0], "empty": [1]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/drone.png",
+      "type": "sheet",
+      "size": [320, 80],
+      "frame": [80, 80],
+      "baseline": 40,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "hover 1-4, facing right (the game mirrors)",
+          "frames": [
+            {"from": "hover", "cell": [0, 0]},
+            {"from": "hover", "cell": [0, 1]},
+            {"from": "hover", "cell": [1, 0]},
+            {"from": "hover", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies.js drone shot and charge glow (ec.x + e.facing * 20, ec.y; today [20, 0])": {
+      "anchor": "shot",
+      "frame": [0, 0]
+    }
+  }
+}
