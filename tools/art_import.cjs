@@ -1770,9 +1770,10 @@ async function runImport(spec, opts) {
     const bytes = await encodeImage(b.img, b.out.ext, { png: b.out.png, quality: b.out.quality });
     const target = path.join(opts.out || ROOT, b.out.file);
     const before = fs.existsSync(target) ? fs.statSync(target).size : 0;
-    // the owner's own file (keepOriginal): saved in original/ before the first overwrite
-    const keep = keptOriginal(spec, b.out);
-    if (keep && !opts.out && before && !fs.existsSync(keep)) {
+    // the owner's own file (keepOriginal): saved in original/ before the first
+    // overwrite (with --out, under that root: a dry run touches nothing else)
+    const keep = keptOriginal(spec, b.out, opts.out);
+    if (keep && before && !fs.existsSync(keep)) {
       fs.mkdirSync(path.dirname(keep), { recursive: true });
       fs.copyFileSync(target, keep);
       notes.push(`kept the original ${b.out.file} as ${path.relative(ROOT, keep)}`);
@@ -1796,7 +1797,7 @@ function optionalUse(out, name, spec) {
 }
 
 // Where an output with "keepOriginal" keeps the file it replaces
-const keptOriginal = (spec, out) => (out.keepOriginal ? path.join(spec.dir, "original", path.basename(out.file)) : null);
+const keptOriginal = (spec, out, root) => (out.keepOriginal ? path.join(root || spec.dir, "original", path.basename(out.file)) : null);
 
 // ---------------------------------------------------------------- Check ----
 function runCheck(spec) {
@@ -2606,4 +2607,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { decodePNG, encodePNG, quantize, imageSize, readImage, encodeImage, closeBrowser, loadSpec, analyseSources, buildOutputs, runImport, runCheck, runTemplates, runRoundtrip, main };
+module.exports = { decodePNG, encodePNG, quantize, imageSize, readImage, encodeImage, closeBrowser, loadSpec, analyseSources, buildOutputs, runImport, runCheck, runTemplates, runRoundtrip, templateList, main };

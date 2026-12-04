@@ -194,7 +194,8 @@ OUTPUT (A SHEET)
   "kernel": "lanczos3" (default), "mitchell", "catrom" or "box",
   "keepOriginal": true (any output type): the first import that
   overwrites the file copies it to art/<category>/<id>/original/ (it
-  doesn't ship): the owner's own 2021 files (fire.png, wasd.png).
+  doesn't ship; with --out, to <out>/original/): the owner's own 2021
+  files (fire.png, wasd.png).
   "region": [x, y, w, h] only these pixels are rewritten; the rest of
   the existing file stays identical (a shared sheet: one IC's row of
   hero-landing3.png). Saved lossless; "png.colors" is refused.
