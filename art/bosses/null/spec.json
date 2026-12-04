@@ -1,0 +1,81 @@
+{
+  "id": "null",
+  "name": "NULL",
+  "category": "bosses",
+  "notes": "New 1:1 art (BRIEF.txt): 2 landscape sheets of 4x2 poses at 1.5 source px per game px, on flat green. Frames 160x216 (STYLE's 144 widened: today's slash, throw and rail frames touch the edge), feet on row 214, drawn at scale 1 by js/null.js. Every pose stands on the ground line, the air pose too. Anchors mark where the throwing hand and the rail pistol's muzzle must be painted; move them to the painted spots when the art arrives.",
+  "background": "#00b140",
+  "sources": {
+    "null-a": {
+      "file": "null-a.png",
+      "label": "NULL sheet a: idle, run, air, blink out (frames 0-7)",
+      "size": [1200, 896],
+      "grid": [4, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.556,
+      "scale": { "sourcePx": 1.5 },
+      "anchorX": "body",
+      "rows": [
+        { "label": "idle, run", "poses": ["0 idle", "1 idle breathe", "2 run: contact", "3 run: passing"] },
+        { "label": "run, air, blink", "poses": ["4 run: other contact", "5 run: passing", "6 air: tuck, on the line", "7 blink out: half-turn"] }
+      ]
+    },
+    "null-b": {
+      "file": "null-b.png",
+      "label": "NULL sheet b: crouch, slash, throw, rail, hurt, defeat (frames 8-13)",
+      "size": [1200, 896],
+      "grid": [4, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.556,
+      "scale": { "sourcePx": 1.5 },
+      "anchorX": "body",
+      "rows": [
+        { "label": "attacks", "poses": ["8 crouch, hand down", "9 slash follow-through", "10 throw: open hand", "11 rail aim, kneeling"] },
+        { "label": "hurt, defeat, spares", "poses": ["12 hurt: arms up", "13 defeated: kneels", "spare (OWNER: 14)", "spare (OWNER: 15)"], "empty": [2, 3] }
+      ],
+      "cells": {
+        "0,2": { "anchorX": "feet", "anchors": { "hand": [816, 223] } },
+        "0,3": { "anchorX": "feet", "anchors": { "muzzle": [1146, 286] } },
+        "1,1": { "anchorX": "feet" }
+      }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/null2.png",
+      "type": "sheet",
+      "size": [2240, 216],
+      "frame": [160, 216],
+      "baseline": 214,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0-1 idle, 2-5 run, 6 air, 7 blink out, 8 crouch, 9 slash, 10 throw, 11 rail aim, 12 hurt, 13 defeated",
+          "frames": [
+            { "from": "null-a", "cell": [0, 0] },
+            { "from": "null-a", "cell": [0, 1] },
+            { "from": "null-a", "cell": [0, 2] },
+            { "from": "null-a", "cell": [0, 3] },
+            { "from": "null-a", "cell": [1, 0] },
+            { "from": "null-a", "cell": [1, 1] },
+            { "from": "null-a", "cell": [1, 2] },
+            { "from": "null-a", "cell": [1, 3] },
+            { "from": "null-b", "cell": [0, 0] },
+            { "from": "null-b", "cell": [0, 1] },
+            { "from": "null-b", "cell": [0, 2] },
+            { "from": "null-b", "cell": [0, 3] },
+            { "from": "null-b", "cell": [1, 0] },
+            { "from": "null-b", "cell": [1, 1] }
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/null.js nullHand: [e.facing * dx, e.y + e.h + dy] (today [44, -126])": { "output": "img/null2.png", "anchor": "hand", "frame": [0, 10] },
+    "js/null.js nullMuzzle: [e.facing * dx, e.y + e.h + dy] (today [64, -84])": { "output": "img/null2.png", "anchor": "muzzle", "frame": [0, 11] }
+  }
+}
