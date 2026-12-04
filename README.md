@@ -298,9 +298,29 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - Performance mode: it persists and applies live, the slow-frame tip, far fewer expensive canvas calls in a heavy scene, and a frame-time check in both modes;
 - enemy navigation: every walker type and every boss reaches a player on every platform (including the top rooftop and the moving ones), 15 walkers on one route, flyers, a long soak with no stuck enemies;
 - the five new enemies and their interactions, Hackerman's hijack (caps, immunities, expiry, co-op, a soak), THE LEGEND's lines (one for every card level, numbers checked against the stats, the voice hook, the bubble fitting every screen), the character select, the new art and its fallbacks, and the audit's regressions;
-- v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins.
+- v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins;
+- the art pipeline: `tools/art_import.cjs --check` and `--roundtrip` on Paine's spec, the import reproducing the committed images (her landing row included), the arrow leaving the drawn arrowhead at all 9 aim angles, her Flame On, hurt and victory frames mirrored when she faces left, and her painted bust filling the select stage and the co-op card.
 
 `ONLY="part of a test name" npm test` runs just the matching tests.
+
+## Art pipeline
+The art is being replaced, piece by piece, by new painted art in the style of Paine's. Each artwork has a design directory, `art/<category>/<id>/` (Paine's is `art/characters/paine/`):
+- `BRIEF.txt`: what to paint, the source images and their layouts, what the game needs and the checklist;
+- `spec.json`: the importer's recipe, from the source images to the files in `img/`;
+- `templates/`: layout guides for each source image (cells, poses, ground lines, the character's height, facing, the background colour), made from the spec;
+- `source/`: the new source images.
+
+`tools/art_import.cjs` turns a directory's sources into the game's images: it keys out the flat background, finds each pose (whole, even if it crosses a grid line, without its neighbours' slivers), scales each sheet by one factor, puts the feet on the baseline (jumps stay lifted), mirrors the left-facing rows, can rewrite one region of a shared sheet and nothing else, crops portraits and busts, and writes small PNGs (or WebP for opaque paintings). It prints the code fields to update, such as Paine's arrow anchors.
+
+| Command | What it does |
+|---|---|
+| `npm run art -- art/characters/paine` | Import: write the directory's images into `img/` (no directory: every one with sources) |
+| `npm run art:check` | Check every spec and list which source images are there |
+| `npm run art:templates` | Write the layout templates |
+| `npm run art:roundtrip` | Prove a spec before its art exists: paint today's images into its layout and import them back |
+| `npm run art:paine` | Import Paine's art |
+
+`art/SPEC.txt` documents the spec format and the workflow, `art/README.txt` the directories and their status, and `art/STYLE.txt` the target style. Nothing in `art/` ships: the website and the desktop app take `img/`.
 
 GitHub Actions runs the same tests on every push and only deploys if they pass. The desktop app has its own tests, see [Desktop app](#desktop-app).
 
@@ -359,7 +379,7 @@ In development, F12 (or Ctrl+Shift+I) opens the developer tools and Ctrl+R reloa
 | `npm run dist` | the installers for the system you are on | |
 | `npm run pack:linux` | just the unpacked app, `dist/linux-unpacked/cyberpunk-2d77` (the quickest, for testing) | Linux |
 
-Only the game goes in: `index.html`, `style.css`, `js/`, `img/`, `sound/`, `fonts/` and `desktop/`, not the tests or tools. The icon, `desktop/icon.png`, is Paine's portrait, made by `python3 tools/make_icon.py`.
+Only the game goes in: `index.html`, `style.css`, `js/`, `img/`, `sound/`, `fonts/` and `desktop/`, not the tests, tools or `art/`. The icon, `desktop/icon.png`, is Paine's portrait, made by `python3 tools/make_icon.py`.
 
 **Test the packaged app.** `npm run test:electron` builds `dist/linux-unpacked` and plays it with Playwright, under `xvfb-run` when there is no display. It checks that:
 - the menu renders offline with the bundled font and no console errors;
@@ -438,9 +458,11 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `js/main.js` | Game state, menus, layout and the main loop (where GAME SPEED applies) |
 | `tests/game.test.cjs` | The automated browser tests |
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
-| `tools/art_ics.py` | Renders the ICs' sprites and landings (Chrome's and Flyer's too) from small posable 3D models; needs Pillow and numpy |
+| `tools/art_import.cjs` | The art importer: `art/<category>/<id>/spec.json` and its source images into the game's images (`npm run art`, `art/SPEC.txt`) |
+| `art/` | The art's design directories: briefs, specs, templates and source images (not shipped) |
+| `tools/art_ics.py` | Renders the ICs' sprites and landings (Tetsu's, Sudo's, Chrome's and Flyer's; Paine's old ones) from small posable 3D models; needs Pillow and numpy |
 | `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
-| `tools/art_portraits.cjs` | Draws the five ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` |
+| `tools/art_portraits.cjs` | Draws the ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` (Paine's are the fallback for her painted ones) |
 | `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
 | `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
 | `tools/art_enemies.py` | Draws the five v3.2 enemies |
@@ -460,7 +482,8 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 
 ## Credits
 - The Player, Demon Goat, Reaper and Dragon sprites, the backgrounds and the sounds are the original assets from this repository.
-- All other pixel art in `img/` is generated by `tools/make_sprites.py`. That includes the ICs' new frames, the enemies, both bosses, THE LEGEND, the billboard and the hardware cards.
+- Paine's art (her sprite sheet, her landing frames, HUD faces, select bust and win-screen image, in `img/paine/` and row 0 of `img/hero-landing3.png`) is the owner's own painted art, made with AI image tools; its sources are in `art/characters/paine/`, imported by `tools/art_import.cjs`.
+- All other pixel art in `img/` is generated by the tools in `tools/`: `tools/make_sprites.py` (the original pixel art: enemies, both bosses, the billboard, hardware cards), `tools/art_ics.py` (the other ICs' sprites and landings), `tools/art_portraits.cjs` (their select portraits), `tools/art_npcs.py`, `tools/art_legend.py` (THE LEGEND), `tools/art_enemies.py`, `tools/art_city.py`, `tools/art_cards.py`, `tools/art_props.py` and `tools/art_favicon.py`.
 - THE LEGEND and the billboard are original characters: homages to the genre, not likenesses of real people.
 - The font is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 

@@ -82,9 +82,12 @@ function portraitCutout(ch) {
 }
 
 // For the canvas (the co-op join screen): the loaded bust, or the cut-out
+// (opaque: a painting with its background, to fill its card)
 function icBustArt(id) {
-  const img = isReady(IMG["bust_" + id]) ? IMG["bust_" + id] : IMG["bustFallback_" + id];
-  if (isReady(img)) return { img, w: img.naturalWidth, h: img.naturalHeight, bust: true };
+  const own = isReady(IMG["bust_" + id]);
+  const img = own ? IMG["bust_" + id] : IMG["bustFallback_" + id];
+  const ch = CHARACTERS[id] || CHARACTERS.paine;
+  if (isReady(img)) return { img, w: img.naturalWidth, h: img.naturalHeight, bust: true, opaque: own && !!ch.bustOpaque, face: ch.bustFace };
   const cut = portraitCutout(CHARACTERS[id] || CHARACTERS.paine);
   return cut ? { img: cut, w: cut.width, h: cut.height, bust: false } : null;
 }
@@ -143,6 +146,19 @@ function paintFit(art, boxW, boxH, w, h) {
   return { w: w * k, h: h * k };
 }
 
+// An opaque painting (a bust with its own background, ch.bustOpaque): fills
+// the frame (cover), cropping its sides or bottom, with the face kept in view
+function coverFit(art, boxW, boxH, w, h, face) {
+  const k = Math.max(boxW / w, boxH / h);
+  const W = w * k;
+  const H = h * k;
+  art.style.width = W + "px";
+  art.style.height = H + "px";
+  const fx = face ? (face[0] + face[2] / 2) * W : W / 2;
+  const fy = face ? face[1] * H + (face[2] * W) / 2 : 0;
+  return { w: W, h: H, left: clamp(boxW / 2 - fx, boxW - W, 0), top: clamp(boxH * 0.3 - fy, boxH - H, 0) };
+}
+
 function fitStageArt() {
   const frame = charSel.art;
   const art = frame && frame.querySelector(".cs-bust");
@@ -153,7 +169,17 @@ function fitStageArt() {
   const w = cut ? art.width : art.naturalWidth || IC_BUST.w;
   const h = cut ? art.height : art.naturalHeight || IC_BUST.h;
   const pixel = cut || w <= PIXEL_ART_MAX;
+  const ch = CHARACTERS[charSel.shown] || {};
+  const opaque = !pixel && !!ch.bustOpaque && !art.fallbackTried; // (its cut-out fallback is not)
   art.classList.toggle("cs-pixel", pixel);
+  art.classList.toggle("cs-opaque", opaque);
+  frame.classList.toggle("cs-art-opaque", opaque);
+  if (opaque) {
+    const s = coverFit(art, fw, fh, w, h, ch.bustFace);
+    art.style.left = Math.round(s.left) + "px";
+    art.style.top = Math.round(s.top) + "px";
+    return;
+  }
   const s = pixel ? pixelFit(art, fw, fh, w, h, cut ? 0.84 : 1.04) : paintFit(art, fw, fh, w, h);
   art.style.left = Math.round((fw - s.w) / 2) + "px";
   art.style.top = Math.round(Math.max(0, fh - s.h)) + "px";
