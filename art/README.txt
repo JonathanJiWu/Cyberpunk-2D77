@@ -70,48 +70,48 @@ in) -> SOURCES (new images in source/) -> IN GAME (imported, code and
 tests updated) -> DONE (checked; old files retired). Keep it current.
 DIRECTORY                 ART IN THE GAME NOW              STATUS
 characters/paine          new AI art, re-imported          2ND PASS
-characters/tetsu          art_ics.py, art_portraits.cjs    TO DO
-characters/sudo           art_ics.py, art_portraits.cjs    TO DO
-characters/chrome         art_ics.py, art_portraits.cjs    TO DO
-characters/flyer          art_ics.py, art_portraits.cjs,   TO DO
+characters/tetsu          art_ics.py, art_portraits.cjs    BRIEF
+characters/sudo           art_ics.py, art_portraits.cjs    BRIEF
+characters/chrome         art_ics.py, art_portraits.cjs    BRIEF
+characters/flyer          art_ics.py, art_portraits.cjs,   BRIEF
                           art_props.py (drones)
-bosses/overseer           make_sprites.py                  TO DO
-bosses/null               art_npcs.py                      TO DO
-bosses/demon-goat         make_sprites.py                  TO DO
-npcs/the-legend           art_legend.py                    TO DO
-npcs/billboard-hologram   art_npcs.py, make_sprites.py     TO DO
-enemies/crawler           make_sprites.py                  TO DO
-enemies/reaper            make_sprites.py (a recolour)     TO DO
-enemies/drone             make_sprites.py                  TO DO
-enemies/forkbomb          art_enemies.py                   TO DO
-enemies/ninja             art_npcs.py                      TO DO
-enemies/wyrm              make_sprites.py (a recolour)     TO DO
-enemies/lobber            art_enemies.py                   TO DO
-enemies/bomber            make_sprites.py                  TO DO
-enemies/hotfix            art_enemies.py                   TO DO
-enemies/enforcer          make_sprites.py                  TO DO
-enemies/ratelimiter       art_enemies.py                   TO DO
-enemies/sniper            make_sprites.py                  TO DO
-enemies/monolith          art_enemies.py                   TO DO
-props/supply-crate        make_sprites.py                  TO DO
-props/weapon-crate        art_props.py                     TO DO
-props/pickups             make_sprites.py                  TO DO
-props/xp-hardware         make_sprites.py                  TO DO
-props/projectiles         make_sprites.py, 2021 flames     TO DO
-props/effects             make_sprites.py                  TO DO
-props/easter-eggs         make_sprites.py                  TO DO
-props/ripperdoc-booth     make_sprites.py                  TO DO
-props/terminal            make_sprites.py                  TO DO
-ui/cards                  art_cards.py                     TO DO
-ui/icons                  make_sprites.py                  TO DO
-ui/app-icons              art_favicon.py, make_icon.py     TO DO
-ui/controls               2021 original (wasd.png)         TO DO
-city/far                  art_city.py                      TO DO
-city/towers               art_city.py                      TO DO
-city/canyon               art_city.py                      TO DO
-city/props                art_city.py, make_sprites.py     TO DO
-city/ground               make_sprites.py                  TO DO
-city/game-over            2021 original (endgame.jpg)      TO DO
+bosses/overseer           make_sprites.py                  BRIEF
+bosses/null               art_npcs.py                      BRIEF
+bosses/demon-goat         make_sprites.py                  BRIEF
+npcs/the-legend           art_legend.py                    BRIEF
+npcs/billboard-hologram   art_npcs.py, make_sprites.py     BRIEF
+enemies/crawler           make_sprites.py                  BRIEF
+enemies/reaper            make_sprites.py (a recolour)     BRIEF
+enemies/drone             make_sprites.py                  BRIEF
+enemies/forkbomb          art_enemies.py                   BRIEF
+enemies/ninja             art_npcs.py                      BRIEF
+enemies/wyrm              make_sprites.py (a recolour)     BRIEF
+enemies/lobber            art_enemies.py                   BRIEF
+enemies/bomber            make_sprites.py                  BRIEF
+enemies/hotfix            art_enemies.py                   BRIEF
+enemies/enforcer          make_sprites.py                  BRIEF
+enemies/ratelimiter       art_enemies.py                   BRIEF
+enemies/sniper            make_sprites.py                  BRIEF
+enemies/monolith          art_enemies.py                   BRIEF
+props/supply-crate        make_sprites.py                  BRIEF
+props/weapon-crate        art_props.py                     BRIEF
+props/pickups             make_sprites.py                  BRIEF
+props/xp-hardware         make_sprites.py                  BRIEF
+props/projectiles         make_sprites.py, 2021 flames     BRIEF
+props/effects             make_sprites.py                  BRIEF
+props/easter-eggs         make_sprites.py                  BRIEF
+props/ripperdoc-booth     make_sprites.py                  BRIEF
+props/terminal            make_sprites.py                  BRIEF
+ui/cards                  art_cards.py                     BRIEF
+ui/icons                  make_sprites.py                  BRIEF
+ui/app-icons              art_favicon.py, make_icon.py     BRIEF
+ui/controls               2021 original (wasd.png)         BRIEF
+city/far                  art_city.py                      BRIEF
+city/towers               art_city.py                      BRIEF
+city/canyon               art_city.py                      BRIEF
+city/props                art_city.py, make_sprites.py     BRIEF
+city/ground               make_sprites.py                  BRIEF
+city/game-over            2021 original (endgame.jpg)      BRIEF
 - Paine: tools/art_import.cjs re-imported the owner's art (one
   scale, feet on the ground, no slivers or painted arrows, re-measured
   arrow anchors, a new landing row, a cropped bust, a sized win-panel
