@@ -36,7 +36,7 @@ RESTYLE
 
 OWNER DECIDES
 - OWNER: rows 0 and 3 never show. (a) keep 4x4 (drop-in): row 2 from
-  the source, row 1 its mirror, rows 0 and 3 copies of row 2; (b) one
+  the source, row 1 its mirror, rows 0 and 3 left empty; (b) one
   row: sheet.flip true, no rowLeft/rowRight (the DATABASE reads 0).
 - OWNER: where the fireball leaves (X: the code fires 20px ahead of
   centre, frame px 82,62; today's snout is ~58px ahead, ~30px up).
@@ -57,15 +57,25 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
+- The layout is in spec.json; templates/fly.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
 - source/fly.webp, 1200x896, 2 cols x 2 rows of 600x448: wings up,
-  down-stroke, wings down, up-stroke. Facing right.
+  down-stroke / wings down, up-stroke. Facing right.
 - Background flat #00b140 (green). Check the chrome belly and the cyan
-  wings for spill: green reads as the hijack wash.
-- Airborne, no baseline: the body's centre on each cell's centre (the
-  template's crosshair); nose to tail ~295px (2.5x its ~118 in game);
-  wingtips inside the template's 310x310 frame box in every frame.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale and key; approved poses in order, unused cells flat.
+  wings for green spill: green reads as the hijack wash.
+- Centred: the dashed line through each cell's middle (y 224) is the
+  body's centre line, the tick its centre. Scale 2.5 (sourcePx 2.5); the
+  red bar is the frame's top less 3 px, 148 px above the centre (59 in
+  game); the frame is 310x310 px round the tick: the wingtips stay
+  inside it in every frame; nose to tail ~295 px.
+- Fireball (a): the jaws on spec.json's "mouth" anchor, 50 px ahead of
+  the tick on the dashed line (x 350, y 224 in cell 0,0). Option (b):
+  move the anchor onto the jaws as painted.
+- source/extras.webp, only for approved new frames: 1200x896, 3x2 of
+  400x448: breath, stunned, downed / hurt, death, (unused); centred the
+  same way.
 
 PROMPT SEEDS (G:)
 - fly: "Sprite sheet, 2x2 grid of equal cells, the same mechanical
@@ -78,18 +88,48 @@ PROMPT SEEDS (G:)
   shading, cool light from the top left, cyan rim light on the right
   edge, bold simple shapes. Flat solid green #00b140 background, no
   fire, no glow, no text, no watermark, consistent scale."
+- G: give the image tool templates/fly.png as the layout (grid, ground
+  line, size), and the fly sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/dragon-cyber.png, frames of 124x124, scale 1, facing right: (a)
-  496x496, 4 rows x 4; (b) 496x124, one row. Hitbox in the frame x
-  20-104, y 23-101. fps 7 (G: 8-10 if the wingbeat drags).
-- js/database.js:ENEMY_TYPES.dragon.sheet: fw 96->124, fh 96->124,
-  scale 1.3->1; frames 4; (b) flip true, rowLeft/rowRight removed.
+- img/dragon-cyber.png 496x496, frames of 124x124, scale 1, the 4-row
+  drop-in layout: row 2 facing right, row 1 its mirror; rows 0 (front)
+  and 3 (back) left empty: they never show in play. spec.json baseline
+  62: the frame's centre row on the hitbox centre (x 20-104, y 23-101 in
+  the frame). fps 7 (G: 8-10 if the wingbeat drags).
+- One row (rows (b)): spec.json size [496, 124] and one unmirrored row
+  0; code: sheet.flip true, no rowLeft/rowRight.
+- js/database.js:ENEMY_TYPES.dragon.sheet: fw 96->124, fh 96->124, scale
+  1.3->1; frames 4.
 - The fallback dragon.png (96x96, x1.3, rows 1-2) borrows the sheet's
   fw/fh/scale today: give it its own (js/enemies.js, js/codex.js).
-- Anchor: the shot point (OWNER). Tests: none pin these sheets.
-- G: js/codex.js spriteCanvas shrinks frame 0 to 96px with smoothing
-  off; js/core.js TINT_CACHE_PIXELS: ~1.7x the pixels per tint.
+- Anchor: the import prints the shot point; [20, 0] matches
+  js/enemies.js (ec.x + e.facing * 20, ec.y, and the charge glow). For
+  (b), put the printed point there.
+- New frames, once approved: the extras cells after the up-stroke in
+  rows 2 and 1; widen size.
+- Tests: none pin these sheets. Checked: art:check ok; art:roundtrip ok
+  for rows 2 and 1 (95% overlap, 0 px); rows 0 and 3 are empty, so not
+  compared.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~1.7x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No centred mode: a flyer is AIR cells on a line through the cell's
+  middle (source baseline 0.5) mapped to the frame's centre row, so its
+  template says "draw it lifted" and calls the red bar the crown. G: a
+  "centre" mode with a crosshair.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
+- No partial alpha: a keyed source gives solid pixels, so see-through
+  holo wings (wings option b) need a step that sets ~75% alpha on the
+  membrane (a colour range or a mask image).
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: wings, belly, eyes.
@@ -101,4 +141,7 @@ ACCEPTANCE
   PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
   red/cyan ghosts; elite x1.15 on a gold glow; downed: tumbles round
   the hitbox centre, lies tilted 0.6 rad for 1.6 s, frame frozen.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
 - Original and PG: no franchise dragon; no IC colour as body colour.

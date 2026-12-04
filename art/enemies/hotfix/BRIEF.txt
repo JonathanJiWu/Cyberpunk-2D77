@@ -45,16 +45,24 @@ OWNER DECIDES
   today; (b) smooth when the draw scale isn't 1.
 
 SOURCES TO MAKE
-- source/hover.webp, 1200x896, 3 cols x 2 rows of 400x448: hover 1-4
-  (the glint at 4 points round the halo), tether 1, tether 2 (the
-  emitter lit, bright then dim). Facing right (the sensor in front).
+- The layout is in spec.json; templates/hover.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/hover.webp, 1200x896, 3 cols x 2 rows of 400x448: hover 1, 2, 3
+  / hover 4, tether 1, tether 2 (the glint at 4 points round the halo;
+  the emitter lit, bright then dim). Facing right (the sensor in front).
 - Background flat #ff00ff (magenta: a green and white body). Check the
   white shell for magenta spill: it must stay a cool white.
-- Airborne, no baseline: the capsule's centre on each cell's centre
-  (the template's crosshair); the figure ~198x162 (3x its ~66x54 in
-  game, halo to jets); 100px+ clear round it.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale and key; approved poses in order, unused cells flat.
+- Centred: the dashed line through each cell's middle (y 224) is the
+  capsule's centre line, the tick its centre. Scale 3; the red bar is
+  the halo's top, 81 px above the centre (27 in game); the frame is
+  240x186 px round the tick.
+- The halo ring centred on spec.json's "halo" anchor, 63 px above the
+  tick (x 200, y 161 in cell 0,0); the emitter on "tether", 41 px below
+  it (x 600, y 713 in cell 1,1).
+- source/extras.webp, only for approved new frames: 1200x896, 2x2 of
+  600x448: downed, stunned / hurt, death; centred the same way.
 
 PROMPT SEEDS (G:)
 - hover: "Sprite sheet, 3x2 grid of equal cells, the same small
@@ -68,19 +76,39 @@ PROMPT SEEDS (G:)
   light from the top left, bold simple shapes. Flat solid magenta
   #ff00ff background, no beam, no glow, no text, no watermark,
   consistent scale."
+- G: give the image tool templates/hover.png as the layout (grid, ground
+  line, size), and the hover sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
-- img/hotfix.png 480x62: 6 frames of 80x62 in one row, scale 1,
-  facing right (the game mirrors); hitbox in the frame x 11-69, y
-  8-54.
-- js/database.js:ENEMY_TYPES.hotfix.sheet: fw 36->80, fh 28->62,
-  scale 2.2->1; frames 4 stays (frame2() picks the tether cells; the
-  notes' X: needs nothing); fps 12.
-- Anchors: the tether (js/enemies2.js drawTether2: e.h * 0.8) and the
-  halo glow (drawUnder2: e.y + 2) need no change when the art sits on
-  them. Tests: none pin hotfix.png.
-- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
-  off; js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+- img/hotfix.png 480x62: 6 frames of 80x62 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 31: the frame's centre
+  row on the hitbox centre (x 11-69, y 8-54 in the frame).
+- js/database.js:ENEMY_TYPES.hotfix.sheet: fw 36->80, fh 28->62, scale
+  2.2->1; frames 4 stays (frame2() picks the tether cells; the notes' X:
+  needs nothing); fps 12.
+- Anchors: the import prints the halo, [0, -21] today (js/enemies2.js
+  drawUnder2: e.y + 2), and the tether start, [0, 13.8] (drawTether2:
+  e.y + e.h * 0.8): no change when the art sits on them.
+- New frames, once approved: the extras cells after tether 2; widen
+  size; frame2().
+- Tests: none pin hotfix.png. Checked: art:check ok; art:roundtrip ok
+  (85% overlap, 0 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No centred mode: a flyer is AIR cells on a line through the cell's
+  middle (source baseline 0.5) mapped to the frame's centre row, so its
+  template says "draw it lifted" and calls the red bar the crown. G: a
+  "centre" mode with a crosshair.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: capsule, "+", halo.
@@ -93,4 +121,7 @@ ACCEPTANCE
   carry it); System Glitch +-9px jitter + red/cyan ghosts; elite
   x1.15 on a gold glow; downed: tumbles round the hitbox centre, lies
   tilted 0.6 rad for 1.6 s, frame frozen.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
 - Original and PG: no real medical brand or red-cross emblem.

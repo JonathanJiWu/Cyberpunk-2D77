@@ -47,15 +47,21 @@ OWNER DECIDES
   red/cyan split glitches every enemy.
 
 SOURCES TO MAKE
-- source/walk.webp (or .png), 1200x896, 2 cols x 2 rows of 600x448:
-  walk 1, walk 2 (slice), walk 3, walk 4 (slice). Facing right.
+- The layout is in spec.json; templates/walk.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/walk.webp (a .png: change "file" in spec.json), 1200x896, 2
+  cols x 2 rows of 600x448: walk 1, walk 2 (slice), walk 3, walk 4
+  (slice). Facing right.
 - Background flat #00b140 (green: far from violet, magenta, cyan).
-- Feet on the baseline, y 412 of each cell (92%), at one feet x.
-  The figure ~290 long x ~186 tall (3x its ~96x62 in game: nose to
-  tail, tail tip to soles); 100px+ clear round it.
-- source/extras.webp only for approved new frames: the same canvas,
-  grid, scale, baseline and key; approved poses in order, unused cells
-  flat; the leap keeps its lift (airborne).
+- Scale 3 source px = 1 game px (sourcePx 3). Feet on the cyan line, y
+  412 of each cell; the importer centres each pose on its hips and chest
+  (anchorX body). The red bar is the tail tip, 186 px up (62 in game);
+  the frame is 300x210 px here; 100px+ clear round the crawler.
+- source/extras.webp, only for approved new frames: 1200x896, 3 cols x 2
+  rows of 400x448: leap (AIR: painted as high as it leaps), bite,
+  stunned / hurt, death, (unused). The same scale, ground line and key.
 
 PROMPT SEEDS (G:)
 - walk: "Sprite sheet, 2x2 grid of equal cells, the same small four-
@@ -69,16 +75,35 @@ PROMPT SEEDS (G:)
   green #00b140 background, no floor, no shadow, no text, no
   watermark, consistent scale."
 - extras: the walk seed, its cells changed to the approved poses.
+- G: give the image tool templates/walk.png as the layout (grid, ground
+  line, size), and the walk sheet as the look reference for any later
+  sheet.
 
 OUTPUTS
 - img/crawler.png 400x70: 4 frames of 100x70 in one row (walk 1-4),
-  scale 1, facing right (the game mirrors). Soles' outline on row 69
-  (the last), feet centred; the hitbox spans x 14-86, y 22-70.
-- js/database.js:ENEMY_TYPES.crawler.sheet: fw 40->100, fh 28->70,
-  scale 2.5->1; frames 4 and fps 12 unchanged.
+  scale 1, facing right (the game mirrors). spec.json baseline 70:
+  soles' outline on row 69, the frame's bottom row on the hitbox bottom;
+  256 colours (look at it). The hitbox spans x 14-86, y 22-70.
+- js/database.js:ENEMY_TYPES.crawler.sheet: fw 40->100, fh 28->70, scale
+  2.5->1; frames 4 and fps 12 unchanged.
+- New frames, once approved: add {"from": "extras", "cell": [r, c]} to
+  the output row after walk 4, widen "size" by 100 px a frame, then the
+  code the OWNER item names.
 - Anchors: none. Tests: none pin crawler.png.
-- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing
-  off. G: js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+- Checked: npm run art:check ok (the source missing until it comes); npm
+  run art:roundtrip ok (today's frames painted into this layout come
+  back: 91% overlap, within 3.2 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+
+NEEDS IMPORTER
+- Templates draw no output frame and no anchors in the cells, so this
+  BRIEF gives them in source px. G: an outline of each output frame at
+  the source scale, and the cells' anchors.
+- No optional sources: an import stops if a source it reads is missing,
+  so extras.webp sits in spec.json unused, and its cells go into the
+  output by hand once approved. G: "optional": true on a source or
+  frame, skipped with a note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: silhouette, eye.
@@ -88,4 +113,6 @@ ACCEPTANCE
   22px above; hijack green 30-60% + glow + PWNED tag 30px above the
   hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
   on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
 - Original and PG; no IC colour as a body colour.
