@@ -73,7 +73,9 @@ OWNER DECIDES
 SOURCES TO MAKE
 - source/far.webp: a 2:1 panorama, opaque, at least 1800x900 for (a)
   or 3600x1800 for (b) (generate at the tool's widest, then upscale
-  or outpaint left and right).
+  or outpaint left and right). spec.json lays it out at 2400x1200
+  (a 2:1 image of any size is resized to it); the template boxes
+  the Goldhorn screen and the moon's patch.
 - The horizon (the skyline's base glow) in the lower third; the
   Goldhorn tower's top in the upper third, left of centre (today's
   sits at ~27% across); the moon's patch kept empty (above).
@@ -93,7 +95,8 @@ PROMPT SEEDS (G:)
   readable text, no logos, no watermark, no people."
 
 OUTPUTS
-- img/city-far.webp (or .png) 1200x600 (a) or 2400x1200 (b), opaque.
+- img/city-far.png 1200x600 (a; or .webp, or 2400x1200 for (b)),
+  opaque.
 - Code: js/city.js loadImage("cityFar", ...) path; drawCityLayer
   smoothing (a); CITY_PX per layer (b); js/cityart.js CITY_ART.far
   (w, h, screens, flicker, blinks) re-measured; tools/art_city.py's
@@ -101,6 +104,16 @@ OUTPUTS
 - Tests: "city: the canyon backdrop ... draw at street, mid and top
   heights" checks the layers load and a row has 40+ colours: passes
   as long as the layers draw.
+- spec.json writes (a) as a 256-colour PNG (drop-in; drawScale 2:
+  check warns); (b) or WebP: its size, file and png / quality. Its
+  code field prints the Goldhorn screen's box in fractions of the
+  image (CITY_ART takes image px). Roundtrip: ok (colour diff 1.8).
+
+NEEDS IMPORTER
+- js/cityart.js from the art: the screens, flicker boxes and blinker
+  dots read off a marks image (or anchors), written in image px.
+  Today rect anchors print as fractions, and point anchors (the
+  blinkers) don't show on templates.
 
 ACCEPTANCE
 - [ ] Street, mid and summit views: no edge or gap shows (left at
