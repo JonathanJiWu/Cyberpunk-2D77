@@ -29,7 +29,8 @@ THE REFERENCE: PAINE, d8eb835
 - 8 AI-made 896x1200 .webp images: 3 sprite sheets on a flat slate
   background #415363 (movement 6x4 cells, combat 5x4, reactions 2
   bands of 5) and 5 portraits (default, aim, Flame On, hurt,
-  victory) in one rainy neon alley. tools/art_paine.cjs imports them.
+  victory) in one rainy neon alley. tools/art_import.cjs imports them
+  (art/characters/paine/spec.json; the format: art/SPEC.txt).
 - Portraits: anime-influenced painted illustration. Clean ink line
   art, cel shadows with soft blends on skin and gloss, glossy black
   techwear, bold neon panel lines that bloom, glowing red eyes, a
@@ -340,9 +341,9 @@ CHECK EVERY IMPORT
   line up; the 4:5 crop cuts nothing important.
 
 SOURCES
-- img/paine/ (d8eb835): the 8 .webp sources (whole and enlarged),
-  paine3.png, paine-portraits.png and paine-bust.png at 1x and 3x on
-  the city's colours; tools/art_paine.cjs; the lead's review of it.
+- The owner's Paine art (d8eb835): the 8 .webp sources (now in
+  art/characters/paine/), the sheets and busts built from them at 1x
+  and 3x on the city's colours; the lead's review of the first import.
 - design/character-notes/*.txt: identity, palette, sprite specs,
   baked and code-drawn effects, look-alikes to avoid.
 - js/database.js (CHARACTERS, ENEMY_TYPES, BOSSES), js/core.js,

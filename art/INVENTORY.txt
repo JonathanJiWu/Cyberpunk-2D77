@@ -1,9 +1,11 @@
 ART INVENTORY - EVERY FILE IN img/
-Cyberpunk 2D77 v3.4.0 + d8eb835 (the owner's new Paine art). All 102
-files: img/ (91) and img/paine/ (11). Each: size and layout, what it
-is for, its status, the art/ directory that owns it, and what happens
-to it when the new art lands. Checked against js/, index.html,
-style.css, package.json, .github/workflows/pages.yml and the tests.
+Cyberpunk 2D77 v3.4.0 + the owner's new Paine art (d8eb835), as re-
+imported by tools/art_import.cjs. Files: img/ (91) and img/paine/ (4;
+the 8 Paine sources moved to art/characters/paine/). Each: size and
+layout, what it is for, its status, the art/ directory that owns it, and
+what happens to it when the new art lands. Checked against js/,
+index.html, style.css, package.json, .github/workflows/pages.yml and the
+tests.
 
 KEY
 - WxH in px, then the file size. "x2.5" = the game draws it 2.5x;
@@ -52,38 +54,25 @@ MERGES (directories that own more than one kind of thing)
   background1.jpg and BG2.jpg (city/far), city-mid and skyline
   (city/towers), platform and facade (city/props).
 
-art/characters/paine/ (the Paine agent's directory; listed for the
-record, no skeleton made here)
-- paine/paine3.png 480x3240, 1564 KB: 27 rows x 6 of 80x120, 1:1.
-  Rows 0-3 run, idle, air (front, left, right, back); 4-5 level shot;
-  6-23 the shot at 9 angles, left then right; 24 Flame On; 25 hurt;
-  26 victory. IN USE (CHARACTERS.paine.art). 2ND PASS.
-- paine/paine-portraits.png 320x64, 51 KB, opaque: 5 HUD faces of
-  64x64: default, aim, Flame On, hurt, victory. IN USE (render.js
+art/characters/paine/ (updated after the art importer landed)
+- paine/paine3.png 672x3888, 409 KB, palette PNG: 27 rows x 6 of
+  112x144, 1:1, one scale. Rows 0-3 front, left, right, back (col 0
+  of the back row looks up): cols 0-3 run, 4 idle, 5 air; 4-5 level
+  shot; 6-23 the shot at 9 angles, left then right; 24 Flame On;
+  25 hurt; 26 victory. IN USE (CHARACTERS.paine.art). 2ND PASS.
+- paine/paine-portraits.png 320x64, 16 KB: 5 HUD faces of 64x64:
+  default, aim, Flame On, hurt, victory. IN USE (render.js
   painePortraitIndex). 2ND PASS.
-- paine/paine-bust.png 576x720, 876 KB, opaque: the default portrait
-  with its city, stretched 7% wide. IN USE (select stage, co-op join,
-  DATABASE face). 2ND PASS.
-- paine/81f2cbea-999e-4e28-8d89-e29edbddad09.webp 896x1200, 229 KB:
-  portrait, default. SOURCE. MOVE to art/characters/paine/source/.
-- paine/228527c3-6854-40f0-8e72-3d127f4403c4.webp 896x1200, 233 KB:
-  portrait, aim. SOURCE. MOVE.
-- paine/eed0866a-3d98-4546-976e-46951c7a517c.webp 896x1200, 280 KB:
-  portrait, Flame On. SOURCE. MOVE.
-- paine/a8073840-1159-4ae4-b3c7-99d28278cbfe.webp 896x1200, 322 KB:
-  portrait, hurt. SOURCE. MOVE.
-- paine/1c1d1698-0daa-4ef1-b17c-c4fc0c19d833.webp 896x1200, 317 KB:
-  portrait, victory. IN USE as well: index.html's #paine-victory
-  shows it ~13em wide on the win panel. MOVE once a victory image
-  sized for that panel ships.
-- paine/273cb3dd-d8a9-4c74-a31d-3860e2f99084.webp 896x1200, 217 KB:
-  sprite source, movement (6x4 cells). SOURCE. MOVE.
-- paine/6aba0198-455f-4873-8341-6a3fe99a7abb.webp 896x1200, 292 KB:
-  sprite source, combat (5x4: level, up, down, Flame On). SOURCE.
-  MOVE.
-- paine/a00c935c-4900-483a-81a5-32929131152d.webp 896x1200, 302 KB:
-  sprite source, reactions (hurt band y 0-320, victory y 720-1120).
-  SOURCE. MOVE.
+- paine/paine-bust.webp 576x720, 85 KB, opaque: a cover crop of the
+  default portrait (no stretch). IN USE (select stage, co-op join,
+  DATABASE face; bustOpaque). 2ND PASS.
+- paine/paine-victory.webp 448x600, 48 KB: the victory portrait sized
+  for the win panel (#paine-victory). IN USE. 2ND PASS.
+- The 8 .webp sources now live in art/characters/paine/ with readable
+  names (movement, combat, reactions, portrait-default/aim/flame/
+  hurt/victory); tools/art_import.cjs builds all of the above from
+  them (art/characters/paine/spec.json). They no longer ship. They
+  still wait to move into its source/ folder (see art/README.txt).
 - bust-paine.png 576x720, 388 KB: the v3.3.1 cel bust, transparent.
   FALLBACK (CHARACTERS.paine.bustFallback). RETIRE.
 - widow3.png 480x2880, 183 KB: 24 rows x 6 of 80x120, Paine's v3.3
@@ -387,12 +376,10 @@ art/city/game-over/
   ORIG. REPLACE (keep the original).
 
 FINDINGS (for the lead; none fixed here)
-- X: Paine's bustFace [0.49, 0.21, 0.34] is the face's centre (from
-  tools/art_paine.cjs); codex.js reads a top-left corner, so the
-  DATABASE shows her chest. About [0.32, 0.074, 0.34] frames her face.
-- X: paine-bust.png is the 3:4 portrait drawn into 4:5: 7% too wide.
-- X: the win panel loads a 317 KB 896x1200 source for a ~13em image.
-- X: Paine's landing (hero-landing3.png row 0) is still her old look.
+- FIXED (art importer): Paine's bustFace is now the face square's
+  top-left corner; her bust is a cover crop, not a 7% stretch; the win
+  panel loads a 48 KB image sized for it; her landing row (hero-
+  landing3.png row 0) is the new art.
 - X: endgame.jpg (1468x1000) is stretched 21% wide to fill 16:9.
 - X: README Credits: "all other pixel art ... make_sprites.py"; most
   of it now comes from tools/art_*.py, and fire.png, blue-flame.png

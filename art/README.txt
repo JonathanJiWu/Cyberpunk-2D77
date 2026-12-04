@@ -69,7 +69,7 @@ Steps: TO DO (nothing yet) -> BRIEF (brief, spec.json and templates
 in) -> SOURCES (new images in source/) -> IN GAME (imported, code and
 tests updated) -> DONE (checked; old files retired). Keep it current.
 DIRECTORY                 ART IN THE GAME NOW              STATUS
-characters/paine          new AI art (d8eb835)             2ND PASS
+characters/paine          new AI art, re-imported          2ND PASS
 characters/tetsu          art_ics.py, art_portraits.cjs    TO DO
 characters/sudo           art_ics.py, art_portraits.cjs    TO DO
 characters/chrome         art_ics.py, art_portraits.cjs    TO DO
@@ -112,12 +112,16 @@ city/canyon               art_city.py                      TO DO
 city/props                art_city.py, make_sprites.py     TO DO
 city/ground               make_sprites.py                  TO DO
 city/game-over            2021 original (endgame.jpg)      TO DO
-- Paine's 2nd pass (the lead's review of d8eb835): one scale per
-  sheet instead of a fit per frame (sizes pop, feet slide, airborne
-  frames drop); real aim poses and anchors for the 9 angles; no
-  painted arrows or flashes; her landing frames; no slivers at cell
-  edges; true front and back views; the bust's framing, stretch and
-  face crop; the .webp sources out of img/; README Credits.
+- Paine: tools/art_import.cjs re-imported the owner's art (one
+  scale, feet on the ground, no slivers or painted arrows, re-measured
+  arrow anchors, a new landing row, a cropped bust, a sized win-panel
+  image, 0.56 MB shipped instead of 4.79). Her 2nd pass needs new
+  art: art/characters/paine/BRIEF.txt (9 true aim angles, landing
+  frames, front and back views, one bow hand).
+- OWNER: Paine's 8 sources sit next to her spec.json (an agent could
+  not run the move). Run once from the repo root:
+  mkdir -p art/characters/paine/source && git mv \
+    art/characters/paine/*.webp art/characters/paine/source/
 - The tools named above made today's art. G: retire a tool's code
   for a file once that file's replacement is DONE.
 
