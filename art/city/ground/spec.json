@@ -1,0 +1,17 @@
+{
+  "id": "ground",
+  "name": "CITY: STREET GROUND",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): one opaque 4:3 painting of the street tile (the kerb's neon line along its top), written 1:1 at 128x96: js/city.js drawGround draws the tile 128x96 every 128 px whatever its pixel size, so this is a drop-in with no code change (OWNER density (b)). Its left and right edges must join: the importer can't make or check that (BRIEF: NEEDS IMPORTER). A wider tile (OWNER) changes the size here and drawGround's step.",
+  "sources": {
+    "ground": {
+      "file": "ground.webp",
+      "label": "street tile: kerb line on top, wet paving below",
+      "size": [1200, 900],
+      "background": "none"
+    }
+  },
+  "outputs": [
+    { "file": "img/ground.png", "type": "image", "size": [128, 96], "from": "ground", "fit": "cover", "drawScale": 1, "png": { "colors": 256, "dither": 0.5 } }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "controls",
+  "name": "CONTROLS HINT (WASD KEYCAPS)",
+  "category": "ui",
+  "notes": "New art (BRIEF.txt): one 896x1200 painting of the 4 keycaps on flat green; the box in the template (800x866, the hint's 145:157 shape) becomes img/wasd.png at 290x314 (2x its shown size; render.js draws it 145x157, smoothed). Before the first import, move the 2021 wasd.png to original/ (BRIEF).",
+  "sources": {
+    "keys": {
+      "file": "controls.webp",
+      "label": "W A S D keycaps",
+      "size": [896, 1200],
+      "background": "#00b140"
+    }
+  },
+  "outputs": [
+    { "file": "img/wasd.png", "type": "image", "size": [290, 314], "from": "keys", "fit": "contain", "crop": [48, 167, 848, 1033] }
+  ]
+}

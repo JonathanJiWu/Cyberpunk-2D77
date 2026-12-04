@@ -86,8 +86,9 @@ SOURCES TO MAKE
   drops, fx2 6 heat flame, fx2 7 mirror shard, (spare).
 - Arrows and the muzzle flash point right; the crescent opens left
   (it faces right); the flame points up; the rest centred.
-- One scale: a cell maps to 64x64; the arrow ~260px long (56 in
-  game). Margins 20px; nothing crosses a cell edge.
+- About the same size each; spec.json fits each to its 64px cell
+  (2px margin, centred): the arrow fills the width (60px). Margins
+  20px; nothing crosses a cell edge.
 - Background: flat #00b140 green (no green cells: the old green ring
   is unused). OWNER (b) for fx 2-5, 7: source/effects-extra.webp,
   same grid.
@@ -118,6 +119,14 @@ OUTPUTS
   in cells. The Cyber Bow's arrow anchors are in Paine's sheet
   (characters/paine), not here.
 - Tests: none pin fx.png or fx2.png.
+- spec.json writes both; templates/effects.png. Roundtrip: FAIL on
+  today's cells (their thin lines and semi-transparent glows don't
+  survive the double resample: worst overlap 29-48%); a --debug
+  import of the roundtrip's fakes shows every cell in its place.
+
+NEEDS IMPORTER
+- Nothing for the 11 cells in use (OWNER (b) adds a source and
+  frames 2-5 and 7 of fx.png).
 
 ACCEPTANCE
 - [ ] In the world: arrows at 64px at any angle, the drops at 26px,

@@ -71,6 +71,13 @@ OUTPUTS
   0, 64, 72, ...) -> 160, 180 (the destination stays); the glow at
   (x, GROUND_Y - 150) moves if the sign does; js/core.js comment.
 - Tests: none pin ripperdoc.png.
+- spec.json writes it (the booth's solid height is 180 game px);
+  its code field prints the sign's offset from the feet (today [0,
+  -150]): move the sign anchor onto the painted sign first.
+  Roundtrip on today's booth: ok (98%).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
 
 ACCEPTANCE
 - [ ] Reads as a ripperdoc at 1x and ~40% on the street, in front of

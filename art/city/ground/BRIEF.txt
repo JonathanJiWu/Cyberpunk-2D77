@@ -41,10 +41,10 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/ground.webp, opaque, the tile's shape and at least 1.5x its
-  size: 1200x896 for a 128x96 tile (4:3), or 1200x225 for a 512x96
-  strip; the kerb line along the top, the left and right edges
-  continuing each other (G: the importer cross-fades a ~10% overlap,
-  or fix the seam by hand).
+  size: 1200x900 for a 128x96 tile (4:3: spec.json's layout), or
+  1200x225 for a 512x96 strip; the kerb line along the top, the left
+  and right edges continuing each other (fixed by hand until the
+  importer can: NEEDS IMPORTER).
 
 PROMPT SEEDS (G:)
 - "Seamless side-on game ground texture: the front face of a wet
@@ -63,6 +63,12 @@ OUTPUTS
   image (x2 at density (a)). js/core.js loadImage("ground") path if
   the format changes.
 - Tests: none pin ground.png; the city test's colours still pass.
+- spec.json writes 128x96 (1:1, no code change). Roundtrip on
+  today's tile: ok (colour diff 0.1).
+
+NEEDS IMPORTER
+- Seamless tiling: cross-fade a painted overlap into the other edge,
+  or check that the left and right edges join.
 
 ACCEPTANCE
 - [ ] No seam along the street; the repeat isn't obvious.

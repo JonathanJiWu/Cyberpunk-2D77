@@ -64,7 +64,8 @@ OWNER DECIDES
 SOURCES TO MAKE
 - source/towers.webp: the tile's shape (2560:1400, ~1.83:1), at least
   1920x1050 for (a) or 3840x2100 for (b) (generate wide, upscale or
-  outpaint); plus ~10% more width for seam (a).
+  outpaint); plus ~10% more width for seam (a). spec.json lays it
+  out at 2560x1400; the template boxes today's 5 screens.
 - The sky above the skyline flat #00b140 green (so no green on this
   layer). The tallest towers reach ~5% from the top; the bottom 7%
   (behind the street) without key detail.
@@ -94,6 +95,14 @@ OUTPUTS
   towers code retires.
 - Tests: the city test checks the layers load and draw (40+ colours
   on a row): unchanged.
+- spec.json writes (a) as a 256-colour PNG (drawScale 2: check
+  warns); its code fields print the 5 screens' boxes in fractions.
+  Roundtrip on today's layer: ok (colour diff 5.9).
+
+NEEDS IMPORTER
+- Seamless tiling: cross-fade a painted overlap into the other edge
+  (seam (a)), or at least check that the edges join.
+- js/cityart.js from the art (see city/far).
 
 ACCEPTANCE
 - [ ] Scrolling the whole street: no visible seam where tiles meet.

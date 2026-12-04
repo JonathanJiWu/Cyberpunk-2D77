@@ -53,6 +53,8 @@ SOURCES TO MAKE
   60px or more; nothing crosses a cell edge.
 - The case ~440px wide and ~440px tall, centred, its base on the
   baseline at 92% of the cell (y 824). No floor line, no shadow.
+- spec.json measures the scale on the art: the whole crate in cell
+  0 is 56 game px tall; the damaged one gets the same scale.
 
 PROMPT SEEDS (G:)
 - "Game prop sheet, 2 cells side by side on a flat solid #00b140
@@ -74,6 +76,11 @@ OUTPUTS
   x-2, y-4 stays); js/core.js loadImage("crate") comment.
 - Tests: none pin crate.png.
 - Then retire the crate code in tools/make_sprites.py (README).
+- spec.json writes it; templates/supply-crate.png is the layout.
+  Roundtrip on today's crate: ok (97% overlap).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
 
 ACCEPTANCE
 - [ ] At 1x and ~40%, next to the weapon crate: never confused.

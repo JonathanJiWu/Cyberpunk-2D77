@@ -1,0 +1,36 @@
+{
+  "id": "terminal",
+  "name": "DATA TERMINAL",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt): one 1200x896 sheet, the same kiosk twice (ready, breached) on flat magenta, its base on the ground line. Frames 72x120 drawn at scale 1 by js/secrets.js drawSecretsBack; the scale is measured on the art (the ready kiosk's solid height is 117 game px). The screen anchor is where the BRIEF asks for the screen (the code's green glow sits 85 px above the feet); move it to the painted screen when the art arrives and paste the printed offset.",
+  "background": "#ff00ff",
+  "sources": {
+    "terminal": {
+      "file": "terminal.webp",
+      "label": "data terminal: ready, breached",
+      "size": [1200, 896],
+      "grid": [2, 1],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.67,
+      "scale": { "ref": [0, 0], "height": 117 },
+      "rows": [{ "label": "terminal", "poses": ["0 ready (green screen)", "1 breached (red screen)"] }],
+      "cells": { "0,0": { "anchors": { "screen": [300, 388] } } }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/terminal.png",
+      "type": "sheet",
+      "size": [144, 120],
+      "frame": [72, 120],
+      "baseline": 120,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [{ "row": 0, "label": "ready, breached", "from": "terminal", "src": 0, "cols": [0, 1] }]
+    }
+  ],
+  "code": {
+    "secrets.js drawSecretsBack: the terminal glow at (x + dx, floor + dy), today [0, -85]": { "output": "img/terminal.png", "anchor": "screen", "frame": [0, 0] }
+  }
+}

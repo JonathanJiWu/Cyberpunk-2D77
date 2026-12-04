@@ -56,7 +56,8 @@ SOURCES TO MAKE
   EMP. (Cells 0-1 of the output stay empty.)
 - Background: flat #00b140 green (no green pickups). Margins 50px.
 - Each object ~300px across, centred in its cell (they float: no
-  baseline), all at one scale (the heart sets it: 42px in game).
+  baseline), about the same size: spec.json fits each to its 48px
+  cell (2px margin, centred).
 
 PROMPT SEEDS (G:)
 - "Game power-up icon sheet, 6 cells in a 3x2 grid on a flat solid
@@ -78,6 +79,11 @@ OUTPUTS
   drawIcon("pickups", 16, ...) -> 48; js/core.js loadImage comment.
   js/upgrades.js SHEET_CELLS.pickups stays 8 (CSS works in cells).
 - Tests: none pin pickups.png.
+- spec.json writes it; templates/pickups.png. Roundtrip on today's
+  pickups: ok (88% overlap).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
 
 ACCEPTANCE
 - [ ] All six told apart at 1x and at ~40%, on the street and on the

@@ -1,0 +1,36 @@
+{
+  "id": "ripperdoc-booth",
+  "name": "RIPPERDOC BOOTH",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt): one 896x1200 painting of the booth on flat magenta, its base on the ground line. One frame of 160x180 drawn at scale 1 by js/secrets.js drawSecretsBack; the scale is measured on the art (the booth's solid height is 180 game px). The sign anchor is where the BRIEF asks for the lit sign (the code's green glow sits 150 px above the feet); move it to the painted sign when the art arrives (--debug shows it) and paste the printed offset into the glow's position.",
+  "background": "#ff00ff",
+  "sources": {
+    "booth": {
+      "file": "ripperdoc-booth.webp",
+      "label": "ripperdoc booth, front view",
+      "size": [896, 1200],
+      "grid": [1, 1],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.72,
+      "scale": { "ref": [0, 0], "height": 180 },
+      "rows": [{ "label": "booth", "poses": ["booth, sign on top"] }],
+      "cells": { "0,0": { "anchors": { "sign": [448, 387] } } }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/ripperdoc.png",
+      "type": "sheet",
+      "size": [160, 180],
+      "frame": [160, 180],
+      "baseline": 180,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [{ "row": 0, "label": "booth", "from": "booth", "src": 0 }]
+    }
+  ],
+  "code": {
+    "secrets.js drawSecretsBack: the ripperdoc glow at (x + dx, GROUND_Y + dy), today [0, -150]": { "output": "img/ripperdoc.png", "anchor": "sign", "frame": [0, 0] }
+  }
+}

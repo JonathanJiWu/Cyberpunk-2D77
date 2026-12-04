@@ -105,6 +105,9 @@ SOURCES TO MAKE (4 images, 1200x896, grid 2 cols x 3 rows: cells
 - Each object centred, ~85% of the cell's width, 12px clear at every
   edge, the badge corner clear; one light (cool key top left, the
   card's colour as rim); one scale feel across all 21.
+- spec.json maps each panel whole onto its cell at one scale (0.56):
+  paint it as it should look. On the templates the dashed line marks
+  each panel's middle (not a ground line); FX: every part is kept.
 
 PROMPT SEEDS (G:)
 - All four: "Game skill card illustrations: 6 panels in a 2x3 grid
@@ -148,6 +151,15 @@ OUTPUTS
 - Tests: "skill card art" in tests/game.test.cjs: 21 * 112 -> 21 *
   336 (224), 56 -> 168 (112), the cell loop's 112 / 56, the 8%
   threshold's 112 * 56, the edge column 111 -> 335 (223).
+- spec.json writes the 336x168 strip (OWNER (a); 224x112: factor
+  0.373 and the strip's sizes). Roundtrip: FAIL on today's art (thin
+  lightning, wires and speed lines: worst overlap 68%); every cell's
+  box lands where today's is (checked cell by cell).
+
+NEEDS IMPORTER
+- Templates: a cell mode for a whole-panel picture, without the
+  ground line, feet mark and height bar FX cells get. (A cells
+  output keeps panels as painted but its template draws squares.)
 
 ACCEPTANCE
 - [ ] Each of the 21 reads at ~110x55 and full size as its subject.

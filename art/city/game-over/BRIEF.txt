@@ -56,11 +56,18 @@ PROMPT SEEDS (G:)
   logos, no watermark."
 
 OUTPUTS
-- img/endgame.webp (or .jpg) 1920x1080, opaque.
+- img/endgame.webp 1920x1080, opaque: a new file, so the owner's
+  endgame.jpg is never overwritten.
 - Code: js/core.js loadImage("endGame", "img/endgame.jpg") -> the new
   path (render.js already draws it at W x H); OWNER (c): a second
   image and render.js choosing by game.won.
 - Tests: none pin endgame.jpg.
+- spec.json writes it; the template boxes the panel's calm middle.
+  Roundtrip: nothing to compare yet (a new file).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it (OWNER (c): a second source and
+  output).
 
 ACCEPTANCE
 - [ ] Behind the panel at 1920x1080, 1280x720 and on a phone: every

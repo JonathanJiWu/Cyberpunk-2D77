@@ -1,0 +1,72 @@
+{
+  "id": "effects",
+  "name": "EFFECTS (FX SHEETS)",
+  "category": "props",
+  "notes": "New art (BRIEF.txt): one 1200x896 sheet of 4x3 cells holding the 11 fx and fx2 cells the game uses (and a spare), each fitted to its 64x64 cell (2 px margin, centred). fx.png cells 2-5 and 7 (unused today) stay empty (OWNER (a)); OWNER (b) adds a second source for them. Arrows and the muzzle flash point right; the heat flame points up.",
+  "background": "#00b140",
+  "sources": {
+    "effects": {
+      "file": "effects.webp",
+      "label": "effects and icons: fx 0, 1, 6 and fx2 0-7",
+      "size": [1200, 896],
+      "grid": [4, 3],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "fx 0, 1, 6; fx2 0", "poses": ["fx 0 muzzle flash", "fx 1 slash crescent", "fx 6 stun stars", "fx2 0 arrow"] },
+        { "label": "fx2 1-4", "poses": ["fx2 1 piercing arrow", "fx2 2 EM wave", "fx2 3 glitch burst", "fx2 4 glitch blocks"] },
+        { "label": "fx2 5-7", "poses": ["fx2 5 bleed drops", "fx2 6 heat flame", "fx2 7 mirror shard", "spare"], "empty": [3] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/fx.png",
+      "type": "sheet",
+      "size": [512, 64],
+      "frame": [64, 64],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0 muzzle flash, 1 slash crescent, 2-5 empty, 6 stun stars, 7 empty",
+          "frames": [
+            { "from": "effects", "cell": [0, 0] },
+            { "from": "effects", "cell": [0, 1] },
+            null,
+            null,
+            null,
+            null,
+            { "from": "effects", "cell": [0, 2] },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/fx2.png",
+      "type": "sheet",
+      "size": [512, 64],
+      "frame": [64, 64],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0 arrow, 1 piercing arrow, 2 EM wave, 3 glitch burst, 4 glitch blocks, 5 bleed drops, 6 heat flame, 7 mirror shard",
+          "frames": [
+            { "from": "effects", "cell": [0, 3] },
+            { "from": "effects", "cell": [1, 0] },
+            { "from": "effects", "cell": [1, 1] },
+            { "from": "effects", "cell": [1, 2] },
+            { "from": "effects", "cell": [1, 3] },
+            { "from": "effects", "cell": [2, 0] },
+            { "from": "effects", "cell": [2, 1] },
+            { "from": "effects", "cell": [2, 2] }
+          ]
+        }
+      ]
+    }
+  ]
+}

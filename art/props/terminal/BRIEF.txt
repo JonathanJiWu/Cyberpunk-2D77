@@ -71,6 +71,13 @@ OUTPUTS
   js/core.js comment.
 - Tests: the jack-in, summit and gamepad tests open the breach, they
   don't check the art: unchanged.
+- spec.json writes it (the ready kiosk is 117 game px tall); its
+  code field prints the screen's offset from the feet (today [0,
+  -85]): move the screen anchor onto the painted screen first.
+  Roundtrip on today's terminal: ok (95%).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
 
 ACCEPTANCE
 - [ ] Ready and breached told apart at 1x and ~40%, on the street and

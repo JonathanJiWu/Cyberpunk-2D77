@@ -1,0 +1,63 @@
+{
+  "id": "projectiles",
+  "name": "PROJECTILES",
+  "category": "props",
+  "notes": "New art (BRIEF.txt): a 1200x896 sheet of 2x2 cells (orbit shard, seeker missile, bolt, a spare), each fitted to its 48x48 cell, nose right; and two flame paintings cut out of their key colour into the sizes core.js prescales them to (160 wide); their canvases have the shape of the boxes the game draws them in (58x80, 76x68). The flames' head boxes mark where the game pivots them (fire: 50% across, 68% down; blue flame: 66%, 46%): the template shows them; the code fields print where the boxes land (check their centres). Before the first import, move the 2021 fire.png and blue-flame.png to original/ (BRIEF).",
+  "background": "#00b140",
+  "sources": {
+    "shots": {
+      "file": "projectiles.webp",
+      "label": "shots: orbit shard, seeker missile, bolt",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "the player's", "poses": ["0 orbit shard (magenta)", "1 seeker missile (cyan)"] },
+        { "label": "theirs", "poses": ["2 bolt (red-pink)", "3 spare"], "empty": [1] }
+      ]
+    },
+    "fire": {
+      "file": "fire.webp",
+      "label": "fireball: one upright flame, head at the bottom",
+      "size": [896, 1238],
+      "background": "#00b140",
+      "anchors": { "head": [248, 642, 648, 1042] }
+    },
+    "blue-flame": {
+      "file": "blue-flame.webp",
+      "label": "blue flame: an energy ball flying right",
+      "size": [1120, 1000],
+      "background": "#ff00ff",
+      "anchors": { "head": [589, 310, 889, 610] }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/projectiles.png",
+      "type": "sheet",
+      "size": [192, 48],
+      "frame": [48, 48],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0 orbit shard, 1 seeker missile, 2 bolt, 3 empty",
+          "frames": [
+            { "from": "shots", "cell": [0, 0] },
+            { "from": "shots", "cell": [0, 1] },
+            { "from": "shots", "cell": [1, 0] },
+            null
+          ]
+        }
+      ]
+    },
+    { "file": "img/fire.png", "type": "image", "size": [160, 221], "from": "fire", "fit": "contain" },
+    { "file": "img/blue-flame.png", "type": "image", "size": [160, 143], "from": "blue-flame", "fit": "contain" }
+  ],
+  "code": {
+    "fire.png head box (its centre is the pivot: 0.5, 0.68)": { "output": "img/fire.png", "anchor": "head" },
+    "blue-flame.png head box (its centre is the pivot: 0.66, 0.46)": { "output": "img/blue-flame.png", "anchor": "head" }
+  }
+}

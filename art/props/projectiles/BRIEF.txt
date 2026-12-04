@@ -71,12 +71,14 @@ OWNER DECIDES
 SOURCES TO MAKE
 - source/projectiles.webp, 1200x896, grid 2 x 2 (cells 600x448): 0
   orbit shard, 1 seeker missile, 2 bolt, 3 (empty, or OWNER (b) of
-  the Overseer question). All pointing right, centred, one scale:
-  the missile ~420px long (40px in game).
-- source/fire.webp, 896x1200, one cell: one upright flame, the round
-  head at the bottom, tongues rising; ~640px wide, centred.
-- source/blue-flame.webp, 1200x896, one cell: a blue-white energy
-  ball, head to the right, tail streaming left; ~900px long.
+  the Overseer question). All pointing right, centred, about the
+  same size: spec.json fits each to its 48px cell (2px margin).
+- source/fire.webp, 896x1238 (the shape of the 58x80 box the game
+  draws it in): one upright flame, the round head in the template's
+  head box (its centre 50% across, 68% down), tongues rising.
+- source/blue-flame.webp, 1120x1000 (the 76x68 box's shape): a
+  blue-white energy ball, its head in the template's head box (66%
+  across, 46% down), its tail streaming left.
 - Backgrounds: flat #00b140 green for projectiles and fire (no green
   in them), flat #ff00ff magenta for the blue flame. Margins 60px.
 
@@ -101,10 +103,10 @@ PROMPT SEEDS (G:)
 OUTPUTS
 - img/projectiles.png 192x48: 4 cells of 48x48, transparent, nose
   right, centred, scale 1 (drawn 40-44).
-- img/fire.png 160 x ~220 (core.js's prescale size), transparent,
-  the head's centre at (80, ~150): 68% down.
-- img/blue-flame.png 160 x ~145, transparent, head right, centre at
-  (~106, ~67): 66% across, 46% down.
+- img/fire.png 160x221 (core.js's prescale size), transparent, the
+  head's centre at (80, 150): 68% down.
+- img/blue-flame.png 160x143, transparent, head right, centre at
+  (106, 66): 66% across, 46% down.
 - Code: drawCell("projectiles", n, 16, ...) -> 48: js/player.js
   (orbit shards, a parried laser, missiles), js/enemies.js
   drawEnemyShots; js/core.js comments. The flames: no code change
@@ -112,7 +114,18 @@ OUTPUTS
   enemies.js drawEnemyShots and player.js drawPlayerProjectiles).
 - Tests: "parried enemy shots keep their look" counts blue-flame
   draws, not sizes: unchanged. Nothing pins these sizes.
-- The 2021 fire.png and blue-flame.png move to original/ (OWNER (a)).
+- The 2021 fire.png and blue-flame.png move to original/ (OWNER (a))
+  before the first import: it writes the same names.
+- spec.json writes all three; its code fields print where the head
+  boxes land (check their centres). Roundtrip: fire.png ok (colour
+  diff 5.4), blue-flame.png ok (12.1); projectiles.png FAIL on
+  today's (the shard fills 75% of its cell, the fit 92%), ok (92%)
+  on a copy fitted the same way.
+
+NEEDS IMPORTER
+- Keeping originals: an option to move today's file into original/
+  before the first write (the 2021 flames share the new outputs'
+  names).
 
 ACCEPTANCE
 - [ ] Each told apart at 40-44px, turned at 0, 45 and 90 degrees, at

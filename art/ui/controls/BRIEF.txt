@@ -41,8 +41,8 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/controls.webp, 896x1200, one cell: the 4 caps in the
-  chosen layout, the cluster ~800px wide and ~870px tall (the
-  output's 290:314), centred; the caps the same size, evenly spaced.
+  chosen layout, filling the template's box (800x866 at 48, 167:
+  the output's 290:314); the caps the same size, evenly spaced.
 - Background: flat #00b140 green (no green on the caps). Margins
   40px or more.
 
@@ -62,6 +62,12 @@ OUTPUTS
 - The 2021 original moves to art/ui/controls/original/wasd.png (it
   is never deleted) when the new one lands.
 - Tests: none pin wasd.png.
+- spec.json writes it from the box. Roundtrip on today's: ok
+  (colour diff 5).
+
+NEEDS IMPORTER
+- Keeping originals: an option to move today's wasd.png into
+  original/ before the first write (same name).
 
 ACCEPTANCE
 - [ ] W, A, S, D legible at 145x157 on the dark hint box, and in a

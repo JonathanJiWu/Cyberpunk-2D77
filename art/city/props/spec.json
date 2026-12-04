@@ -1,0 +1,67 @@
+{
+  "id": "props",
+  "name": "CITY: PROPS ATLAS AND TRAFFIC",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): three 1200x896 sheets on flat green: objects, vehicles and facade tiles, each piece fitted to its cell (2 px margin, centred). Only img/aerodyne.png (2 frames of 64x24, the flying car) is written here: the atlas img/city-props.png packs its pieces into the rects js/cityart.js names (CITY_ART.props.rects), which the importer can't do (BRIEF: NEEDS IMPORTER); the objects and facades sheets are listed for their templates. The decks, trusses, rails, masts and the two fonts are pixel tiles copied over by hand (OWNER).",
+  "background": "#00b140",
+  "sources": {
+    "objects": {
+      "file": "props-objects.webp",
+      "label": "city props: lift car, vent, chevron, thrusters, roof furniture",
+      "size": [1200, 896],
+      "grid": [4, 3],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "objects", "poses": ["liftcar (64x46)", "vent grate (48x8)", "UP chevron (9x9)", "thruster0 (12x8)"] },
+        { "label": "objects", "poses": ["thruster1 (12x8)", "ac unit (14x10)", "water tank (16x20)", "dish (12x10)"] },
+        { "label": "objects", "poses": ["antenna mast (7x34)", "spare", "spare", "spare"], "empty": [1, 2, 3] }
+      ]
+    },
+    "vehicles": {
+      "file": "props-vehicles.webp",
+      "label": "traffic: taxi, police x2, GOLDHORN hauler, aerodyne x2 (side views facing right)",
+      "size": [1200, 896],
+      "grid": [2, 3],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "cars", "poses": ["car_taxi (32x12)", "car_police0: red bar lit (32x12)"] },
+        { "label": "cars", "poses": ["car_police1: blue bar lit (32x12)", "car_hauler (56x17)"] },
+        { "label": "aerodyne.png", "poses": ["aerodyne: lights A (64x24)", "aerodyne: lights B (64x24)"] }
+      ]
+    },
+    "facades": {
+      "file": "props-facades.webp",
+      "label": "facade tiles a, b, c (seamless squares, windows on the code's grids)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "facades", "poses": ["facade_a (32x32)", "facade_b (32x32)", "facade_c (32x32)"] },
+        { "label": "spare", "poses": ["spare", "spare", "spare"], "empty": [0, 1, 2] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/aerodyne.png",
+      "type": "sheet",
+      "size": [128, 24],
+      "frame": [64, 24],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "running lights A, B (3 fps)",
+          "frames": [
+            { "from": "vehicles", "cell": [2, 0] },
+            { "from": "vehicles", "cell": [2, 1] }
+          ]
+        }
+      ]
+    }
+  ]
+}

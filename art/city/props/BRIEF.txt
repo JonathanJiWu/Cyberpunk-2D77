@@ -87,14 +87,13 @@ OWNER DECIDES
 
 SOURCES TO MAKE
 - source/props-objects.webp, 1200x896, grid 4 x 3 (cells 300x298),
-  one scale (the lift car fills its cell): lift car, vent grate,
+  each piece fitted to its rect (spec.json): lift car, vent grate,
   UP chevron, thruster flame A / thruster flame B, AC unit, water
   tank, dish / antenna mast, (3 spare). Front views, centred.
 - source/props-vehicles.webp, 1200x896, grid 2 x 3 (cells 600x298),
-  side views facing right, one scale (the hauler ~540px long, the
-  others in proportion: taxi, police and aerodyne 64 game px to the
-  hauler's 112): taxi, police (red bar lit), police (blue bar lit) /
-  hauler, aerodyne (lights A), aerodyne (lights B).
+  side views facing right, each fitted to its frame or rect: taxi,
+  police (red bar lit), police (blue bar lit) / hauler, aerodyne
+  (lights A), aerodyne (lights B).
 - source/props-facades.webp, 1200x896, grid 3 x 2 (cells 400x448):
   facade a, b, c (each a seamless square of wall, windows on its
   grid), 3 spare. Or hand-made tiles (OWNER).
@@ -133,6 +132,16 @@ OUTPUTS
   ("facade")) and tools/art_city.py's props code.
 - Tests: the city test builds every structure and checks its canvas
   covers the platform (c.width >= p.w / 2): holds for (a) and (b).
+- spec.json writes img/aerodyne.png only (64x24 frames); the three
+  sheets have templates. Roundtrip on today's aerodyne: ok (87%).
+
+NEEDS IMPORTER
+- An atlas output: pieces fitted into named rects of one sheet
+  (CITY_ART.props.rects), the rest kept (the fonts, hand-made
+  tiles), or the rects written for a new packing. Today a spec lists
+  a file once, and a sheet's frames sit on one grid from (0, 0).
+- Seam checks for the repeating pieces (decks' 4/16/4 caps, truss,
+  rails, masts, facade tiles).
 
 ACCEPTANCE
 - [ ] Every standable surface shows the white-over-cyan edge at 1x
