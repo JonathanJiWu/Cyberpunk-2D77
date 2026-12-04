@@ -301,7 +301,7 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins;
 - the art pipeline: `tools/art_import.cjs --check` and `--roundtrip` on Paine's spec, the import reproducing the committed images (her landing row included), the arrow leaving the drawn arrowhead at all 9 aim angles, her Flame On, hurt and victory frames mirrored when she faces left, and her painted bust filling the select stage and the co-op card.
 
-`ONLY="part of a test name" npm test` runs just the matching tests.
+`ONLY="part of a test name" npm test` runs just the matching tests. `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
 
 ## Art pipeline
 The art is being replaced, piece by piece, by new painted art in the style of Paine's. Each artwork has a design directory, `art/<category>/<id>/` (Paine's is `art/characters/paine/`):

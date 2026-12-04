@@ -17,24 +17,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The browser suite runs in 4 shards on 4 machines at once (SHARD=k/4 in
+  # tests/game.test.cjs): about a quarter of the wait of one long run
   test:
+    name: test (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install Playwright
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
-      - name: Play the game in a headless browser
+      - name: Play the game in a headless browser (shard ${{ matrix.shard }} of 4)
         run: npm test
+        env:
+          SHARD: ${{ matrix.shard }}/4
 
   build:
     needs: test
