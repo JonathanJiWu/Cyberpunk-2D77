@@ -1,0 +1,36 @@
+{
+  "id": "the-legend",
+  "name": "THE LEGEND",
+  "category": "npcs",
+  "notes": "New art (BRIEF.txt): 6 paintings of 896x1200, identical but for the face, on flat magenta (keyed: a cut-out hologram). legend2.png takes the same 305 px head square from each (his cam feed, 6 moods); legend-bust.png is painting 0's 896x1120 crop (y 40-1160) at 0.643. The 'face' box is what changes between paintings; the 'head' box gives the cold-open overlay (OWNER option b).",
+  "background": "#ff00ff",
+  "sources": {
+    "legend-0-idle": { "file": "legend-0-idle.png", "label": "THE LEGEND 0 idle (paint this one whole)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370], "head": [312, 100, 617, 405] } },
+    "legend-1-blink": { "file": "legend-1-blink.png", "label": "THE LEGEND 1 blink (painting 0, face repainted)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370] } },
+    "legend-2-talk": { "file": "legend-2-talk.png", "label": "THE LEGEND 2 talk, mouth open (painting 0, face repainted)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370] } },
+    "legend-3-talk-half": { "file": "legend-3-talk-half.png", "label": "THE LEGEND 3 talk, mouth half open (painting 0, face repainted)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370] } },
+    "legend-4-smirk": { "file": "legend-4-smirk.png", "label": "THE LEGEND 4 smirk (painting 0, face repainted)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370] } },
+    "legend-5-brow": { "file": "legend-5-brow.png", "label": "THE LEGEND 5 far brow raised (painting 0, face repainted)", "size": [896, 1200], "background": "#ff00ff", "anchors": { "face": [380, 190, 600, 370] } }
+  },
+  "outputs": [
+    {
+      "file": "img/legend2.png",
+      "type": "cells",
+      "size": [1152, 192],
+      "cell": [192, 192],
+      "png": { "colors": 256, "dither": 0.5 },
+      "cells": [
+        { "from": "legend-0-idle", "rect": [312, 100, 617, 405], "label": "0 idle" },
+        { "from": "legend-1-blink", "rect": [312, 100, 617, 405], "label": "1 blink" },
+        { "from": "legend-2-talk", "rect": [312, 100, 617, 405], "label": "2 talk" },
+        { "from": "legend-3-talk-half", "rect": [312, 100, 617, 405], "label": "3 talk half" },
+        { "from": "legend-4-smirk", "rect": [312, 100, 617, 405], "label": "4 smirk" },
+        { "from": "legend-5-brow", "rect": [312, 100, 617, 405], "label": "5 brow up" }
+      ]
+    },
+    { "file": "img/legend-bust.png", "type": "image", "size": [576, 720], "from": "legend-0-idle", "fit": "cover", "crop": [0, 40, 896, 1160], "png": { "colors": 256, "dither": 0.5 } }
+  ],
+  "code": {
+    "OWNER (b) overlay: style.css, the cold open's .legend-sprite over the bust: [left, top, size] as fractions of the bust's width": { "output": "img/legend-bust.png", "anchor": "head", "as": "square" }
+  }
+}

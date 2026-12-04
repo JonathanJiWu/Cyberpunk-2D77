@@ -83,7 +83,8 @@ SOURCES TO MAKE
 - One picture, six faces: identical but for the face, so the frames
   never jitter. G: paint legend-0 whole, then make each other one by
   repainting only the face (brows, lids, mouth: an inpaint or region
-  edit of about x 380-600, y 190-370); nothing outside it may move.
+  edit of x 380-600, y 190-370, the template's red "face" box);
+  nothing outside it may move.
 - Faces: 0 idle: the faint one-sided smile, heavy lids; 1 blink:
   eyes closed; 2 talk: mouth open mid-word, teeth showing; 3 talk
   half: mouth half open; 4 smirk: one-sided, the near cheek creased;
@@ -92,9 +93,9 @@ SOURCES TO MAKE
   the face centred at x ~440-490; head, shoulders and upper chest,
   cut by the bottom edge, hands out of frame; nothing important in
   the top and bottom 80px (the 4:5 crop).
-- Head crop: a 305px square (0.34 of the width, like the ICs' HUD
-  face) from about (312, 100): crown to collar; the template marks
-  it. The whole head inside it.
+- Head crop: the 305px square x 312-617, y 100-405 (0.34 of the
+  width, like the ICs' HUD face): crown to collar, the template's
+  yellow square. The whole head inside it. The bust: the cyan box.
 - Background: flat magenta #ff00ff (nothing on him is magenta), or
   the night city (OWNER).
 
@@ -134,8 +135,10 @@ OUTPUTS
   no whole-pixel floor for painted art); style.css .li-bust
   image-rendering auto, .legend-intro --li-art-w/h 576px / 720px;
   index.html .li-bust width 576, height 720.
-- OWNER (b), the overlay: the head crop sits at about (201, 39) in
-  the bust, 196px square: a .legend-sprite there in the cold open.
+- OWNER (b), the overlay: the head crop sits at (201, 39) in the
+  bust, 196px square; spec.json's code field prints it as [left,
+  top, size] over the bust's width ([0.348, 0.054, 0.34]) for a
+  .legend-sprite placed there in the cold open.
 - Retire legend.png: js/core.js loadImage("legend"), narrator.js
   legendSheetFailed, style.css body.legend-v1 (a failed legend2.png
   then leaves the cam feed empty).
@@ -146,6 +149,11 @@ OUTPUTS
   ("576,720,403,504"); the phone checks (bust on screen and 192px+
   wide, the head standing in 96px+) still hold.
 - README.md Credits: THE LEGEND is new art (not make_sprites.py).
+- npm run art:check passes. art:roundtrip (today's x2 and x3): the
+  bust passes (colour diff 8.5); the head strip FAILs (19.4) because
+  painting 0 feeds both and today's head isn't cut from today's bust
+  (two drawings). The head strip alone passes (6.8): the crops are
+  right.
 
 ACCEPTANCE
 - At 121px and at 33px his face reads (silver lock, implant, beard,
@@ -156,3 +164,9 @@ ACCEPTANCE
 - The 4:5 crop and the head crop hold the whole face.
 - Nothing painted that the CSS adds (scanlines, glow, flicker).
 - Cyan his only accent; original and PG; like no real person.
+
+NEEDS IMPORTER
+- Nothing required: the head cells (a "cells" output with rect
+  crops) and the bust (an "image" output) are standard.
+- Nice to have: a check that paintings 1-5 match painting 0 outside
+  the face box (a warning before a jittering head ships).
