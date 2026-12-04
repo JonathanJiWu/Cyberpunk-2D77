@@ -1,6 +1,6 @@
 FLYER - DESIGN BRIEF FOR THE REPLACEMENT ART (+ HORNET DRONES)
-Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
-flyer.txt. Model: Paine's new art (img/paine/), minus its faults.
+Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+art/SPEC.txt and design/character-notes/flyer.txt. Model: Paine's art.
 Key: plain = established. G: = guidance. OWNER: = the owner's call.
 
 REPLACES
@@ -10,7 +10,9 @@ REPLACES
   each drone: hover, blink, firing, damaged, docked.
 - img/hero-landing3.png row 4 (y 480-599 of 320x600): 4 frames of
   80x120, the drop and every respawn.
-- img/bust-flyer.png 576x720: select stage, tiles, co-op, DATABASE.
+- img/bust-flyer.png 576x720 (cel cut-out): select stage and tiles,
+  co-op join, DATABASE. The new bust is bust-flyer.webp; this one stays
+  as its fallback (bustFallback), then RETIRE.
 - img/portraits3.png cell 4: the HUD face (64x64 shown 40x40), the
   co-op panel. Becomes her own 5-face strip (OUTPUTS).
 - Keep js/icart.js's stand-ins (sheet, drones) until the art loads.
@@ -70,12 +72,17 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
   reference (same helmet, goggles, scarf, skiff, drones).
+- Paint on templates/<name>.png (same size and layout: cells, labels,
+  cyan ground lines, the red height bar, facing); deliver one flat key
+  colour, no guides, as source/<name>.png.
 - Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
   importer mirrors), flat key #00b140 (far from amber, slate, skin;
   magenta would tint her gunmetal pink). ONE scale: 1 game px = 1.6
   source px (downscale only); idle 147 px. Each cell: a 128x192
   window (80x120) centred on the skids, baseline y 206 (92%), top y
-  22, >= 36 px to the sides; AIR and SKIM (skids 10 px up) lifted.
+  22. The template draws the cell, not the window: keep everything
+  within 64 px of the feet mark either side, below y 22. AIR and SKIM
+  (skids 10 px over the line) keep their height, as drawn.
 - movement.png, 6 cols of 200 px, in reading order:
   row 0 side: run 1-4 (SKIM: nose down 7 degrees, pods back, flames
     out back), idle (landed on its struts, no flame), AIR (nose up 8
@@ -87,7 +94,9 @@ SOURCES TO MAKE (source/, .png or .webp)
     star on the goggles), settle; 2 cells empty.
 - combat.png, 5 cols of 240 px:
   row 0 command (landed): hand to goggles, a sharp point forward,
-    hold, back to the yoke, REF (idle: scale only, not used).
+    hold, back to the yoke, REF (idle: scale only, not used). "strip"
+    cells: drones painted flying near her are dropped (the code draws
+    them).
   row 1 Shock Stomp: rise (AIR, nose up 16 degrees, flames roaring),
     dive (AIR, nose down 34, pods up, flames up), SLAM (struts squashed
     on the line, flames splashing along it), recover; 1 empty.
@@ -97,12 +106,15 @@ SOURCES TO MAKE (source/, .png or .webp)
   glows, rings, floor shockwaves, the slam flare, dust, drone glows,
   rounds, HP bars, the dock ring, smoke, halos, motion blur.
 - drones.png: 1200x896, 3 cols x 2 rows of 400x448, same key, facing
-  right. ONE scale: 1 game px = 8 source px; a 256x192 window (32x24)
-  centred in each cell; the body ~184x88. Order: hover, blink (eye
-  dim, rotor blur shifted), firing (stinger recoiled, a hot muzzle
-  dot, no flash), damaged (tilted, red eye #ff5a2e, a cracked plate;
-  the code adds smoke), docked (rotors stopped); 1 empty. The
-  stinger's tip ~14 game px ahead of the centre (rounds leave there).
+  right. ONE scale: 1 game px = 8 source px: each drone 96 px tall
+  (the red bar, rotors to belly) and ~184 px long, its belly on the
+  dashed line 60% down (y 269 in row 0), centred on the feet mark
+  (the template's "AIR" tag: keep it where drawn). Order: hover,
+  blink (eye dim, rotor blur shifted), firing (stinger recoiled, a
+  hot muzzle dot, no flash: a "strip" cell), damaged (tilted, red eye
+  #ff5a2e, a cracked plate; the code adds smoke), docked (rotors
+  stopped); 1 empty. The stinger's tip ~14 game px (112 px) ahead of
+  the centre: the rounds leave there.
 - portrait-default, -attack, -special, -hurt, -victory: 896x1200,
   opaque, no key; one scene, framing, outfit and light in all 5.
   Waist-up 3/4 view facing right, 2 drones clear of the face square;
@@ -137,23 +149,30 @@ OUTPUTS
   row 0); 3 back (movement row 1); 4/5 command left/right (combat row
   0, cols 0-3); 6/7 stomp left/right (combat row 1). Skids on row 113.
 - img/hero-landing3.png row 4 only (movement row 3, cols 0-3).
-- img/drones3.png 160x24: drones.png cells 0-4, facing right, the
-  body centred at (16, 12).
-- img/bust-flyer.png 576x720, now opaque: portrait-default, an
-  896x1120 crop (G: y 0-1120) at x0.643, smoothed.
+- img/drones3.png 160x24: drones.png cells 0-4, facing right; the
+  belly on frame row 18, so the body sits round (16, 12).
+- NEW img/bust-flyer.webp 576x720 (quality 0.86, ~85 KB): a cover crop
+  of portrait-default centred on its face box (y 0-1120).
 - NEW img/flyer-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
-  G: the default face in portraits3.png cell 4 too, until it retires.
+- img/portraits3.png cell 4 only (region 256,0,64,64): the default face
+  (a 0.38 square), so the HUD shows it before the code change below;
+  the other cells stay identical (the importer checks).
 - fps (code, unchanged): run 10; command 0.3 s; SLAM and recover
   0.16 s each; drones hover 8; landing: impact 0.12 s, hold to 0.75.
-- Re-measure (from the feet, facing right) in CHARACTERS.flyer.art:
-  fx.burners (idle), burnersRun, burnersAir, burnersStomp[0-3]: the 2
-  nozzles [near, far]; fx.dock (idle), docks [run, air]: the fin top.
+- Anchors: once the art is in, add to spec.json (source px, read off
+  the --debug preview): "burners" as [near x, near y, far x, far y]
+  (the 2 nozzles) in movement cells 0,4 (idle), 0,0 (skim), 0,5 (jump)
+  and combat 1,0-1,3 (stomp); "dock" (the fin top) in movement 0,4,
+  0,0, 0,5. The import prints fx.burners, burnersRun, burnersAir,
+  burnersStomp[0-3] as flat [nx, ny, fx, fy]: paste each as [[nx,
+  ny], [fx, fy]]; fx.dock and docks [run, air] as points.
 - Code: CHARACTERS.flyer.art keeps img "flyer3", fw, fh, idle 4, air
-  5, stomp {rows [6, 7], height 8}; fx re-measured; .drones stays;
-  flames per OWNER (drawBurners); .bust stays; .bustFace re-measured
-  (the face square's TOP-LEFT x, y, size: codex.js); lives.js
-  LANDING_ROWS.flyer stays 4.
+  5, stomp {rows [6, 7], height 8}; fx as printed; .drones stays;
+  flames per OWNER (drawBurners). CHARACTERS.flyer.bust
+  "img/bust-flyer.webp", bustFallback "img/bust-flyer.png",
+  bustOpaque: true (the select stage and co-op join fill their frame,
+  as Paine's); bustFace as printed. LANDING_ROWS.flyer stays 4.
 - Code, new: loadImage the strip (core.js) + a CHARACTERS.flyer field.
   render.js switches HUD faces for Paine only (painePortraitIndex):
   generalize it to every IC's strip, her order (victory, special, hurt,
@@ -167,8 +186,32 @@ OUTPUTS
   #paine-victory, main.js, style.css): one per IC, or not.
 - Tests (tests/game.test.cjs): pinned sizes stay (flyer3 480x960,
   drones3 160x24, heroLanding3 320x600, portraits3 320x64, busts
-  576x720); the stomp test reads art.stomp.rows; add the strip to
-  "IC art: the 80x120 sheets..."; "Paine art states" follows.
+  576x720); the DATABASE test pins "img/bust-flyer.png": now .webp;
+  the stomp test reads art.stomp.rows; add the strip to "IC art: the
+  80x120 sheets..."; "Paine art states" follows.
+
+SPEC, TEMPLATES, CHECKS
+- spec.json is the recipe above; templates/ holds movement, combat,
+  drones and the 5 portraits (the bust box, the HUD squares, the face
+  box).
+- npm run art:check: ok. Sources missing until the art comes; flyer3,
+  drones3, hero-landing3 and portraits3 exist; the strip and the bust
+  are new.
+- npm run art:roundtrip (today's art painted back into this layout):
+  every row ok: flyer3 93-95% overlap (at most 2.8 px), drones3 91%,
+  the landing row 93%, portraits3. The strip and the bust are new
+  files: not compared.
+
+NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
+- Templates draw the cell, not the output frame: the 128x192 window
+  inside a 200x224 cell (and the drones' 256x192) is invisible, so the
+  fin or a flame can be painted where the import cuts it off. Wanted:
+  a faint frame box round each feet mark, per output.
+- Anchors are points or rects: the burners are a pair of points per
+  frame ([near, far]), printed flat and re-paired by hand. Wanted:
+  point lists ("burners": [[x, y], [x, y]]) printed as pairs.
+- Two outputs cropping the same square print their template labels on
+  top of each other (worked around: portraits3's cell crops 0.38).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
