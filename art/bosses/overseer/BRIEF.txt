@@ -76,10 +76,11 @@ SOURCES TO MAKE
 - Scale: 1.5 source px per game px: the idle (a, cell 0) is 345px
   from the soles to the hexagon's top point; every pose at that
   scale (the template's height guide); crouches are shorter.
-- Feet: soles on y 412 (92%), centred on x 150. The air pose too:
-  its lowest point on y 412 (every frame is drawn from the hitbox's
-  bottom, as today). Frame box: 264x360, x 18-282, y 55-415:
-  everything inside it, cables too.
+- Feet: soles on the template's cyan line (y 412, 92%) at its feet
+  mark (x 150); the air pose too: its lowest point on the line (every
+  frame is drawn from the hitbox's bottom, as today). The importer
+  centres each pose on its feet (stances) or body (run, air, dash,
+  slam, vent, hurt). Frame box: 264x360, x 18-282, y 55-415.
 - overseer-a: 0 idle, the eye on the player; 1 idle breathe (G: copy
   cell 0, then edit: chest ~4px up, iris wider); 2 run, near leg
   forward; 3 passing; 4 far leg forward; 5 passing (arms pump,
@@ -87,14 +88,14 @@ SOURCES TO MAKE
   out; 7 dash lean: low, torso tipped forward, arms swept back.
 - overseer-b: 8 arm cannon: planted, a braced hip shot, the near
   forearm a cannon held level at the waist, its muzzle ring centred
-  on the cannon anchor (74,-122): x +111, y -183 source px from the
-  feet point (the template's crosshair); 9 laser brace: feet wide,
+  on the cannon anchor (74,-122): sheet point (261, 229), 111 px
+  right of and 183 above the feet mark; 9 laser brace: feet wide,
   knees bent, head lowered so the eye's centre sits on the eye
-  anchor (10,-180): x +15, y -270; the eye white-hot (painted:
+  anchor (10,-180): (465, 142); the eye white-hot (painted:
   white core, #fff6b8, an #ff9b21 rim), no rays; 10 slam landing:
   a knee down, the near fist planted ahead; 11 vent: kneels, the 2
   chest flaps open on the round core (white-hot centre, orange rim)
-  centred on (0,-114): x 0, y -171, the eye dim red; 12 taunt:
+  centred on (0,-114): (1050, 241), the eye dim red; 12 taunt:
   upright, near palm up, beckoning; 13 hurt: thrown back, head
   snapped back, a foot lifted, eye dim, a cracked plate.
   Cells 14-15: empty, or OWNER's extra beats.
@@ -115,11 +116,10 @@ PROMPT SEEDS (G:)
   line, wide margins, flat solid green background #00b140, no
   floor, no shadows, no effects, no text, no watermark"
 - a: "idle, idle breathing, a 4-frame run, a mid-air knees-tucked
-  jump, a low forward dash lean with arms swept back"
-- b: "firing a forearm cannon level at the hip, braced with the eye
-  blazing white, kneeling after a ground punch, kneeling with chest
-  plates open on a glowing core, beckoning palm up, recoiling from a
-  hit, two empty cells"
+  jump, a low forward dash lean"; b: "firing a forearm cannon level
+  at the hip, braced with the eye blazing white, kneeling after a
+  ground punch, kneeling with chest plates open on a glowing core,
+  beckoning palm up, recoiling from a hit, two empty cells"
 
 OUTPUTS
 - img/overseer-avatar.png 2464x240: 14 frames of 176x240 in one row
@@ -127,10 +127,10 @@ OUTPUTS
   from STYLE's 160: today's cannon is cut by the edge and the muzzle
   sits at x +74. Feet at x 88; soles' outline on row 237: baseline
   238. Scale 1. Drawn at (-88, -238) from the feet.
-- Anchors to re-measure (game px from the feet, facing right): eye
-  in 9 (10,-180), muzzle in 8 (74,-122), core in 11 (0,-114). Off
-  by over ~4px: fix the art, or set js/overseer.js eyeOf, cannonOf,
-  drawOverseer's vent glow.
+- spec.json holds the 3 anchors (the sheet points above). When the
+  art is in, move each to its painted spot: the import prints the
+  code values for js/overseer.js cannonOf (frame 8), eyeOf (9) and
+  drawOverseer's vent glow (11); today (74,-122), (10,-180), (0,-114).
 - fps as today: idle 0-1 at 2, run 2-5 at 10; held: burst 8, dash
   7, laser 9, vent 11, taunt 12, hurt 13, air 6; intro 6, 10, 12.
 - Code: js/overseer.js:OVERSEER.scale 2.5 -> 1; drawOverseer: every
@@ -140,10 +140,16 @@ OUTPUTS
   BOSSES.overseer.fallback (js/codex.js reads it until the sheet
   loads: guard it), drawOverseer's eye-on-a-block (keep a stand-in).
 - Tests: none pin overseer-avatar.png (G: add it to the "v3.2 NPC
-  art" sizes). README.md Credits: new art, not make_sprites.py.
-- G: tinted frames are cached (js/core.js TINT_CACHE_PIXELS, 2M px)
-  and a frame is 6.9x bigger: check npm run bench and a phone in a
-  raging fight. Smooth the DATABASE thumbnail (codex.js spriteCanvas).
+  art" sizes). README.md Credits: new art, not make_sprites.py. G:
+  tinted frames are cached (core.js TINT_CACHE_PIXELS, 2M px) and a
+  frame is 6.9x bigger: check npm run bench and a phone in a raging
+  fight; smooth the DATABASE thumbnail (codex.js spriteCanvas).
+- npm run art:check passes. art:roundtrip can't run as specified:
+  176x240 isn't a uniform resize of today's 64x96 ("nothing to
+  compare"). A copy at 160x240 with cell anchors passes (14 frames,
+  worst overlap 93%, moved 0px): the mapping is right. With the
+  spec's own anchors it moves up to 6px (overlap 59%): today's dash
+  sits 17px off its body; the new art is centred on it.
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: the hexagon and red
@@ -158,3 +164,12 @@ ACCEPTANCE
   tints, and mirrored (the top-left light flips cleanly).
 - Original and PG: no logo, no known robot's look; red only on the
   eye and in rage.
+
+NEEDS IMPORTER
+- Sheet templates mark no cell anchors: the muzzle (261, 229), eye
+  (465, 142) and core (1050, 241) need a crosshair on
+  templates/overseer-b.png (until then, mark them by hand).
+- Sheet templates don't draw the frame box (264x360 here), the line
+  the importer cuts at.
+- The roundtrip can't check a frame that grew sideways (176 wide vs
+  today's 64 x 2.5): padding today's frames would let it.
