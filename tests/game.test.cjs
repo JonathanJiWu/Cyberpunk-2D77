@@ -12,7 +12,22 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 
 // ------------------------------------------------------------ Tiny harness ---
 const results = [];
+// SHARD="k/n" runs every n-th test from the k-th (1-based), so CI can split
+// the suite across n machines that run at the same time (.github/workflows/
+// pages.yml); a test keeps its place in the file, so the n shards together
+// run every test exactly once
+const SHARD = (() => {
+  const m = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || "");
+  if (!m) return null;
+  const k = +m[1];
+  const n = +m[2];
+  if (n < 1 || k < 1 || k > n) throw new Error(`SHARD must be k/n with 1 <= k <= n, got ${process.env.SHARD}`);
+  return { k: k - 1, n };
+})();
+let testIndex = 0;
 async function test(name, fn) {
+  const index = testIndex++;
+  if (SHARD && index % SHARD.n !== SHARD.k) return;
   // ONLY="part of a test name" runs just the matching tests
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   const started = Date.now();
@@ -8301,7 +8316,7 @@ const fastForward = (page, seconds, bot) =>
   await browser.close();
   server.close();
   const failed = results.filter((r) => !r.ok);
-  console.log(`\n${results.length - failed.length}/${results.length} tests passed`);
+  console.log(`\n${results.length - failed.length}/${results.length} tests passed${SHARD ? ` (shard ${SHARD.k + 1} of ${SHARD.n}, of ${testIndex} in all)` : ""}`);
   process.exit(failed.length ? 1 : 0);
 })().catch((err) => {
   console.error(err);
