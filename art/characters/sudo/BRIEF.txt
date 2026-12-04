@@ -1,6 +1,6 @@
 SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
-Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
-sudo.txt. Model: Paine's new art (img/paine/), minus its faults.
+Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+art/SPEC.txt and design/character-notes/sudo.txt. Model: Paine's art.
 Key: plain = established. G: = guidance. OWNER: = the owner's call.
 
 REPLACES
@@ -8,7 +8,9 @@ REPLACES
   centred on the feet at (-40, -115): his whole sprite in a run.
 - img/hero-landing3.png row 2 (y 240-359 of 320x600): 4 frames of
   80x120, the run-start drop and every respawn.
-- img/bust-sudo.png 576x720: select stage, tiles, co-op join, DATABASE.
+- img/bust-sudo.png 576x720 (cel cut-out): select stage and tiles,
+  co-op join, DATABASE. The new bust is bust-sudo.webp; this one stays
+  as its fallback (bustFallback), then RETIRE.
 - img/portraits3.png cell 2: the HUD face (64x64 shown 40x40), the
   co-op panel. Becomes his own 5-face strip (OUTPUTS).
 - RETIRE when DONE: img/hackerman.png, img/sudo.png (32x48 fallbacks).
@@ -61,12 +63,16 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
   reference (same face, glasses, hair, the blaster in the same hands).
+- Paint on templates/<name>.png (same size and layout: cells, labels,
+  cyan ground lines, the red height bar, facing); deliver one flat key
+  colour, no guides, as source/<name>.png.
 - Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
   importer mirrors), flat key #ff00ff (far from green, orange, copper;
   check gloss for pink spill). ONE scale: 1 game px = 1.6 source px
   (downscale only); idle 152 px. Each cell: a 128x192 frame window
-  (80x120) centred on the feet, baseline y 206 (92%), top y 22; nothing
-  outside it (>= 36 px to the sides). AIR poses keep their height.
+  (80x120) centred on the feet mark, baseline y 206 (92%), top y 22.
+  The template draws the cell, not the window: keep everything within
+  64 px of the feet mark either side, below y 22. AIR keeps its height.
 - movement.png, 6 cols of 200 px, in reading order:
   row 0 side: run 1-4 (leaning in, blaster at the hip aimed down-
     forward), idle (slouch, head turned, blaster low), AIR (knees up,
@@ -78,7 +84,8 @@ SOURCES TO MAKE (source/, .png or .webp)
 - combat.png, 5 cols of 240 px: row 0 attack: fire (level, emitter
   white-hot #d4ffdc), recoil (muzzle kicks up, he leans back), pump
   (fore-grip racked), recover, REF (idle: scale only, not used).
-  Rows 1-3 empty (OWNER: optional rows, OUTPUTS).
+  Fire and recoil are "strip" cells: painted pellets or flashes that
+  float free of him are dropped. Rows 1-3 empty (OWNER: OUTPUTS).
 - Painted in: the emitter face and LEDs (bright on fire, recoil).
   Never painted (the code draws them): flash wedge, pellets,
   wavefront, the holo readout, the lens glint, aura, code rain, rings,
@@ -120,20 +127,25 @@ OUTPUTS
   (movement row 0); 3 back (movement row 1); 4/5 attack left/right
   (combat row 0, cols 0-3). Soles on row 113, outline 114.
 - img/hero-landing3.png row 2 only (movement row 3, cols 0-3).
-- img/bust-sudo.png 576x720, now opaque: portrait-default, an
-  896x1120 crop (G: y 0-1120) at x0.643, smoothed.
+- NEW img/bust-sudo.webp 576x720 (quality 0.86, ~85 KB): a cover crop
+  of portrait-default centred on its face box (y 0-1120).
 - NEW img/sudo-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
-  G: the default face in portraits3.png cell 2 too, until it retires.
+- img/portraits3.png cell 2 only (region 128,0,64,64): the default face
+  (a 0.38 square), so the HUD shows it before the code change below;
+  the other cells stay identical (the importer checks).
 - fps (code, unchanged): run 10; attack 4 frames in 0.26 s; landing:
   impact 0.12 s, hold to 0.75 s, rise.
-- Re-measure CHARACTERS.sudo.art.fx (from the feet, facing right):
-  muzzles[0-3] = the emitter face's centre in attack frames 0-3
-  (muzzle = muzzles[0]: the blast leaves there); idleMuzzle; keys =
-  the status screen in frame 0; glint = the near lens in idle.
+- Anchors: once the art is in, add to spec.json (source px, read off
+  the --debug preview): "muzzle" (the emitter face's centre) in combat
+  cells 0,0-0,3 and movement 0,4; "keys" (the status screen) in combat
+  0,0; "glint" (the near lens) in movement 0,4. The import then prints
+  CHARACTERS.sudo.art.fx.muzzle, muzzles[0-3] (the blast leaves
+  muzzles[0]), idleMuzzle, keys and glint, from the feet.
 - Code: CHARACTERS.sudo.art keeps img "hackerman3", fw, fh, idle 4,
-  air 5; fx re-measured; .bust stays; .bustFace re-measured (the face
-  square's TOP-LEFT x, y, and size, as fractions: codex.js).
+  air 5; fx as printed. CHARACTERS.sudo.bust "img/bust-sudo.webp",
+  bustFallback "img/bust-sudo.png", bustOpaque: true (the select stage
+  and co-op join fill their frame, as Paine's); bustFace as printed.
   LANDING_ROWS.sudo (lives.js) stays 2.
 - Code, new: loadImage the strip (core.js) + a CHARACTERS.sudo field.
   render.js switches HUD faces for Paine only (painePortraitIndex):
@@ -148,10 +160,31 @@ OUTPUTS
 - OWNER: the win panel's victory image is Paine's only (index.html
   #paine-victory, main.js, style.css): one per IC, or not.
 - Tests (tests/game.test.cjs): pinned sizes stay (hackerman3 480x720,
-  heroLanding3 320x600, portraits3 320x64, busts 576x720); add the
-  strip to "IC art: the 80x120 sheets..."; the EMP Blaster anchor
-  test reads the new fx (muzzles[0] x must stay > 10); "Paine art
-  states" follows the generalization.
+  heroLanding3 320x600, portraits3 320x64, busts 576x720); the
+  DATABASE test pins "img/bust-sudo.png": now .webp; add the strip to
+  "IC art: the 80x120 sheets..."; the EMP Blaster anchor test reads
+  the new fx (muzzles[0] x must stay > 10); "Paine art states"
+  follows the generalization.
+
+SPEC, TEMPLATES, CHECKS
+- spec.json is the recipe above; templates/ holds movement, combat and
+  the 5 portraits (the bust box, the HUD squares, the face box).
+- npm run art:check: ok. Sources missing until the art comes;
+  hackerman3, hero-landing3 and portraits3 exist; the strip and the
+  bust are new.
+- npm run art:roundtrip (today's art painted back into this layout):
+  every row ok (89-92% overlap, at most 4.5 px); portraits3 ok. The
+  strip and the bust are new files: not compared.
+
+NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
+- Templates draw the cell, not the output frame: the 128x192 frame
+  window inside a 200x224 cell is invisible, so the barrel or the
+  antenna can be painted where the import cuts it off. Wanted: a faint
+  frame box round each feet mark (80x120 at the source's scale).
+- The template's red height bar is faint on the magenta key (red on
+  #ff00ff): a guide colour picked against the key would read better.
+- Two outputs cropping the same square print their template labels on
+  top of each other (worked around: portraits3's cell crops 0.38).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
