@@ -23,7 +23,7 @@ You have **1 life** (3 with the LIVES setting), and the game runs at 60% speed u
 - **1 life by default** (3 lives is a setting), and **GAME SPEED** runs at 60% by default (80% and 100% are settings).
 - **A new score** from kills, damage, boss-kill speed, levels, bosses and the win, times your mode, with a breakdown at the end of each run. Old scores stay on a LEGACY board.
 
-v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
