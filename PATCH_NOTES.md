@@ -1,5 +1,19 @@
 # Patch Notes
 
+## v3.4.1: Paine's new art, optimized (2026-12-04)
+
+- **Paine's new art** (the owner's) is re-imported through the new art importer:
+  - one size across every frame, feet on the ground, and jumps that stay in the air;
+  - no slivers of neighbouring frames, and no painted arrows on top of the game's own;
+  - arrows leave from the drawn bow at all 9 aim angles;
+  - her rooftop drop and respawn landing use the new art;
+  - Flame On, hurt and victory face the way she does;
+  - the select-screen portrait fills its frame (a crop, not a stretch), and the DATABASE shows her face;
+  - the win panel uses an image sized for it;
+  - 0.56 MB of Paine art ships instead of 4.79 MB; the source images no longer ship.
+- **Desktop app:** images in subfolders of img/ load (Paine's new art didn't).
+- **For artists:** art/ holds a design directory for every piece of art in the game, 42 in all. Each has a brief, an import recipe and layout templates; `npm run art` turns new source images into game files (art/README.txt, art/SPEC.txt).
+
 ## v3.4: The Arsenal Update (2026-12-02)
 
 > *"Upgraded. Weapons are the one thing in this city you don't rent."* (THE LEGEND)
