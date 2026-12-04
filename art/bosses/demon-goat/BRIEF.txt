@@ -175,8 +175,6 @@ ACCEPTANCE
 - Original and PG: no gore, no gold bars; not a known demon's look.
 
 NEEDS IMPORTER
-- Sheet templates mark no cell anchors: the brow (553, 267) on
-  goat-4, the mouth (628, 876) on goat-5 and the stars' centre
-  (448, 162) on goat-7 need a crosshair (until then, by hand).
-- Sheet templates don't draw the frame box (489x489 here), the line
-  the importer cuts at.
+- DONE: templates mark the cells' anchors with labelled crosshairs.
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).

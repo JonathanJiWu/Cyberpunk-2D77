@@ -123,9 +123,8 @@ OUTPUTS
   on a copy fitted the same way.
 
 NEEDS IMPORTER
-- Keeping originals: an option to move today's file into original/
-  before the first write (the 2021 flames share the new outputs'
-  names).
+- DONE: "keepOriginal": true (spec.json sets it): the first import
+  copies today's file to original/ before overwriting it.
 
 ACCEPTANCE
 - [ ] Each told apart at 40-44px, turned at 0, 45 and 90 degrees, at

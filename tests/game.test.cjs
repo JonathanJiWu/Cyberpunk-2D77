@@ -6658,6 +6658,70 @@ const fastForward = (page, seconds, bot) =>
     assert(counts[0] > 1500 && counts.slice(1).every((n) => n < 400), "landing rows (colours): " + JSON.stringify(counts));
   });
 
+  await test("Art pipeline: templates mark the output frames, anchors and cell modes (centred, cut, panel, a front view, a key-aware height bar, labels apart); optional sources are skipped, keepOriginal saves today's file, and the roundtrip pads widened frames", async () => {
+    const A = require(path.join(ROOT, "tools/art_import.cjs"));
+    const ops = (dir, source) => {
+      const spec = A.loadSpec(path.join(ROOT, dir));
+      return A.templateList(spec, spec.sources[source]);
+    };
+    const texts = (list) => list.filter((o) => o.op === "text").map((o) => o.text);
+    // the Rate Limiter: a front view (no facing arrow), its frame box (80x160 at 3 source px each), its anchors
+    const rl = ops("art/enemies/ratelimiter", "walk");
+    const ground = 896 * 0.92;
+    const frameBox = rl.find((o) => o.op === "stroke" && Math.abs(o.rect[0] - (150 - 120)) < 0.01 && Math.abs(o.rect[1] - (ground - 480)) < 0.01 && o.rect[2] === 240 && o.rect[3] === 480);
+    assert(!rl.some((o) => o.op === "arrow") && frameBox && ["orb", "field"].every((n) => texts(rl).includes(n)) && texts(rl).includes("ratelimiter.png 80x160"), "Rate Limiter template: " + JSON.stringify({ arrows: rl.filter((o) => o.op === "arrow").length, box: !!frameBox, texts: texts(rl).slice(0, 12) }));
+    // modes: a flyer centred on its cross, the billboard cut by its frame, the cards whole panels
+    const bomber = texts(ops("art/enemies/bomber", "hover"));
+    const board = texts(ops("art/npcs/billboard-hologram", "billboard"));
+    const cards = ops("art/ui/cards", "warm");
+    assert(bomber.includes("CENTRED: on the cross") && !bomber.some((t) => /AIR/.test(t)), "bomber: " + JSON.stringify(bomber.slice(0, 6)));
+    assert(board.includes("CUT: the frame ends at the line") && board.includes("lips"), "billboard: " + JSON.stringify(board.slice(0, 6)));
+    assert(texts(cards).includes("PANEL: the whole picture") && !cards.some((o) => o.op === "arrow" || (o.op === "line" && o.width === 3)), "cards: no ground line, height bar or arrow");
+    // the height bar on Sudo's magenta key is not red; Paine's slate keeps it red
+    const bar = (list) => list.find((o) => o.op === "line" && o.width === 3).color;
+    assert(!bar(ops("art/characters/sudo", "movement")).startsWith("rgba(255,36,87") && bar(ops("art/characters/paine", "movement")).startsWith("rgba(255,36,87"), "height bar colours");
+    // two crops of the same square: their labels apart
+    const crops = ops("art/characters/flyer", "portrait-default").filter((o) => o.op === "text" && /this box/.test(o.text));
+    assert(crops.length >= 2 && crops.every((a, i) => crops.every((b, j) => i === j || Math.abs(a.at[1] - b.at[1]) >= a.size || Math.abs(a.at[0] - b.at[0]) > 200)), "crop labels overprint: " + JSON.stringify(crops.map((o) => o.at)));
+    // an optional source that isn't there: its frames are skipped; keepOriginal saves today's file first
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-opt-"));
+    const out = path.join(tmp, "out");
+    const sheet = { w: 200, h: 100, data: new Uint8Array(200 * 100 * 4) };
+    for (let p = 0; p < 200 * 100; p++) {
+      const x = p % 200;
+      const y = Math.floor(p / 200);
+      const body = y >= 30 && y < 92 && (Math.abs(x - 50) < 12 || Math.abs(x - 150) < 12);
+      sheet.data.set(body ? [40, 44, 60, 255] : [0, 177, 64, 255], p * 4);
+    }
+    fs.writeFileSync(path.join(tmp, "a.png"), A.encodePNG(sheet));
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify({
+      background: "#00b140",
+      sources: {
+        a: { file: "a.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 } },
+        b: { file: "b.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 }, optional: true },
+      },
+      outputs: [{ file: "img/__art_test.png", type: "sheet", size: [120, 40], frame: [40, 40], baseline: 38, keepOriginal: true, rows: [{ row: 0, frames: [{ from: "a", cell: [0, 0] }, { from: "a", cell: [0, 1] }, { from: "b", cell: [0, 0] }] }] }],
+    }));
+    fs.mkdirSync(path.join(out, "img"), { recursive: true });
+    const seed = A.encodePNG({ w: 1, h: 1, data: new Uint8Array([255, 0, 0, 255]) });
+    fs.writeFileSync(path.join(out, "img/__art_test.png"), seed);
+    const run = await A.runImport(A.loadSpec(tmp), { out });
+    const made = A.decodePNG(fs.readFileSync(path.join(out, "img/__art_test.png")));
+    const alphaIn = (x0) => {
+      let n = 0;
+      for (let y = 0; y < 40; y++) for (let x = x0; x < x0 + 40; x++) n += made.data[(y * 120 + x) * 4 + 3] > 0;
+      return n;
+    };
+    const kept = fs.existsSync(path.join(out, "original/__art_test.png")) && fs.readFileSync(path.join(out, "original/__art_test.png")).equals(seed);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    assert(run.ok && run.notes.some((n) => /skipped/.test(n)) && alphaIn(0) > 100 && alphaIn(40) > 100 && alphaIn(80) === 0, "optional source: " + JSON.stringify({ ok: run.ok, error: run.error, notes: run.notes, a: alphaIn(0), b: alphaIn(80) }));
+    assert(kept && run.notes.some((n) => /kept the original/.test(n)), "keepOriginal: " + JSON.stringify(run.notes));
+    // the Overseer's frames grew sideways (64x96 x2.5 -> 176x240): the roundtrip pads today's and compares
+    const trip = await A.runRoundtrip(A.loadSpec(path.join(ROOT, "art/bosses/overseer")), {});
+    await A.closeBrowser();
+    assert(!trip.error && trip.results.length === 1 && trip.notes.some((n) => /padded to 176x240/.test(n)), "padded roundtrip: " + JSON.stringify(trip));
+  });
+
   await test("Paine art: every aim row's arrow leaves from the arrowhead drawn in it (tip and draw anchors on the art, both facings)", async () => {
     const { context, page, problems } = await open(browser, url, desktop);
     await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 });

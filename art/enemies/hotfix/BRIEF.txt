@@ -98,17 +98,14 @@ OUTPUTS
   js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
 
 NEEDS IMPORTER
-- Templates draw no output frame and no anchors in the cells, so this
-  BRIEF gives them in source px. G: an outline of each output frame at
-  the source scale, and the cells' anchors.
-- No centred mode: a flyer is AIR cells on a line through the cell's
-  middle (source baseline 0.5) mapped to the frame's centre row, so its
-  template says "draw it lifted" and calls the red bar the crown. G: a
-  "centre" mode with a crosshair.
-- No optional sources: an import stops if a source it reads is missing,
-  so extras.webp sits in spec.json unused, and its cells go into the
-  output by hand once approved. G: "optional": true on a source or
-  frame, skipped with a note.
+- DONE: templates draw each output frame's box at the source's scale and
+  the cells' anchors as labelled crosshairs, so the BRIEF's source px
+  are on the template too.
+- DONE: a "centred" mode (spec.json uses it): a cross, no "draw it
+  lifted" and no crown bar.
+- DONE: "optional": true (spec.json marks the unapproved sources): a
+  missing one doesn't stop the import; what reads it is skipped with a
+  note.
 
 ACCEPTANCE
 - Reads at 1x and ~40% on the three city layers: capsule, "+", halo.

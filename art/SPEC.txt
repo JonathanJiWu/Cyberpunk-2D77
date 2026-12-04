@@ -34,6 +34,7 @@ empty is skipped by the import). Options (node tools/art_import.cjs):
   anchors (magenta) and what was dropped (red); each sheet at 2x.
 - --json: one machine-readable report (the tests use it).
 - --keep (roundtrip): keep the temp folder with the fake sources.
+- --verbose (roundtrip): a line per frame (overlap, offset, colour).
 The import prints each file's size before -> after, the scale it
 used per source, notes (dropped slivers, poses cut off by a frame
 edge, touching poses cut apart) and the code fields (CODE below).
@@ -96,7 +97,12 @@ SOURCE (A SHEET)
   colour distance under lo is background; lo-hi next to it is a soft
   edge (its background tint is taken back out). Raise lo for a noisy
   background; inside a figure nothing is keyed.
-- "grid": [cols, rows]: equal cells. "facing": "right" or "left".
+- "grid": [cols, rows]: equal cells. "facing": "right", "left" or
+  "front" (a symmetric front view, never mirrored: no facing arrow).
+- "optional": true: a source the owner may never make (new frames,
+  only if approved). Missing, it doesn't stop the import: the frames,
+  cells and outputs that read it are skipped, with a note. ("optional"
+  on one output frame, row or cell does the same for just that one.)
 - "baseline": the ground line, a fraction of a cell's height (default
   0.92). "figureHeight": the height guide (soles to the crown of the
   head), a fraction of a cell's height (default 0.78). Templates draw
@@ -109,7 +115,9 @@ SOURCE (A SHEET)
     crown of the head instead of the box top (ponytails, raised arms).
   - { "span": [y0, y1], "height": 98 }: y0-y1 is 98 game px.
   - { "factor": 0.4 }: game px per source px.
-  - "fit": every pose fills its frame (icons, cards; not characters).
+  - "fit": every pose fills its frame (icons; not characters), leaving
+    "fitMargin" game px round it (default 2; 0 to fill to the edge;
+    per source, row or cell).
 - "anchorX": how a grounded pose is placed across (also per row/cell):
   "feet" (default): the middle of its lowest solid rows (6 game px:
   both soles of a stance) goes to the frame's centre; "body": the
@@ -121,6 +129,10 @@ SOURCE (A SHEET)
     "air": [5]       cols drawn off the ground (keep their height),
     "fx": [2, 3]     cols with effects around the figure (placed like
                      air; detached sparks kept),
+    "centred": [ ]   cols centred on the cell's cross (flyers),
+    "cut": [ ]       cols whose figure the frame's edge cuts (a bust in
+                     a sprite: the billboard hologram),
+    "panel": [ ]     cols that are one whole picture each (cards),
     "fit": [ ]       cols that fill their frame,
     "strip": [3]     cols whose detached painted projectiles/flashes
                      are dropped (the game draws its own),
@@ -131,7 +143,8 @@ SOURCE (A SHEET)
     "groundY": y     this row's ground line in source px (default: the
                      median of its grounded poses' soles) }
 - "cells": per cell, by "row,col", all optional:
-  { "label", "mode": "ground" | "air" | "fx" | "fit", "anchorX",
+  { "label", "mode": "ground" | "air" | "fx" | "centred" | "cut" |
+    "panel" | "fit", "anchorX", "fitMargin",
     "strip": true, "empty": true, "keep": "all" (no sliver dropping),
     "rect": [x0, y0, x1, y1]  where the pose really is,
     "region": [[x, y], ...]   a polygon: the pixels this cell owns
@@ -148,7 +161,25 @@ SOURCE (AN ILLUSTRATION)
 - No "grid": "file", "size", "label", "background": "none" (opaque
   painting) or a key colour (a figure to cut out).
 - "anchors": { "face": [x0, y0, x1, y1] }: rects or points for CODE
-  (the face box gives a bust's bustFace) and for image "focus".
+  (the face box gives a bust's bustFace) and for image "focus". The
+  template draws rects as boxes and points as labelled crosshairs.
+
+CELL MODES (WHERE A POSE GOES IN ITS FRAME)
+- ground (default): its feet (anchorX) on the frame's baseline.
+- air: the cell's centre over the row's ground line goes to the
+  frame's centre and baseline: drawn lifted, it stays lifted.
+- fx: as air; detached sparks and flames kept (Flame On).
+- centred: the cell's centre over its own guide line ("baseline": 0.5
+  puts it mid-cell) goes to the frame's centre and baseline (set the
+  output's baseline to the frame's centre row): a flyer painted on
+  the template's cross. No ground line or height bar on the template.
+- cut: as air; the frame's baseline is where the frame cuts the figure
+  (the billboard ends at her thighs): the template's line is solid and
+  labelled the cut, and the height bar stays.
+- panel: the cell's centre goes to the frame's centre; everything in
+  the cell is kept (a card picture: no main figure, no slivers). No
+  ground line, height bar or facing arrow on the template.
+- fit: scaled to fill its frame (fitMargin), centred.
 
 OUTPUT (A SHEET)
 { "file": "img/drone3.png", "type": "sheet",
@@ -161,6 +192,10 @@ OUTPUT (A SHEET)
   quarter of the size; look at it) or {} lossless (the default: the
   best filter and deflate, a palette when it fits),
   "kernel": "lanczos3" (default), "mitchell", "catrom" or "box",
+  "keepOriginal": true (any output type): the first import that
+  overwrites the file copies it to art/<category>/<id>/original/ (it
+  doesn't ship; with --out, to <out>/original/): the owner's own 2021
+  files (fire.png, wasd.png).
   "region": [x, y, w, h] only these pixels are rewritten; the rest of
   the existing file stays identical (a shared sheet: one IC's row of
   hero-landing3.png). Saved lossless; "png.colors" is refused.
@@ -229,23 +264,33 @@ WHAT THE IMPORTER DOES TO A SHEET (IN ORDER)
 4. Per cell: the biggest shape is the pose. Other shapes are dropped
    when tiny (specks), when they touch the cell's edge (slivers), and
    in "strip" cells when they float outside the pose's box (a painted
-   arrow). "keep": "all" and "fx" cells keep them.
-5. One scale per source (SCALE). Grounded poses: soles on the frame's
-   baseline, anchorX on its centre. Air and fx poses: the cell's
-   centre and the row's ground line go to the frame's centre and
-   baseline, so a jump stays as high as it was drawn.
+   arrow). "keep": "all", "fx" and "panel" cells keep them.
+5. One scale per source (SCALE), each pose placed by its cell's mode
+   (CELL MODES): grounded poses' soles on the frame's baseline; air,
+   fx and cut poses as high as they were drawn; centred and panel
+   cells on the frame's centre; fit cells scaled to the frame.
 6. Resamples (premultiplied, the kernel widened for downscaling) into
    the frame; mirrors; writes the sheet; reports anything cut off.
 
 TEMPLATES
 - templates/<source>.png, the source's exact size: the flat
   background colour, each cell (row,col and pose label), the ground
-  line (dashed: draw it lifted), the feet mark, a red height bar
-  (soles to the crown: figureHeight), a facing arrow, AIR / FX / no
-  painted arrows tags, and a legend (the colour, the scale: "252 px
-  here = 98 px in game").
+  line (dashed: draw it lifted; solid and labelled where a frame cuts
+  the figure), the feet mark, the height bar (soles to the crown:
+  figureHeight), a facing arrow (none for "front"), the mode's tag
+  (AIR, FX, CENTRED with its cross, CUT, PANEL, FILLS THE CELL, no
+  painted arrows), and a legend (the colour, the scale: "252 px here
+  = 98 px in game").
+- The output frame: a dashed box per output that reads the cell, at
+  the source's scale (a 128x192 box for an 80x120 frame at 1.6), where
+  the import cuts: nothing outside it shows.
+- The cells' anchors: labelled crosshairs (points) or boxes (rects):
+  muzzles, eyes, cores, hands, lips.
+- Guide colours are picked against the key (red on magenta becomes
+  yellow, cyan on green becomes white); labels never overprint.
 - Illustrations: the box each output shows (a bust's cover crop), the
-  HUD face squares and the anchors ("face: keep it here").
+  HUD face squares, rect anchors ("face: keep it here") and point
+  anchors (crosshairs).
 - Paint on a copy, or give it to an image tool as the layout. The
   delivered image has no guides: one flat colour behind the poses.
 
@@ -270,7 +315,10 @@ ROUNDTRIP
   art) are not used on the fakes.
 - An output whose file is a uniform resize of today's (1:1 frames
   replacing a sheet drawn at 2.5x) is compared after scaling today's
-  up; one that doesn't exist yet is skipped.
+  up; a sheet whose frames also grew sideways (the Overseer's 64x96 ->
+  176x240) after scaling today's frames to the new height and centring
+  them in the new width; one that doesn't exist yet is skipped.
+- A FAIL names the worst column; --verbose prints every frame.
 
 WORKED EXAMPLE: A NEW 1:1 SENTRY SHEET (HYPOTHETICAL)
 Today the game draws img/sentry.png (frames of 48x48) at 2.5x. The new
@@ -323,6 +371,32 @@ attack right; 4 frames each; the muzzle anchor for the code.
   Paste the muzzle; set the sentry's frame size to 120 and its draw
   scale to 1 in the code (the BRIEF lists where); update the tests
   that pin the sheet's size.
+
+ROADMAP (NOT IN THE IMPORTER YET; THE BRIEFS SAY WHAT TO DO MEANWHILE)
+- Point-pair anchors: a list of points per frame printed as pairs
+  (Flyer's two burners).
+- A per-cell placement point ("feet": [x, y] measured on the art),
+  for poses whose props pull the feet and body centroids (Chrome's
+  hammer).
+- Seamless tiling: cross-fade a painted overlap into the other edge,
+  or at least check that the edges join (the city layers, the ground,
+  the props' repeating pieces).
+- js/cityart.js written from the art: screens, flicker boxes and
+  blinkers read off anchors or a marks image, in image px.
+- An atlas output: pieces fitted into named rects of one sheet
+  (city-props.png's CITY_ART.props.rects), the rest kept.
+- An .ico writer (16, 32, 48 px in one file) and rounded icon corners
+  (a corner mask for the PWA and desktop icons).
+- Animation frames made from one still: a pulse of the lit pixels (the
+  weapon crate), a shine band swept across (the XP hardware).
+- Partial alpha: set ~75% alpha on a colour range or a mask (the
+  Wyrm's see-through wings).
+- Parts cut from one painted pose: "this polygon of that cell, in
+  place" (the Monolith's plates).
+- An additive key: alpha from brightness, for glowing art on black.
+- A consistency check across one character's paintings: paintings
+  1-5 against painting 0 outside the face box (THE LEGEND's talking
+  heads).
 
 PITFALLS
 - A pose wider than its cell (a bow, a hammer) overlaps the next one;

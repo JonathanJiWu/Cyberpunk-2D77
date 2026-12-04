@@ -162,13 +162,10 @@ ACCEPTANCE
   of an actress or of the homage's film character.
 
 NEEDS IMPORTER
-- A "cut" mode for a figure cropped by its frame: today it's "air"
-  (each cell's box maps to the frame, the right result), but the
-  template says "AIR: draw it lifted" and "feet on cyan"; it should
-  draw the frame box and label the line as the cut.
-- Sheet templates mark no cell anchors: the lips at (211, 116) of
-  each cell need a crosshair (until then, mark them by hand).
-- Optional: an additive key (alpha from brightness) for art on
-  black. Not needed: #000000 as a colour key un-mixes her edges for
-  the game's additive draw (only pixels darker than key.lo, 14, drop
-  out), as long as no glow is painted.
+- DONE: a "cut" mode (spec.json uses it): the frame box, the line solid
+  and labelled as the cut.
+- DONE: templates mark the cells' anchors with labelled crosshairs.
+- Optional: an additive key (alpha from brightness) for art on black.
+  Not needed: #000000 as a colour key un-mixes her edges for the game's
+  additive draw (only pixels darker than key.lo, 14, drop out), as long
+  as no glow is painted. (Roadmap: art/SPEC.txt.)

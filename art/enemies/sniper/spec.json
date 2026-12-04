@@ -16,20 +16,21 @@
       "scale": {"sourcePx": 3},
       "rows": [
         {
-          "label": "idle (centred: AIR)",
+          "label": "idle (centred)",
           "poses": ["idle 1 (centred on the dashes)", "idle 2 (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         },
         {
-          "label": "idle, fire (centred: AIR)",
+          "label": "idle, fire (centred)",
           "poses": ["idle 3 (centred on the dashes)", "fire, kicked back (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ],
       "cells": {"0,0": {"anchors": {"sight": [300, 224]}}}
     },
     "extras": {
       "file": "extras.webp",
+      "optional": true,
       "label": "new frames (only if approved)",
       "size": [1200, 896],
       "grid": [2, 2],
@@ -41,17 +42,18 @@
         {
           "label": "new frames",
           "poses": ["downed (centred on the dashes)", "stunned (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         },
         {
           "label": "new frames",
           "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ]
     },
     "aim": {
       "file": "aim.webp",
+      "optional": true,
       "label": "aim frames (only for origin option c)",
       "size": [1200, 896],
       "grid": [2, 2],
@@ -63,17 +65,18 @@
         {
           "label": "barrel 25 degrees down",
           "poses": ["idle, barrel 25 deg down (centred on the dashes)", "fire, 25 deg down (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         },
         {
           "label": "barrel 50 degrees down",
           "poses": ["idle, barrel 50 deg down (centred on the dashes)", "fire, 50 deg down (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ]
     },
     "parts": {
       "file": "parts.webp",
+      "optional": true,
       "label": "hull and barrel (only for origin option d)",
       "size": [1200, 896],
       "grid": [2, 1],
@@ -83,9 +86,9 @@
       "scale": {"sourcePx": 3},
       "rows": [
         {
-          "label": "parts (centred: AIR)",
+          "label": "parts (centred)",
           "poses": ["hull, no barrel (centred on the dashes)", "barrel alone, level, pivot on the centre tick"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ]
     }

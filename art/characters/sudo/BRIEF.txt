@@ -177,14 +177,12 @@ SPEC, TEMPLATES, CHECKS
   strip and the bust are new files: not compared.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
-- Templates draw the cell, not the output frame: the 128x192 frame
-  window inside a 200x224 cell is invisible, so the barrel or the
-  antenna can be painted where the import cuts it off. Wanted: a faint
-  frame box round each feet mark (80x120 at the source's scale).
-- The template's red height bar is faint on the magenta key (red on
-  #ff00ff): a guide colour picked against the key would read better.
-- Two outputs cropping the same square print their template labels on
-  top of each other (worked around: portraits3's cell crops 0.38).
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
+- DONE: guide colours are picked against the key (on magenta the height
+  bar turns yellow).
+- DONE: labels of crops that share a square no longer overprint (the
+  0.38 workaround can stay or go).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under

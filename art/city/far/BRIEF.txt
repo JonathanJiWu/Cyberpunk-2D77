@@ -111,9 +111,9 @@ OUTPUTS
 
 NEEDS IMPORTER
 - js/cityart.js from the art: the screens, flicker boxes and blinker
-  dots read off a marks image (or anchors), written in image px.
-  Today rect anchors print as fractions, and point anchors (the
-  blinkers) don't show on templates.
+  dots read off a marks image (or anchors), written in image px. Today
+  rect anchors print as fractions, and point anchors (the blinkers)
+  don't show on templates. (Roadmap: art/SPEC.txt.)
 
 ACCEPTANCE
 - [ ] Street, mid and summit views: no edge or gap shows (left at

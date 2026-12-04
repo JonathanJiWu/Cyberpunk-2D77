@@ -94,8 +94,10 @@ OUTPUTS
 
 NEEDS IMPORTER
 - An .ico output (16, 32 and 48 px in one file: img/favicon.ico).
-- A corner mask: clear rounded corners on the PWA and desktop icons
-  from the one opaque painting (the touch icon stays opaque).
+  (Roadmap: art/SPEC.txt.)
+- A corner mask: clear rounded corners on the PWA and desktop icons from
+  the one opaque painting (the touch icon stays opaque). (Roadmap:
+  art/SPEC.txt.)
 - (OWNER (c) small sizes work already: one source per size, each
   feeding its own output.)
 

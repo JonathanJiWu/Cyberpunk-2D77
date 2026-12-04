@@ -116,8 +116,8 @@ OUTPUTS
   fitted the same way.
 
 NEEDS IMPORTER
-- Tile (a): a fit margin of 0, so a painted tile fills its cell to
-  the edge as today's do (the fit always leaves 2px).
+- DONE: "fitMargin": 0 (per source, row or cell) fills the cell to the
+  edge: set it on the icons source for tile (a).
 
 ACCEPTANCE
 - [ ] Each icon reads at 32, 44 and 56px on dark panels and on the

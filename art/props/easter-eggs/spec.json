@@ -24,8 +24,8 @@
       "figureHeight": 0.25,
       "scale": { "ref": [0, 1], "height": 27 },
       "rows": [
-        { "label": "wings 1-2", "poses": ["1 wings up", "2 wings level"], "air": [0, 1] },
-        { "label": "wings 3-4", "poses": ["3 wings down", "4 wings level"], "air": [0, 1] }
+        { "label": "wings 1-2", "poses": ["1 wings up", "2 wings level"], "centred": [0, 1] },
+        { "label": "wings 3-4", "poses": ["3 wings down", "4 wings level"], "centred": [0, 1] }
       ]
     },
     "moon": {

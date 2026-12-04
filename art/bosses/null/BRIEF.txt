@@ -171,10 +171,10 @@ ACCEPTANCE
 - Original and PG; a ninja silhouette, not any known character.
 
 NEEDS IMPORTER
-- Sheet templates mark no cell anchors: the hand (816, 223) and the
-  muzzle (1146, 286) need a crosshair on templates/null-b.png (until
-  then, mark them by hand).
-- Sheet templates don't draw the frame box (240x324 here), the line
-  the importer cuts at.
-- The roundtrip can't check a frame that grew sideways (160 wide vs
-  today's 64 x 2.25): padding today's frames would let it.
+- DONE: templates mark the cells' anchors with labelled crosshairs.
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
+- DONE: the roundtrip scales today's frames to the new height and
+  centres them in the wider frame, so it compares now; it fails where
+  today's pixel frames stand off-centre (npm run art:roundtrip -- <dir>
+  --verbose lists the frames).

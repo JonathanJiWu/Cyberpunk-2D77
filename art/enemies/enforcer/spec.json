@@ -26,6 +26,7 @@
     },
     "extras": {
       "file": "extras.webp",
+      "optional": true,
       "label": "new frames (only if approved)",
       "size": [896, 1200],
       "grid": [2, 2],

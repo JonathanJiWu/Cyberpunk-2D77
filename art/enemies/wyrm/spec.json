@@ -16,20 +16,21 @@
       "scale": {"sourcePx": 2.5},
       "rows": [
         {
-          "label": "wingbeat (centred: AIR)",
+          "label": "wingbeat (centred)",
           "poses": ["wings up (centred on the dashes)", "down-stroke (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         },
         {
-          "label": "wingbeat (centred: AIR)",
+          "label": "wingbeat (centred)",
           "poses": ["wings down (centred on the dashes)", "up-stroke (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ],
       "cells": {"0,0": {"anchors": {"mouth": [350, 224]}}}
     },
     "extras": {
       "file": "extras.webp",
+      "optional": true,
       "label": "new frames (only if approved)",
       "size": [1200, 896],
       "grid": [3, 2],
@@ -45,12 +46,12 @@
             "stunned (centred on the dashes)",
             "downed (wreck) (centred on the dashes)"
           ],
-          "air": [0, 1, 2]
+          "centred": [0, 1, 2]
         },
         {
           "label": "new frames",
           "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)", ""],
-          "air": [0, 1],
+          "centred": [0, 1],
           "empty": [2]
         }
       ]

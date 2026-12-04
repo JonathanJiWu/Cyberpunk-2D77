@@ -707,7 +707,8 @@ const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every(isNum);
 const isRect = (v) => Array.isArray(v) && v.length === 4 && v.every(isNum);
 const DEFAULT_KEY = { lo: 14, hi: 44 }; // colour distance: below lo = background, lo..hi = soft edge
 const DEFAULT_GUIDE = { baseline: 0.92, height: 0.78 }; // a source's ground line and figure height (fractions of a cell): templates, lifted poses
-const MODES = ["ground", "air", "fx", "fit"];
+// How a cell's pose goes into its frame (SPEC.txt CELL MODES)
+const MODES = ["ground", "air", "fx", "fit", "centred", "cut", "panel"];
 const FEET_BAND = 6; // game px: the lowest rows that count as the feet (both soles of a stance)
 
 // Read and check art/<category>/<id>/spec.json. Returns { spec, sources,
@@ -746,6 +747,8 @@ function loadSpec(dirOrFile) {
       bgText: s.background || spec.background || (s.grid ? "auto" : "none"),
       key: { ...DEFAULT_KEY, ...(s.key || {}) },
       facing: s.facing || spec.facing || "right",
+      optional: !!s.optional,
+      fitMargin: isNum(s.fitMargin) ? s.fitMargin : isNum(spec.fitMargin) ? spec.fitMargin : 2,
       // where the ground line sits in each cell and how tall a standing pose
       // is drawn (fractions of the cell height; per source, else the spec's)
       guide: {
@@ -761,6 +764,7 @@ function loadSpec(dirOrFile) {
     };
     if (!(src.guide.baseline > 0 && src.guide.baseline <= 1) || !(src.guide.height > 0 && src.guide.height < src.guide.baseline + 1e-9)) errors.push(`${where}: "baseline" (0-1, default 0.92) and "figureHeight" (below it, default 0.78) are fractions of a cell's height`);
     if (src.path === beside) warnings.push(`${s.file} is next to spec.json: move it into source/`);
+    if (!["right", "left", "front"].includes(src.facing)) errors.push(`${where}.facing: "right", "left" or "front"`);
     if (s.grid) {
       if (!isPair(s.grid)) errors.push(`${where}.grid: [cols, rows]`);
       else {
@@ -835,9 +839,9 @@ function buildCells(src, s, errors, where) {
         errors.push(`${where}: cell ${r},${c} has a bad rect ${JSON.stringify(rect)}`);
         continue;
       }
-      let mode = meta.mode || (list("air").includes(c) ? "air" : list("fx").includes(c) ? "fx" : list("fit").includes(c) ? "fit" : "ground");
+      let mode = meta.mode || MODES.slice(1).find((m) => list(m).includes(c)) || "ground";
       if (src.scale === "fit") mode = "fit";
-      if (!MODES.includes(mode)) errors.push(`${where}: cell ${r},${c} mode "${mode}" (ground, air, fx or fit)`);
+      if (!MODES.includes(mode)) errors.push(`${where}: cell ${r},${c} mode "${mode}" (${MODES.join(", ")})`);
       const anchorX = meta.anchorX || row.anchorX || s.anchorX || "feet";
       if (!["feet", "body", "cell"].includes(anchorX)) errors.push(`${where}: cell ${r},${c} anchorX "${anchorX}" (feet, body or cell)`);
       const cell = {
@@ -849,7 +853,8 @@ function buildCells(src, s, errors, where) {
         mode,
         anchorX,
         strip: !!(meta.strip || list("strip").includes(c)),
-        keep: meta.keep === "all" || mode === "fx",
+        keep: meta.keep === "all" || mode === "fx" || mode === "panel",
+        fitMargin: isNum(meta.fitMargin) ? meta.fitMargin : isNum(row.fitMargin) ? row.fitMargin : src.fitMargin,
         erase: meta.erase || [],
         region: Array.isArray(meta.region) && meta.region.length >= 3 ? meta.region : null,
         anchors: meta.anchors || {},
@@ -877,7 +882,7 @@ function sheetFrames(out, sources) {
     }
     list.forEach((f, col) => {
       if (!f) return;
-      frames.push({ row: row.row, col, from: f.from || row.from, cell: f.cell, mirror: f.mirror !== undefined ? !!f.mirror : !!row.mirror, rowSpec: row });
+      frames.push({ row: row.row, col, from: f.from || row.from, cell: f.cell, mirror: f.mirror !== undefined ? !!f.mirror : !!row.mirror, optional: !!(f.optional || row.optional), rowSpec: row });
     });
   }
   return frames;
@@ -1468,23 +1473,38 @@ function figureBuffer(an, fig, pad) {
   return { buf, x0, y0, w: bw, h: bh };
 }
 
-// Where a pose goes in its frame: out = src * s + t (before any mirroring)
+// Where a pose goes in its frame: out = src * s + t (before any mirroring).
+// ground: its feet (or body, or the cell's centre) on the baseline; air, fx
+// and cut: the cell's centre over the row's ground line at the frame's
+// centre and baseline (a jump keeps its height; a figure cut by the frame's
+// edge is cut where the line is); centred: the same with the cell's own
+// guide line (a flyer centred on the template's cross); panel: the cell's
+// centre at the frame's centre (a whole picture); fit: scaled into the frame
 function placement(an, fig, fw, fh, baseline) {
   const s = an.scale;
   const cell = fig.cell;
+  const [x0, y0, x1, y1] = cell.rect;
+  const cx = (x0 + x1) / 2;
   if (cell.mode === "fit") {
-    const m = 2;
-    const [x0, y0, x1, y1] = fig.box;
-    const k = Math.min((fw - 2 * m) / (x1 - x0), (fh - 2 * m) / (y1 - y0));
-    return { s: k, tx: (fw - (x1 - x0) * k) / 2 - x0 * k, ty: (fh - (y1 - y0) * k) / 2 - y0 * k };
+    const m = cell.fitMargin;
+    const [bx0, by0, bx1, by1] = fig.box;
+    const k = Math.min((fw - 2 * m) / (bx1 - bx0), (fh - 2 * m) / (by1 - by0));
+    return { s: k, tx: (fw - (bx1 - bx0) * k) / 2 - bx0 * k, ty: (fh - (by1 - by0) * k) / 2 - by0 * k };
   }
   if (cell.mode === "ground") {
-    const ax = cell.anchorX === "body" ? fig.body : cell.anchorX === "cell" ? (cell.rect[0] + cell.rect[2]) / 2 : fig.feet[0];
+    const ax = cell.anchorX === "body" ? fig.body : cell.anchorX === "cell" ? cx : fig.feet[0];
     return { s, tx: fw / 2 - ax * s, ty: baseline - fig.feet[1] * s };
   }
-  // air / fx: the cell's centre and its row's ground line, so a jump keeps its height
-  const cx = (cell.rect[0] + cell.rect[2]) / 2;
-  return { s, tx: fw / 2 - cx * s, ty: baseline - cell.row.ground * s };
+  if (cell.mode === "panel") return { s, tx: fw / 2 - cx * s, ty: fh / 2 - ((y0 + y1) / 2) * s };
+  const line = cell.mode === "centred" ? guideLine(an.src, cell) : cell.row.ground;
+  return { s, tx: fw / 2 - cx * s, ty: baseline - line * s };
+}
+
+// The template's ground line in a cell (source px): the row's groundY, or
+// the source's baseline fraction of the cell
+function guideLine(src, cell) {
+  if (cell.row.groundY !== null) return cell.row.groundY;
+  return cell.rect[1] + (cell.rect[3] - cell.rect[1]) * src.guide.baseline;
 }
 
 // ------------------------------------------------------------- Outputs ----
@@ -1500,8 +1520,13 @@ async function buildSheet(out, sources, analyses, base, notes) {
   const region = out.region || [0, 0, W, H];
   for (let y = region[1]; y < region[1] + region[3]; y++) img.data.fill(0, (y * W + region[0]) * 4, (y * W + region[0] + region[2]) * 4);
   const frames = [];
+  const skipped = new Set();
   for (const f of sheetFrames(out, sources)) {
     const an = analyses[f.from];
+    if (!an) {
+      skipped.add(f.from);
+      continue;
+    }
     const fig = an.figures.get(`${f.cell[0]},${f.cell[1]}`);
     if (!fig || !fig.box) {
       notes.push(`${out.file} row ${f.row} col ${f.col}: ${f.from} ${f.cell} is empty`);
@@ -1521,6 +1546,7 @@ async function buildSheet(out, sources, analyses, base, notes) {
     if (cut.length) notes.push(`${out.file} row ${f.row} col ${f.col} (${f.from} ${fig.cell.key} ${fig.cell.label}): cut off ${cut.join(", ")}`);
     frames.push({ ...f, fig, an, pl });
   }
+  for (const name of skipped) notes.push(`${out.file}: the frames from "${name}" are skipped (no source/${sources[name].file} yet; optional)`);
   return { img, frames };
 }
 
@@ -1534,6 +1560,7 @@ function buildCellsOutput(out, analyses, base) {
   const frames = [];
   for (const c of out.cells) {
     const an = analyses[c.from];
+    if (!an) continue; // (an optional source not there yet)
     const { w, h } = an.img;
     let rect = c.rect;
     if (!rect) {
@@ -1700,6 +1727,10 @@ async function analyseSources(spec, names, notes, files = {}) {
 async function buildOutputs(spec, analyses, notes, bases = null) {
   const built = [];
   for (const out of spec.outputs) {
+    if (!sourcesOf(out, spec).some((n) => analyses[n])) {
+      notes.push(`${out.file}: not written (no source images for it yet; optional)`);
+      continue;
+    }
     let base = null;
     if (out.region) {
       if (!(bases && bases[out.file]) && !fs.existsSync(out.path)) throw new Error(`${out.file}: a region output needs the existing file to write into`);
@@ -1728,14 +1759,25 @@ async function runImport(spec, opts) {
   const needed = [...new Set(spec.outputs.flatMap((o) => sourcesOf(o, spec)))];
   const missing = needed.filter((n) => !fs.existsSync(spec.sources[n].path));
   if (missing.length === needed.length) return { ok: true, notes: ["no source images yet: nothing to import (see --check)"] };
-  if (missing.length) return { ok: false, error: `missing source images: ${missing.map((n) => "source/" + spec.sources[n].file).join(", ")} (see --check)` };
-  const analyses = await analyseSources(spec, needed, notes);
+  // a missing source stops the import, unless it is optional (or everything
+  // that reads it is): then what depends on it is skipped
+  const blocking = missing.filter((n) => !spec.sources[n].optional && !spec.outputs.every((o) => optionalUse(o, n, spec)));
+  if (blocking.length) return { ok: false, error: `missing source images: ${blocking.map((n) => "source/" + spec.sources[n].file).join(", ")} (see --check)` };
+  const analyses = await analyseSources(spec, needed.filter((n) => !missing.includes(n)), notes);
   const built = await buildOutputs(spec, analyses, notes);
   const written = [];
   for (const b of built) {
     const bytes = await encodeImage(b.img, b.out.ext, { png: b.out.png, quality: b.out.quality });
     const target = path.join(opts.out || ROOT, b.out.file);
     const before = fs.existsSync(target) ? fs.statSync(target).size : 0;
+    // the owner's own file (keepOriginal): saved in original/ before the first
+    // overwrite (with --out, under that root: a dry run touches nothing else)
+    const keep = keptOriginal(spec, b.out, opts.out);
+    if (keep && before && !fs.existsSync(keep)) {
+      fs.mkdirSync(path.dirname(keep), { recursive: true });
+      fs.copyFileSync(target, keep);
+      notes.push(`kept the original ${b.out.file} as ${path.relative(ROOT, keep)}`);
+    }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, bytes);
     written.push({ file: b.out.file, size: `${b.img.w}x${b.img.h}`, before, after: bytes.length });
@@ -1744,6 +1786,18 @@ async function runImport(spec, opts) {
   const scales = Object.values(analyses).filter((a) => a.src.grid).map((a) => `${a.src.name} x${round3(a.scale)}`);
   return { ok: true, written, notes, scales, code: codeFields(spec, built) };
 }
+
+// Does output `out` read source `name` only where that's optional?
+function optionalUse(out, name, spec) {
+  if (!sourcesOf(out, spec).includes(name)) return true;
+  if (out.optional) return true;
+  if (out.type === "sheet") return sheetFrames(out, spec.sources).every((f) => f.from !== name || f.optional);
+  if (out.type === "cells") return out.cells.every((c) => c.from !== name || c.optional);
+  return false;
+}
+
+// Where an output with "keepOriginal" keeps the file it replaces
+const keptOriginal = (spec, out, root) => (out.keepOriginal ? path.join(root || spec.dir, "original", path.basename(out.file)) : null);
 
 // ---------------------------------------------------------------- Check ----
 function runCheck(spec) {
@@ -1762,7 +1816,7 @@ function runCheck(spec) {
       }
     }
     const what = src.grid ? `${src.grid[0]}x${src.grid[1]} sheet, ${src.cells.length} cells` : "illustration";
-    lines.push(`  source/${src.file.padEnd(26)} ${src.size.join("x").padEnd(10)} ${what.padEnd(24)} ${used ? "" : "(unused) "}${state}`);
+    lines.push(`  source/${src.file.padEnd(26)} ${src.size.join("x").padEnd(10)} ${what.padEnd(24)} ${used ? "" : "(unused) "}${src.optional ? "(optional) " : ""}${state}`);
   }
   for (const out of spec.outputs) {
     let state = "new file";
@@ -1777,6 +1831,8 @@ function runCheck(spec) {
     } else if (out.region) spec.errors.push(`${out.file}: a region output needs the existing file`);
     const what = out.type === "sheet" ? `${sheetFrames(out, spec.sources).length} frames of ${out.frame.join("x")}, drawn at ${out.drawScale || 1}x` : out.type === "cells" ? `${out.cells.length} cells of ${out.cell.join("x")}` : `${out.fit || "cover"} from ${out.from}`;
     lines.push(`  -> ${out.file.padEnd(34)} ${out.size.join("x").padEnd(10)} ${(what + (out.region ? `, region ${out.region.join(",")}` : "")).padEnd(40)} ${state}`);
+    const keep = keptOriginal(spec, out);
+    if (keep) lines.push(`     keepOriginal: ${path.relative(ROOT, keep)} ${fs.existsSync(keep) ? "(kept)" : "(kept on the first import)"}`);
   }
   for (const field of Object.keys(spec.code)) lines.push(`  code: ${field}`);
   return { ok: !spec.errors.length, lines };
@@ -1787,99 +1843,232 @@ function runCheck(spec) {
 // background to paint on, the cells and their poses, the ground line, how
 // tall the character stands, which way it faces, and what each output takes
 // from an illustration. Drawn by the browser (text), saved as small PNGs.
+// Guide colours that show on the key: a colour too close to the background
+// in lightness and hue (red on magenta, cyan on teal) gives way to the next
+function hsl([r, g, b]) {
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const mx = Math.max(R, G, B);
+  const mn = Math.min(R, G, B);
+  const l = (mx + mn) / 2;
+  const d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return [h * 60, s, l];
+}
+function showsOn(rgb, bg) {
+  const [h1, s1, l1] = hsl(rgb);
+  const [h2, s2, l2] = hsl(bg);
+  const dh = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2));
+  return Math.abs(l1 - l2) > 0.3 || (s1 > 0.4 && s2 > 0.35 && dh >= 75) || (s2 <= 0.35 && s1 > 0.5 && Math.abs(l1 - l2) > 0.12);
+}
+function guideColour(prefs, bg, alpha) {
+  const pick = prefs.find((c) => showsOn(c, bg)) || [255, 255, 255];
+  return `rgba(${pick.join(",")},${alpha})`;
+}
+
+// The scale a template is drawn for: source px per game px (null: "fit")
+function templateScale(src) {
+  const S = src.scale;
+  if (!S || S === "fit") return null;
+  if (isNum(S.sourcePx)) return S.sourcePx;
+  if (isNum(S.factor)) return 1 / S.factor;
+  if (isPair(S.span) && isNum(S.height)) return (S.span[1] - S.span[0]) / S.height;
+  if (isNum(S.height)) {
+    const ref = S.ref && cellOf(src, S.ref[0], S.ref[1]);
+    const h = ref ? ref.rect[3] - ref.rect[1] : src.size[1] / (src.grid ? src.grid[1] : 1);
+    return (h * src.guide.height) / S.height;
+  }
+  return null;
+}
+
 function templateList(spec, src) {
   const ops = [];
   const [W, H] = src.size;
   const bg = Array.isArray(src.bg) ? src.bg : hex(spec.spec.background) || [62, 77, 93];
   const bgHex = "#" + bg.map((v) => v.toString(16).padStart(2, "0")).join("");
-  const ink = "rgba(255,255,255,0.85)";
-  const dim = "rgba(255,255,255,0.4)";
-  const cyan = "rgba(25,245,255,0.9)";
-  const red = "rgba(255,36,87,0.9)";
-  const yellow = "rgba(255,225,77,0.95)";
+  const ink = "rgba(255,255,255,0.9)";
+  const dim = "rgba(255,255,255,0.45)";
+  const RED = [255, 36, 87];
+  const CYAN = [25, 245, 255];
+  const YELLOW = [255, 225, 77];
+  const WHITE = [255, 255, 255];
+  const ORANGE = [255, 150, 40];
+  const VIOLET = [190, 120, 255];
+  const line = guideColour([CYAN, WHITE, YELLOW], bg, 0.95); // ground lines, feet
+  const bar = guideColour([RED, YELLOW, WHITE], bg, 0.95); // the height bar
+  const tag = guideColour([YELLOW, WHITE, CYAN], bg, 0.95); // mode tags
+  const box = guideColour([WHITE, YELLOW, CYAN], bg, 0.75); // output frame boxes
+  const pin = guideColour([ORANGE, VIOLET, WHITE, YELLOW], bg, 0.95); // anchors
   ops.push({ op: "fill", rect: [0, 0, W, H], color: bgHex });
+  // labels never print on top of each other: each moves down past the ones placed
+  const placed = [];
+  const label = (x, y, text, size, color, maxW, opts = {}) => {
+    const w = Math.min(maxW || W, text.length * size * 0.6);
+    let yy = y;
+    for (let i = 0; i < 8; i++) {
+      const hit = placed.find((p) => x < p[0] + p[2] && x + w > p[0] && yy < p[1] + p[3] && yy + size + 2 > p[1]);
+      if (!hit) break;
+      yy = hit[1] + hit[3] + 1;
+    }
+    placed.push([x, yy, w, size + 2]);
+    ops.push({ op: "text", at: [x, yy], text, color, size, max: maxW, ...opts });
+  };
+  const cross = (x, y, r, color, name, size) => {
+    ops.push({ op: "line", from: [x - r, y], to: [x + r, y], color, width: 2 });
+    ops.push({ op: "line", from: [x, y - r], to: [x, y + r], color, width: 2 });
+    if (name) label(x + r * 0.5 + 3, y - size - 3, name, size, color, 220);
+  };
   const legend = (lines, size, top) => {
     const lh = size + 4;
     const y0 = top ? 0 : H - lines.length * lh - 4;
     ops.push({ op: "band", rect: [0, y0, W, lines.length * lh + 4], color: "rgba(0,0,0,0.6)" });
-    lines.forEach((t, i) => ops.push({ op: "text", at: [6, y0 + 3 + i * lh], text: t, color: ink, size, max: W - 12 }));
+    lines.forEach((t, i) => ops.push({ op: "text", at: [6, y0 + 3 + i * lh], text: t, color: ink, size, max: W - 12, shadow: false }));
+    return lines.length * lh + 4;
   };
   if (src.grid) {
     // one text size for the sheet, from its nominal cell
     const f = Math.max(9, Math.min(15, Math.round(Math.min(W / src.grid[0], H / src.grid[1]) / 13)));
+    const sp = templateScale(src);
+    // every output frame cut from each cell: its box at the source's scale
+    const framesOf = new Map();
+    for (const out of spec.outputs.filter((o) => o.type === "sheet" && isPair(o.frame))) {
+      for (const fr of sheetFrames(out, spec.sources).filter((x) => x.from === src.name)) {
+        const key = `${fr.cell[0]},${fr.cell[1]}`;
+        const list = framesOf.get(key) || [];
+        const id = `${out.file} ${out.frame} ${out.baseline}`;
+        if (!list.some((x) => x.id === id)) list.push({ id, file: path.basename(out.file), frame: out.frame, baseline: isNum(out.baseline) ? out.baseline : out.frame[1] - 5 });
+        framesOf.set(key, list);
+      }
+    }
+    const modes = new Set();
     let lowest = 0;
     for (const cell of src.cells) {
       const [x0, y0, x1, y1] = cell.rect;
       const cw = x1 - x0;
       const chh = y1 - y0;
       const cx = (x0 + x1) / 2;
-      const ground = y0 + chh * src.guide.baseline;
+      const cy = (y0 + y1) / 2;
+      const ground = guideLine(src, cell);
       const top = ground - chh * src.guide.height;
-      lowest = Math.max(lowest, ground);
       const tx = x0 + 14; // (text clear of the height bar)
       ops.push({ op: "stroke", rect: [x0 + 0.5, y0 + 0.5, cw - 1, chh - 1], color: dim, width: 1 });
-      ops.push({ op: "text", at: [tx, y0 + 3], text: `${cell.r},${cell.c}  ${cell.label || ""}`, color: ink, size: f, max: cw - 18 });
+      label(tx, y0 + 3, `${cell.r},${cell.c}  ${cell.label || ""}`, f, ink, cw - 18);
       if (cell.empty) {
-        ops.push({ op: "text", at: [cx, (y0 + y1) / 2], text: "(unused)", color: dim, size: f, align: "center" });
+        ops.push({ op: "text", at: [cx, cy], text: "(unused)", color: dim, size: f, align: "center" });
         continue;
       }
-      const tags = [cell.mode === "air" ? "AIR: draw it lifted" : cell.mode === "fx" ? "FX: effects allowed" : cell.mode === "fit" ? "FILLS THE CELL" : "", cell.strip ? "no painted arrows / flashes" : ""].filter(Boolean);
-      tags.forEach((t, i) => ops.push({ op: "text", at: [tx, y0 + 6 + f * (1 + i) + 2], text: t, color: yellow, size: Math.max(9, f - 2), max: cw - 18 }));
-      if (cell.mode !== "fit") {
-        // the ground line (dashed for poses off the ground) and where the feet go
-        ops.push({ op: "line", from: [x0 + 2, ground], to: [x1 - 2, ground], color: cyan, width: 2, dash: cell.mode === "ground" ? null : [6, 5] });
-        ops.push({ op: "line", from: [cx, ground - 8], to: [cx, ground + 8], color: cyan, width: 2 });
+      const mode = cell.mode;
+      modes.add(mode);
+      const tags = [
+        { air: "AIR: draw it lifted", fx: "FX: effects allowed", fit: "FILLS THE CELL", centred: "CENTRED: on the cross", cut: "CUT: the frame ends at the line", panel: "PANEL: the whole picture" }[mode],
+        cell.strip ? "no painted arrows / flashes" : "",
+      ].filter(Boolean);
+      tags.forEach((t) => label(tx, y0 + 6 + f, t, Math.max(9, f - 2), tag, cw - 18));
+      const standing = mode === "ground" || mode === "air" || mode === "fx" || mode === "cut";
+      if (standing) {
+        lowest = Math.max(lowest, ground);
+        // the ground line (dashed for poses off the ground; solid and labelled
+        // where the frame cuts the figure) and where the feet go
+        ops.push({ op: "line", from: [x0 + 2, ground], to: [x1 - 2, ground], color: line, width: mode === "cut" ? 3 : 2, dash: mode === "ground" || mode === "cut" ? null : [6, 5] });
+        if (mode !== "cut") ops.push({ op: "line", from: [cx, ground - 8], to: [cx, ground + 8], color: line, width: 2 });
         ops.push({ op: "line", from: [cx, top], to: [cx, ground], color: "rgba(255,255,255,0.18)", width: 1, dash: [3, 4] });
-        // the height guide: soles to the crown of the head
+        // the height guide: soles (or the cut) to the crown of the head
         const hx = x0 + 6;
-        ops.push({ op: "line", from: [hx, top], to: [hx, ground], color: red, width: 3 });
-        ops.push({ op: "line", from: [hx - 4, top], to: [hx + 6, top], color: red, width: 3 });
-        // which way the pose faces
+        ops.push({ op: "line", from: [hx, top], to: [hx, ground], color: bar, width: 3 });
+        ops.push({ op: "line", from: [hx - 4, top], to: [hx + 6, top], color: bar, width: 3 });
+      } else if (mode === "centred") {
+        // a flyer: centred on the cross, the dashed guides through it
+        lowest = Math.max(lowest, ground);
+        ops.push({ op: "line", from: [x0 + 2, ground], to: [x1 - 2, ground], color: line, width: 1, dash: [6, 5] });
+        ops.push({ op: "line", from: [cx, y0 + 2], to: [cx, y1 - 2], color: line, width: 1, dash: [6, 5] });
+        cross(cx, ground, 14, line);
+      }
+      // the output frames: the import cuts each pose at its box
+      if (sp && mode !== "fit") {
+        (framesOf.get(cell.key) || []).forEach((fr, i) => {
+          const [fw, fh] = fr.frame;
+          const ay = mode === "panel" ? cy : ground;
+          const by = mode === "panel" ? fh / 2 : fr.baseline;
+          const r = [cx - (fw / 2) * sp, ay - by * sp, fw * sp, fh * sp];
+          ops.push({ op: "stroke", rect: r, color: box, width: 1, dash: i ? [2, 4] : [8, 5] });
+          label(r[0] + 3, Math.max(y0 + 4, r[1] + 3), `${fr.file} ${fw}x${fh}`, Math.max(9, f - 3), box, Math.max(60, r[2] - 6));
+        });
+      }
+      // named points the code reads (muzzles, eyes, lips...)
+      for (const [name, a] of Object.entries(cell.anchors)) {
+        if (a.length === 4) {
+          ops.push({ op: "stroke", rect: [a[0], a[1], a[2] - a[0], a[3] - a[1]], color: pin, width: 2, dash: [5, 4] });
+          label(a[0] + 3, a[1] + 3, name, Math.max(9, f - 3), pin, 200);
+        } else cross(a[0], a[1], 9, pin, name, Math.max(9, f - 3));
+      }
+      // which way the pose faces ("front": no arrow)
+      if (src.facing !== "front" && mode !== "panel" && mode !== "fit") {
         const dir = src.facing === "left" ? -1 : 1;
-        const ay = y0 + chh * 0.5;
+        const ay = y0 + chh * (mode === "centred" ? 0.22 : 0.5); // (off a flyer's centre line)
         const ax = x1 - Math.max(14, cw * 0.12);
         ops.push({ op: "arrow", from: [ax - dir * 10, ay], to: [ax + dir * 10, ay], color: "rgba(255,255,255,0.6)", width: 2 });
       }
     }
+    // the legend: what this sheet's marks mean
     const nominal = H / src.grid[1];
     const px = Math.round(nominal * src.guide.height);
     const S = src.scale || {};
     const factor = isNum(S.factor) ? S.factor : isNum(S.sourcePx) ? 1 / S.sourcePx : null;
-    const game = isNum(S.height) ? `= ${S.height} px in game` : factor ? `= ${Math.round(px * factor)} px in game` : "";
-    const line = `BG ${bgHex}, flat · faces ${src.facing} · feet on cyan (dashed: lifted) · crown at red: ${px} px ${game} · one size · stay inside the cell`;
+    const game = isNum(S.height) ? ` = ${S.height} px in game` : factor ? ` = ${Math.round(px * factor)} px in game` : "";
+    const parts = [`BG ${bgHex}, flat`];
+    if (src.facing === "front") parts.push("faces us");
+    else if ([...modes].some((m) => m !== "panel" && m !== "fit")) parts.push(`faces ${src.facing}`);
+    if (modes.has("ground") || modes.has("air") || modes.has("fx")) parts.push("feet on the line (dashed: lifted)");
+    if (modes.has("cut")) parts.push("the frame cuts the figure at the solid line");
+    if (modes.has("centred")) parts.push("centred on the cross");
+    if (modes.has("ground") || modes.has("air") || modes.has("fx") || modes.has("cut")) parts.push(`crown at the bar: ${px} px${game}`);
+    if (modes.has("panel")) parts.push("one whole picture per panel");
+    if (sp && framesOf.size) parts.push("dashed box: the frame, nothing outside it shows");
+    parts.push("one size", "stay inside the cell");
+    const lines = [];
+    for (const p of parts) {
+      const cur = lines[lines.length - 1];
+      if (cur !== undefined && (cur + " · " + p).length <= 120) lines[lines.length - 1] = cur + " · " + p;
+      else lines.push(p);
+    }
     const room = H - lowest - 4;
-    if (room >= 9 + 6) legend([line], Math.min(13, room - 6), false);
+    const need = (size) => lines.length * (size + 4) + 4;
+    if (room >= need(9)) legend(lines, Math.max(9, Math.min(13, Math.floor((room - 4) / lines.length) - 4)), false);
     else {
       // no room under the last ground line: on top, the first row's labels below it
       const firstRow = Math.min(...src.cells.map((c) => c.rect[1]));
-      for (const o of ops) if (o.op === "text" && o.at[1] < firstRow + 60) o.at = [o.at[0], o.at[1] + 17];
-      legend([line], 11, true);
+      const shift = need(11);
+      for (const o of ops) if (o.op === "text" && o.at[1] < firstRow + 60 + shift) o.at = [o.at[0], o.at[1] + shift];
+      legend(lines, 11, true);
     }
   } else {
-    // an illustration: where each output's crop falls
+    // an illustration: where each output's crop falls, its named points
     const f = Math.max(11, Math.round(Math.min(W, H) / 60));
     const marks = [];
     for (const out of spec.outputs) {
       if (out.type === "image" && out.from === src.name) {
         const t = imageTransform(out, src);
-        marks.push({ rect: [-t.tx / t.sx, -t.ty / t.sy, out.size[0] / t.sx, out.size[1] / t.sy], text: `${path.basename(out.file)} ${out.size.join("x")}: what's in this box shows`, color: cyan, at: "top" });
+        marks.push({ rect: [-t.tx / t.sx, -t.ty / t.sy, out.size[0] / t.sx, out.size[1] / t.sy], text: `${path.basename(out.file)} ${out.size.join("x")}: what's in this box shows`, color: line, at: "top" });
       }
       if (out.type === "cells") {
         for (const c of out.cells.filter((x) => x.from === src.name)) {
           const side = c.crop ? c.crop[2] * W : c.rect[2] - c.rect[0];
           const x0 = c.crop ? Math.max(0, Math.min(W - side, c.crop[0] * W - side / 2)) : c.rect[0];
           const y0 = c.crop ? Math.max(0, Math.min(H - side, c.crop[1] * H - side / 2)) : c.rect[1];
-          marks.push({ rect: [x0, y0, side, side], text: `${path.basename(out.file)} ${c.label || "cell " + c.at}: this square`, color: yellow, at: "top" });
+          const h = c.crop ? side : c.rect[3] - c.rect[1];
+          marks.push({ rect: [x0, y0, side, h], text: `${path.basename(out.file)} ${c.label || "cell " + c.at}: this box`, color: tag, at: "top" });
         }
       }
     }
-    for (const [name, a] of Object.entries(src.anchors)) if (a.length === 4) marks.push({ rect: [a[0], a[1], a[2] - a[0], a[3] - a[1]], text: `${name}: keep it here`, color: red, at: "bottom" });
+    for (const [name, a] of Object.entries(src.anchors)) if (a.length === 4) marks.push({ rect: [a[0], a[1], a[2] - a[0], a[3] - a[1]], text: `${name}: keep it here`, color: bar, at: "bottom" });
     marks.forEach((m) => {
       ops.push({ op: "stroke", rect: m.rect, color: m.color, width: 3, dash: [10, 6] });
       const y = m.at === "bottom" ? m.rect[1] + m.rect[3] - f - 6 : m.rect[1] + 6;
-      ops.push({ op: "text", at: [m.rect[0] + 6, y], text: m.text, color: m.color, size: f, max: Math.max(80, m.rect[2] - 12), shadow: true });
+      label(m.rect[0] + 6, y, m.text, f, m.color, Math.max(80, m.rect[2] - 12));
     });
-    legend([`${src.label}: ${W}x${H} · ${src.bg ? `background ${bgHex}, one flat colour` : "a full painting with its own background (opaque)"} · facing ${src.facing}`], f, false);
+    for (const [name, a] of Object.entries(src.anchors)) if (a.length === 2) cross(a[0], a[1], 12, pin, name, f);
+    legend([`${src.label}: ${W}x${H} · ${src.bg ? `background ${bgHex}, one flat colour` : "a full painting with its own background (opaque)"}${src.facing === "front" ? " · facing us" : ` · facing ${src.facing}`}`], f, false);
   }
   return ops;
 }
@@ -1965,12 +2154,19 @@ async function runRoundtrip(spec, opts) {
     let cur = await readImage(out.path);
     const [W, H] = out.size;
     if (cur.w !== W || cur.h !== H) {
-      // a sheet redrawn bigger (1 art px = 1 game px): compare at the new size
-      if (Math.abs(W / cur.w - H / cur.h) > 0.01 || out.region) return { ok: false, error: `${out.file} is ${cur.w}x${cur.h}, the spec says ${W}x${H}: not a uniform resize, nothing to compare` };
-      notes.push(`${out.file} is ${cur.w}x${cur.h} today: compared at the spec's ${W}x${H} (x${round3(W / cur.w)})`);
-      const buf = new Float32Array(W * H * 4);
-      resampleInto(premul(cur), cur.w, cur.h, W / cur.w, 0, 0, buf, W, H, "mitchell", false, H / cur.h);
-      cur = { w: W, h: H, data: toRGBA8(buf, W, H) };
+      const padded = Math.abs(W / cur.w - H / cur.h) > 0.01 && !out.region ? padFrames(cur, out) : null;
+      if (padded) {
+        // frames that grew sideways: today's scaled to the new height, centred
+        notes.push(`${out.file} is ${cur.w}x${cur.h} today: its frames scaled x${round3(padded.k)} and padded to ${out.frame.join("x")}`);
+        cur = padded.img;
+      } else {
+        // a sheet redrawn bigger (1 art px = 1 game px): compare at the new size
+        if (Math.abs(W / cur.w - H / cur.h) > 0.01 || out.region) return { ok: false, error: `${out.file} is ${cur.w}x${cur.h}, the spec says ${W}x${H}: not a uniform resize, nothing to compare` };
+        notes.push(`${out.file} is ${cur.w}x${cur.h} today: compared at the spec's ${W}x${H} (x${round3(W / cur.w)})`);
+        const buf = new Float32Array(W * H * 4);
+        resampleInto(premul(cur), cur.w, cur.h, W / cur.w, 0, 0, buf, W, H, "mitchell", false, H / cur.h);
+        cur = { w: W, h: H, data: toRGBA8(buf, W, H) };
+      }
     }
     current[out.file] = cur;
   }
@@ -2064,17 +2260,19 @@ async function runRoundtrip(spec, opts) {
         const A = crop(cur, f.col * fw, f.row * fh, fw, fh);
         const B = crop(b.img, f.col * fw, f.row * fh, fw, fh);
         const m = compareFrames(A, B, 6);
-        const r = rows.get(f.row) || { row: f.row, n: 0, iou: 1, diff: 0, shift: 0 };
+        const r = rows.get(f.row) || { row: f.row, n: 0, iou: 1, diff: 0, shift: 0, worst: 0 };
         r.n++;
+        if (m.iou < r.iou) r.worst = f.col;
         r.iou = Math.min(r.iou, m.iou);
         r.diff = Math.max(r.diff, m.diff);
         r.shift = Math.max(r.shift, m.shift);
         rows.set(f.row, r);
+        if (opts.verbose) results.push(`     row ${f.row} col ${f.col} (${f.from} ${f.cell}, ${f.fig.cell.mode}): overlap ${Math.round(m.iou * 100)}%, moved ${m.dx},${m.dy}, colour diff ${round1(m.diff)}`);
       }
       for (const r of rows.values()) {
         const pass = r.iou >= 0.85 && r.shift <= 5;
         ok = ok && pass;
-        results.push(`${pass ? "ok  " : "FAIL"} ${b.out.file} row ${r.row}: ${r.n} frames, worst overlap ${Math.round(r.iou * 100)}%, moved up to ${round1(r.shift)}px, colour diff ${round1(r.diff)}`);
+        results.push(`${pass ? "ok  " : "FAIL"} ${b.out.file} row ${r.row}: ${r.n} frames, worst overlap ${Math.round(r.iou * 100)}% (col ${r.worst}), moved up to ${round1(r.shift)}px, colour diff ${round1(r.diff)}`);
       }
     } else {
       const m = compareFrames(cur, b.img, 0);
@@ -2086,6 +2284,33 @@ async function runRoundtrip(spec, opts) {
   if (!opts.keep) fs.rmSync(tmp, { recursive: true, force: true });
   const scales = Object.entries(scaleFor).map(([n, s]) => `${n} x${round3(s)} (painted at x${round3(1 / s)})`);
   return { ok, results, notes, scales, tmp: opts.keep ? tmp : null };
+}
+
+// Today's sheet laid out on the spec's grid when its frames grew wider than
+// a uniform resize (the same rows and columns, scaled to the new frame height,
+// centred in the new width), or null
+function padFrames(cur, out) {
+  if (out.type !== "sheet" || !isPair(out.frame)) return null;
+  const [W, H] = out.size;
+  const [fw, fh] = out.frame;
+  const cols = Math.round(W / fw);
+  const rows = Math.round(H / fh);
+  if (cur.w % cols || cur.h % rows) return null;
+  const fw0 = cur.w / cols;
+  const fh0 = cur.h / rows;
+  const k = fh / fh0;
+  if (fw0 * k > fw + 0.5) return null;
+  const buf = new Float32Array(W * H * 4);
+  const frame = new Float32Array(fw * fh * 4);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      frame.fill(0);
+      const sub = crop(cur, c * fw0, r * fh0, fw0, fh0);
+      resampleInto(premul(sub), fw0, fh0, k, (fw - fw0 * k) / 2, 0, frame, fw, fh, "mitchell", false);
+      for (let y = 0; y < fh; y++) buf.set(frame.subarray(y * fw * 4, (y + 1) * fw * 4), ((r * fh + y) * W + c * fw) * 4);
+    }
+  }
+  return { img: { w: W, h: H, data: toRGBA8(buf, W, H) }, k };
 }
 
 function crop(img, x0, y0, w, h) {
@@ -2145,12 +2370,13 @@ function framePlan(src, cell, cur, out, f) {
   const [, y0, , y1] = cell.rect;
   let ax = fw / 2;
   let ay = out.baseline;
-  if (cell.mode === "fit") ay = fh / 2;
+  const middle = cell.mode === "fit" || cell.mode === "panel";
+  if (middle) ay = fh / 2;
   else if (cell.mode === "ground") {
     const feet = frameFeet(frame);
     if (feet) ay = feet[1];
   }
-  const groundY = cell.mode === "fit" ? (y0 + y1) / 2 : y0 + (y1 - y0) * src.guide.baseline;
+  const groundY = middle ? (y0 + y1) / 2 : guideLine(src, cell);
   return { cell, frame, content, ax, ay, groundY };
 }
 
@@ -2311,6 +2537,7 @@ async function main(argv) {
     else if (a === "--debug") flags.debug = path.resolve(argv[++i]);
     else if (a === "--json") flags.json = true;
     else if (a === "--keep") flags.keep = true;
+    else if (a === "--verbose") flags.verbose = true;
     else if (a === "--help" || a === "-h") {
       console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(2, 16).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
       return 0;
@@ -2380,4 +2607,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { decodePNG, encodePNG, quantize, imageSize, readImage, encodeImage, closeBrowser, loadSpec, analyseSources, buildOutputs, runImport, runCheck, runTemplates, runRoundtrip, main };
+module.exports = { decodePNG, encodePNG, quantize, imageSize, readImage, encodeImage, closeBrowser, loadSpec, analyseSources, buildOutputs, runImport, runCheck, runTemplates, runRoundtrip, templateList, main };

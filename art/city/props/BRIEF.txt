@@ -137,11 +137,12 @@ OUTPUTS
 
 NEEDS IMPORTER
 - An atlas output: pieces fitted into named rects of one sheet
-  (CITY_ART.props.rects), the rest kept (the fonts, hand-made
-  tiles), or the rects written for a new packing. Today a spec lists
-  a file once, and a sheet's frames sit on one grid from (0, 0).
+  (CITY_ART.props.rects), the rest kept (the fonts, hand-made tiles), or
+  the rects written for a new packing. Today a spec lists a file once,
+  and a sheet's frames sit on one grid from (0, 0). (Roadmap:
+  art/SPEC.txt.)
 - Seam checks for the repeating pieces (decks' 4/16/4 caps, truss,
-  rails, masts, facade tiles).
+  rails, masts, facade tiles). (Roadmap: art/SPEC.txt.)
 
 ACCEPTANCE
 - [ ] Every standable surface shows the white-over-cyan edge at 1x
