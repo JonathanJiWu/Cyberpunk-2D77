@@ -1,0 +1,46 @@
+{
+  "id": "weapon-crate",
+  "name": "WEAPON CRATE",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt): one 1200x896 sheet of 2x2 cells, the same case 4 times with its emblem dim, mid, bright, mid (OWNER loop (a)). Frames 96x96, the case's lowest row on frame row 90 (output baseline 91: CRATE_FLOOR 90), an 8 fps loop drawn at scale 1 by js/pickups.js drawWeaponCrates. The scale is measured on the art: the case's solid height (handle included) is 68 game px. Loop (c), one frame: give all 4 frames cell [0, 0]. Loop (b) needs the importer (BRIEF: NEEDS IMPORTER).",
+  "background": "#00b140",
+  "sources": {
+    "crate": {
+      "file": "weapon-crate.webp",
+      "label": "weapon crate: the emblem's 4-step glow loop",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.71,
+      "scale": { "ref": [0, 0], "height": 68 },
+      "rows": [
+        { "label": "loop 1-2", "poses": ["1 emblem dim", "2 emblem mid"] },
+        { "label": "loop 3-4", "poses": ["3 emblem bright", "4 emblem mid"] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/weapon-crate.png",
+      "type": "sheet",
+      "size": [384, 96],
+      "frame": [96, 96],
+      "baseline": 91,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "idle loop, 8 fps",
+          "frames": [
+            { "from": "crate", "cell": [0, 0] },
+            { "from": "crate", "cell": [0, 1] },
+            { "from": "crate", "cell": [1, 0] },
+            { "from": "crate", "cell": [1, 1] }
+          ]
+        }
+      ]
+    }
+  ]
+}

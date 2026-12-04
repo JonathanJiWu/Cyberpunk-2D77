@@ -53,11 +53,14 @@ OWNER DECIDES
 SOURCES TO MAKE
 - source/weapon-crate.webp, 1200x896. Loop (a): grid 2 x 2 (cells
   600x448): 0 emblem dim, 1 mid, 2 bright, 3 mid, in reading order.
-  (b) or (c): one cell (1 x 1), the case at full brightness.
+  (b) or (c): the same sheet, one case at full brightness in cell
+  0 (the rest left flat); spec.json then gives all 4 frames cell
+  [0, 0].
 - Background: flat #00b140 green (no green on the case).
-- The case ~460px wide and ~400px tall in a 600x448 cell (scale it
-  up with the cell for 1 x 1), centred, its base on the baseline at
-  92% of the cell. Margins 60px or more.
+- The case ~390px wide and ~320px tall (the template's red bar) in
+  each 600x448 cell, centred, its base on the baseline at 92% of the
+  cell (y 412). Margins 60px or more. spec.json measures the scale
+  on the art: the case in cell 0, handle included, is 68 game px.
 
 PROMPT SEEDS (G:)
 - "Game prop sheet, 4 cells in a 2x2 grid on a flat solid #00b140
@@ -80,12 +83,20 @@ OUTPUTS
 - Code: js/pickups.js CRATE_FLOOR 45 -> 90 with the top formula's
   "/ 48" -> "/ 96" (the 48px stand-in's floor, 45 of 48, lands on the
   same line); drawWeaponCrates: drawImage(sheet, frame * 48, 0, 48,
-  48, ...) -> frame * 96, 0, 96, 96. Loop (c): frame = 0.
-  js/core.js loadImage("weaponCrate") comment.
+  48, ...) -> frame * 96, 0, 96, 96 (loop (c): 4 equal frames, no
+  change); js/core.js loadImage("weaponCrate") comment.
 - Tests: none pin weapon-crate.png (the crate tests check drops and
   the screen, not the sheet).
 - Then retire the crate code in tools/art_props.py; keep the
   stand-in (crateSprites) as the loading fallback.
+- spec.json writes it (loop (a)); templates/weapon-crate.png.
+  Roundtrip: FAIL on today's frames (frames 1-3 paint a glow ring
+  under the case and stars on the top edge: the new art drops both);
+  ok (89% overlap) on a copy of frame 0 without them.
+
+NEEDS IMPORTER
+- Loop (b): 4 frames made from one painted still (pulse the
+  emblem's lit pixels, or sweep a shine band across the case).
 
 ACCEPTANCE
 - [ ] Next to the supply crate at 1x and ~40%: never confused; gold

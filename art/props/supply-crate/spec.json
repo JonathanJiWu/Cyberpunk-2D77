@@ -1,0 +1,36 @@
+{
+  "id": "supply-crate",
+  "name": "SUPPLY CRATE",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt): one 1200x896 sheet, the same crate twice (whole, damaged) on flat green. Frames 64x64, the case's base on the frame's bottom edge, drawn 64x64 at scale 1 by js/world.js drawCrates (at x-2, y-4 over the 60x60 hitbox). The scale is measured on the art: the whole crate's solid height is 56 game px.",
+  "background": "#00b140",
+  "sources": {
+    "crate": {
+      "file": "supply-crate.webp",
+      "label": "supply crate: whole, damaged",
+      "size": [1200, 896],
+      "grid": [2, 1],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.49,
+      "scale": { "ref": [0, 0], "height": 56 },
+      "rows": [
+        { "label": "supply crate", "poses": ["whole", "damaged (hp < 6)"] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/crate.png",
+      "type": "sheet",
+      "size": [128, 64],
+      "frame": [64, 64],
+      "baseline": 64,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "whole, damaged", "from": "crate", "src": 0, "cols": [0, 1] }
+      ]
+    }
+  ]
+}

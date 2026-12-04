@@ -56,8 +56,10 @@ SOURCES TO MAKE
   (a)), or col 0 only (OWNER (b)).
 - Background: flat #ff00ff magenta (green RAM; no magenta on the
   parts). Margins 30px.
-- Each part centred, filling ~80% of its cell (~240px), all three at
-  about the same size: the code sizes them (50, 56, 62).
+- Each part centred, ~240px, all three about the same size.
+  spec.json fits each to its 64px cell (2px margin, centred), so a
+  row's 4 frames line up. A part then fills ~94% of its cell (today
+  ~81%): the chips show ~15% bigger (XP_TYPES sizes can shrink).
 
 PROMPT SEEDS (G:)
 - "Game pickup sprite sheet, 3 rows on a flat solid #ff00ff magenta
@@ -79,6 +81,14 @@ OUTPUTS
   loading fallback.
 - Tests: the XP test stands in a 128x96 canvas and checks only that
   the art is picked up: unchanged.
+- spec.json writes it (OWNER (a)); templates/xp-hardware.png.
+  Roundtrip: FAIL on today's chips (they fill ~81% of a cell, the
+  fit ~94%); ok (93-100%) on copies fitted the same way.
+
+NEEDS IMPORTER
+- OWNER (b): the sweep added to one still per part (a white band at
+  4 positions inside the part, as pickups.js paintXpPart paints it).
+  Until then (b) means 4 equal frames: every col from col 0.
 
 ACCEPTANCE
 - [ ] RAM, NVMe and CPU told apart at 1x and ~40%, by colour and by

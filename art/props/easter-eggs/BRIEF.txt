@@ -65,7 +65,10 @@ SOURCES TO MAKE
   left, tip right, ~1050px long, centred.
 - source/dove.webp, 1200x896, grid 2 x 2 (cells 600x448): 0 wings
   up, 1 level, 2 down, 3 level; facing right, climbing slightly;
-  the dove ~380px wing to tail, centred, one scale.
+  centred on each cell's middle (the template's dashed line), ~200px
+  long with ~112px tall level wings (the red bar: 27 game px). The
+  level pose sets the scale (spec.json); a longer bird is cut at the
+  48px frame: the notes say so, then lower its height there.
 - source/moon.webp, 1200x896, one cell: the full moon ~800px across,
   centred.
 - Background: flat #00b140 green for all three (none has green).
@@ -101,6 +104,14 @@ OUTPUTS
   js/core.js comments.
 - Tests: none pin these sizes ("easter eggs: the moon and jacking
   in" checks the secrets fire, not the art).
+- spec.json writes all three (the katana and the moon fitted to
+  their frames, 2px margin; the dove at one scale, each cell's middle
+  on the frame's). Roundtrip: moon ok (98%); katana FAIL on today's
+  (it fills its frame, the fit leaves 2px), ok (92%) fitted; dove
+  84% (thin wings; 85% passes).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
 
 ACCEPTANCE
 - [ ] Katana: reads on its moving platform at 1x and ~40%; on the
