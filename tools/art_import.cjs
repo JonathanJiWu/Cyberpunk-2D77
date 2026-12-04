@@ -2004,7 +2004,7 @@ function templateList(spec, src) {
       // which way the pose faces ("front": no arrow)
       if (src.facing !== "front" && mode !== "panel" && mode !== "fit") {
         const dir = src.facing === "left" ? -1 : 1;
-        const ay = y0 + chh * 0.5;
+        const ay = y0 + chh * (mode === "centred" ? 0.22 : 0.5); // (off a flyer's centre line)
         const ax = x1 - Math.max(14, cw * 0.12);
         ops.push({ op: "arrow", from: [ax - dir * 10, ay], to: [ax + dir * 10, ay], color: "rgba(255,255,255,0.6)", width: 2 });
       }
