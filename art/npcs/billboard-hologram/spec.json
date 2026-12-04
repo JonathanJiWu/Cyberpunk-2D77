@@ -1,0 +1,74 @@
+{
+  "id": "billboard-hologram",
+  "name": "BILLBOARD HOLOGRAM",
+  "category": "npcs",
+  "notes": "New art (BRIEF.txt): one 3x2 landscape sheet of her 6 frames at 1.5 source px per game px, painted bright on flat black (the game adds her to the scene; the black is keyed so the code's tinted ghosts follow her outline). She is cut at the upper thighs by the frame's bottom edge: every cell is 'air', so each cell's fixed box (288x384, its bottom on the ground line at y 408) becomes the 192x256 frame and what is painted below the line is cut. Frames are drawn at 2.8x, smoothed (a projection), so drawScale is 2.8 on purpose. The kisses are a separate keyed painting cut into two 48x48 cells.",
+  "background": "#000000",
+  "sources": {
+    "billboard": {
+      "file": "billboard.png",
+      "label": "billboard hologram: her 6 frames, bright on black",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.9107,
+      "figureHeight": 0.837,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "idle, sway, wave", "poses": ["0 idle", "1 idle sway", "2 wave: far arm up"], "air": [0, 1, 2] },
+        { "label": "kiss, wink", "poses": ["3 fingertips to lips", "4 blowing the kiss", "5 wink"], "air": [0, 1, 2] }
+      ],
+      "cells": {
+        "0,0": { "anchors": { "lips": [211, 116] } },
+        "0,1": { "anchors": { "lips": [611, 116] } },
+        "0,2": { "anchors": { "lips": [1011, 116] } },
+        "1,0": { "anchors": { "lips": [211, 564] } },
+        "1,1": { "anchors": { "lips": [611, 564] } },
+        "1,2": { "anchors": { "lips": [1011, 564] } }
+      }
+    },
+    "kisses": {
+      "file": "kisses.png",
+      "label": "the kisses she blows: heart (left), lips (right), on flat green",
+      "size": [1200, 896],
+      "background": "#00b140"
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/billboard2.png",
+      "type": "sheet",
+      "size": [1152, 256],
+      "frame": [192, 256],
+      "baseline": 256,
+      "drawScale": 2.8,
+      "rows": [
+        {
+          "row": 0,
+          "label": "0 idle, 1 idle sway, 2 wave, 3 fingertips to lips, 4 blowing a kiss, 5 wink",
+          "frames": [
+            { "from": "billboard", "cell": [0, 0] },
+            { "from": "billboard", "cell": [0, 1] },
+            { "from": "billboard", "cell": [0, 2] },
+            { "from": "billboard", "cell": [1, 0] },
+            { "from": "billboard", "cell": [1, 1] },
+            { "from": "billboard", "cell": [1, 2] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/kiss.png",
+      "type": "cells",
+      "size": [96, 48],
+      "cell": [48, 48],
+      "cells": [
+        { "from": "kisses", "rect": [48, 196, 552, 700], "label": "0 heart" },
+        { "from": "kisses", "rect": [648, 196, 1152, 700], "label": "1 lips" }
+      ]
+    }
+  ],
+  "code": {
+    "js/secrets.js billboardLips: [dx, dy] from the frame's bottom centre; as the code's fractions x = dx / 192 (today 0.04), y = 1 + dy / 256 (today 0.24)": { "output": "img/billboard2.png", "anchor": "lips", "frame": [0, 4] }
+  }
+}

@@ -76,13 +76,14 @@ SOURCES TO MAKE
   tinted ghosts follow her outline (an opaque frame turns them into
   coloured boxes). G: nothing on her near-black.
 - Scale 1.5. The frame box in each cell: 288x384, x 56-344, y 24-408.
-  Her crown ~9px under its top; the box's bottom edge crosses her
-  upper thighs: paint her on to the cell's bottom (the importer
-  cuts at the box).
+  Her crown on the template's red mark (~9px under the box's top);
+  its dashed cyan line (y 408) is the box's bottom edge, across her
+  upper thighs: paint her on to the cell's bottom (the importer cuts
+  there). The template's "AIR" tag and "feet on cyan" don't apply.
 - The head the same size and place in all 6 cells; the lips' centre
   on the kiss anchor, 54% across and 24% down the frame: (211, 116)
-  in the cell (the template's crosshair). Body x 63-228 of the box
-  (21-76 of today's 96), the wave reaching ~258.
+  in each cell (spec.json's "lips"; mark it by hand). Body x 63-228
+  of the box (21-76 of today's 96), the wave reaching ~258.
 - 0 idle: open eyes, a closed smile, arms down; 1 idle sway (G: copy
   cell 0, then edit: softer lids, the hair's hem and the earring
   ~3px lower); 2 wave: the far arm up, palm toward us, fingers apart,
@@ -91,10 +92,10 @@ SOURCES TO MAKE
   palm up beside her chin, eyes open, a pucker, no hearts; 5 wink:
   the near eye a curved line, a small hard-edged 4-point sparkle
   beside it, a grin.
-- source/kisses.png (or .webp): 1200x896, a grid of 2 x 1 cells of
-  600x896: 0 the heart, 1 the lips, each ~420px wide, centred in its
-  cell, on flat green #00b140 (they're drawn over the street, not
-  added: they need a real key).
+- source/kisses.png (or .webp): 1200x896, one painting on flat green
+  #00b140 (they're drawn over the street, not added: a real key):
+  the heart centred in the square x 48-552, y 196-700, the lips in
+  x 648-1152 (the template's yellow squares), each ~420px wide.
 - Never painted (the code draws them): beams, the halo, the
   projector, ghosts, flicker, glitch slices, scanlines, sign text,
   hearts in flight, glows.
@@ -140,6 +141,15 @@ OUTPUTS
   "576x128" -> "1152x256"; its billboardOld fallback check goes; the
   kisses-heal test stays as it is.
 - README.md Credits: the billboard is new art (not make_sprites.py).
+- spec.json prints js/secrets.js billboardLips from frame 4's lips
+  as [dx, dy] from the frame's bottom centre: x = dx / 192 (today
+  0.04), y = 1 + dy / 256 (today 0.24). art:check passes, warning
+  on drawScale 2.8 (deliberate: a projection).
+- art:roundtrip: billboard2.png passes (6 frames, worst overlap 98%,
+  moved 1px). kiss.png FAILs on colour (46.7): today's kisses are
+  16px pixel art with a 27%-alpha painted glow ring, which no flat
+  key gives back; the re-import lands in the right cells at the
+  right size (checked by eye). The new kisses paint no glow.
 
 ACCEPTANCE
 - At 1x over the street, added: she glows; the bob, lips and neon
@@ -150,3 +160,15 @@ ACCEPTANCE
 - The kisses read at 38px over the street, inside the code's glow.
 - PG; a confident ad star, never sexualized; original: no likeness
   of an actress or of the homage's film character.
+
+NEEDS IMPORTER
+- A "cut" mode for a figure cropped by its frame: today it's "air"
+  (each cell's box maps to the frame, the right result), but the
+  template says "AIR: draw it lifted" and "feet on cyan"; it should
+  draw the frame box and label the line as the cut.
+- Sheet templates mark no cell anchors: the lips at (211, 116) of
+  each cell need a crosshair (until then, mark them by hand).
+- Optional: an additive key (alpha from brightness) for art on
+  black. Not needed: #000000 as a colour key un-mixes her edges for
+  the game's additive draw (only pixels darker than key.lo, 14, drop
+  out), as long as no glow is painted.
