@@ -1,0 +1,87 @@
+{
+  "id": "reaper",
+  "name": "CHROME REAPER",
+  "category": "enemies",
+  "notes": "Melee flyer, drawn centred on its hitbox: the dashed line through each cell's middle is the robe's centre (baseline 0.5), the frame's centre row 53. Frames of 110x106 at 1:1 (was 50x48 x2.2). The 4-row drop-in layout: row 2 right, row 1 its mirror; rows 0 (front) and 3 (back) stay empty: they never show in play. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "drift": {
+      "file": "drift.webp",
+      "label": "drift loop",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.25,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "drift (centred: AIR)",
+          "poses": ["drift 1 (centred on the dashes)", "drift 2 (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "drift (centred: AIR)",
+          "poses": ["drift 3 (centred on the dashes)", "drift 4 (centred on the dashes)"],
+          "air": [0, 1]
+        }
+      ]
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.25,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": ["strike (centred on the dashes)", "stunned (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "new frames",
+          "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)"],
+          "air": [0, 1]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/reaper-cyber.png",
+      "type": "sheet",
+      "size": [440, 424],
+      "frame": [110, 106],
+      "baseline": 53,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 2,
+          "label": "facing right (play)",
+          "frames": [
+            {"from": "drift", "cell": [0, 0]},
+            {"from": "drift", "cell": [0, 1]},
+            {"from": "drift", "cell": [1, 0]},
+            {"from": "drift", "cell": [1, 1]}
+          ]
+        },
+        {
+          "row": 1,
+          "label": "facing left (play): the mirror",
+          "frames": [
+            {"from": "drift", "cell": [0, 0]},
+            {"from": "drift", "cell": [0, 1]},
+            {"from": "drift", "cell": [1, 0]},
+            {"from": "drift", "cell": [1, 1]}
+          ],
+          "mirror": true
+        }
+      ]
+    }
+  ]
+}

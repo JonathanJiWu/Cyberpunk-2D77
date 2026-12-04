@@ -1,0 +1,99 @@
+{
+  "id": "wyrm",
+  "name": "MECHA WYRM",
+  "category": "enemies",
+  "notes": "Ranged flyer (ENEMY_TYPES.dragon), drawn centred on its hitbox: the dashed line through each cell's middle is the body's centre (baseline 0.5), the frame's centre row 62. A 4-frame wingbeat (it only flies), frames of 124x124 at 1:1 (was 96x96 x1.3). The 4-row drop-in layout: row 2 right, row 1 its mirror; rows 0 (front) and 3 (back) stay empty: they never show in play. The 'mouth' anchor is the code's shot point (20 px ahead of the centre). extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "fly": {
+      "file": "fly.webp",
+      "label": "wingbeat loop",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.329,
+      "scale": {"sourcePx": 2.5},
+      "rows": [
+        {
+          "label": "wingbeat (centred: AIR)",
+          "poses": ["wings up (centred on the dashes)", "down-stroke (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "wingbeat (centred: AIR)",
+          "poses": ["wings down (centred on the dashes)", "up-stroke (centred on the dashes)"],
+          "air": [0, 1]
+        }
+      ],
+      "cells": {"0,0": {"anchors": {"mouth": [350, 224]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.329,
+      "scale": {"sourcePx": 2.5},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": [
+            "breath (jaws open) (centred on the dashes)",
+            "stunned (centred on the dashes)",
+            "downed (wreck) (centred on the dashes)"
+          ],
+          "air": [0, 1, 2]
+        },
+        {
+          "label": "new frames",
+          "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)", ""],
+          "air": [0, 1],
+          "empty": [2]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/dragon-cyber.png",
+      "type": "sheet",
+      "size": [496, 496],
+      "frame": [124, 124],
+      "baseline": 62,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 2,
+          "label": "facing right (play)",
+          "frames": [
+            {"from": "fly", "cell": [0, 0]},
+            {"from": "fly", "cell": [0, 1]},
+            {"from": "fly", "cell": [1, 0]},
+            {"from": "fly", "cell": [1, 1]}
+          ]
+        },
+        {
+          "row": 1,
+          "label": "facing left (play): the mirror",
+          "frames": [
+            {"from": "fly", "cell": [0, 0]},
+            {"from": "fly", "cell": [0, 1]},
+            {"from": "fly", "cell": [1, 0]},
+            {"from": "fly", "cell": [1, 1]}
+          ],
+          "mirror": true
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies.js Mecha Wyrm fireball and charge glow (ec.x + e.facing * 20, ec.y; today [20, 0])": {
+      "anchor": "mouth",
+      "frame": [2, 0]
+    }
+  }
+}

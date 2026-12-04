@@ -1,0 +1,83 @@
+{
+  "id": "forkbomb",
+  "name": "FORK BOMB",
+  "category": "enemies",
+  "notes": "Swarm walker. 6 frames of 64x64 at 1:1 (was 28x28 x2.3): roll x4 (bands turned clockwise 45 degrees a frame), unfurl, leap (AIR: drawn as high as the ball). Baseline 64: the ball rests on the frame's bottom row. children: only for child art (BRIEF, OWNER option c): painted like roll.webp at the same size, scaled to 0.66 (sourcePx 4.545) into its own output, img/forkbomb-child.png (6 frames of 42x42, baseline 42), added once the art exists. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "roll": {
+      "file": "roll.webp",
+      "label": "roll, unfurl, leap",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.362,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "roll", "poses": ["roll 1 (0 deg)", "roll 2 (45 deg)", "roll 3 (90 deg)"]},
+        {"label": "roll, tell, leap", "poses": ["roll 4 (135 deg)", "unfurl", "leap"], "air": [2]}
+      ]
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.362,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "new frames", "poses": ["squash (landing)", "stunned"]},
+        {"label": "new frames", "poses": ["hurt", "death (splitting)"]}
+      ]
+    },
+    "children": {
+      "file": "children.webp",
+      "label": "child processes (only for child art)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.362,
+      "scale": {"sourcePx": 4.545},
+      "anchorX": "body",
+      "rows": [
+        {"label": "child roll", "poses": ["child roll 1 (0 deg)", "child roll 2 (45 deg)", "child roll 3 (90 deg)"]},
+        {
+          "label": "child roll, tell, leap",
+          "poses": ["child roll 4 (135 deg)", "child unfurl", "child leap"],
+          "air": [2]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/forkbomb.png",
+      "type": "sheet",
+      "size": [384, 64],
+      "frame": [64, 64],
+      "baseline": 64,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "roll 1-4, unfurl, leap; facing right (the game mirrors)",
+          "frames": [
+            {"from": "roll", "cell": [0, 0]},
+            {"from": "roll", "cell": [0, 1]},
+            {"from": "roll", "cell": [0, 2]},
+            {"from": "roll", "cell": [1, 0]},
+            {"from": "roll", "cell": [1, 1]},
+            {"from": "roll", "cell": [1, 2]}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "hotfix",
+  "name": "HOTFIX",
+  "category": "enemies",
+  "notes": "Support flyer, drawn centred on its hitbox: the dashed line through each cell's middle is the capsule's centre (baseline 0.5), the frame's centre row 31. 6 frames of 80x62 at 1:1 (was 36x28 x2.2): hover x4, tether x2. The 'halo' and 'tether' anchors are the code's glow and tether points. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#ff00ff",
+  "sources": {
+    "hover": {
+      "file": "hover.webp",
+      "label": "hover and tether",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.181,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "hover (centred: AIR)",
+          "poses": [
+            "hover 1 (centred on the dashes)",
+            "hover 2 (centred on the dashes)",
+            "hover 3 (centred on the dashes)"
+          ],
+          "air": [0, 1, 2]
+        },
+        {
+          "label": "hover, tether (centred: AIR)",
+          "poses": [
+            "hover 4 (centred on the dashes)",
+            "tether 1 (centred on the dashes)",
+            "tether 2 (centred on the dashes)"
+          ],
+          "air": [0, 1, 2]
+        }
+      ],
+      "cells": {"0,0": {"anchors": {"halo": [200, 161]}}, "1,1": {"anchors": {"tether": [600, 713]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.181,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": ["downed (centred on the dashes)", "stunned (centred on the dashes)"],
+          "air": [0, 1]
+        },
+        {
+          "label": "new frames",
+          "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)"],
+          "air": [0, 1]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/hotfix.png",
+      "type": "sheet",
+      "size": [480, 62],
+      "frame": [80, 62],
+      "baseline": 31,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "hover 1-4, tether 1-2; facing right (the game mirrors)",
+          "frames": [
+            {"from": "hover", "cell": [0, 0]},
+            {"from": "hover", "cell": [0, 1]},
+            {"from": "hover", "cell": [0, 2]},
+            {"from": "hover", "cell": [1, 0]},
+            {"from": "hover", "cell": [1, 1]},
+            {"from": "hover", "cell": [1, 2]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies2.js drawUnder2 halo glow (e.y + 2; today [0, -21])": {"anchor": "halo", "frame": [0, 0]},
+    "js/enemies2.js drawTether2 tether start (e.y + e.h * 0.8; today [0, 13.8])": {"anchor": "tether", "frame": [0, 4]}
+  }
+}
