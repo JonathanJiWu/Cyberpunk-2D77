@@ -76,10 +76,12 @@ SOURCES TO MAKE
 - Scale: 1.5 source px per game px on all 7: the idle (goat-1 top)
   is 474px from the hooves to the horn tips; the template's height
   guide on every sheet. G: give each sheet goat-1 as the reference.
-- Feet: hooves on y 552 of the cell (92%), centred on x 448. The
-  leap too: its lowest hoof on y 552 (drawn from the hitbox's
-  bottom, as today). The tail tip stays 20px+ above the floor.
-  Frame box: 489x489, x 204-693, y 68-557: horns and tail inside.
+- Feet: hooves on the template's cyan line (y 552 of the cell, 92%)
+  at its feet mark (x 448); the leap too: its lowest hoof on the line
+  (drawn from the hitbox's bottom, as today). The importer centres
+  each pose on its hooves (idles, crouch, breath, roar) or its body
+  (run, charge, leap, hurt, defeat). The tail tip stays 20px+ above
+  the line. Frame box: 489x489, x 204-693, y 68-557, all inside.
 - goat-1: 0 idle: chest out, fists low, tail curled; 1 idle breathe
   (G: copy 0, then edit: chest ~4px up, the mane lifted).
 - goat-2: 2 run, near leg forward; 3 passing. goat-3: 4 run, far leg
@@ -87,11 +89,11 @@ SOURCES TO MAKE
   goat-3 from goat-2: the same stride, the legs swapped).
 - goat-4: 6 charge: head low and forward, horns first, shoulders
   hunched, a hoof back; the brow on the charge-glow anchor
-  (70,-190): x +105, y -285 source px from the feet point; 7 leap:
-  arms up, legs tucked, mid-jump.
+  (70,-190): sheet point (553, 267), 105 px right of and 285 above
+  the feet mark; 7 leap: arms up, legs tucked, mid-jump.
 - goat-5: 8 stomp crouch: deep, fists down by the hooves, horns
   forward; 9 breath: head thrust forward and down, jaw wide open,
-  the mouth's centre on the mouth anchor (120,-184): x +180, y -276;
+  the mouth's centre on the mouth anchor (120,-184): (628, 876);
   the inside lit orange, NO flame (the code's fire leaves the
   mouth; settles X: the flame showed during the glow tell and the
   anchor sat 55px ahead of the mouth).
@@ -100,7 +102,7 @@ SOURCES TO MAKE
   horn tips, the eye blazing.
 - goat-7: 12 hurt: head snapped back, staggering, a hoof lifted, a
   cracked plate, the head under the dazed stars' orbit (centre
-  (0,-260): x 0, y -390); 13 defeated: kneels on one knee, a fist
+  (0,-260): (448, 162), 120 wide); 13 defeated: kneels, a fist
   down, horns low, eye dim (the code explodes and fades it).
 - The chest faces forward: the brown hide chest, its 3 ab lines and
   the chrome plate on the right-facing front (settles X: they sat on
@@ -131,9 +133,11 @@ OUTPUTS
   n at x 326n), same order, transparent, facing right. Hooves at
   x 163; their outline on row 322: baseline 323. Scale 1. Drawn at
   (-163, -323) from the feet.
-- Anchors to re-measure: the mouth in 9 (120,-184): goat.js mouthOf;
-  the charge glow on the head in 6 (70,-190) and the dazed stars
-  round the head in 12 (0,-260): drawGoat.
+- spec.json holds the brow, mouth and stars anchors (the sheet
+  points above). When the art is in, move each to its painted spot:
+  the import prints js/goat.js mouthOf (frame 9), drawGoat's charge
+  glow (6) and dazed stars' centre (12); today (120,-184), (70,-190),
+  (0,-260).
 - fps as today: idle 2, run 8 (14 charging); held: 6 charge windup
   and skid, 7 air, 8 leap windup and landing, 9 breath, 10 roar and
   rain, 12 hurt and dazed, 13 death; enraged idle swaps 0 and 11;
@@ -146,11 +150,16 @@ OUTPUTS
   loadImage("goatCyber"), drawGoatBody's first fallback.
 - Tests: none pin goat-final.png (G: add it to "v3.2 NPC art").
   README.md Credits: the owner's original Demon Goat, his new art.
-- G: a frame is 11.5x today's pixels. Tinted frames (final form's
+  G: a frame is 11.5x today's pixels. Tinted frames (final form's
   red on every frame, the charge flicker, hit flashes, the ghosts)
   fill js/core.js TINT_CACHE_PIXELS (2M px) after ~19: final form
   may thrash it. Check npm run bench and a phone; raise the cap.
   Smooth the DATABASE's 0.37x thumbnail (codex.js spriteCanvas).
+- npm run art:check passes. art:roundtrip (today's sheet x3.396)
+  reports FAIL (worst overlap 70%, moved up to 7px): the spec centres
+  each new pose on its hooves or body, today's frames sit on their
+  bounding box, tail included. A copy with cell anchors passes (14
+  frames, worst overlap 93%, moved 2px): the mapping is right.
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: horns, torso V, tail
@@ -164,3 +173,10 @@ ACCEPTANCE
 - Reads under the white hit, violet stun, charge flicker and the
   final form's red, and mirrored.
 - Original and PG: no gore, no gold bars; not a known demon's look.
+
+NEEDS IMPORTER
+- Sheet templates mark no cell anchors: the brow (553, 267) on
+  goat-4, the mouth (628, 876) on goat-5 and the stars' centre
+  (448, 162) on goat-7 need a crosshair (until then, by hand).
+- Sheet templates don't draw the frame box (489x489 here), the line
+  the importer cuts at.

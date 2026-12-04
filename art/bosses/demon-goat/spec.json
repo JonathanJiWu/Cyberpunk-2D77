@@ -1,0 +1,164 @@
+{
+  "id": "demon-goat",
+  "name": "THE DEMON GOAT",
+  "category": "bosses",
+  "notes": "New 1:1 art (BRIEF.txt): 7 portrait sheets of 2 poses (top, bottom) at 1.5 source px per game px, on flat green; 2 a sheet keeps the 326x326 frame at 1.5x. Feet on row 323, drawn at scale 1 by js/goat.js. Every pose stands on the ground line, the leap too. Anchors mark where the charge glow (the brow), the open mouth and the dazed stars' centre must be; move them to the painted spots when the art arrives.",
+  "background": "#00b140",
+  "sources": {
+    "goat-1": {
+      "file": "goat-1.png",
+      "label": "Demon GOAT sheet 1 of 7: frames 0-1",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "0 idle: chest out", "poses": ["0 idle: chest out"] },
+        { "label": "1 idle breathe", "poses": ["1 idle breathe"] }
+      ]
+    },
+    "goat-2": {
+      "file": "goat-2.png",
+      "label": "Demon GOAT sheet 2 of 7: frames 2-3",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "2 run: near leg fwd", "poses": ["2 run: near leg fwd"] },
+        { "label": "3 run: passing", "poses": ["3 run: passing"] }
+      ],
+      "cells": {
+        "0,0": { "anchorX": "body" },
+        "1,0": { "anchorX": "body" }
+      }
+    },
+    "goat-3": {
+      "file": "goat-3.png",
+      "label": "Demon GOAT sheet 3 of 7: frames 4-5",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "4 run: far leg fwd", "poses": ["4 run: far leg fwd"] },
+        { "label": "5 run: passing", "poses": ["5 run: passing"] }
+      ],
+      "cells": {
+        "0,0": { "anchorX": "body" },
+        "1,0": { "anchorX": "body" }
+      }
+    },
+    "goat-4": {
+      "file": "goat-4.png",
+      "label": "Demon GOAT sheet 4 of 7: frames 6-7",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "6 charge: head low", "poses": ["6 charge: head low"] },
+        { "label": "7 leap: arms up, on the line", "poses": ["7 leap: arms up, on the line"] }
+      ],
+      "cells": {
+        "0,0": { "anchorX": "body", "anchors": { "brow": [553, 267] } },
+        "1,0": { "anchorX": "body" }
+      }
+    },
+    "goat-5": {
+      "file": "goat-5.png",
+      "label": "Demon GOAT sheet 5 of 7: frames 8-9",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "8 stomp crouch", "poses": ["8 stomp crouch"] },
+        { "label": "9 breath: jaw open, NO flame", "poses": ["9 breath: jaw open, NO flame"] }
+      ],
+      "cells": {
+        "1,0": { "anchors": { "mouth": [628, 876] } }
+      }
+    },
+    "goat-6": {
+      "file": "goat-6.png",
+      "label": "Demon GOAT sheet 6 of 7: frames 10-11",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "10 roar", "poses": ["10 roar"] },
+        { "label": "11 enraged idle", "poses": ["11 enraged idle"] }
+      ]
+    },
+    "goat-7": {
+      "file": "goat-7.png",
+      "label": "Demon GOAT sheet 7 of 7: frames 12-13",
+      "size": [896, 1200],
+      "grid": [1, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.79,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "12 hurt", "poses": ["12 hurt"] },
+        { "label": "13 defeated: kneels", "poses": ["13 defeated: kneels"] }
+      ],
+      "cells": {
+        "0,0": { "anchorX": "body", "anchors": { "stars": [448, 162] } },
+        "1,0": { "anchorX": "body" }
+      }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/goat-final.png",
+      "type": "sheet",
+      "size": [4564, 326],
+      "frame": [326, 326],
+      "baseline": 323,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0-1 idle, 2-5 run, 6 charge, 7 leap, 8 stomp crouch, 9 breath, 10 roar, 11 enraged idle, 12 hurt, 13 defeated",
+          "frames": [
+            { "from": "goat-1", "cell": [0, 0] },
+            { "from": "goat-1", "cell": [1, 0] },
+            { "from": "goat-2", "cell": [0, 0] },
+            { "from": "goat-2", "cell": [1, 0] },
+            { "from": "goat-3", "cell": [0, 0] },
+            { "from": "goat-3", "cell": [1, 0] },
+            { "from": "goat-4", "cell": [0, 0] },
+            { "from": "goat-4", "cell": [1, 0] },
+            { "from": "goat-5", "cell": [0, 0] },
+            { "from": "goat-5", "cell": [1, 0] },
+            { "from": "goat-6", "cell": [0, 0] },
+            { "from": "goat-6", "cell": [1, 0] },
+            { "from": "goat-7", "cell": [0, 0] },
+            { "from": "goat-7", "cell": [1, 0] }
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/goat.js mouthOf: [e.facing * dx, e.y + e.h + dy] (today [120, -184])": { "output": "img/goat-final.png", "anchor": "mouth", "frame": [0, 9] },
+    "js/goat.js drawGoat charge glow: [e.facing * dx, e.y + e.h + dy] (today [70, -190])": { "output": "img/goat-final.png", "anchor": "brow", "frame": [0, 6] },
+    "js/goat.js drawGoat dazed stars' centre: [dx, e.y + e.h + dy] (today [0, -260])": { "output": "img/goat-final.png", "anchor": "stars", "frame": [0, 12] }
+  }
+}

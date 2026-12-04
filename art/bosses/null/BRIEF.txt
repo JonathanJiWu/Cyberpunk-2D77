@@ -29,8 +29,8 @@ KEEP (identity)
 - Twin energy blades: short dark grips, ~26px violet blades
   (#9c4dff-#b06cff) with a white core; low at rest, swept back
   running. The sign: white core, violet ring and slash; dimmed when
-  hurt or defeated. Blades and sign: its only white-hot points.
-- Not the Cyber Ninja minion: no helmet, visor, scarf or magenta.
+  hurt or defeated. Blades and sign: its only white-hot points. Not
+  the Cyber Ninja minion: no helmet, visor, scarf or magenta.
 
 RESTYLE
 - Painted at 1:1 like the Paine reference: a near-black ink outline
@@ -59,12 +59,10 @@ OWNER DECIDES
   thigh, in every frame; (b) glitch gear that appears only when used
   (today's reading).
 - OWNER: the defeat (?: killed or freed, "NULL DEREFERENCED" vs
-  "NULL FREED"): (a) kneels, head bowed, sign dimmed (killed); (b)
-  kneels upright, hands open, blades dropped, the sign fading
-  (freed). The code dissolves it either way.
-- OWNER: under the mask (?:): (a) never shown, the faceplate whole
-  in every frame; (b) in defeat it cracks on darkness and a few
-  violet pixels: nothing there.
+  "NULL FREED"; what's under the mask): (a) kneels, head bowed, sign
+  dimmed (killed); (b) kneels upright, hands open, blades dropped,
+  the sign fading (freed); either with the mask whole, or cracked on
+  darkness and a few violet pixels (nothing there).
 - OWNER: a plunge frame (?: it borrows the slash): (a) no; (b) frame
   15, head down, both blades pointed down (nullFrame: plunging ->
   15). Source b keeps cells for 14 and 15. And a boss portrait for
@@ -79,9 +77,11 @@ SOURCES TO MAKE
   the cyan muzzle orb). No floor, shadow, gradient, lines or labels.
 - Scale: 1.5 source px per game px: the idle (a, cell 0) is 249px
   from the soles to the top of the hood; every pose at that scale.
-- Feet: soles on y 412 (92%), centred on x 150. The air pose too:
-  its lowest point on y 412 (drawn from the hitbox's bottom, as
-  today). Frame box: 240x324, x 30-270, y 91-415, cloak inside.
+- Feet: soles on the template's cyan line (y 412, 92%) at its feet
+  mark (x 150); the air pose too: its lowest point on the line (drawn
+  from the hitbox's bottom, as today). The importer centres each pose
+  on its body, the throw and both kneels on their feet. Frame box:
+  240x324, x 30-270, y 91-415, the cloak inside.
 - null-a: 0 idle: blades low, cloak hanging, a slight forward lean;
   1 idle breathe (G: copy cell 0, then edit the hem and shoulders);
   2-5 run: a low sprint, blades swept back, the cloak streaming
@@ -93,13 +93,14 @@ SOURCES TO MAKE
   reappearing (settles X: null.js's "crouch" showed standing);
   9 slash: a lunging follow-through, the near blade swept up past
   the mask; 10 throw: planted, the near arm thrust forward at
-  shoulder height, fingers open on the hand anchor (44,-126): x +66,
-  y -189 source px from the feet point; the near blade put away;
-  11 rail aim: crouched, a knee down, both hands holding the short
-  rail pistol level, its cyan muzzle orb (a hard-edged disc) centred
-  on (64,-84): x +96, y -126; no blades; 12 hurt: arms flung up,
-  head back, sign dimmed, squares breaking off the hem; 13 defeated:
-  kneels (OWNER), sign dimmed. Cells 14-15: empty or OWNER's.
+  shoulder height, fingers open on the hand anchor (44,-126): sheet
+  point (816, 223), 66 px right of and 189 above the feet mark; the
+  near blade put away; 11 rail aim: crouched, a knee down, both
+  hands holding the short rail pistol level, its cyan muzzle orb (a
+  hard-edged disc) centred on (64,-84): (1146, 286); no blades;
+  12 hurt: arms flung up, head back, sign dimmed, squares breaking
+  off the hem; 13 defeated: kneels (OWNER), sign dimmed. Cells
+  14-15: empty or OWNER's.
 - Paint 7, 8 and 13 whole: the code dissolves them in bands.
 - Never painted (the code draws them): slash crescents, shuriken
   leaving the hand, the glint, the aim line, the rail, smoke,
@@ -117,12 +118,11 @@ PROMPT SEEDS (G:)
   pose per cell, all facing right, identical scale, feet on one
   line, wide margins, flat solid green background #00b140, no
   trails, no glow, no slash arcs, no projectiles, no text"
-- a: "idle, idle breathing, a 4-frame low sprint, a mid-air backflip
-  tuck, a half-turn wrapping the cloak around itself"
-- b: "a low crouch with one hand down, a slash follow-through, a
-  throwing arm thrust forward with open fingers, a kneeling aim with
-  a short pistol, recoiling with arms flung up, kneeling defeated,
-  two empty cells"
+- a: "idle, idle breathing, a 4-frame low sprint, a backflip tuck, a
+  half-turn wrapping the cloak around itself"; b: "a low crouch, one
+  hand down, a slash follow-through, a throw with open fingers, a
+  kneeling aim with a short pistol, recoiling with arms flung up,
+  kneeling defeated, two empty cells"
 
 OUTPUTS
 - img/null2.png 2240x216: 14 frames of 160x216 in one row (frame n
@@ -130,8 +130,10 @@ OUTPUTS
   STYLE's 144: today's slash, throw and rail frames touch its edge
   and the muzzle sits at x +64. Feet at x 80; soles' outline on row
   213: baseline 214. Scale 1. Drawn at (-80, -214) from the feet.
-- Anchors to re-measure: hand in 10 (44,-126), muzzle in 11 (64,-84):
-  js/null.js nullHand, nullMuzzle (they match today's art: keep it).
+- spec.json holds the hand and muzzle anchors (the sheet points
+  above). When the art is in, move each to its painted spot: the
+  import prints js/null.js nullHand (frame 10) and nullMuzzle (11);
+  today (44,-126) and (64,-84), which match today's art: keep them.
 - fps as today: idle 2, run 12; held (nullFrame): 8 decoy, lunge
   windup, forming; 9 slash, taunt, lunge, plunge; 10 fan, toss,
   smoke; 11 snipe; 12 hurt, stun, core dump; 7 blink, fade; 6 air.
@@ -146,10 +148,14 @@ OUTPUTS
   loadImage("nullBoss"), nullImg's middle choice.
 - Tests (tests/game.test.cjs, "v3.2 NPC art"): sizes.nullBoss2
   "896x96" -> "2240x216"; defs.nullptr and the nullOld check -> the
-  painted fallback.
-- G: up to 4 copies draw 2 tinted ghosts each: check npm run bench
-  (js/core.js TINT_CACHE_PIXELS). Smooth the DATABASE thumbnail
-  (codex.js spriteCanvas). README.md Credits: NULL is new art.
+  painted fallback. README.md Credits: NULL is new art. G: up to 4
+  copies draw 2 tinted ghosts each: check npm run bench (core.js
+  TINT_CACHE_PIXELS); smooth the DATABASE thumbnail (spriteCanvas).
+- npm run art:check passes. art:roundtrip can't run as specified:
+  160x216 isn't a uniform resize of today's 64x96. A copy at 144x216
+  with cell anchors maps every frame right (moved 0px); 11 pass (worst
+  overlap 89%); 7, 8 and 13 can't: today's are loose dissolve pixels,
+  dropped as specks (the new ones are painted whole).
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: hood, sign and the 2
@@ -163,3 +169,12 @@ ACCEPTANCE
 - Reads under the white hit, its own violet stun (the white sign and
   blades keep the shape), the yellow core dump, and mirrored.
 - Original and PG; a ninja silhouette, not any known character.
+
+NEEDS IMPORTER
+- Sheet templates mark no cell anchors: the hand (816, 223) and the
+  muzzle (1146, 286) need a crosshair on templates/null-b.png (until
+  then, mark them by hand).
+- Sheet templates don't draw the frame box (240x324 here), the line
+  the importer cuts at.
+- The roundtrip can't check a frame that grew sideways (160 wide vs
+  today's 64 x 2.25): padding today's frames would let it.
