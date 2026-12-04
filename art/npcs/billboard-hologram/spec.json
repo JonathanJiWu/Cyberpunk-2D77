@@ -15,8 +15,8 @@
       "figureHeight": 0.837,
       "scale": { "sourcePx": 1.5 },
       "rows": [
-        { "label": "idle, sway, wave", "poses": ["0 idle", "1 idle sway", "2 wave: far arm up"], "air": [0, 1, 2] },
-        { "label": "kiss, wink", "poses": ["3 fingertips to lips", "4 blowing the kiss", "5 wink"], "air": [0, 1, 2] }
+        { "label": "idle, sway, wave", "poses": ["0 idle", "1 idle sway", "2 wave: far arm up"], "cut": [0, 1, 2] },
+        { "label": "kiss, wink", "poses": ["3 fingertips to lips", "4 blowing the kiss", "5 wink"], "cut": [0, 1, 2] }
       ],
       "cells": {
         "0,0": { "anchors": { "lips": [211, 116] } },

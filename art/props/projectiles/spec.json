@@ -2,7 +2,7 @@
   "id": "projectiles",
   "name": "PROJECTILES",
   "category": "props",
-  "notes": "New art (BRIEF.txt): a 1200x896 sheet of 2x2 cells (orbit shard, seeker missile, bolt, a spare), each fitted to its 48x48 cell, nose right; and two flame paintings cut out of their key colour into the sizes core.js prescales them to (160 wide); their canvases have the shape of the boxes the game draws them in (58x80, 76x68). The flames' head boxes mark where the game pivots them (fire: 50% across, 68% down; blue flame: 66%, 46%): the template shows them; the code fields print where the boxes land (check their centres). Before the first import, move the 2021 fire.png and blue-flame.png to original/ (BRIEF).",
+  "notes": "New art (BRIEF.txt): a 1200x896 sheet of 2x2 cells (orbit shard, seeker missile, bolt, a spare), each fitted to its 48x48 cell, nose right; and two flame paintings cut out of their key colour into the sizes core.js prescales them to (160 wide); their canvases have the shape of the boxes the game draws them in (58x80, 76x68). The flames' head boxes mark where the game pivots them (fire: 50% across, 68% down; blue flame: 66%, 46%): the template shows them; the code fields print where the boxes land (check their centres). The first import keeps the 2021 fire.png and blue-flame.png in original/ (keepOriginal).",
   "background": "#00b140",
   "sources": {
     "shots": {
@@ -53,8 +53,8 @@
         }
       ]
     },
-    { "file": "img/fire.png", "type": "image", "size": [160, 221], "from": "fire", "fit": "contain" },
-    { "file": "img/blue-flame.png", "type": "image", "size": [160, 143], "from": "blue-flame", "fit": "contain" }
+    { "file": "img/fire.png", "keepOriginal": true, "type": "image", "size": [160, 221], "from": "fire", "fit": "contain" },
+    { "file": "img/blue-flame.png", "keepOriginal": true, "type": "image", "size": [160, 143], "from": "blue-flame", "fit": "contain" }
   ],
   "code": {
     "fire.png head box (its centre is the pivot: 0.5, 0.68)": { "output": "img/fire.png", "anchor": "head" },

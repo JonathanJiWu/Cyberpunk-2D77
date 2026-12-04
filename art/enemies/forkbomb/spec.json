@@ -22,6 +22,7 @@
     },
     "extras": {
       "file": "extras.webp",
+      "optional": true,
       "label": "new frames (only if approved)",
       "size": [1200, 896],
       "grid": [2, 2],
@@ -37,6 +38,7 @@
     },
     "children": {
       "file": "children.webp",
+      "optional": true,
       "label": "child processes (only for child art)",
       "size": [1200, 896],
       "grid": [3, 2],

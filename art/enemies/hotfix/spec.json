@@ -16,28 +16,29 @@
       "scale": {"sourcePx": 3},
       "rows": [
         {
-          "label": "hover (centred: AIR)",
+          "label": "hover (centred)",
           "poses": [
             "hover 1 (centred on the dashes)",
             "hover 2 (centred on the dashes)",
             "hover 3 (centred on the dashes)"
           ],
-          "air": [0, 1, 2]
+          "centred": [0, 1, 2]
         },
         {
-          "label": "hover, tether (centred: AIR)",
+          "label": "hover, tether (centred)",
           "poses": [
             "hover 4 (centred on the dashes)",
             "tether 1 (centred on the dashes)",
             "tether 2 (centred on the dashes)"
           ],
-          "air": [0, 1, 2]
+          "centred": [0, 1, 2]
         }
       ],
       "cells": {"0,0": {"anchors": {"halo": [200, 161]}}, "1,1": {"anchors": {"tether": [600, 713]}}}
     },
     "extras": {
       "file": "extras.webp",
+      "optional": true,
       "label": "new frames (only if approved)",
       "size": [1200, 896],
       "grid": [2, 2],
@@ -49,12 +50,12 @@
         {
           "label": "new frames",
           "poses": ["downed (centred on the dashes)", "stunned (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         },
         {
           "label": "new frames",
           "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)"],
-          "air": [0, 1]
+          "centred": [0, 1]
         }
       ]
     }

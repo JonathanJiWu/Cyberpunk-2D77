@@ -15,9 +15,9 @@
       "figureHeight": 0.1,
       "scale": { "factor": 0.56 },
       "rows": [
-        { "label": "Paine", "poses": ["0 Cyber Bow: GPU-shroud bow, fan cams", "1 Flame On: flame wave from heat pipes"], "fx": [0, 1] },
-        { "label": "Chrome", "poses": ["17 Piledriver: PSU hammer, ram firing", "18 Mirror Steel: heat spreader, bolt back"], "fx": [0, 1] },
-        { "label": "Flyer", "poses": ["19 Hornet Drones: 3 fan-rotor drones", "20 Shock Stomp: skiff slam on burners"], "fx": [0, 1] }
+        { "label": "Paine", "poses": ["0 Cyber Bow: GPU-shroud bow, fan cams", "1 Flame On: flame wave from heat pipes"], "panel": [0, 1] },
+        { "label": "Chrome", "poses": ["17 Piledriver: PSU hammer, ram firing", "18 Mirror Steel: heat spreader, bolt back"], "panel": [0, 1] },
+        { "label": "Flyer", "poses": ["19 Hornet Drones: 3 fan-rotor drones", "20 Shock Stomp: skiff slam on burners"], "panel": [0, 1] }
       ]
     },
     "cool": {
@@ -31,9 +31,9 @@
       "figureHeight": 0.1,
       "scale": { "factor": 0.56 },
       "rows": [
-        { "label": "Tetsu", "poses": ["2 Twin Monoblades: twin katanas", "3 Iaido Dash: NVMe blade, dash streak"], "fx": [0, 1] },
-        { "label": "Sudo", "poses": ["4 EMP Blaster: emitter on a PSU", "5 Time Dilation: CPU-die clock"], "fx": [0, 1] },
-        { "label": "skills", "poses": ["9 Chain Lightning: CPU arcing", "13 Nano Armor: RAM chest plate"], "fx": [0, 1] }
+        { "label": "Tetsu", "poses": ["2 Twin Monoblades: twin katanas", "3 Iaido Dash: NVMe blade, dash streak"], "panel": [0, 1] },
+        { "label": "Sudo", "poses": ["4 EMP Blaster: emitter on a PSU", "5 Time Dilation: CPU-die clock"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["9 Chain Lightning: CPU arcing", "13 Nano Armor: RAM chest plate"], "panel": [0, 1] }
       ]
     },
     "skills-a": {
@@ -47,9 +47,9 @@
       "figureHeight": 0.1,
       "scale": { "factor": 0.56 },
       "rows": [
-        { "label": "skills", "poses": ["7 Seeker Missiles: NVMe missiles", "11 Servo Legs: servo legs, SSD panels"], "fx": [0, 1] },
-        { "label": "skills", "poses": ["14 Heat Sink: tower cooler", "15 Overclock: CPU + speedometer"], "fx": [0, 1] },
-        { "label": "spare", "poses": ["8 spare module (unused card)", "(empty)"], "fx": [0], "empty": [1] }
+        { "label": "skills", "poses": ["7 Seeker Missiles: NVMe missiles", "11 Servo Legs: servo legs, SSD panels"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["14 Heat Sink: tower cooler", "15 Overclock: CPU + speedometer"], "panel": [0, 1] },
+        { "label": "spare", "poses": ["8 spare module (unused card)", "(empty)"], "panel": [0], "empty": [1] }
       ]
     },
     "skills-b": {
@@ -63,8 +63,8 @@
       "figureHeight": 0.1,
       "scale": { "factor": 0.56 },
       "rows": [
-        { "label": "skills", "poses": ["6 Orbit Shards: RAM round a fan hub", "10 Cyber Heart: heart-shaped PSU"], "fx": [0, 1] },
-        { "label": "skills", "poses": ["12 Magnet Coil: magnet, WiFi coil", "16 Repair Kit: PC repair med-kit"], "fx": [0, 1] },
+        { "label": "skills", "poses": ["6 Orbit Shards: RAM round a fan hub", "10 Cyber Heart: heart-shaped PSU"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["12 Magnet Coil: magnet, WiFi coil", "16 Repair Kit: PC repair med-kit"], "panel": [0, 1] },
         { "label": "(empty)", "poses": ["(empty)", "(empty)"], "empty": [0, 1] }
       ]
     }
