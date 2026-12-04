@@ -1,0 +1,160 @@
+{
+  "id": "paine",
+  "name": "PAINE",
+  "category": "characters",
+  "notes": "The owner's art (Dec 2026): 3 pose sheets and 5 portrait paintings, 896x1200 each. Sheet poses face right on a flat blue-grey background.",
+  "background": "#3e4d5d",
+  "sources": {
+    "movement": {
+      "file": "movement.webp",
+      "label": "movement sheet",
+      "size": [896, 1200],
+      "background": "auto",
+      "grid": [6, 4],
+      "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.83,
+      "scale": { "ref": [1, 4], "top": 344, "height": 98 },
+      "rows": [
+        { "label": "front (3/4) run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "side run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "back run", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "extras", "poses": ["leap", "superhero landing", "crouch shot", "idle (3/4)", "run"], "air": [0], "x": [[0, 170], [170, 337], [337, 570], [570, 698], [698, 896]] }
+      ],
+      "cells": {
+        "1,2": { "region": [[298, 300], [424, 300], [424, 378], [446, 378], [446, 525], [418, 545], [418, 600], [298, 600]] },
+        "1,3": { "region": [[424, 300], [597, 300], [597, 600], [418, 600], [418, 545], [446, 525], [446, 378], [424, 378]] }
+      }
+    },
+    "combat": {
+      "file": "combat.webp",
+      "label": "combat sheet",
+      "size": [896, 1200],
+      "background": "auto",
+      "grid": [5, 4],
+      "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.8,
+      "scale": { "ref": [0, 4], "top": 56, "height": 98 },
+      "rows": [
+        { "label": "aim level", "poses": ["ready", "draw", "full draw", "release", "recover"], "strip": [3] },
+        { "label": "aim up", "poses": ["ready", "draw", "full draw", "release", "recover"], "strip": [3] },
+        { "label": "aim down", "poses": ["ready", "draw", "full draw", "release", "recover"], "strip": [3] },
+        { "label": "Flame On", "poses": ["crouch", "ignite", "flame swirl", "engulfed", "recover"], "fx": [0, 1, 2, 3] }
+      ],
+      "cells": {
+        "0,1": { "anchors": { "tip": [366, 112] } },
+        "0,2": { "anchors": { "tip": [562, 101] } },
+        "1,1": { "anchors": { "tip": [349, 347] } },
+        "1,2": { "anchors": { "tip": [546, 345] } },
+        "2,1": { "anchors": { "tip": [367, 802] } },
+        "2,2": { "anchors": { "tip": [563, 829] } },
+        "0,3": { "erase": [{ "line": [645, 99, 724, 99], "width": 12 }, { "poly": [[716, 84], [764, 100], [716, 116]] }] },
+        "1,3": { "erase": [{ "line": [652, 381, 700, 346], "width": 7 }, { "line": [706, 342, 760, 301], "width": 24 }] },
+        "2,3": { "erase": [{ "line": [680, 801, 742, 891], "width": 14 }, [705, 822, 762, 898]] },
+        "3,4": { "erase": [[722, 958, 738, 975]] }
+      }
+    },
+    "reactions": {
+      "file": "reactions.webp",
+      "label": "reactions sheet",
+      "size": [896, 1200],
+      "background": "auto",
+      "grid": [5, 2],
+      "facing": "right",
+      "baseline": 0.97,
+      "figureHeight": 0.68,
+      "scale": { "ref": [1, 4], "top": 954, "height": 98 },
+      "rows": [
+        { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "y": [0, 306] },
+        { "label": "victory", "poses": ["breathe", "brush off", "draw", "arrow raised", "stand"], "y": [850, 1200] }
+      ]
+    },
+    "portrait-default": { "file": "portrait-default.webp", "label": "portrait: default", "size": [896, 1200], "background": "none", "anchors": { "face": [390, 100, 630, 340] } },
+    "portrait-aim": { "file": "portrait-aim.webp", "label": "portrait: aiming", "size": [896, 1200], "background": "none" },
+    "portrait-flame": { "file": "portrait-flame.webp", "label": "portrait: Flame On", "size": [896, 1200], "background": "none" },
+    "portrait-hurt": { "file": "portrait-hurt.webp", "label": "portrait: hurt", "size": [896, 1200], "background": "none" },
+    "portrait-victory": { "file": "portrait-victory.webp", "label": "portrait: victory", "size": [896, 1200], "background": "none" }
+  },
+  "outputs": [
+    {
+      "file": "img/paine/paine3.png",
+      "type": "sheet",
+      "size": [672, 3888],
+      "frame": [112, 144],
+      "baseline": 139,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "front", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 1, "label": "facing left", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 2, "label": "facing right", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 2, "cols": [4, 0, 1, 2, 4, 5] },
+        { "row": 4, "label": "level shot, left", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 5, "label": "level shot, right", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] },
+        { "row": 6, "label": "aim -90 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 7, "label": "aim -67.5 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 8, "label": "aim -45 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 9, "label": "aim -22.5 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 10, "label": "aim 0 left", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 11, "label": "aim +22.5 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 12, "label": "aim +45 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 13, "label": "aim +67.5 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 14, "label": "aim +90 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
+        { "row": 15, "label": "aim -90 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
+        { "row": 16, "label": "aim -67.5 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
+        { "row": 17, "label": "aim -45 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
+        { "row": 18, "label": "aim -22.5 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
+        { "row": 19, "label": "aim 0 right", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] },
+        { "row": 20, "label": "aim +22.5 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
+        { "row": 21, "label": "aim +45 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
+        { "row": 22, "label": "aim +67.5 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
+        { "row": 23, "label": "aim +90 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
+        { "row": 24, "label": "Flame On", "from": "combat", "src": 3, "cols": [0, 1, 2, 3, 4] },
+        { "row": 25, "label": "hurt", "from": "reactions", "src": 0, "cols": [0, 1, 2, 3, 4] },
+        { "row": 26, "label": "victory", "from": "reactions", "src": 1, "cols": [0, 1, 2, 3, 4] }
+      ]
+    },
+    {
+      "file": "img/hero-landing3.png",
+      "type": "sheet",
+      "size": [320, 600],
+      "frame": [80, 120],
+      "baseline": 115,
+      "region": [0, 0, 320, 120],
+      "rows": [
+        {
+          "row": 0,
+          "label": "Paine's landing: leap, impact, hold, rise",
+          "frames": [
+            { "from": "movement", "cell": [3, 0] },
+            { "from": "movement", "cell": [3, 1] },
+            { "from": "movement", "cell": [3, 1] },
+            { "from": "movement", "cell": [3, 3] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/paine/paine-portraits.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "png": { "colors": 256, "dither": 0.5 },
+      "cells": [
+        { "from": "portrait-default", "crop": [0.49, 0.21, 0.34], "label": "default" },
+        { "from": "portrait-aim", "crop": [0.5, 0.21, 0.34], "label": "aiming" },
+        { "from": "portrait-flame", "crop": [0.56, 0.19, 0.34], "label": "Flame On" },
+        { "from": "portrait-hurt", "crop": [0.49, 0.21, 0.34], "label": "hurt" },
+        { "from": "portrait-victory", "crop": [0.49, 0.21, 0.34], "label": "victory" }
+      ]
+    },
+    { "file": "img/paine/paine-bust.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 },
+    { "file": "img/paine/paine-victory.webp", "type": "image", "size": [448, 600], "from": "portrait-victory", "fit": "cover", "focus": [0.5, 0], "quality": 0.82 }
+  ],
+  "code": {
+    "CHARACTERS.paine.art.aim.tip": { "output": "img/paine/paine3.png", "anchor": "tip", "frames": [[15, 1], [16, 1], [17, 1], [18, 1], [19, 1], [20, 1], [21, 1], [22, 1], [23, 1]] },
+    "CHARACTERS.paine.art.aim.draw": { "output": "img/paine/paine3.png", "anchor": "tip", "frames": [[15, 0], [16, 0], [17, 0], [18, 0], [19, 0], [20, 0], [21, 0], [22, 0], [23, 0]] },
+    "CHARACTERS.paine.art.fx.bow": { "output": "img/paine/paine3.png", "anchor": "tip", "frame": [19, 1] },
+    "CHARACTERS.paine.bustFace": { "output": "img/paine/paine-bust.webp", "anchor": "face", "as": "square" }
+  }
+}

@@ -1,0 +1,128 @@
+PACKET LOBBER (lobber) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/lobber/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (PACKET LOBBER, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/lobber.png 192x40: 4 frames of 48x40 (art_enemies.py, v3.2): 0
+  idle (also the 0.6 s plant), 1-2 walk (7 fps), 3 fire (0.25 s, a
+  2px recoil, a painted flash and smoke). Drawn x2.2 = 106x88,
+  mirrored. No fallback image.
+- ARTILLERY walker from 1:10 (2 at most; ARTILLERY): stays 420-800px
+  off, plants, lobs a packet where you're going; grapples up to
+  ledges. Hitbox 92x74, frame bottom on its bottom, centred.
+
+KEEP (identity)
+- A squat mortar mech: an olive hull, an orange warning stripe, a
+  cyan visor, a tube raised ~52 degrees, an ammo drum of packets,
+  short legs.
+- Palette: olive #2c3524 #48553a #6a7b51 #93a56f, stripe #ff9b21
+  #c2510f, visor #19f5ff #b5fcff; packets #ffb347 with a #c2510f
+  header (the projectile itself is the code's).
+
+RESTYLE
+- Heavy painted plates with bolts and a bold hazard stripe (3px+);
+  the visor is its eye light; the drum shows a few packets (orange
+  squares) so the threat reads at 40%; legs short and thick.
+- Fire frame: the recoil only (tube kicked back, hull dipped). No
+  flash and no smoke: the code bursts at the muzzle and glows the
+  tube through the plant.
+- A grapple launcher (fixes the notes' ?:): a small hook gun on the
+  hull front at the code's grapple point, frame px 81,36 (106x88):
+  the cyan line starts there.
+- The tube mouth inside the frame (X: today the frame top cuts it).
+
+OWNER DECIDES
+- OWNER: the muzzle (X: packets leave ~7px right, ~9px below it).
+  (a) a shorter tube, its mouth on the code's muzzle, frame px 70,18
+  of 106x88 (drop-in); (b) the long tube in a 106x104 frame (+16 on
+  top; walkers draw up from the feet: no draw offset), muzzleX2/
+  muzzleY2 (js/enemies2.js) moved to its mouth (the launch burst and
+  plant glow follow); the grapple point becomes frame px 81,52.
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: brace (the plant: legs splayed, hull lowered; today the
+  idle), jump (it runs in mid-air), stunned (tube drooping), hurt
+  (rocked back), death (the hull cracking open, ~0.3 s; killEnemy
+  removes it at once today). (a) none; (b) the chosen ones on
+  source/extras, appended after cell 3; code: frame2() in
+  js/enemies2.js, a dying state for death.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- The layout is in spec.json; templates/walk.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/walk.webp, 1200x896, 2 cols x 2 rows of 600x448: idle (also the
+  plant), walk 1 / walk 2, fire (recoil only). Facing right.
+- Background flat #ff00ff (magenta: an olive body rules out green).
+- Feet on the cyan line, y 412 of each cell. Each pose stays where it is
+  painted across (anchorX cell): the hull centred on the tick's vertical
+  line. Scale 3; the red bar is the tube's top, 222 px (74 in game); the
+  frame is 318x264 px (318x312 for the long tube).
+- Muzzle (a): the tube's mouth on spec.json's "muzzle" anchor, 50 px
+  ahead of the tick and 211 px above the line (x 350, y 201 in cell
+  0,0); the grapple launcher's nozzle on "grapple" (x 383, y 257). Long
+  tube (b): move "muzzle" onto the mouth as painted.
+- source/extras.webp, only for approved new frames: 1200x896, 3x2 of
+  400x448: brace, jump (AIR), stunned / hurt, death, (unused).
+
+PROMPT SEEDS (G:)
+- walk: "Sprite sheet, 2x2 grid of equal cells, the same squat
+  walking mortar robot, side view facing right, one pose per cell,
+  same size and ground line. A boxy olive-green armoured hull with an
+  orange hazard stripe, a cyan visor at the front, a mortar tube
+  angled up and forward from its back, a drum of orange data packets,
+  two short thick legs. Cells: standing, step, step, recoil (tube
+  kicked back). Anime-influenced painted illustration, clean dark ink
+  outline, cel shading, cool light from the top left, bold simple
+  shapes. Flat solid magenta #ff00ff background, no smoke, no flash,
+  no shadow, no text, no watermark, consistent scale."
+- G: give the image tool templates/walk.png as the layout (grid, ground
+  line, size), and the walk sheet as the look reference for any later
+  sheet.
+
+OUTPUTS
+- img/lobber.png 424x88: 4 frames of 106x88 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 88 (soles on row 87); the
+  hitbox spans x 7-99, y 14-88.
+- Long tube (b): spec.json size [424, 104], frame [106, 104], baseline
+  104 (walkers grow upward: no draw offset).
+- js/database.js:ENEMY_TYPES.lobber.sheet: fw 48->106, fh 40->88 (b:
+  104), scale 2.2->1; frames 3 stays (frame2() picks the cells; the
+  notes' X: needs nothing); fps 7.
+- Anchors: the import prints the muzzle, [16.6, -70.3] from the feet
+  today (js/enemies2.js muzzleX2: e.w * 0.18 ahead; muzzleY2: e.h * 0.05
+  below the hitbox top), and the grapple start, [27.6, -51.8] (js/nav.js
+  drawNavLine). For (b), put the printed muzzle into muzzleX2/muzzleY2
+  (as fractions of e.w, e.h).
+- New frames, once approved: the extras cells after fire; widen size;
+  frame2().
+- Tests: none pin lobber.png. Checked: art:check ok; art:roundtrip ok
+  (90% overlap, 2 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- DONE: templates draw each output frame's box at the source's scale and
+  the cells' anchors as labelled crosshairs, so the BRIEF's source px
+  are on the template too.
+- DONE: "optional": true (spec.json marks the unapproved sources): a
+  missing one doesn't stop the import; what reads it is skipped with a
+  note.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: tube, stripe, visor.
+- One scale for all frames; feet on the last row, no slide, nothing
+  cut by the frame top, no slivers.
+- Packets leave the tube's mouth; the grapple line leaves the hook
+  gun; no painted flash, smoke or packet in flight.
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 45+-15% + glow + PWNED tag 30px above the
+  hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
+  on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
+- Original and PG; no IC colour as a body colour.

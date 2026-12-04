@@ -1,0 +1,173 @@
+THE OVERSEER - BOSS DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files (see SOURCES); the
+owner's reference images cover no boss.
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- First boss; arrives at 2:30. Card: "OVERSEER" / "GOLDHORN SECURITY
+  AI // NOW IN A COMBAT CHASSIS". DATABASE: "Overseer // FIRST BOSS".
+- Goldhorn's city security AI in a combat chassis. Pronoun "it".
+- HP 2300 (x1.4 in co-op), touch 26, run 380 (470 raging).
+- Boss color cyan #19f5ff: card, HP bar, speech border, shockwaves,
+  aura. Second neon magenta #ff2fd6. One red eye.
+- Silhouette keys: a point-up hexagon head holding one red eye; a
+  broad chrome chest over a narrow waist; round pauldrons; long legs;
+  3 cables trailing from the waist.
+- Retired look: the old floating armored eye (img/overseer.png), kept
+  as its fallback head.
+
+BODY / FORM
+- Slim humanoid robot, ~4.4 heads: a 21px hexagon head on a 92px
+  figure (64x96 frame). 230px tall in game, ~2.3x Paine (~100).
+- V torso: 23px chest, 14px waist, 16px hips; long legs, block feet.
+- Head: chrome hexagon, deep purple #1a0b2e inside, one big red iris
+  with a black vertical slit pupil and a 2px white catchlight top
+  left. Neon dots on the 6 corners, cyan and magenta alternating.
+- No mouth or other features: the eye is the face.
+- Eye states: normal; pulse (wider iris, idle frame 1); hot (white-
+  yellow, red halo, 8 white spokes: laser); dim (dark red: vent, hurt).
+- Cable "coat tail": 3 banded cables from the back of the waist, tips
+  lit cyan / magenta / cyan; they hang to the ankles at rest and
+  stream back when it runs.
+- Runs, double-jumps onto rooftops, drops down after you.
+
+ARMOR & GEAR
+- Polished chrome: upper chest, round pauldrons (the near one with a
+  magenta lower edge), forearms, knee caps, shins, feet.
+- Dark violet segmented abdomen, a cyan seam down the middle, a
+  magenta line under the chest plate.
+- Violet-grey metal upper arms and thighs. Seams: magenta thighs, cyan
+  shins and forearms (far limbs dimmer: #a8189c, #0b5578); a cyan toe
+  light on the near foot.
+- Arm cannon (frame 8 only): the near forearm stretches into a banded
+  barrel with a magenta and pale pink muzzle ring. Elsewhere: a fist.
+- Core (frame 11): two chest flaps swing open on a round core, white-
+  hot center to orange rim, in a dark socket.
+- No held weapon, logo or insignia.
+
+STORY & PERSONALITY
+- Lore: Goldhorn sold it to the city as public safety. Every camera
+  in Cyber City reports to one eye; the eye reports to the Board. It
+  got tired of watching, printed itself a body and asked HR for a
+  parking spot.
+- Voice: polite, corporate, all-seeing; help-desk phrasing and dev
+  jokes. "Your access level: GUEST." "Smile. Every camera in this
+  city is mine." "Dissent logged. Have a calm day."
+- Hurt: "Core temperature critical." (rage), "That's going in your
+  performance review." (vent).
+- Verity's news ticker: "OVERSEER REQUESTS PARKING SPOT".
+- The cast sees the eye: "Big eye. Bigger target." (Paine), "Your
+  eye, my hammer." (Chrome), "Hornets, swarm the optic." (Flyer)
+- THE LEGEND, after: "Its eye's dark and its core is yours. Nothing's
+  watching. Upgrade in peace."
+- Defeat: "OVERSEER DOWN // NOTHING IS WATCHING YOU".
+- G: upright and unhurried between attacks; the eye always on the
+  player; its taunt is a beckon, not a roar.
+
+ATTACKS, PHASES & VFX
+- Entrance (3.4s card): falls in from above; lands with a cyan ring,
+  dust and shake. Frames: air 6, landing 10, beckon 12 after 1s.
+- Burst: plants; a cyan glow at the cannon grows 40 to 70px over
+  0.45s (0.32 raging). Then 3 bolts (5 raging) 0.12s apart: 820 px/s,
+  16 dmg, img/projectiles.png cell 2 (pink-red) in a pink #ff2f6d
+  glow; cyan sparks at the muzzle; recoil.
+- Dash: windup 0.45s (0.32): the dash-lean frame 7 flickers magenta
+  (the "flash"). Then 1500 px/s for 0.32s, 36 dmg, cyan afterimages.
+  Raging: a second dash.
+- Slam: no windup; it leaps at you (the leap is the tell) and drives
+  down near the top of the arc. Landing (frame 10): 2 cyan shockwaves
+  roll both ways (64px tall, 760 px/s, 24 dmg: jump them), a cyan
+  ring. Raging: slams twice.
+- Laser: braces (frame 9, eye white-hot, a white glow on it). A thin
+  flickering red line (rgba 255,40,70) tracks you 1.0s (0.75), still
+  for the last 0.25s. Then a 2400px beam starts 29 deg to one side of
+  the line and sweeps 57 deg through it in 1.15s (0.9): magenta haze
+  78px, cyan 42px, white core 14px; 32 dmg; cyan sparks on the ground.
+- Vent, after every laser: kneels (frame 11), core open, a pulsing
+  yellow glow, steam #cfd8ff, "CORE EXPOSED" (#ffe14d). 2.4s (1.9
+  raging); +50% damage taken (green numbers); harmless to touch.
+- Taunt: beckon (frame 12) and a line, 0.9s.
+- Rage at 50% HP: "OVERSEER: THREAT LEVEL MAXIMUM" (red), red burst.
+  Then a red tint on the sprite, red aura (was cyan), HUD "OVERSEER
+  !!"; faster, shorter tells, 5-bolt bursts, double dashes and slams.
+- Hit: white flash, frame 13 (thrown back, sparks); stun: violet tint.
+- Defeat: a red and yellow particle burst, 1.2s slow-mo; the body
+  just vanishes. Drops a data core and a power-up; +30 HP each.
+- While it lives: a faint red screen wash and its cyan HP bar.
+
+ANIMATION
+- img/overseer-avatar.png: 0-1 idle (2 fps; 1 breathes, wider iris),
+  2-5 run (10 fps; arms pump, cables stream), 6 jump / air, 7 dash
+  lean (speed lines), 8 arm cannon (muzzle flash), 9 laser brace (hot
+  eye), 10 slam (fist to the ground, impact arcs), 11 vent (kneels on
+  one knee, chest open), 12 taunt (beckons, palm up), 13 hurt.
+- Each attack holds one frame (burst 8, dash 7, laser 9, vent 11);
+  the motion comes from physics, glows and tints.
+- Code: dash afterimages (frame 7 tinted cyan, 0.25s); an RGB-split
+  ghost about every 4s; mirrored to face left.
+- G: missing beats: a dash crouch, a cannon raise, a defeat collapse
+  with the eye going dark, rage variants.
+
+PALETTE / MATERIALS / LIGHT
+- Chrome #e6e9f5, #aab1cf, #717898, #454a68, #2b2e45.
+- Violet metal #2a2440, #3d3560, #5a4f86, #8a80c0; inner #1a0b2e;
+  outline #0b0416.
+- Cyan #19f5ff (pale #b5fcff, shade #0e9fc6, far #0b5578); magenta
+  #ff2fd6 (pale #ffa6f0, far #a8189c).
+- Eye #ff2457, #a6113e, rim #5c0a2b, light #ff86ac, pupil #0b0416,
+  catchlight #ffffff. Hot eye and core #ffffff, #fff6b8, #ffe14d,
+  rim #ff9b21.
+- Materials: polished chrome plates; dark segmented under-armor; flat
+  emissive seams and dots; a glassy eye.
+- Light: key from the top left, baked in; seams and eye self-lit.
+- Code glows: cannon cyan, eye white, aim line red, beam magenta /
+  cyan / white, vent yellow rgba(255,225,77); aura rgba(25,245,255,
+  0.25), raging rgba(255,30,70,0.35); rage tint rgba(255,0,40,0.18).
+- G: cyan stays its calm state and red its rage, as the aura does.
+
+SPRITE SPEC
+- img/overseer-avatar.png, 896x96: 14 frames of 64x96 in one row,
+  facing right, feet on row 94.
+- Drawn at 2.5x (160x240), centered on the hitbox: (-80, -237.5) from
+  the feet; its pixels show 2.5x bigger than the ICs' (drawn 1:1).
+- Hitbox 96x214; idle figure 30x92px (75x230 in game).
+- Anchors (code, from the feet, facing right): eye (10, -180); cannon
+  (74, -122); vent glow (0, -114).
+- Left frames are plain mirrors: the baked top-left light flips.
+- Baked: speed lines, muzzle flash, slam arcs, hot eye, core, sparks.
+  Code adds: tell glows, aim line, beam, bolts, waves, aura, tints.
+- Fallback: img/overseer.png (384x96, 4 frames of 96x96: idle, idle,
+  charging, rage), drawn 120x120 as the head of a dark #1b1530 block
+  with a cyan stripe (red raging). DATABASE shows frame 0 at 120px.
+- Performance mode drops the aura and the ghosting; tells stay.
+  G: must read at 1x on the dark city and at phone size (~40%).
+- Generator: tools/make_sprites.py make_overseer_avatar (OV_POSES,
+  ov_frame, ov_head, ov_arm); the old sheet: make_overseer.
+
+GAPS
+- X: cannon anchor. Code fires the bolts and the cyan glow at (74,
+  -122); frame 8's muzzle is at about (70, -168): 45px higher, at
+  shoulder height. Move the anchor or the arm.
+- X: the laser starts at (10, -180), ~16px below frame 9's drawn eye
+  (about (5, -196)).
+- X: cannon colors: the tell glows cyan, the baked flash is magenta,
+  the bolts are pink-red.
+- X: the arm cannon exists only in frame 8; the rest show a fist.
+- X: v3.0 notes: it "pilots" the chassis. Lore and DATABASE: it
+  printed itself a body and walks around in it.
+- X: enemies.js still draws "the Overseer's bullet rings" (the old
+  eye's attack); nothing fires them now.
+- ?: no defeat animation; no rage frames (overseer.png had red seams
+  and cracks); no dash crouch; no slam windup.
+- ?: its real size, what "printed" looks like, Goldhorn markings, its
+  voice.
+
+SOURCES
+- js/database.js (BOSSES.overseer, the ICs' boss quotes, CITY_TEXT),
+  js/overseer.js, js/bosses.js, js/enemies.js, js/render.js,
+  js/narrator.js, js/core.js, js/codex.js, js/config.js, README.md
+  (Learn the tells), PATCH_NOTES.md (v2.0, v3.0).
+- tools/make_sprites.py (PAL, make_overseer_avatar, make_overseer);
+  img/overseer-avatar.png, img/overseer.png, img/projectiles.png.
+- History: v2.0 the floating eye; v3.0 the chassis, five attacks.

@@ -1,0 +1,47 @@
+{
+  "id": "pickups",
+  "name": "PICKUPS (POWER-UPS)",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt): one 1200x896 sheet of 3x2 cells, one power-up each on flat green. Each is fitted to its 48x48 cell (2 px margin, centred: icons). Cells 0-1 of the strip (the old gems) stay empty (OWNER (a)); config.js POWERUPS icon numbers stay. Drawn 48 in the world (pickups.js) and 44 on the HUD (render.js).",
+  "background": "#00b140",
+  "sources": {
+    "pickups": {
+      "file": "pickups.webp",
+      "label": "power-ups: heal, heat, overdrive / shield, magnet, EMP",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "cells 2-4", "poses": ["2 heal (heart)", "3 heat (energy cell)", "4 overdrive (bolt)"] },
+        { "label": "cells 5-7", "poses": ["5 shield (hexagon)", "6 magnet", "7 EMP (orb)"] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/pickups.png",
+      "type": "sheet",
+      "size": [384, 48],
+      "frame": [48, 48],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "cells 0-1 empty, 2 heal, 3 heat, 4 overdrive, 5 shield, 6 magnet, 7 EMP",
+          "frames": [
+            null,
+            null,
+            { "from": "pickups", "cell": [0, 0] },
+            { "from": "pickups", "cell": [0, 1] },
+            { "from": "pickups", "cell": [0, 2] },
+            { "from": "pickups", "cell": [1, 0] },
+            { "from": "pickups", "cell": [1, 1] },
+            { "from": "pickups", "cell": [1, 2] }
+          ]
+        }
+      ]
+    }
+  ]
+}

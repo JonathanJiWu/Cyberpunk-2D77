@@ -1,0 +1,128 @@
+RATE LIMITER (ratelimiter) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/ratelimiter/. Read with
+art/STYLE.txt and design/character-notes/enemies.txt (RATE LIMITER,
+SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/ratelimiter.png 144x72: 4 frames of 36x72 (art_enemies.py,
+  v3.2): 0 idle, 1-2 walk (5 fps), 3 pulse. Drawn x2.2 = 80x158 and
+  never mirrored (its "429" must read). No fallback image.
+- CONTROL walker from 2:05, one at a time, 110-210px off: its 429
+  field (centred 40% down its hitbox, r260, pulsing to 430) halves
+  your fire rate; a finisher or dash cuts it. It double-jumps on its
+  telescoping legs. Hitbox 58x150, frame bottom on its bottom,
+  centred. Resists hijack. DATABASE card: frame 0.
+
+KEEP (identity)
+- A walking signal tower (lore: the ISP's answer to free speech):
+  tripod legs, a lattice mast, a dark panel showing "429" in amber, a
+  dish and prong crown, a glowing amber orb on top. Symmetric.
+- Palette: metal ramp #1a0b2e #3d3560 #5a4f86 #8a80c0, "429" and orb
+  #ff9b21 #ffc56e (pulse #ffffff #ffe14d), prong tips #ff2457.
+
+RESTYLE
+- Telecom hardware: a lattice of bold struts (2px+, not a fine mesh),
+  bolted joints, cables down the mast; the panel a dark screen with
+  amber segment digits; red prong tips; the orb its brightest point
+  (a hard sphere, hot core; the code adds its glow).
+- Amber only on its lights (orb, digits): Flyer owns amber #ffb02e as
+  an IC colour.
+- Pulse frame: the digits white, the orb bigger and yellow-white, all
+  inside the frame (X: today the frame top cuts the orb). Orb centre
+  on frame px 40,20 (the code's glow), up to r10 in the pulse; the
+  prongs at least 4px below the frame top.
+- The panel's centre on the field's centre, frame px 40,70.
+- Legs as telescoping sleeves, 2-3 segments (fixes the notes' ?:).
+- Never mirrored: a top-left key is fine, both ways.
+
+OWNER DECIDES
+- OWNER: the "429". Generators garble digits. (a) painted, checked
+  in every frame; (b) the panel painted blank and the code draws
+  "429" on it (crisp; it could also go green when hijacked, cyan when
+  cut): a code change in drawEnemy2 (js/enemies2.js).
+- OWNER: new frames (none today: no hurt, death, stun or jump frame).
+  Candidates: jump (legs telescoped out: its double jump; today it
+  walks in mid-air), cut (orb dimmed, mast sagging, while its field is
+  cut), stunned (orb dark), death (the mast buckling straight down,
+  ~0.3 s; killEnemy removes it at once today). All symmetric: it is
+  never mirrored. (a) none: drop-in; (b) on source/extras, appended
+  after cell 3; code: frame2(), a dying state for death.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- The layout is in spec.json; templates/walk.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/walk.webp, 1200x896, 4 cols x 1 row of 300x896: idle, walk 1,
+  walk 2, pulse. A symmetric front view (the template's facing arrow
+  doesn't apply).
+- Background flat #00b140 (green: far from amber, red and violet).
+- Feet on the cyan line, y 824 of each cell. Each pose stays where it is
+  painted across (anchorX cell): centred on the tick. Scale 3; the red
+  bar is the prong tips, 462 px (154 in game); the frame is 240x480 px.
+- The orb centred on spec.json's "orb" anchor, 420 px above the tick (x
+  150, y 404 in cell 0,0); the panel's centre on "field", 270 px above
+  it (x 150, y 554).
+- source/extras.webp, only for approved new frames: 1200x896, 4x1 of
+  300x896: jump (AIR), cut, stunned, death; symmetric too.
+
+PROMPT SEEDS (G:)
+- walk: "Sprite sheet, 4 equal tall cells side by side, the same walking
+  signal tower robot, front view, symmetric, one pose per cell, same
+  size and ground line. Three telescoping tripod legs, a dark metal
+  lattice mast, a dark screen panel halfway up showing "429" in amber
+  segment digits, a small dish and three prongs with red tips at the top
+  cradling a glowing amber orb. Cell 1 standing, cells 2-3 walking, cell
+  4 the orb bigger and white-hot, the digits white. Anime-influenced
+  painted illustration, clean dark ink outline, cel shading, cool light
+  from the top left, bold simple shapes. Flat solid green #00b140
+  background, no glow, no shadow, no watermark, consistent scale." (A
+  code-drawn "429": "a blank dark screen".)
+- G: give the image tool templates/walk.png as the layout (grid, ground
+  line, size), and the walk sheet as the look reference for any later
+  sheet.
+
+OUTPUTS
+- img/ratelimiter.png 320x160: 4 frames of 80x160 in one row, scale 1,
+  never mirrored. 80x160, not STYLE.txt's 80x158: it draws 79.2x158.4
+  today, and 160 keeps the proportions (and gives the orb room), so the
+  roundtrip can compare. spec.json baseline 160 (soles on row 159); the
+  hitbox spans x 11-69, y 10-160.
+- js/database.js:ENEMY_TYPES.ratelimiter.sheet: fw 36->80, fh 72->160,
+  scale 2.2->1; frames 2 stays (frame2() picks the cells; the notes' X:
+  needs nothing); fps 5, flip false.
+- Anchors: the import prints the orb, [0, -140] today (js/enemies2.js
+  drawUnder2: e.y + 10), and the field centre, [0, -90] (fieldY2: e.y +
+  e.h * 0.4): no change when drawn there.
+- New frames, once approved: the extras cells after the pulse; widen
+  size; frame2().
+- Tests: none pin ratelimiter.png. Checked: art:check ok; art:roundtrip
+  ok (88% overlap, 2 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- DONE: templates draw each output frame's box at the source's scale and
+  the cells' anchors as labelled crosshairs, so the BRIEF's source px
+  are on the template too.
+- DONE: "optional": true (spec.json marks the unapproved sources): a
+  missing one doesn't stop the import; what reads it is skipped with a
+  note.
+- DONE: "facing": "front" (spec.json uses it): no facing arrow.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: orb, panel, mast.
+- One scale for all frames; feet on row 159, no slide; nothing cut
+  by the frame top; the "429" reads (not mirrored).
+- Nothing painted that the game draws (field, glows, orbiting 429s).
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 45+-15% + glow + PWNED tag 30px above the
+  hitbox (its field goes green too); System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
+- Original and PG: no real telecom logo.

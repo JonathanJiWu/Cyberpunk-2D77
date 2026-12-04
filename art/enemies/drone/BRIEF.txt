@@ -1,0 +1,122 @@
+SECURITY DRONE (drone) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/drone/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (SECURITY DRONE, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/drone.png 128x32: 4 hover frames of 32x32 (make_sprites.py),
+  drawn x2.5 = 80x80, 10 fps, mirrored for left. No fallback image.
+- Ranged flyer from 0:30 (4 at most; 3 screen a Wyrm in DRONE
+  ESCORT): holds ~460px to your side, ~250px up; charges 0.45 s, then
+  fires a red bolt from 20px ahead of its centre. Hitbox 58x46, the
+  frame centred on it. DATABASE card: frame 0 fit to 96px.
+
+KEEP (identity)
+- A round gunmetal pod with ONE big red lens in front (lore: it has
+  already decided you're guilty), a red-tipped antenna and a fin
+  behind, a cyan running light that scans, a thruster flame below.
+- Palette: metal ramp #1a0b2e #3d3560 #5a4f86 #8a80c0, lens #ff2457
+  #a6113e #ff86ac, light #19f5ff #b5fcff on #0b5578, flame #fff6b8
+  #ffe14d #ff9b21.
+- Loop: a 1px bob, the running light steps along, the flame flickers.
+
+RESTYLE
+- Police hardware: a smooth pod of 2-3 plates with seams, a few bolts
+  and a vent; dark, read by its lights, a dark outline, a 1px cyan rim
+  on the right edge. The lens is the brightest thing (a red iris, a
+  darker ring, a pale catchlight): at 40% the lens and flame carry it.
+- The flame is painted (the code draws none): a hard-edged teardrop
+  with a hot core, no soft glow. Its red aura and the charge glow are
+  the code's: don't paint them.
+- The lens sits on the shot point: centred 20px ahead of the frame's
+  centre, at its centre height (frame px 60,40), where the code fires
+  and glows. Today's lens is ~4px further out and ~12px higher.
+
+OWNER DECIDES
+- OWNER: new frames (none today: the charge is all glow; no hurt,
+  death or stun frame). Candidates: fire (a recoil kick, the lens
+  flaring, ~0.2 s after a shot, like the Sniper's fireFrame), stunned
+  (listing, lens dim), downed (a wreck on its side, lens dark, instead
+  of the frozen frame), hurt (rocked back), death (a sparking wreck for
+  ~0.3 s; killEnemy removes it at once today). (a) none: drop-in. (b)
+  the chosen ones on source/extras, appended after cell 3; code:
+  sheet.fireFrame and firedT for this type, enemyFrame() and
+  drawEnemies (js/enemies.js), a dying state for death.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- The layout is in spec.json; templates/hover.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/hover.webp, 896x1200, 2 cols x 2 rows of 448x600: hover 1-4 (a
+  1px bob, the running light at 4 steps, the flame long, short, long,
+  mid). Facing right.
+- Background flat #00b140 (green: far from red, violet, cyan, flame).
+- Centred: the dashed line through each cell's middle (y 300) is the
+  pod's centre line, the tick its centre ("AIR: draw it lifted" only
+  means kept where painted). Scale 3; the red bar is the antenna tip,
+  114 px above the centre (38 in game); the frame is 240x240 px round
+  the tick.
+- The lens on spec.json's "shot" anchor, 60 px ahead of the tick on the
+  dashed line (x 284, y 300 in cell 0,0): the code's shot point.
+- source/extras.webp, only for approved new frames: 896x1200, 2 cols x 3
+  rows of 448x400: fire, stunned / downed, hurt / death, (unused);
+  centred the same way (the line at y 200 of each cell).
+
+PROMPT SEEDS (G:)
+- hover: "Sprite sheet, 2x2 grid of equal cells, the same hovering
+  security drone, side view facing right, one pose per cell, same
+  size and centre in every cell. A round dark gunmetal pod with one
+  big glowing red camera lens on its front, a short antenna with a red
+  tip, a small fin at the back, a cyan light strip along its side, a
+  small yellow-orange thruster flame below. Anime-influenced painted
+  illustration, clean dark ink outline, cel shading, cool light from
+  the top left, thin cyan rim light on the right edge, bold simple
+  shapes. Flat solid green #00b140 background, no shadow, no glow, no
+  text, no watermark, consistent scale."
+- G: give the image tool templates/hover.png as the layout (grid, ground
+  line, size), and the hover sheet as the look reference for any later
+  sheet.
+
+OUTPUTS
+- img/drone.png 320x80: 4 frames of 80x80 in one row, scale 1, facing
+  right (the game mirrors). spec.json baseline 40: the frame's centre
+  row on the hitbox centre (x 11-69, y 17-63 in the frame).
+- js/database.js:ENEMY_TYPES.drone.sheet: fw 32->80, fh 32->80, scale
+  2.5->1; frames 4 and fps 10 unchanged.
+- Anchor: the import prints the shot point; [20, 0] matches
+  js/enemies.js (ec.x + e.facing * 20, ec.y, and the charge glow).
+  Anything else: move the lens, or put the printed point in the code.
+- New frames, once approved: the extras cells after hover 4; widen size;
+  the code the OWNER item names.
+- Tests: none pin drone.png. Checked: art:check ok; art:roundtrip ok
+  (94% overlap, 0 px).
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~6x the pixels per tint.
+
+NEEDS IMPORTER
+- DONE: templates draw each output frame's box at the source's scale and
+  the cells' anchors as labelled crosshairs, so the BRIEF's source px
+  are on the template too.
+- DONE: a "centred" mode (spec.json uses it): a cross, no "draw it
+  lifted" and no crown bar.
+- DONE: "optional": true (spec.json marks the unapproved sources): a
+  missing one doesn't stop the import; what reads it is skipped with a
+  note.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: lens, flame, pod.
+- One scale and one centre for all frames; no slivers.
+- The bolt leaves the lens; no painted glow, beam or muzzle flash.
+- Survives the states: hit flash white 85%; charge wash white 15-40%;
+  stun violet 50% + stars 22px above; hijack green 30-60% + glow +
+  PWNED tag 30px above the hitbox; System Glitch +-9px jitter +
+  red/cyan ghosts; elite x1.15 on a gold glow; downed: tumbles round
+  the hitbox centre, lies tilted 0.6 rad for 1.6 s, frame frozen.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart; on the --debug preview each anchor sits on its
+  part.
+- Original and PG; red only on the lens and antenna tip (Paine's red
+  #ff2457 never a body colour).

@@ -162,12 +162,12 @@ async function expectFullscreen(app, page, on) {
     // app:// serves the game's files and nothing else (fetched from the main process)
     const served = await a.app.evaluate(async ({ net }) => {
       const out = {};
-      for (const p of ["/index.html", "/js/main.js", "/fonts/PressStart2P-Regular.ttf", "/package.json", "/desktop/main.js", "/%2e%2e/package.json", "/js/..%2f..%2fpackage.json", "/tests/game.test.cjs"]) {
+      for (const p of ["/index.html", "/js/main.js", "/fonts/PressStart2P-Regular.ttf", "/img/paine/paine3.png", "/package.json", "/desktop/main.js", "/%2e%2e/package.json", "/js/..%2f..%2fpackage.json", "/img/..%2fpackage.json", "/tests/game.test.cjs", "/art/characters/paine/spec.json"]) {
         out[p] = (await net.fetch("app://cp2d77" + p)).status;
       }
       return out;
     });
-    const want = { "/index.html": 200, "/js/main.js": 200, "/fonts/PressStart2P-Regular.ttf": 200 };
+    const want = { "/index.html": 200, "/js/main.js": 200, "/fonts/PressStart2P-Regular.ttf": 200, "/img/paine/paine3.png": 200 }; // (img/ one folder deep: Paine's art)
     for (const [p, status] of Object.entries(served)) assert(status === (want[p] || 404), `app://cp2d77${p} answered ${status}: ` + JSON.stringify(served));
     // No menu bar (macOS: the app menu). F12 opens devtools in development only.
     const pageWidth = await a.page.evaluate(() => innerWidth);

@@ -1,0 +1,110 @@
+APP ICONS - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/ui/app-icons/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- The website's icons, all the neon "2D/77" monogram (cyan "2D" over
+  magenta "77" on a dark rounded tile, pixel-drawn at each size by
+  tools/art_favicon.py), linked from index.html by relative paths:
+  - img/favicon.ico: 16, 32 and 48px in one file.
+  - img/favicon-32.png 32x32.
+  - img/apple-touch-icon.png 180x180, opaque (iOS rounds it).
+  - img/icon-192.png, img/icon-512.png: the PWA icons, named in
+    img/site.webmanifest (name, colours #0b0416). Clear corners
+    round a tile rounded ~11% of its size.
+- desktop/icon.png 512x512: the desktop app's icon (package.json
+  build.icon: electron-builder makes the Windows .ico and the macOS
+  .icns from it; desktop/main.js uses it for the window). Today the
+  v2.0 Paine portrait (portraits.png cell 0: the 2021 player's spiky
+  grey hair) blown up 10x on a pink glow (tools/make_icon.py).
+- img/site.webmanifest: not art. KEEP (edit only if names change).
+
+KEEP (what it must do)
+- One design at every size (STYLE): the browser tab, a phone's home
+  screen and the desktop dock show the same mark.
+- Reads at 16px: one bold shape, 2 colours at the small sizes, high
+  contrast on light and dark tab bars.
+- On the game's dark #0b0416 (the theme colour), in its neon (today
+  cyan #19f5ff and magenta #ff2fd6).
+- Original: the title parodies a famous game; the icon must not use
+  that franchise's logo, lettering, yellow or emblem.
+
+RESTYLE
+- 180px and up (and the desktop icon): a painted emblem in the new
+  style: a glossy violet-black tile, neon tubes with pale hot cores,
+  a soft bloom on the tile (opaque: bloom is fine here), clean ink
+  edges, a thin neon border.
+- 16-48px: the same composition simplified: flat shapes, no bloom,
+  every stroke on whole pixels.
+
+OWNER DECIDES
+- OWNER: the mark: (a) the "2D/77" monogram repainted (today's web
+  icon), (b) an IC's face (today's desktop icon: which IC? faces
+  don't read at 16px), (c) an emblem (e.g. a neon goat skull with
+  gold horns, or the city's towers in a tile).
+- OWNER: the small sizes: (a) shrunk from the painted master (soft
+  at 16), (b) pixel-drawn per size (tools/art_favicon.py adapted to
+  the new design), (c) hand-pixelled 16/32/48 sources.
+- OWNER: X: two designs today (the web monogram, the desktop face):
+  which one wins, or a third.
+- OWNER: corners: (a) a rounded tile with clear corners (today), (b)
+  a full-bleed square with a "maskable" manifest icon (a safe zone).
+- OWNER: desktop size: (a) 512 (today), (b) 1024 (a sharper macOS
+  dock; package.json build.icon).
+
+SOURCES TO MAKE
+- source/app-icon.webp (or .png), 1024x1024 (1536 for a 1024 desktop
+  icon), opaque: the whole design on its tile, the mark inside the
+  central 80% (safe from masks and rounding). No key colour: the
+  importer cuts the clear corners (OWNER (a)).
+- OWNER (c) small sizes: source/app-icon-48.png, -32.png, -16.png,
+  hand-pixelled at their sizes, on #0b0416.
+- G: AI tools garble letters: for the monogram, generate the tile,
+  tubes and glow, and set "2D" / "77" from today's pixel glyphs (or
+  by hand) before the import.
+
+PROMPT SEEDS (G:)
+- "App icon, square 1:1, centred: a glossy violet-black rounded tile
+  with a thin magenta neon border; inside, one bold emblem drawn in
+  cyan and magenta neon tubes with pale hot cores and a soft bloom
+  on the tile. Anime-influenced painted style, clean edges, very
+  high contrast, simple enough to read when tiny. No small text, no
+  watermark, no photo, no existing logo."
+
+OUTPUTS
+- img/favicon.ico (16, 32, 48 in one file), img/favicon-32.png
+  32x32, img/apple-touch-icon.png 180x180 (every pixel opaque),
+  img/icon-192.png 192x192, img/icon-512.png 512x512,
+  desktop/icon.png 512x512 (or 1024). Same names: no code change.
+- spec.json writes the 5 PNGs from the 1024 painting (opaque
+  squares). The .ico and clear corners: NEEDS IMPORTER; until then
+  tools/art_favicon.py packs the .ico.
+- Roundtrip: icon-192 and icon-512 ok (colour diff 3-4); favicon-32
+  FAIL (pixel-drawn at 32 today), the touch icon FAIL (full-bleed
+  today, the others rounded), desktop/icon.png FAIL (the old Paine
+  face): one source can't hold today's two designs.
+- Retire: tools/make_icon.py. Then img/portraits.png may go too
+  (INVENTORY: RETIRE once the desktop icon is replaced; its fallback
+  code is the IC directories'). tools/art_favicon.py: retire, or
+  keep it as the small-size tool (OWNER above).
+- Tests: "website icon" in tests/game.test.cjs: the .ico holds 16,
+  32 and 48; every link loads at its size; the touch icon opaque;
+  the manifest's icons 192 and 512, name and #0b0416. Unchanged
+  while the names and sizes stay.
+
+NEEDS IMPORTER
+- An .ico output (16, 32 and 48 px in one file: img/favicon.ico).
+  (Roadmap: art/SPEC.txt.)
+- A corner mask: clear rounded corners on the PWA and desktop icons from
+  the one opaque painting (the touch icon stays opaque). (Roadmap:
+  art/SPEC.txt.)
+- (OWNER (c) small sizes work already: one source per size, each
+  feeding its own output.)
+
+ACCEPTANCE
+- [ ] At 16px in a browser tab, light and dark: recognisable.
+- [ ] The same design at 16, 32, 48, 180, 192, 512 and on the desktop
+      (the window, the taskbar or dock: npm run desktop).
+- [ ] The touch icon fully opaque; the others' corners clean.
+- [ ] The website icon test passes.
+- [ ] Original: no franchise logo, lettering or colours; PG.

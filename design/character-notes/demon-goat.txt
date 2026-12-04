@@ -1,0 +1,182 @@
+THE DEMON GOAT - BOSS DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Final boss; crashes down 35s after NULL falls; beating it wins the
+  run. Card: "DEMON GOAT" / "GREATEST OF ALL THREATS". DATABASE:
+  "Demon GOAT // FINAL BOSS". Pronoun "it".
+- G.O.A.T. = Greatest Of All Threats. "Demon GOAT" in the game; "Demon
+  Goat" in the menu tagline and the README Credits.
+- HP 4400 (x1.4 in co-op), touch 34, walk 230 / 290 / 340 by phase.
+- Boss color red #ff2457: card, HP bar, shockwaves, rings, banners.
+- A towering bipedal cyber-demon goat: red fur, brown hide, long
+  chrome horns, chrome armor, cyan circuit seams, a cable tail.
+- Silhouette keys: back-swept ridged horns; a huge V torso with
+  spiked pauldrons; digitigrade legs on split hooves; a spiked tail.
+- The original Demon Goat sprite is the owner's own asset (README
+  Credits): img/redgoat.png. v1.0 was "Paine versus the Demon Goat."
+
+BODY / FORM
+- Hulking biped: 93px tall with horns in a 96x96 frame; 316px tall,
+  ~207px wide in game (~3.2x Paine's ~100).
+- V torso: 36px chest, 23px waist, 26px hips; a thick neck, a red fur
+  mane behind the head.
+- Head: brown goat head, long muzzle, dark beard, small ear, dark brow
+  ridge, a nostril. One red eye (3x2px, white center, red halo).
+- Horns: two long ridged chrome horns sweeping back from the brow
+  (near bright, far dark); cyan tips (red in rage), a white tip pixel.
+- Jaw hinges open: dark red mouth lit orange (fire) or red (roar).
+- Arms: red fur, then brown forearms and fists with 3 chrome claws.
+- Legs: thick red-fur thighs, chrome knee caps, fur shins, brown
+  lower legs, split hooves as chrome-grey blocks.
+- Tail: a segmented grey cable curling down to an arrowhead spike
+  (cyan; red in rage).
+- The original, img/redgoat.png: a hunched, shaggy red demon goat,
+  brown hide on face, chest and arms, straight dark grey horns, yellow
+  eyes, a red tuft, a gold bar in each hand, dark cloven hooves; 4
+  views (front, left, right, back) x 4 walk frames of 80x80.
+- Kept: its red fur and brown hide (6 colors sampled from it), the
+  muscular biped, horns, split hooves. New: side view only, long
+  chrome horns, red eyes, armor, seams, cable tail, digitigrade legs;
+  no gold bars.
+
+ARMOR & GEAR
+- Spiked pauldrons: oval chrome plates with 2 short spikes; the near
+  one has a cyan lower edge.
+- Chrome bracers (a cyan seam on the near one), chrome knee caps, a
+  cyan seam on the near thigh.
+- On its back edge: a chrome plate over a brown hide panel with 3 dark
+  lines and a cyan trace (see GAPS).
+- No weapon: horns, hooves, fire and meteors.
+
+STORY & PERSONALITY
+- Lore: Goldhorn needed a monster big enough to excuse anything: the
+  curfews, the cameras, the price of clean air. It built one, gave it
+  the company horns, blamed it for every crisis. Then the scapegoat
+  read its own press releases, which the goat had written.
+- Voice: loud, ALL CAPS, proud to be the villain. "BAAAH. Your pull
+  request is REJECTED." "Fear is a subscription. RENEW IT!" "Blame
+  me. Everyone does. Then they pay." "I am why they need the cameras."
+- Moves: "BAAAAAAH!" (charge), "THE SKY IS ON FIRE. YOU'RE WELCOME."
+  (meteors), "BAAAH!" (enraged), "You dare refactor ME?" (final).
+- Menu: "Don't kiss the Demon Goat." THE LEGEND: "Something breaks?
+  Blame the Demon Goat. Goldhorn built it for that." Ticker: "DEMON
+  GOAT BLAMED FOR RENT HIKE".
+- The cast: "I will cut the horns." (Tetsu), "A goat? With a
+  firewall?" (Sudo), "Horns? Good handles." (Chrome)
+- Win: "the Demon GOAT is lamb chops". Loss: "The GOAT Got Your Soul!"
+- G: a showman: chest out, roars at the sky, never sneaks.
+
+ATTACKS, PHASES & VFX
+- Entrance (4s card): the sky burns (a dark red wash up to
+  rgba(70,0,8,0.22), pale flashes); it crashes down: red and yellow
+  rings, orange burst, white flash. Frames: air 7, land 8, roar 10.
+- Stalk: walks at you (run frames, 8 fps), taunting now and then.
+- Charge: paws for 0.75 / 0.6 / 0.5s: frame 6 (head low, horns
+  first), dust behind the hooves, a red glow on its head, a red-orange
+  flicker tint, "BAAAAAAH!". Then 1050 / 1200 / 1350 px/s (42 dmg,
+  run frames at 14 fps) to 420px past you; a 0.45s skid.
+- Into the world's edge: bonk (yellow burst, shake), DAZED 1.3s:
+  frame 12, 3 sparkles (img/fx.png cell 6) circling its head, +50%
+  damage. Enraged, it charges straight back once.
+- Leap: crouches (frame 8) 0.45 / 0.35 / 0.28s, jumps at you (frame
+  7); landing: 2 red shockwaves (84px tall, 820 px/s, 30 dmg: jump
+  them), a red ring; enraged: +3 meteors.
+- Breath: the mouth glows orange (rgba 255,160,40) 0.6 / 0.5 / 0.4s
+  in frame 9; then img/fire.png puffs every 0.05s (580 px/s, 11 dmg)
+  sweep from 20 deg up to 29 deg down and back over 1.4s.
+- Rain (enraged): roars (frame 10), 8 meteors (12 in final form)
+  around you. Markers: pulsing red ground ellipses (156 shrinking to
+  120px wide, 28 tall) in a red-orange glow; 0.9s later (+0.14s
+  each) a meteor falls from above the screen at 1500 px/s, 24 dmg: a
+  64x88 fire.png ball.
+- ENRAGED at 60%: a roar (1.4s) shoves you back, red ring, 6 meteors,
+  "THE GOAT IS ENRAGED!"; faster; meteor rain joins; idle flashes red.
+- FINAL FORM at 25%: "FINAL FORM // GREATEST OF ALL THREATS", a 1.8s
+  roar; a red tint on the sprite; one meteor every 1.9s near you.
+- Aura (260px): orange rgba(255,120,40,0.25); red when enraged, deeper
+  red in final form. HUD: "DEMON GOAT", then "DEMON GOAT !!" in red.
+- Hit: white flash, frame 12 (sparks); stun: violet tint.
+- Death: kneels (frame 13); red and yellow explosions for 2.2s; fades;
+  2.2s slow-mo; "THE G.O.A.T. HAS FALLEN" (yellow); the win screen.
+- While it lives: the red boss wash plus the burning sky.
+
+ANIMATION
+- img/goat-final.png: 0-1 idle (2 fps), 2-5 run (8 fps, 14 charging),
+  6 charge (head down, horns first), 7 leap (arms up), 8 stomp crouch
+  (fists down, dust), 9 fire breath (flame jet), 10 roar (head back,
+  jaw open, sound arcs), 11 enraged idle (red seams, smoulder outline,
+  steam), 12 hurt (head back, sparks), 13 defeated (kneels).
+- Enraged idle alternates frames 0 and 11: seams flash cyan / red.
+- Reuse: 8 for the leap windup and landings; 10 for meteors, phase
+  roars and the entrance; 12 for dazed; 6 for the skid.
+- Code: an RGB-split ghost about every 4s; mirrored to face left.
+
+PALETTE / MATERIALS / LIGHT
+- Fur #ae1f08, light #e2310e, dark #751809, deepest #3d0a04.
+- Hide #533b2f, light #7d5d4d, dark #2a1f1a.
+- Chrome #e6e9f5, #aab1cf, #717898, #454a68, #2b2e45. Cable tail
+  #3d3560, #8a80c0, #2a2440. Outline #0b0416.
+- Cyan #19f5ff, shade #0e9fc6; rage red #ff2457, shade #a6113e.
+- Eye #ff2457 with #ffffff; mouth #5c0a2b, lit #ff9b21 or #ff2457.
+- Fire jet #ffffff, #fff6b8, #ffe14d, #ff9b21, #c2510f, red tips.
+  Steam #dcd8ef, #b3aed0.
+- Original redgoat.png: fur #751809 to #f26945, hide #1f1815 to
+  #7d5d4d, black outline, eyes #bca300, horns #1d1d1d to #434343,
+  gold bars #563100 to #fffaca.
+- Materials: matte fur in flat clumps, leathery hide, polished chrome,
+  flat emissive seams. Light: key from the top left, baked in.
+- Code glows: charge rgba(255,30,30), breath rgba(255,160,40),
+  markers rgba(255,40,70), fire and meteors rgba(255,90,20).
+- G: #ff2457 is also Paine's IC red; keep the GOAT's body in its own
+  orange-red fur family.
+
+SPRITE SPEC
+- img/goat-final.png, 1344x96: 14 frames of 96x96, facing right, feet
+  on row 94. Drawn at 3.4x (326x326): (-163, -323) from the feet;
+  its pixels show 3.4x bigger than the ICs' (drawn 1:1).
+- Hitbox 170x250; the horns rise ~66px above it.
+- Anchors (code, from the feet, facing right): mouth (120, -184);
+  charge glow (70, -190); dazed sparkles circle (0, -260).
+- Left frames are plain mirrors: the baked top-left light flips.
+- Baked: flame jet, roar arcs, stomp dust, smoulder, steam, sparks.
+  Code adds glows, markers, fire, meteors, waves, aura, tints, stars.
+- Fallbacks: img/goat-cyber.png (the original recolored: chrome
+  horns with cyan tips, cyan eyes, the gold bars as cyan / magenta
+  energy staffs, cyan traces; same grid), drawn 320x320 from row 1
+  or 2; then img/redgoat.png. DATABASE: goat-cyber's front frame 0.
+- G: must read at 1x on the dark city and at phone size (~40%).
+- Generator: tools/make_sprites.py (GOAT_POSES, goat_frame,
+  goat_head; make_goat_cyber for the reskin).
+
+GAPS
+- X: breath tell. Frame 9 already shows the flame jet, so the "mouth
+  glows" tell plays with fire out; goat.js says it "rears back" and
+  no frame does. G: a jaw-open, glow-only windup frame.
+- X: the "chest" (brown hide, 3 ab lines, chrome plate) lands on its
+  back edge: the generator's front test points backward.
+- X: lore: Goldhorn "gave it the company horns"; Goldhorn's logo horns
+  are gold (#ffcf4d, tools/art_city.py); the GOAT's are chrome.
+- X: v3.0 notes: its hellfire can't be melted. Code: Flame On and the
+  level-up surge clear fire puffs; only meteors are immune.
+- X: the mouth anchor (120, -184) is ~55px ahead of the drawn mouth
+  (about (65, -204)), inside the baked jet.
+- ?: rage shows only in frame 11; run, charge, leap and breath keep
+  cyan seams (final form tints everything red).
+- ?: no pawing frames (frame 6 held, plus dust); no dazed frame.
+- ?: what it is (flesh, machine or both), lore size, its voice beyond
+  "BAAAH"; what the original's gold bars were (code: "staff").
+
+SOURCES
+- js/database.js (BOSSES.goat, boss2 quotes, HUMOR, CITY_TEXT),
+  js/goat.js, js/bosses.js, js/enemies.js, js/render.js, js/kits.js,
+  js/narrator.js, js/main.js, index.html (menu), README.md (Credits,
+  Learn the tells), PATCH_NOTES.md (v1.0, v3.0).
+- tools/make_sprites.py (PAL, make_goat_final, make_goat_cyber),
+  tools/art_city.py (Goldhorn's horns); img/goat-final.png,
+  img/goat-cyber.png, img/redgoat.png, img/fire.png, img/fx.png.
+- Owner: the original Demon Goat sprite is the owner's asset; the menu
+  tagline ends "Don't kiss the Demon Goat."

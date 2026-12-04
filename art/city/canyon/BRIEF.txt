@@ -1,0 +1,117 @@
+CITY: CANYON LAYER - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/canyon/. Read STYLE.txt (CITY) and
+art/city/far/BRIEF.txt (HOW THE GAME DRAWS IT) first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/city-canyon.png 1280x850, clear above the skyline: the near
+  layer, the canyon walls round the street: tower fronts packed with
+  signs at every height, screens, cables, shopfronts at the bottom.
+  Drawn x2 (2560x1700 game px) by js/city.js drawCityLayer, crisp,
+  tiled sideways. Today's art: tools/art_city.py.
+
+HOW THE GAME DRAWS IT (js/city.js)
+- Parallax 0.6, both ways; tiled every 2560 game px: the left and
+  right edges meet on screen, so they must join.
+- Its bottom sits on the screen's bottom on the street; climbing to
+  the summit lowers it 720px, its top edge then 100px under the
+  screen's top.
+- Right behind the action: in front of it fly traffic lane 6 (a big
+  taxi at screen y 120) and the drizzle; then the world: buildings
+  under the rooftops, lattice masts, street lamps, pole signs, the
+  platforms, the street (city/props, city/ground).
+- The street hides its bottom 94 game px at street level.
+- Animated bits (js/cityart.js CITY_ART.canyon, source px): 12
+  screens (a bar sweeps down, a news ticker crawls along the bottom
+  12 game px: Verity's headlines, CITY_TEXT), 10 flicker boxes (a
+  sign browns out now and then), 10 red blinkers. None in
+  Performance mode.
+
+KEEP (what it says)
+- The canyon of a city at war over the truth (the v3.2 theme): the
+  corp's voice (Verity's STAY CALM eye screens, ALL IS WELL, GOLDHORN
+  ads) against the street's (TRUTH, FREE, WAKE UP, SUDO, 2D77), and
+  life (RAMEN, TEA, KARAOKE, REPAIR, DATA, PAWN, 24H).
+- Signs at every height in cyan, magenta and amber; cables strung
+  between buildings; shopfronts and awnings at street level.
+- The nearest, busiest layer, yet behind the gameplay: dimmer than
+  the characters, pickups and shots.
+
+RESTYLE
+- Painted tower fronts, violet-black (#0e0a1a to #2a2440) with lit
+  edges, lit window rows, AC units and pipes; neon signs as boxes
+  of colour with pale cores, their bloom kept inside the buildings'
+  silhouette; cables as dark lines with small lights.
+- Value: the brightest sign stays under the cast's neon; avoid long
+  bright horizontal lines (a white or cyan line reads as a platform:
+  every standable surface has the white-over-cyan top edge, STYLE).
+- The sky above the skyline: one flat key colour (keyed out).
+- Words: the game's words above, as clean neon letters, or invented
+  glyphs; AI-garbled letters get fixed or turned to glyphs.
+
+OWNER DECIDES
+- OWNER: density: as the far layer's: (a) today's 1280x850 drawn
+  x2, smoothed, (b) 1:1 2560x1700 (CITY_PX per layer, cityart.js
+  x2). This layer is the most seen: (b) shows the most.
+- OWNER: format: PNG with alpha (today) or WebP with alpha.
+- OWNER: the sign words: the list above (today's), or a new set (the
+  narrative's: Verity's headlines are in database.js CITY_TEXT).
+- OWNER: X: green signs (WAKE UP, OPEN today) vs the green key and
+  Sudo's green: (a) recolour them (cyan, amber), (b) keep green and
+  key the sky with #ff00ff (then no magenta signs).
+- OWNER: the seam: as the towers' ((a) the importer cross-fades a
+  ~10% overlap, (b) fixed by hand).
+
+SOURCES TO MAKE
+- source/canyon.webp: the tile's shape (2560:1700, ~1.5:1), at least
+  1920x1275 for (a) or 3840x2550 for (b) (generate wide, upscale or
+  outpaint); plus ~10% more width for seam (a). spec.json lays it
+  out at 2560x1700; the template boxes today's 12 screens.
+- The sky above the skyline flat #00b140 green (no green signs, OWNER
+  above). Tower tops in the upper fifth, varied; the street-level
+  shopfronts just above the bottom 6% (hidden behind the street).
+- source/canyon-marks.png (G:, same size): flat #ff00ff boxes over
+  each screen, #00ffff over each sign that may flicker, #ffff00
+  dots on each red blinker (or measure by hand).
+
+PROMPT SEEDS (G:)
+- "Wide panorama of a neon cyberpunk street canyon at night, the
+  building fronts close up: tall dark violet-black towers packed
+  with glowing neon box signs at every height in cyan, magenta and
+  amber, a few billboard screens with an eye logo, lit window rows,
+  air-conditioning units and pipes, cables with small lights strung
+  between buildings, shop fronts with awnings at the bottom, a light
+  magenta haze. Anime-influenced painted background, rich but darker
+  than a foreground, cool. A flat solid #00b140 green sky above the
+  rooftops. The left and right edges continue each other
+  (seamless). No people, no vehicles, no logos of real brands, no
+  watermark."
+
+OUTPUTS
+- img/city-canyon.png (or .webp) 1280x850 (a) or 2560x1700 (b),
+  clear above the skyline, left and right edges seamless.
+- Code: js/city.js loadImage("cityCanyon", ...) path; drawCityLayer
+  smoothing (a) or CITY_PX per layer (b); js/cityart.js
+  CITY_ART.canyon re-measured; tools/art_city.py's canyon code
+  retires.
+- Tests: the city test checks the layers load and draw: unchanged.
+- spec.json writes (a) as a 256-colour PNG (drawScale 2: check
+  warns); its code fields print the 12 screens' boxes in fractions.
+  Roundtrip on today's layer: ok (colour diff 5.1).
+
+NEEDS IMPORTER
+- Seamless tiling: cross-fade a painted overlap into the other edge
+  (seam (a)), or at least check that the edges join. (Roadmap:
+  art/SPEC.txt.)
+- js/cityart.js from the art (see city/far). (Roadmap: art/SPEC.txt.)
+
+ACCEPTANCE
+- [ ] Scrolling the whole street: no seam; street, mid and summit
+      views: no hard top edge, no key fringe.
+- [ ] Paine, Tetsu, Sudo, Chrome and Flyer, the enemies, pickups and
+      shots all stand out over it at 1x and ~40%.
+- [ ] No line in it reads as a platform's edge; the world's platforms
+      and pole signs stay clearly in front.
+- [ ] Sweeps and tickers on screens, flickers on signs, blinkers on
+      red lights.
+- [ ] The game's words spelled right or glyphs; no real brand; PG.

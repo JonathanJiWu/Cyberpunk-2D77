@@ -1,0 +1,127 @@
+CHROME REAPER (reaper) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/enemies/reaper/. Read with art/STYLE.txt
+and design/character-notes/enemies.txt (CHROME REAPER, SHARED RULES).
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/reaper-cyber.png 200x192: 4 rows (0 front, 1 left, 2 right, 3
+  back) x 4 drift frames of 50x48, drawn x2.2 = 110x106 at 92%
+  opacity, 6 fps; play uses rows 1-2. A make_sprites.py recolour of
+  the owner's original img/death.png (2021, ORIG), still its fallback.
+- Melee flyer from 0:08: drifts at you through walls, bobbing ~10px.
+  Hitbox 64x92, the frame centred on it. DATABASE: row 2, frame 0.
+
+KEEP (identity)
+- A legless hooded robe (lore: a debt-collection android leased by
+  the banks): a faceplate with red LED eyes deep in the hood, a staff,
+  a long magenta energy scythe blade over its head; the hem frays out.
+- Robe #0b0416 to #5d5490 (mid #352a5c), cyan rim #19f5ff #0e9fc6
+  down its right edge, traces #0b5578, blade #ff2fd6 #a8189c, edge
+  #ffa6f0 #ffffff, eyes #ff2457, grille #5c0a2b, staff #5a4f86.
+- The drift loop sways the hem and the blade.
+
+RESTYLE
+- Painted cloth: big folds in 3-4 hard steps, a cool gloss on the
+  hood, its opening near black, the faceplate dull with two red
+  points. The blade is its loud shape at 40%: a bold crescent, a hot
+  pale edge, painted flat (no bloom; the code adds no glow to it).
+- Cyan: the rim on the right edge and a few long traces, 2px+. Keep
+  magenta to the blade: Chrome owns magenta #ff4fd8 as an IC colour.
+- Painted facing right; the left row is its mirror, so the rim lights
+  its front both ways (fixes the notes' X: a rim on its back).
+
+OWNER DECIDES
+- OWNER: the name. "Chrome Reaper" clashes with the IC Chrome (Tetsu's
+  "Chrome Ronin" became "Neon Ronin" for that). (a) rename, e.g. Repo
+  Reaper, Debt Reaper, Lien Reaper: js/database.js
+  ENEMY_TYPES.reaper.name, README.md, enemies.txt; (b) keep it.
+  Either way no chrome plating: magenta on chrome is Chrome's look.
+- OWNER: rows 0 and 3 never show. (a) keep 4x4 (drop-in): row 2 from
+  the source, row 1 its mirror, rows 0 and 3 left empty; (b) one
+  row: sheet.flip true, no rowLeft/rowRight (the DATABASE reads 0).
+- OWNER: new frames (none today: the scythe never strikes; no hurt,
+  death or stun frame; it never lands, so no jump). Candidates: strike
+  (blade swung down and forward, while it touches you), stunned (robe
+  slack, eyes dim), hurt (recoiling), death (the robe collapsing,
+  ~0.3 s; killEnemy removes it at once today). (a) none: drift only;
+  (b) the chosen ones on source/extras, appended after col 3; code:
+  e.g. a strike timer and sheet.strikeFrame, enemyFrame() in
+  js/enemies.js, a dying state for death.
+- OWNER: smoothing. Elites draw x1.15 with smoothing off. (a) as
+  today; (b) smooth when the draw scale isn't 1.
+
+SOURCES TO MAKE
+- The layout is in spec.json; templates/drift.png, templates/extras.png
+  draw it: cells and labels, the cyan ground line (dashed: kept where
+  painted), the tick, the red height bar, the facing arrow. Paint at the
+  template's size; deliver one flat colour behind the poses, no guides.
+- source/drift.webp, 896x1200, 2 cols x 2 rows of 448x600: drift 1-4
+  (hem and blade sway through a loop). Facing right.
+- Background flat #00b140 (green: far from violet, cyan, magenta).
+- Centred, not standing: the dashed line through each cell's middle (y
+  300) is the robe's centre line, the tick on it its centre ("AIR: draw
+  it lifted" there only means kept where painted). Scale 3 (sourcePx 3);
+  the red bar is the figure's top, 150 px above the centre (50 in game);
+  the frame is 330x318 px round the tick: stay inside it.
+- source/extras.webp, only for approved new frames: 896x1200, 2x2 of
+  448x600: strike, stunned / hurt, death; centred the same way.
+
+PROMPT SEEDS (G:)
+- drift: "Sprite sheet, 2x2 grid of equal cells, the same floating
+  hooded reaper robot, side view facing right, one pose per cell,
+  same size and centre in every cell. A legless deep violet hooded
+  robe fraying into nothing, a dark faceplate with two red LED eyes, a
+  long staff with a magenta energy scythe blade over its head, thin
+  cyan circuit lines. Anime-influenced painted illustration, clean
+  dark ink outline, cel shading, cool light from the top left, cyan
+  rim light on the right edge, bold simple shapes. Flat solid green
+  #00b140 background, no shadow, no glow, no text, no watermark,
+  consistent scale."
+- G: give the image tool templates/drift.png as the layout (grid, ground
+  line, size), and the drift sheet as the look reference for any later
+  sheet.
+
+OUTPUTS
+- img/reaper-cyber.png 440x424, frames of 110x106, scale 1, the 4-row
+  drop-in layout: row 2 facing right, row 1 its mirror; rows 0 (front)
+  and 3 (back) left empty: they never show in play. spec.json baseline
+  53: the frame's centre row on the hitbox centre (x 23-87, y 7-99 in
+  the frame). Alpha 0.92 and fps 6 unchanged.
+- One row (rows (b)): spec.json size [440, 106] and one unmirrored row
+  0; code: sheet.flip true, no rowLeft/rowRight.
+- js/database.js:ENEMY_TYPES.reaper.sheet: fw 50->110, fh 48->106, scale
+  2.2->1; frames 4.
+- The fallback death.png (50x48, x2.2, rows 1-2) borrows the sheet's
+  fw/fh/scale today: give it its own, read by js/enemies.js drawEnemies
+  and js/codex.js, or it draws cut wrong.
+- New frames, once approved: the extras cells after drift 4 in rows 2
+  and 1 (1 mirrored); widen size.
+- Anchors: none. Tests: none pin these sheets.
+- Checked: art:check ok; art:roundtrip ok for rows 2 and 1 (90% overlap,
+  within 1.4 px); rows 0 and 3 are empty, so not compared.
+- G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
+  js/core.js TINT_CACHE_PIXELS: ~5x the pixels per tint.
+
+NEEDS IMPORTER
+- DONE: templates draw each output frame's box at the source's scale and
+  the cells' anchors as labelled crosshairs, so the BRIEF's source px
+  are on the template too.
+- DONE: a "centred" mode (spec.json uses it): a cross, no "draw it
+  lifted" and no crown bar.
+- DONE: "optional": true (spec.json marks the unapproved sources): a
+  missing one doesn't stop the import; what reads it is skipped with a
+  note.
+
+ACCEPTANCE
+- Reads at 1x and ~40% on the three city layers: robe, blade, eyes.
+- One scale and centre for all frames; no slivers; mirrored, the rim
+  and blade still read; solid at 92% opacity.
+- Nothing painted that the game draws (glows, trails, sparks).
+- Survives the states: hit flash white 85%; stun violet 50% + stars
+  22px above; hijack green 30-60% + glow + PWNED tag 30px above the
+  hitbox; System Glitch +-9px jitter + red/cyan ghosts; elite x1.15
+  on a gold glow; downed: tumbles round the hitbox centre, lies tilted
+  0.6 rad for 1.6 s on its frozen frame.
+- npm run art:check is clean; the import's notes name nothing cut off
+  and no pose cut apart.
+- Original and PG: no franchise reaper; no IC colour as body colour.

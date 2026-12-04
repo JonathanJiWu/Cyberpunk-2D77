@@ -1,0 +1,24 @@
+{
+  "id": "far",
+  "name": "CITY: FAR LAYER",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): one opaque 2:1 panorama, laid out at 2400x1200 (1 px = 1 game px of the layer as the game shows it). Written at today's size (1200x600, drawn x2 by js/city.js: OWNER density (a)); for 1:1 (b) the output becomes 2400x1200 and CITY_PX goes per layer. The anchors are today's: the Goldhorn tower's screen (the code animates it: keep it there or paste the printed box into CITY_ART.far.screens) and the patch of sky the moon is drawn over (keep it dark and empty). Format: PNG quantized to 256 colours (drop-in); WebP is the OWNER's other option (city.js loadImage path).",
+  "sources": {
+    "far": {
+      "file": "far.webp",
+      "label": "far layer: sky, clouds, far skyline, the GOLDHORN tower",
+      "size": [2400, 1200],
+      "background": "none",
+      "anchors": {
+        "goldhorn screen": [632, 536, 768, 616],
+        "moon's patch, dark and empty": [1230, 265, 1780, 490]
+      }
+    }
+  },
+  "outputs": [
+    { "file": "img/city-far.png", "type": "image", "size": [1200, 600], "from": "far", "fit": "cover", "drawScale": 2, "png": { "colors": 256, "dither": 0.5 } }
+  ],
+  "code": {
+    "CITY_ART.far.screens[0] (fractions of 1200x600: x0, y0, x1, y1)": { "output": "img/city-far.png", "anchor": "goldhorn screen" }
+  }
+}

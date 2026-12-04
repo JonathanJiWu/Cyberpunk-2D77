@@ -1,0 +1,77 @@
+{
+  "id": "enforcer",
+  "name": "ENFORCER",
+  "category": "enemies",
+  "notes": "Shielded melee walker. 4 frames of 128x128 at 1:1 (was 56x56 x2.3): walk x3, bash (held through the wind-up). Baseline 128. anchorX cell: each pose stays where it is painted across, so the shield's face lands on the code's edge strip (the 'shield' anchor rect) in every frame. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "walk": {
+      "file": "walk.webp",
+      "label": "walk and bash",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.59,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "walk", "poses": ["walk 1", "walk 2"]},
+        {"label": "walk, bash", "poses": ["walk 3", "bash (held through the wind-up)"]}
+      ],
+      "cells": {
+        "0,0": {"anchors": {"shield": [350, 274, 368, 482], "grapple": [310, 308]}},
+        "1,1": {"anchors": {"shield": [798, 874, 816, 1082]}}
+      }
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.59,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "new frames", "poses": ["reel (on its grapple line)", "stunned (shield lowered)"], "air": [0]},
+        {"label": "new frames", "poses": ["hurt", "death"]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/enforcer.png",
+      "type": "sheet",
+      "size": [512, 128],
+      "frame": [128, 128],
+      "baseline": 128,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "walk 1-3, bash; facing right (the game mirrors)",
+          "frames": [
+            {"from": "walk", "cell": [0, 0]},
+            {"from": "walk", "cell": [0, 1]},
+            {"from": "walk", "cell": [1, 0]},
+            {"from": "walk", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies.js drawEnemies shield edge strip (e.x + e.w - 6 .. e.x + e.w, 20-80% of e.h; today [42, -92.8, 48, -23.2])": {
+      "anchor": "shield",
+      "frames": [[0, 0], [0, 3]]
+    },
+    "js/nav.js drawNavLine grapple start (0.3 w ahead, 0.3 h down; today [28.8, -81.2])": {
+      "anchor": "grapple",
+      "frame": [0, 0]
+    }
+  }
+}

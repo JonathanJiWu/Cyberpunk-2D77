@@ -597,6 +597,16 @@ function fitText(text, maxW, size) {
 // pixels per art pixel when it fits (crisp), else scaled down to fit (tiny
 // screens), bottom-centred in the box.
 function drawJoinArt(art, bx, by, bw, bh) {
+  if (art.opaque) {
+    // a painting with its own background (Paine's): fills the box, the face in view
+    const k = Math.max(bw / art.w, bh / art.h);
+    const fx = art.face ? (art.face[0] + art.face[2] / 2) * art.w * k : (art.w * k) / 2;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(art.img, bx + clamp(bw / 2 - fx, bw - art.w * k, 0), by, art.w * k, art.h * k);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
   if (art.w > PIXEL_ART_MAX) {
     const k = Math.max(bh / art.h, Math.min(bw / art.w, (bh / art.h) * 1.6));
     ctx.imageSmoothingEnabled = true;

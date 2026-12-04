@@ -1,0 +1,123 @@
+EASTER EGGS (KATANA, DOVE, MOON) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/easter-eggs/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+Three one-off secret items. Their menu and HUD icons are in
+secrets.png (ui/icons); the booth and the terminal have their own
+directories (props/ripperdoc-booth, props/terminal).
+
+REPLACES
+- img/katana.png 40x12, drawn x2 (80x24), never mirrored:
+  - "Katana" secret: it waits on the arena's high moving platform
+    (EASTER.katana: platform 14), bobbing 4px under a cyan glow r70
+    (js/secrets.js drawSecretsBack). Taken: it deflects shots.
+  - Then it rides the player's back (js/player.js drawPlayer): its
+    pivot 8px behind the body's centre, 40px below the hitbox top,
+    turned -2.3 rad facing right and -0.85 rad facing left (turned,
+    not mirrored); 25% opacity under thermoptic camo.
+- img/dove.png 64x16: 4 frames of 16x16, drawn x3 (48x48) by
+  drawCell: the "Tears in Rain" dove (stand still in the acid rain:
+  slow motion and a line). It flies up and right for 7s, wings at 10
+  fps (secrets.js drawSecretsFront). Never mirrored.
+- img/moon.png 64x64, drawn 200x200 (236 while it glows) with
+  smoothing off (secrets.js drawMoon): screen space, between the far
+  layer and the towers (city.js drawParallax), at x 0.64W - camera x
+  x 0.03, y 170 - camera y x 0.08; a lavender glow behind it, which
+  flares when you reach the street's east end ("To the Moon").
+- Today's art: tools/make_sprites.py. No fallback images (code
+  shapes: a cyan bar, a white box, a pale disc).
+
+KEEP (what each says)
+- Homages in spirit only (STYLE): a plain katana, a white dove, a
+  moon. No franchise prop, no film or show's frame.
+- Katana: a single plain katana, sheathed or bare (OWNER), reads at
+  80x24 on a moving platform and small on a back: a long pale line
+  and a dark hilt. Hilt left, tip right.
+- Dove: pure white with a cool grey-violet shade, an amber beak, a
+  wing loop that reads as flight at 48px against rain and neon.
+- Moon: big, pale and calm (lavender-white #e8e2ff family), craters,
+  the brightest round thing in the sky; the code's glow sits behind.
+
+RESTYLE
+- Katana: a clean steel blade with a pale specular line and a thin
+  cyan edge light; a dark wrapped hilt (red or black wrap), a small
+  dark or gold guard; ink outline 1px at 24px tall. G: the same from
+  both sides (it turns without mirroring on the back).
+- Dove: painted soft feathers in 3 values (white, lavender-grey,
+  slate), clean ink outline, no motion blur; wings up, level, down,
+  level.
+- Moon: a painted disc with soft cel-shaded craters and a cool rim;
+  a hard edge (no painted glow, no halo, no clouds over it).
+- Never paint what the code draws: the katana's glow and bob, the
+  moon's glow, the rain.
+
+OWNER DECIDES
+- OWNER: the katana: (a) bare blade (today), (b) sheathed (it rides
+  on a back; a saya reads as "carried"). It must differ from
+  Tetsu's twin blades of blue light (his notes): plain steel either
+  way.
+- OWNER: the moon's face: (a) a plain cratered moon, (b) a moon with
+  a faint city-haze tint at its base. Either way no ring, no face.
+- OWNER: smoothing for the moon at 236px (a 1.18x upscale with
+  smoothing off): (a) accept, (b) drawMoon smooths (secrets.js).
+
+SOURCES TO MAKE
+- source/katana.webp, 1200x896, one cell: the katana level, hilt
+  left, tip right, ~1050px long, centred.
+- source/dove.webp, 1200x896, grid 2 x 2 (cells 600x448): 0 wings
+  up, 1 level, 2 down, 3 level; facing right, climbing slightly;
+  centred on each cell's middle (the template's dashed line), ~200px
+  long with ~112px tall level wings (the red bar: 27 game px). The
+  level pose sets the scale (spec.json); a longer bird is cut at the
+  48px frame: the notes say so, then lower its height there.
+- source/moon.webp, 1200x896, one cell: the full moon ~800px across,
+  centred.
+- Background: flat #00b140 green for all three (none has green).
+  Margins 60px; nothing crosses a cell edge.
+
+PROMPT SEEDS (G:)
+- Katana: "A single plain katana lying level on a flat solid #00b140
+  green background, hilt on the left, tip on the right: clean steel
+  blade with a thin glowing cyan edge, dark red cord-wrapped hilt,
+  small dark guard. Anime-influenced painted game prop, clean dark
+  ink outline, cel shading. No text, no watermark, no shadow."
+- Dove: "Game sprite sheet, 2x2 grid on a flat solid #00b140 green
+  background: the same white dove flying to the right in 4 wing
+  poses (wings up, level, down, level), pure white feathers with
+  lavender-grey shading, amber beak. Anime-influenced painted game
+  art, clean ink outline, cel shading. Same size, centred. No motion
+  blur, no text, no watermark."
+- Moon: "A full moon on a flat solid #00b140 green background, pale
+  lavender-white with soft cel-shaded craters, a cool rim, hard
+  clean edge. Anime-influenced painted illustration. No glow, no
+  clouds, no stars, no text, no watermark."
+
+OUTPUTS
+- img/katana.png 80x24, transparent, scale 1: the blade's centre at
+  (40, 12) (the code's pivot on the back is (40, 10)).
+- img/dove.png 192x48: 4 frames of 48x48, transparent, scale 1, the
+  body centred (drawCell draws the cell centred on the dove).
+- img/moon.png 200x200, transparent, the disc ~196px.
+- Code: js/secrets.js drawSecretsBack drawFrame(IMG.katana, 0, 0, 40,
+  12, ...) -> 80, 24; js/secrets.js drawSecretsFront drawCell("dove",
+  ..., 16, ...) -> 48; drawMoon: none (it draws the whole image at
+  200); js/player.js: none (drawImage of the whole katana at 80x24);
+  js/core.js comments.
+- Tests: none pin these sizes ("easter eggs: the moon and jacking
+  in" checks the secrets fire, not the art).
+- spec.json writes all three (the katana and the moon fitted to
+  their frames, 2px margin; the dove at one scale, each cell's middle
+  on the frame's). Roundtrip: moon ok (98%); katana FAIL on today's
+  (it fills its frame, the fit leaves 2px), ok (92%) fitted; dove
+  84% (thin wings; 85% passes).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
+
+ACCEPTANCE
+- [ ] Katana: reads on its moving platform at 1x and ~40%; on the
+      back, facing either way, it reads as a sword, not a stick.
+- [ ] Dove: 4 frames, one size, no jitter; reads as a flying white
+      bird at 48px in the acid rain and slow motion.
+- [ ] Moon: calm, pale, round at 200px over the far layer; the
+      code's glow frames it; nothing in the far layer competes.
+- [ ] Original homages only; no franchise prop; PG.

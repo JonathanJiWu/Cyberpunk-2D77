@@ -1,0 +1,18 @@
+{
+  "id": "game-over",
+  "name": "CITY: END SCREEN BACKDROP",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): one opaque 16:9 painting, laid out at 2880x1620, written as img/endgame.webp at 1920x1080 (no stretch). A new file, so the owner's original img/endgame.jpg is never overwritten (it moves to original/ once nothing loads it); js/core.js loadImage(\"endGame\") then points at the .webp. A win and a loss image each (OWNER (c)) would be a second source and output.",
+  "sources": {
+    "end": {
+      "file": "game-over.webp",
+      "label": "end screen backdrop (win or lose): calm and dark in the middle (the panel)",
+      "size": [2880, 1620],
+      "background": "none",
+      "anchors": { "the panel: calm and dark": [576, 243, 2304, 1377] }
+    }
+  },
+  "outputs": [
+    { "file": "img/endgame.webp", "type": "image", "size": [1920, 1080], "from": "end", "fit": "cover", "quality": 0.82 }
+  ]
+}

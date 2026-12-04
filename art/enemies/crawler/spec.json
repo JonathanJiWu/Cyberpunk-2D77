@@ -1,0 +1,63 @@
+{
+  "id": "crawler",
+  "name": "GLITCH CRAWLER",
+  "category": "enemies",
+  "notes": "Melee walker. 4 walk frames of 100x70 at 1:1 (was 40x28 x2.5); the frame's bottom row is the hitbox bottom (baseline 70). extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "walk": {
+      "file": "walk.webp",
+      "label": "walk sheet",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.415,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "walk", "poses": ["walk 1", "walk 2 (glitch slice)"]},
+        {"label": "walk", "poses": ["walk 3", "walk 4 (glitch slice)"]}
+      ]
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.415,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "new frames", "poses": ["leap", "bite", "stunned"], "air": [0]},
+        {"label": "new frames", "poses": ["hurt", "death", ""], "empty": [2]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/crawler.png",
+      "type": "sheet",
+      "size": [400, 70],
+      "frame": [100, 70],
+      "baseline": 70,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "walk 1-4, facing right (the game mirrors)",
+          "frames": [
+            {"from": "walk", "cell": [0, 0]},
+            {"from": "walk", "cell": [0, 1]},
+            {"from": "walk", "cell": [1, 0]},
+            {"from": "walk", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ]
+}

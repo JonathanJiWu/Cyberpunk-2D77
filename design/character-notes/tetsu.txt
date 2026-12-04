@@ -1,0 +1,182 @@
+TETSU - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Playable IC. Melee tank, difficulty 1/3. Title "Neon Ronin" (v3.4;
+  "Chrome Ronin" until the IC Chrome joined).
+- IC color electric blue #4da6ff. Resource FOCUS, gold #ffd84d.
+- HP 150 (2nd of 5), armor 45% (1st), run 430 (4th), jump 1000 (3rd,
+  tied with Chrome).
+- Primary weapon Twin Monoblades; special weapon Iaido Dash; passive
+  Verdict (v3.4; his old Mirror Steel went to Chrome).
+- Main blade in his right hand, off-hand blade in his left.
+- Silhouette keys: wide shallow kasa, black mask with one blue slit,
+  broad plated shoulders, two long blue blades, coat skirts.
+
+BODY & FACE
+- Tall and heavy: the longest legs (hips at 52px), 2nd-broadest
+  shoulders (after Chrome), big boots. About 7 heads. Sprite ~100px
+  from soles to kasa top in idle, ~45px wide from the front.
+- Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
+  Sudo ~95, Flyer ~84 (px).
+- No skin shows: mask, cowl, chrome limbs. His face and hair are never
+  seen. Owner: the mask is a must.
+- Mask: black lacquer oni menpo. Portrait: heavy angular brows in a
+  scowl, one visor slit of blue light with 2 white-hot eye points, a
+  grin of chrome teeth with 4 fangs (2 up, 2 down). Sprite: modelled
+  brow ridges and cheek plates, a 1px blue slit, a blue grin line.
+- Chrome cyber limbs: both arms, knee caps and shins (sprites); the
+  right arm (portrait). Sprites: a chrome plastron on his chest.
+
+OUTFIT & GEAR
+- Kasa: weathered straw, wider than his shoulders, weave ribs, a blue
+  neon ring. Sprite: 33px x ~5px, tipped forward, a crown knot, ring
+  near the brim. Portrait: steeper, band halfway up. Under it a cowl.
+- Sprites: sleeveless dark indigo coat over the plastron (a glowing
+  blue seam down it); dark obi with a blue neon line; knee-length
+  skirts (2 front flaps, a back panel that streams); blue-edged black
+  lacquer sode; dark fists; dark thighs, chrome greaves, dark boots.
+- Portrait only: navy scarf (one end down his chest, one blowing back);
+  dark kimono, left lapel over right; 4 belly lames with blue neon; a
+  patched slate cloak off his left shoulder (dashed stitching); 3
+  chrome plates on his right shoulder, neon down the arm, a lit elbow.
+- Katanas (sprites): gently curved blades of electric-blue light, 38px
+  past the guard (~45px overall, nearly half his height), a pale hot
+  edge, a white tip pixel; dark wrapped hilt, chrome tsuba and cap.
+- Portrait: the drawn blade (#6fb9ff, white core) rests on his chrome
+  shoulder and runs out of frame; braided hilt, dark disc tsuba. The
+  twin's hilt rises over his left shoulder. No scabbards anywhere.
+
+STORY & PERSONALITY
+- Lore: ex-Goldhorn security, filed as "an acceptable loss" when a job
+  went wrong; a street ripperdoc rebuilt him in chrome.
+- Dossier: guards the people the towers forgot. "Quiet behind the mask,
+  patient, unbreakable. Speaks rarely and never swings without a plan."
+- Short stoic lines ("Steel remembers.", "The mask stays on."); dry dev
+  jokes ("Two cuts. Zero regressions."). Win line: "The blade rests."
+- THE LEGEND: "Mask on, hat low, two blades out."
+- G: planted and patient, every swing planned; weathered straw and
+  patched cloth against polished chrome: a street ronin, no logos.
+
+ABILITIES & VFX
+- Twin Monoblades: a 3-hit combo: main blade (a falling cut), off-hand
+  (a rising cut), finisher (both spin 360 degrees: 1.25x reach, 1.6x
+  damage, breaks shields). From L7 every 2nd swing is a finisher.
+- Arc 2.4 rad (~137 degrees) toward the aim. Damage 10 (L1) to 22 (L8);
+  reach 145px (174 from L3, ~218 at L8); a swing every 0.38s (0.30
+  from L4). Bosses take 55% from the blades and the dash.
+- Swings swat enemy shots ("PARRY"); from L5 they fly back at 2.5x.
+- Blade VFX: arcs sweep in step with the frames, #4da6ff at 22% (30px)
+  and 60% (16px) round a #dff0ff core (5px); main arc cuts down,
+  off-hand rises, finisher: 2 arcs. Sparks #9ffcff (finisher #ff2457).
+- Iaido Dash: 0.2s through everything in its path, no gravity,
+  untouchable 0.32s, then GUARD: half damage for 2s (3.2s from L4).
+  380px (437 from L2, 480 at L5, 490 at L6); damage 26 (34 from L2,
+  46 from L5); 35 focus (26 from L3); L6 adds a 160px shockwave.
+- Dash VFX: dash pose, squash, dust, red afterimages and sparks, a red
+  ring (white core) as it ends; GUARD: a pulsing red hexagon (r 78).
+- Verdict: each enemy a slash hits has 10% (+2% per level, max 40%) to
+  take double damage: "VERDICT" in #dff0ff, white sparks, its own
+  sound. HUD: VERDICT xx%; icon a pale slash crescent (fx.png cell 1).
+- FOCUS: earned by dealing and taking damage; never refills on its own.
+- Card art (cards.png 2, 3): crossed katanas with circuit-etched
+  blades; an NVMe drive forged into a blade, leaving a dash streak.
+
+ANIMATION & EXPRESSION
+- Run (4f, 10fps): leaning in, blades trailing low, skirts streaming.
+  Idle: blades low in front in an inverted V; now and then a gleam at
+  the main tip. Air: knees up, blades split. Back frame 0 looks up.
+- Swings (4f in 0.24s, finisher 0.32s; level frames, the arcs show the
+  angle): main = blade over the shoulder, cut, low follow-through,
+  recover; off-hand = low behind, cut, up past the head, recover;
+  finisher = both up in a V, out level both sides, low forward.
+- Dash pose: deep lean, crouched, blades swept back, coat flared.
+- Hero landing (4f): leap, impact (deep crouch, blades swept back),
+  hold (a star flares on the slit), rise. At the drop and respawns.
+- Always faces his swing; squash and stretch, dust, speech bubbles.
+- Portrait pose: waist-up 3/4 view, the blade resting on his shoulder.
+- G: expressions (none drawn; the mask can't emote): calm = a steady
+  slit; Verdict = the slit flares white; low HP = head down, slit
+  flickers; win = blades lowered, a slight bow; defeat = on one knee.
+
+PALETTE / MATERIALS / LIGHT
+- Neon and blades #4da6ff, hot core #dff0ff (portrait #e2f1ff), trim
+  #0b2a66 to #a6d4ff; portrait rim light #8cc8ff, blade #6fb9ff.
+- Chrome: sprite ramp #15172a to #ffffff (#474d6e, #a3aacb, #d6dbf2);
+  portrait #9aa7bf (shade #5d6883, deep #30374a, light #dbe5f6).
+- Lacquer (mask, sode): sprite ramp #060609 to #5c5c84, gloss #a6b4e0;
+  portrait #191b26 (shade #0c0d14, light #3b4260, gloss #c9d8ff).
+- Straw: sprite ramp #1e1711 to #a48c64; portrait #b39a63 (shade
+  #7d673c, light #dcc58e, weave #3a2d15, underside #241c11).
+- Cloth: sprite coat #07070e to #40496e, under-suit #0a0a12 to
+  #3b3b55; portrait kimono #1b1f2c, lames #232838, cloak #2a303f
+  (patches #333b4f), scarf #1f2c48, cowl #232a3c. Ink #060912.
+- Materials: mirror chrome (bright sky, dark horizon band, dim street);
+  glossy lacquer; matte straw; dull cloth; flat emissive blue.
+- Light: sprites: top-left key, blue rim from behind on the right,
+  light AO, a cool blue street bounce (#1d3f86). Portrait: top-left
+  key, blue rim and bloom; the slit and the kasa's underside glow.
+- G: accents stay blue. The other ICs own red (Paine #ff2457), green
+  (Sudo #5aff7a), magenta (Chrome #ff4fd8) and amber (Flyer #ffb02e).
+
+SPRITE SPEC
+- img/tetsu3.png, 480x1200: 10 rows x 6 cols of 80x120, drawn 1:1 in
+  a 1920x1080 world.
+- Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3 run,
+  4 idle, 5 air. Swings, left/right rows, cols 0-3: 4/5 main blade
+  (col 4 the dash pose), 6/7 off-hand, 8/9 finisher.
+- Landing: img/hero-landing3.png row 1, 4f of 80x120, facing right.
+- Bust: img/bust-tetsu.png, 576x720 transparent; bustFace
+  [0.295, 0.15, 0.463]. HUD: img/portraits3.png cell 1, 64x64.
+- Feet bottom-center: soles on row 113, outline row 114 (toes reach
+  115); drawn at (-40, -115) from the feet; hitbox 44x104.
+- Anchor (from the feet, facing right): gleam (26.6, -39.6), the main
+  blade's tip in idle (tools/art_ics.py --anchors after a redraw).
+- Left frames are mirrored right frames, re-shaded so the light stays
+  top-left; the main blade stays in the near hand on screen.
+- Code adds the arcs, sparks, gleam, afterimages and GUARD hexagon:
+  don't paint them in. The blades are painted; one that would leave
+  the frame turns toward or away from the viewer (never cut short).
+- Must read at 1x on the dark neon city and at phone size (~40%).
+- Fallback: img/tetsu.png, 32x48 frames at 2.5x (the retired look).
+
+GAPS
+- X: effect colors. Dash afterimages, dash and finisher sparks, the
+  dash ring and the GUARD hexagon are red #ff2457 (Paine's color); hit
+  and parry sparks pale cyan; "NEED FOCUS" is green #5aff7a. Only the
+  arcs and VERDICT use his blue.
+- X: title. tools/art_portraits.cjs still says "The Chrome Ronin"; the
+  game, README and tests say "Neon Ronin".
+- X: torso. Sprites: sleeveless coat, chrome plastron, obi, lacquer
+  sode on both shoulders. Portrait: kimono, belly lames, scarf, chrome
+  plates on the right shoulder, a patched cloak. Lore: "a long coat".
+- X: 2nd katana. Lore: both "at his sides"; portrait: its hilt over his
+  left shoulder; sprites: both always drawn.
+- X: mouth: glowing blue line (sprite) vs unlit chrome fangs. Kasa:
+  flat, ring near the brim (sprite) vs steeper, band halfway up.
+- X: dossier "Heavy chrome: the most HP and armor": Chrome now has more
+  HP (180 vs 150); he keeps the most armor.
+- X: card blades are steel with cyan edges and gold tsuba; in game they
+  are blue light with chrome or dark guards.
+- ?: face, hair, age, skin, heritage, real name; how much of him is
+  chrome; the ripperdoc; scabbards, how he carries the blades at rest.
+- ?: expressions (no hurt, win or defeat portraits); frames for hurt,
+  defeat, jump vs fall, turning, a Verdict strike.
+- ?: tattoos, scars, insignia (none so far); voice casting.
+
+SOURCES
+- js/database.js (CHARACTERS.tetsu, its profile, CARD_ART, tips),
+  js/heroes.js, js/player.js, js/kits.js, js/enemies.js,
+  js/secrets.js, js/narrator.js, PATCH_NOTES.md, README.md.
+- tools/art_portraits.cjs (bust, HUD portrait), tools/art_ics.py
+  (tetsu3, hero-landing3), tools/art_cards.py, img/cards.png.
+- Owner, v3.3: "Ronin, mask is a must, twin katana, long, blade lights
+  up" + 3 reference images; the art took the kasa, oni mask, scarf,
+  patched cloak, chrome limbs, twin katanas, a glowing blade, neon on
+  black. v3.3.1: cel-art portraits from them. v3.4: Verdict, new title.
+- Retired looks: v2.0-v3.1 tetsu.png, 32x48 (grey plate, a domed
+  kabuto with a crest, red visor slit and trim, one cyan-edged
+  katana); v3.2 an 80x120 armoured tank, recolored from red to blue.

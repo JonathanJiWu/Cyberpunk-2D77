@@ -1,0 +1,45 @@
+{
+  "id": "canyon",
+  "name": "CITY: CANYON LAYER",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): one panorama laid out at 2560x1700 (the tile as the game shows it), the sky above the rooftops flat green (keyed out). Written at today's size (1280x850, drawn x2 and tiled every 2560 game px by js/city.js: OWNER density (a)). Its left and right edges must join: the importer can't make or check that (BRIEF: NEEDS IMPORTER). The anchors are today's 12 screens (the code sweeps a bar and a news ticker over them): keep them there or paste the printed boxes into CITY_ART.canyon.screens.",
+  "sources": {
+    "canyon": {
+      "file": "canyon.webp",
+      "label": "canyon layer: tower fronts packed with signs, screens, cables, shopfronts",
+      "size": [2560, 1700],
+      "background": "#00b140",
+      "anchors": {
+        "screen 1": [302, 646, 446, 734],
+        "screen 2": [718, 868, 818, 932],
+        "screen 3": [694, 1402, 806, 1474],
+        "screen 4": [944, 1150, 1056, 1222],
+        "screen 5": [942, 1274, 1054, 1346],
+        "screen 6": [1160, 1076, 1260, 1140],
+        "screen 7": [1180, 1200, 1280, 1264],
+        "screen 8": [1808, 1086, 1920, 1158],
+        "screen 9": [2216, 310, 2344, 390],
+        "screen 10": [2176, 894, 2288, 966],
+        "screen 11": [2210, 988, 2322, 1060],
+        "screen 12": [2232, 1224, 2344, 1296]
+      }
+    }
+  },
+  "outputs": [
+    { "file": "img/city-canyon.png", "type": "image", "size": [1280, 850], "from": "canyon", "fit": "cover", "drawScale": 2, "png": { "colors": 256, "dither": 0.5 } }
+  ],
+  "code": {
+    "CITY_ART.canyon.screens[0] (fractions of 1280x850: x0, y0, x1, y1)": { "output": "img/city-canyon.png", "anchor": "screen 1" },
+    "CITY_ART.canyon.screens[1]": { "output": "img/city-canyon.png", "anchor": "screen 2" },
+    "CITY_ART.canyon.screens[2]": { "output": "img/city-canyon.png", "anchor": "screen 3" },
+    "CITY_ART.canyon.screens[3]": { "output": "img/city-canyon.png", "anchor": "screen 4" },
+    "CITY_ART.canyon.screens[4]": { "output": "img/city-canyon.png", "anchor": "screen 5" },
+    "CITY_ART.canyon.screens[5]": { "output": "img/city-canyon.png", "anchor": "screen 6" },
+    "CITY_ART.canyon.screens[6]": { "output": "img/city-canyon.png", "anchor": "screen 7" },
+    "CITY_ART.canyon.screens[7]": { "output": "img/city-canyon.png", "anchor": "screen 8" },
+    "CITY_ART.canyon.screens[8]": { "output": "img/city-canyon.png", "anchor": "screen 9" },
+    "CITY_ART.canyon.screens[9]": { "output": "img/city-canyon.png", "anchor": "screen 10" },
+    "CITY_ART.canyon.screens[10]": { "output": "img/city-canyon.png", "anchor": "screen 11" },
+    "CITY_ART.canyon.screens[11]": { "output": "img/city-canyon.png", "anchor": "screen 12" }
+  }
+}

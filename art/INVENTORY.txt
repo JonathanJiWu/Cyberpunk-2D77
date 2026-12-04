@@ -1,0 +1,407 @@
+ART INVENTORY - EVERY FILE IN img/
+Cyberpunk 2D77 v3.4.0 + the owner's new Paine art (d8eb835), as re-
+imported by tools/art_import.cjs. Files: img/ (91) and img/paine/ (4;
+the 8 Paine sources moved to art/characters/paine/). Each: size and
+layout, what it is for, its status, the art/ directory that owns it, and
+what happens to it when the new art lands. Checked against js/,
+index.html, style.css, package.json, .github/workflows/pages.yml and the
+tests.
+
+KEY
+- WxH in px, then the file size. "x2.5" = the game draws it 2.5x;
+  "1:1" = drawn as is.
+- IN USE: the game draws it. FALLBACK: drawn only when the file it
+  stands in for fails to load. LEGACY: loaded (so shipped), never
+  drawn. UNUSED: not loaded, still shipped. SOURCE: an art source
+  sitting in img/, not loaded.
+- ORIG: the owner's original asset (README Credits: the Player,
+  Demon Goat, Reaper and Dragon sprites, the backgrounds). 2021: an
+  upload from the game's first version the Credits don't name.
+- REPLACE: new art takes its place (same name, size and layout, or
+  the BRIEF lists the code and tests that change). 2ND PASS: Paine's
+  new art, redone (the Paine agent's job). RETIRE: delete it with its
+  loadImage, fallback code and test checks once its directory's new
+  art is in. MOVE: out of img/ into art/ (it stops shipping). KEEP.
+- ORIG and 2021 files are never deleted. G: once nothing loads one,
+  move it to art/<category>/<id>/original/ so it stops shipping.
+
+TOTALS
+- IN USE 66 files, 5.8 MB. FALLBACK 21, 550 KB. LEGACY 7, 348 KB.
+  UNUSED 1, 805 KB. SOURCE 7, 1.9 MB.
+- Shipped, never drawn: 3.0 MB on the website (Pages copies all of
+  img/), 2.2 MB in the desktop app (its build leaves out BG2.jpg).
+- Directories: 42 (5 characters, 3 bosses, 2 NPCs, 13 enemies, 9
+  props, 4 ui, 6 city). art/README.txt has the status of each.
+
+MERGES (directories that own more than one kind of thing)
+- characters/flyer owns her Hornet Drones: they are her weapon.
+- Each IC owns its row of hero-landing3.png and its cell of
+  portraits3.png (shared sheets); ui/cards owns all 21 skill cards,
+  the ICs' weapon cards too: one strip, one style, one test.
+- npcs/billboard-hologram owns her kisses and her older fallbacks.
+- props/projectiles: every shot sprite the code flies (projectiles,
+  fire, blue-flame). props/effects: fx.png and fx2.png, mixed effect
+  and icon cells used by every IC (Paine's arrows live in fx2).
+- props/easter-eggs: the katana, dove and moon, three one-off secret
+  items. The ripperdoc booth and the terminal are set pieces with
+  their own states: one directory each.
+- ui/icons: icons.png and secrets.png share one icon style.
+  ui/app-icons: the favicons, PWA icons and the desktop icon.
+- city/props: the city-props.png atlas (platform decks, structures,
+  facades, sign letters, cars) plus aerodyne.png, the flying car.
+- Superseded files go to the directory of what replaced them, to be
+  retired there (the owner's originals moved, not deleted):
+  background1.jpg and BG2.jpg (city/far), city-mid and skyline
+  (city/towers), platform and facade (city/props).
+
+art/characters/paine/ (updated after the art importer landed)
+- paine/paine3.png 672x3888, 409 KB, palette PNG: 27 rows x 6 of
+  112x144, 1:1, one scale. Rows 0-3 front, left, right, back (col 0
+  of the back row looks up): cols 0-3 run, 4 idle, 5 air; 4-5 level
+  shot; 6-23 the shot at 9 angles, left then right; 24 Flame On;
+  25 hurt; 26 victory. IN USE (CHARACTERS.paine.art). 2ND PASS.
+- paine/paine-portraits.png 320x64, 16 KB: 5 HUD faces of 64x64:
+  default, aim, Flame On, hurt, victory. IN USE (render.js
+  painePortraitIndex). 2ND PASS.
+- paine/paine-bust.webp 576x720, 85 KB, opaque: a cover crop of the
+  default portrait (no stretch). IN USE (select stage, co-op join,
+  DATABASE face; bustOpaque). 2ND PASS.
+- paine/paine-victory.webp 448x600, 48 KB: the victory portrait sized
+  for the win panel (#paine-victory). IN USE. 2ND PASS.
+- The 8 .webp sources now live in art/characters/paine/ with readable
+  names (movement, combat, reactions, portrait-default/aim/flame/
+  hurt/victory); tools/art_import.cjs builds all of the above from
+  them (art/characters/paine/spec.json). They no longer ship. They
+  still wait to move into its source/ folder (see art/README.txt).
+- bust-paine.png 576x720, 388 KB: the v3.3.1 cel bust, transparent.
+  FALLBACK (CHARACTERS.paine.bustFallback). RETIRE.
+- widow3.png 480x2880, 183 KB: 24 rows x 6 of 80x120, Paine's v3.3
+  sheet. LEGACY: still loaded, drawn by nothing since d8eb835 (a
+  test pins its size). RETIRE.
+- widow.png 128x288, 8 KB: 6 rows x 4 of 32x48 (x2.5), the v3.1
+  Cyber Widow. FALLBACK: Paine's sprite.img; tinted amber, Flyer's
+  last resort; the DATABASE's last-resort portrait. RETIRE.
+- paine.png 128x192, 3 KB: 4 rows x 4 of 32x48, the original Player
+  sprite (2021). FALLBACK: every IC's last resort (IMG.player). ORIG.
+  KEEP.
+- paine-attack.png 128x96, 4 KB: 2 rows x 4 of 32x48, the v2.0
+  Player's energy-ball attack. LEGACY: loaded, never drawn. RETIRE.
+
+art/characters/tetsu/
+- tetsu3.png 480x1200, 116 KB: 10 rows x 6 of 80x120, 1:1. Rows 0-3
+  run, idle, air; 4-9 the main, off-hand and finisher swings, left
+  and right (row 4 col 4: the dash pose). IN USE. REPLACE.
+- bust-tetsu.png 576x720, 339 KB: cel bust, transparent. IN USE
+  (select stage, co-op join, DATABASE face). REPLACE.
+- tetsu.png 128x288, 9 KB: 6 rows x 4 of 32x48 (x2.5), the v2.0
+  armoured Tetsu. FALLBACK: his sprite.img; tinted magenta, Chrome's
+  last stand-in (a test checks it). RETIRE.
+- Also his: hero-landing3.png row 1, portraits3.png cell 1, cards
+  2-3 (ui/cards).
+
+art/characters/sudo/
+- hackerman3.png 480x720, 54 KB: 6 rows x 6 of 80x120, 1:1. Rows 0-3
+  run, idle, air; 4-5 the blast (fire, recoil, pump, recover). IN
+  USE. REPLACE.
+- bust-sudo.png 576x720, 302 KB: cel bust, transparent. IN USE.
+  REPLACE.
+- hackerman.png 128x288, 9 KB: 6 rows x 4 of 32x48 (x2.5), v3.1.
+  FALLBACK (his sprite.img). RETIRE.
+- sudo.png 128x288, 9 KB: same layout, the v2.0 Sudo. FALLBACK, the
+  second. RETIRE.
+- Also his: hero-landing3.png row 2, portraits3.png cell 2, cards
+  4-5.
+
+art/characters/chrome/
+- chrome3.png 672x720, 86 KB: 6 rows x 6 of 112x120, 1:1. Rows 0-3
+  run, idle, air; 4-5 the swing (cols 0-3; 4-5 empty). IN USE (until
+  it loads, js/icart.js paints a stand-in). REPLACE.
+- bust-chrome.png 576x720, 369 KB: cel bust, transparent. IN USE.
+  REPLACE.
+- Also hers: hero-landing3.png row 3, portraits3.png cell 3, cards
+  17-18.
+
+art/characters/flyer/
+- flyer3.png 480x960, 79 KB: 8 rows x 6 of 80x120, 1:1. Rows 0-3
+  run, idle, air in her skiff; 4-5 command; 6-7 Shock Stomp (cols
+  0-3). IN USE (icart.js stand-in until it loads). REPLACE.
+- bust-flyer.png 576x720, 299 KB: cel bust, transparent. IN USE.
+  REPLACE.
+- drones3.png 160x24, 2 KB: 5 frames of 32x24, 1:1: hover x2,
+  firing, damaged, docked: the 3 Hornet Drones. IN USE. REPLACE.
+- Also hers: hero-landing3.png row 4, portraits3.png cell 4, cards
+  19-20.
+
+SHARED BY THE 5 ICS (each IC's directory owns its row or cell)
+- hero-landing3.png 320x600, 49 KB: 5 rows (paine, tetsu, sudo,
+  chrome, flyer) x 4 of 80x120: leap, impact, hold, rise. IN USE
+  (lives.js: the run-start drop, respawns). REPLACE row by row.
+- hero-landing2.png 128x144, 7 KB: 3 rows (widow, tetsu, hackerman)
+  x 4 of 32x48. FALLBACK. RETIRE.
+- hero-landing.png 128x144, 7 KB: 3 rows (the v2 paine, tetsu, sudo)
+  x 4 of 32x48. FALLBACK, the second. RETIRE.
+- portraits3.png 320x64, 42 KB, opaque: 5 HUD faces of 64x64 (cell =
+  CHARACTERS[id].portrait), frame and backdrop baked in. IN USE for
+  Tetsu, Sudo, Chrome and Flyer (HUD, co-op panels, DATABASE when a
+  bust is missing); Paine's fallback. REPLACE by a 5-expression
+  strip per IC, like paine-portraits.png; then RETIRE.
+- portraits2.png 144x48, 3 KB: 3 cells of 48x48 (v3.1). FALLBACK:
+  HUD; the select cut-out when a bust fails (a test checks it).
+  RETIRE.
+- portraits.png 144x48, 3 KB: 3 cells of 48x48 (v2.0). FALLBACK, the
+  second; tools/make_icon.py builds desktop/icon.png from cell 0.
+  RETIRE after the desktop icon is replaced (ui/app-icons).
+
+art/bosses/overseer/
+- overseer-avatar.png 896x96, 15 KB: 14 frames of 64x96 (x2.5): idle
+  x2, run x4, air, dash, cannon, laser brace, slam, vent, taunt,
+  hurt. IN USE (overseer.js; DATABASE frame 0). REPLACE.
+- overseer.png 384x96, 9 KB: 4 frames of 96x96, the v2.0 floating
+  eye (idle x2, charging, rage). FALLBACK: its head on a block, and
+  the DATABASE's. RETIRE.
+
+art/bosses/null/
+- null2.png 896x96, 24 KB: 14 frames of 64x96 (x2.25): idle x2, run
+  x4, air, blink out, blink in, slash, throw, rail aim, hurt,
+  defeated. IN USE (null.js; DATABASE; a test pins the size).
+  REPLACE.
+- null.png 896x96, 16 KB: same layout, v3.1. FALLBACK (a test checks
+  it; null.js can paint one too). RETIRE.
+
+art/bosses/demon-goat/
+- goat-final.png 1344x96, 23 KB: 14 frames of 96x96 (x3.4): idle x2,
+  run x4, charge, leap, stomp crouch, breath, roar, enraged idle,
+  hurt, defeated. IN USE (goat.js; DATABASE). REPLACE.
+- goat-cyber.png 320x320, 26 KB: 4 rows (front, left, right, back) x
+  4 of 80x80, the original goat recoloured (v1.5). FALLBACK (goat.js
+  rows 1-2; DATABASE). RETIRE.
+- redgoat.png 320x320, 10 KB: same layout, the original Demon Goat
+  (2021). FALLBACK, the second. ORIG. KEEP.
+
+art/npcs/the-legend/
+- legend2.png 576x96, 10 KB: 6 frames of 96x96: idle, blink, talk,
+  talk half, smirk, brow up. IN USE (CSS .legend-sprite: LEGEND //
+  LINK, level-up, loadout, respec; a test pins the size). REPLACE.
+- legend-bust.png 192x240, 16 KB: one bust, cut by the bottom edge.
+  IN USE (index.html .li-bust, the cold open; a test pins the size
+  and its whole-pixel scaling). REPLACE.
+- legend.png 320x64, 2 KB: 5 frames of 64x64, the v3.0 look.
+  FALLBACK (CSS body.legend-v1, tinted cyan; a test checks it).
+  RETIRE.
+
+art/npcs/billboard-hologram/
+- billboard2.png 576x128, 7 KB: 6 frames of 96x128 (x5.6, additive):
+  idle, sway, wave, fingertips to lips, blowing a kiss, wink. IN USE
+  (secrets.js; a test pins the size). REPLACE.
+- kiss.png 32x16, 0.4 KB: 2 cells of 16x16 (heart, lips), drawn
+  ~44px: the kisses she blows (1 HP each). IN USE. REPLACE.
+- billboard.png 576x128, 4 KB: same layout, v3.0. FALLBACK. RETIRE.
+- hologram.png 96x96, 3 KB: 2 frames of 48x96, the v1.3 full figure,
+  drawn 288x576. FALLBACK, the second. RETIRE.
+
+ENEMIES (one directory each; sheets read through ENEMY_TYPES[id])
+- art/enemies/crawler/ crawler.png 160x28, 2 KB: 4 walk frames of
+  40x28 (x2.5). IN USE. REPLACE.
+- art/enemies/reaper/ reaper-cyber.png 200x192, 11 KB: 4 rows (front,
+  left, right, back) x 4 of 50x48 (x2.2); play uses rows 1-2. IN
+  USE. REPLACE.
+- art/enemies/reaper/ death.png 200x192, 6 KB: same layout, the
+  original Reaper (2021), its recolour's source. FALLBACK. ORIG.
+  KEEP.
+- art/enemies/drone/ drone.png 128x32, 1 KB: 4 hover frames of 32x32
+  (x2.5). IN USE. REPLACE.
+- art/enemies/forkbomb/ forkbomb.png 168x28, 2 KB: 6 frames of 28x28
+  (x2.3): roll x4, unfurl, leap. IN USE. REPLACE.
+- art/enemies/ninja/ ninja2.png 160x48, 4 KB: 4 frames of 40x48
+  (x2.1): run x3, dash. IN USE (a test pins the size). REPLACE.
+- art/enemies/ninja/ ninja.png 160x48, 2 KB: same layout, v2.0.
+  FALLBACK (a test checks it). RETIRE.
+- art/enemies/wyrm/ dragon-cyber.png 384x384, 59 KB: 4 rows x 4 of
+  96x96 (x1.3); play uses rows 1-2. IN USE (ENEMY_TYPES.dragon).
+  REPLACE.
+- art/enemies/wyrm/ dragon.png 384x384, 23 KB: same layout, the
+  original Dragon (2021). FALLBACK. ORIG. KEEP.
+- art/enemies/lobber/ lobber.png 192x40, 2 KB: 4 frames of 48x40
+  (x2.2): idle, walk x2, fire. IN USE. REPLACE.
+- art/enemies/bomber/ bomber.png 128x32, 1 KB: 4 frames of 32x32
+  (x2.2): hover x3, armed. IN USE. REPLACE.
+- art/enemies/hotfix/ hotfix.png 216x28, 1 KB: 6 frames of 36x28
+  (x2.2): hover x4, tether x2. IN USE. REPLACE.
+- art/enemies/enforcer/ enforcer.png 224x56, 2 KB: 4 frames of 56x56
+  (x2.3): walk x3, bash. IN USE. REPLACE.
+- art/enemies/ratelimiter/ ratelimiter.png 144x72, 2 KB: 4 frames of
+  36x72 (x2.2): idle, walk x2, pulse; never mirrored. IN USE.
+  REPLACE.
+- art/enemies/sniper/ sniper.png 160x40, 1 KB: 4 frames of 40x40
+  (x2.2): idle x3, fire. IN USE. REPLACE.
+- art/enemies/monolith/ monolith.png 448x128, 4 KB: row 0, 7 frames
+  of 64x64 (x2.6): armoured (DATABASE), walk x2, idle, slam x2,
+  charge; row 1, its plates. IN USE. REPLACE.
+
+art/props/supply-crate/
+- crate.png 64x32, 1 KB: 2 frames of 32x32 (x2): whole, damaged; the
+  breakable supply crate (world.js). IN USE. REPLACE.
+
+art/props/weapon-crate/
+- weapon-crate.png 192x48, 1 KB: 4 frames of 48x48 (x2), an idle glow
+  loop; the case stands on row 45. IN USE (pickups.js). REPLACE.
+
+art/props/pickups/
+- pickups.png 128x16, 1 KB: 8 cells of 16x16 (x3 in the world, 44px
+  in the HUD): 2 heal, 3 heat, 4 overdrive, 5 shield, 6 magnet, 7
+  EMP; cells 0-1 (two old gems) unused. IN USE. REPLACE.
+
+art/props/xp-hardware/
+- xp-hardware.png 128x96, 2 KB: 3 rows (RAM, NVMe, CPU) x 4 shine
+  frames of 32x32, shown 50-62px: the XP chips. IN USE. REPLACE.
+
+art/props/projectiles/
+- projectiles.png 64x16, 1 KB: 4 cells of 16x16, shown 40-44px: 0 an
+  orbit shard, 1 a seeker missile, 2 a bolt (Drone, Overseer,
+  parried lasers), 3 unused. IN USE. REPLACE.
+- fire.png 852x1185, 18 KB: one flame, prescaled to 160px wide: the
+  Wyrm's fireball, the GOAT's breath and meteors. IN USE. 2021.
+  REPLACE (keep the original).
+- blue-flame.png 940x849, 9 KB: a blue energy ball (the 2021 player's
+  shot); now parried shots with no look of their own. IN USE. 2021.
+  REPLACE (keep the original).
+
+art/props/effects/
+- fx.png 256x32, 2 KB: 8 cells of 32x32: muzzle flash, slash
+  crescent, red crescent, green ring, burst, dust, stun stars, hex
+  shield. IN USE: cell 6 over stunned and dazed foes; 0, 1, 6 as
+  passive icons. REPLACE.
+- fx2.png 256x32, 2 KB: 8 cells of 32x32: arrow, piercing arrow, EM
+  wave, glitch burst, glitch blocks, bleed drops, heat flame, mirror
+  shard. IN USE: arrows in flight, bleed drops, weapon and passive
+  icons. REPLACE.
+
+art/props/easter-eggs/
+- katana.png 40x12, 0.4 KB: the Katana secret's blade (x2), on the
+  top platform, then carried. IN USE. REPLACE.
+- dove.png 64x16, 0.4 KB: 4 frames of 16x16 (x3), Tears in Rain's
+  dove. IN USE. REPLACE.
+- moon.png 64x64, 1 KB: To the Moon's moon, drawn ~200px. IN USE.
+  REPLACE.
+
+art/props/ripperdoc-booth/
+- ripperdoc.png 64x72, 1 KB: the Mantis Blades secret's booth
+  (x2.5). IN USE. REPLACE.
+
+art/props/terminal/
+- terminal.png 48x40, 1 KB: 2 frames of 24x40 (x3), a data terminal,
+  ready and breached (Jack In). IN USE. REPLACE.
+
+art/ui/cards/
+- cards.png 2352x56, 35 KB: 21 cells of 112x56 (CSS, ~3x at 1080p):
+  0-1 Paine's weapons, 2-3 Tetsu's, 4-5 Sudo's; 6 orbit, 7 missile,
+  8 unused (an old stomp), 9 chain, 10 heart, 11 legs, 12 magnet, 13
+  armor, 14 sink, 15 clock, 16 repair kit; 17-18 Chrome's, 19-20
+  Flyer's. IN USE (upgrades.js posters; a test pins the size).
+  REPLACE.
+- hardware.png 512x40, 3 KB: 8 cells of 64x40 (CPU, RAM, GPU, SSD,
+  NIC, PSU, cooler, chip). FALLBACK for the posters (a test checks
+  it). RETIRE.
+
+art/ui/icons/
+- icons.png 288x24, 3 KB: 12 icons of 24x24: zap, flame, orbit,
+  missile, stomp, chain, heart, legs, magnet, armor, sink, clock;
+  several are ICs' weapon icons too. IN USE (cards, DATABASE, HUD).
+  REPLACE.
+- secrets.png 192x24, 2 KB: 8 icons of 24x24, one per secret (cell
+  1, the katana, is also Tetsu's weapon icon). IN USE (secrets list,
+  style.css). REPLACE.
+
+art/ui/app-icons/
+- favicon.ico 48x48, 1.5 KB: 16, 32 and 48px. IN USE (index.html).
+  REPLACE.
+- favicon-32.png 32x32, 0.4 KB. IN USE. REPLACE.
+- apple-touch-icon.png 180x180, 1.5 KB, opaque. IN USE. REPLACE.
+- icon-192.png 192x192, 2 KB; icon-512.png 512x512, 3.6 KB: the PWA
+  icons (site.webmanifest). IN USE. REPLACE.
+- site.webmanifest 0.5 KB: the PWA manifest (names the icons, colour
+  #0b0416). IN USE, not art. KEEP (edit if the icon files change).
+- The img/ icons are the neon 2D/77 monogram (tools/art_favicon.py).
+  Also here, outside img/: desktop/icon.png 512x512, the desktop
+  app's icon: the v2.0 Paine portrait (portraits.png cell 0) blown up
+  10x with a pink glow (tools/make_icon.py). REPLACE.
+
+art/ui/controls/
+- wasd.png 361x391, 2 KB: W, A, S, D keycaps, drawn 145x157 on the
+  keyboard controls hint. IN USE (render.js). 2021. REPLACE (keep
+  the original).
+
+art/city/far/
+- city-far.png 1200x600, 199 KB, opaque: the far layer (x2, parallax
+  0.1, not tiled): sky, clouds, the GOLDHORN tower. IN USE
+  (city.js). REPLACE.
+- background1.jpg 1332x850, 124 KB: the original backdrop, neon
+  towers on a synthwave grid. LEGACY: loaded as IMG.background,
+  never drawn since v3.3. ORIG. KEEP, stop loading it.
+- BG2.jpg 2787x1742, 805 KB: a city painting with Japanese text (the
+  2021 "winning frame"). UNUSED: not loaded; the desktop build leaves
+  it out, the website ships it. ORIG. KEEP, out of img/.
+
+art/city/towers/
+- city-towers.png 1280x700, 263 KB: the middle layer (x2, parallax
+  0.3, tiles sideways). IN USE. REPLACE.
+- city-mid.png 640x420, 31 KB: the v1.5 middle layer. LEGACY. RETIRE.
+- skyline.png 480x200, 5 KB: the v1 skyline. LEGACY. RETIRE.
+
+art/city/canyon/
+- city-canyon.png 1280x850, 377 KB: the near layer (x2, parallax 0.6,
+  tiles): tower fronts full of signs. IN USE. REPLACE.
+
+art/city/props/
+- city-props.png 400x99, 4 KB: an atlas, drawn x2 (rects in
+  js/cityart.js, made by tools/art_city.py): 2 pixel fonts for signs,
+  platform decks, trusses, rails, masts, the lift car, thrusters,
+  vents, facade tiles, AC, a tank, dish and antenna, cars (taxi,
+  police x2, hauler). IN USE (every platform and building front, the
+  traffic). REPLACE, rects with it.
+- aerodyne.png 128x24, 1 KB: 2 frames of 64x24, the flying car of
+  the traffic lanes. IN USE. REPLACE.
+- platform.png 96x16, 0.5 KB: 3 tiles of 32x16, the v1 platforms.
+  LEGACY. RETIRE.
+- facade.png 128x64, 1 KB, opaque: 2 tiles of 64x64, v1.5 walls.
+  LEGACY. RETIRE.
+
+art/city/ground/
+- ground.png 64x48, 1 KB, opaque: the street tile (x2: 128x96). IN
+  USE (city.js drawGround). REPLACE.
+
+art/city/game-over/
+- endgame.jpg 1468x1000, 95 KB: a synthwave sunset, the end-screen
+  backdrop (win or lose), stretched to 1920x1080. IN USE (render.js).
+  ORIG. REPLACE (keep the original).
+
+FINDINGS (for the lead; none fixed here)
+- FIXED (art importer): Paine's bustFace is now the face square's
+  top-left corner; her bust is a cover crop, not a 7% stretch; the win
+  panel loads a 48 KB image sized for it; her landing row (hero-
+  landing3.png row 0) is the new art.
+- X: endgame.jpg (1468x1000) is stretched 21% wide to fill 16:9.
+- X: README Credits: "all other pixel art ... make_sprites.py"; most
+  of it now comes from tools/art_*.py, and fire.png, blue-flame.png
+  and wasd.png are 2021 uploads.
+- Dead weight: widow3.png, paine-attack.png, background1.jpg,
+  city-mid.png, skyline.png, platform.png and facade.png are loaded
+  and never drawn; BG2.jpg and 7 Paine sources ship unloaded.
+- Fallback checks in tests/game.test.cjs: null.png, ninja.png,
+  portraits2.png, tetsu.png, legend.png, hardware.png and the
+  widow3.png size. Retiring one means changing its test.
+- Sizes the tests pin: every IC bust 576x720; paine3, paine-
+  portraits, widow3, tetsu3, hackerman3, chrome3, flyer3, drones3,
+  hero-landing3, portraits3; legend2, legend-bust, null2, billboard2,
+  ninja2; cards.png (21 cells of 112x56). A new size updates them.
+
+SOURCES
+- js/core.js and js/city.js (every loadImage), js/database.js
+  (CHARACTERS art and fallbacks, ENEMY_TYPES and BOSSES sheets,
+  CARD_ART, HARDWARE), js/player.js, js/lives.js, js/render.js,
+  js/select.js, js/codex.js, js/overseer.js, js/null.js, js/goat.js,
+  js/secrets.js, js/pickups.js, js/world.js, js/upgrades.js,
+  js/narrator.js; index.html; style.css; package.json build.files;
+  .github/workflows/pages.yml; tests/game.test.cjs.
+- git history (who added each file, when); README.md Credits;
+  design/character-notes/*.txt; each image viewed enlarged.

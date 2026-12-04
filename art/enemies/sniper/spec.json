@@ -1,0 +1,125 @@
+{
+  "id": "sniper",
+  "name": "SNIPER SENTRY",
+  "category": "enemies",
+  "notes": "Sniper flyer, drawn centred on its hitbox: the dashed line through each cell's middle is the hull's centre (baseline 0.5), the frame's centre row 44. 4 frames of 88x88 at 1:1 (was 40x40 x2.2): idle x3, fire. The 'sight' anchor is today's sight and shot origin (its centre). aim: only for aim frames (BRIEF origin option c); parts: only for a turning barrel (option d). A painted flash (flash option a) makes the frame 104x88 (size 416x88). extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "idle": {
+      "file": "idle.webp",
+      "label": "idle and fire",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.167,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "idle (centred)",
+          "poses": ["idle 1 (centred on the dashes)", "idle 2 (centred on the dashes)"],
+          "centred": [0, 1]
+        },
+        {
+          "label": "idle, fire (centred)",
+          "poses": ["idle 3 (centred on the dashes)", "fire, kicked back (centred on the dashes)"],
+          "centred": [0, 1]
+        }
+      ],
+      "cells": {"0,0": {"anchors": {"sight": [300, 224]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.167,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": ["downed (centred on the dashes)", "stunned (centred on the dashes)"],
+          "centred": [0, 1]
+        },
+        {
+          "label": "new frames",
+          "poses": ["hurt (centred on the dashes)", "death (centred on the dashes)"],
+          "centred": [0, 1]
+        }
+      ]
+    },
+    "aim": {
+      "file": "aim.webp",
+      "optional": true,
+      "label": "aim frames (only for origin option c)",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.167,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "barrel 25 degrees down",
+          "poses": ["idle, barrel 25 deg down (centred on the dashes)", "fire, 25 deg down (centred on the dashes)"],
+          "centred": [0, 1]
+        },
+        {
+          "label": "barrel 50 degrees down",
+          "poses": ["idle, barrel 50 deg down (centred on the dashes)", "fire, 50 deg down (centred on the dashes)"],
+          "centred": [0, 1]
+        }
+      ]
+    },
+    "parts": {
+      "file": "parts.webp",
+      "optional": true,
+      "label": "hull and barrel (only for origin option d)",
+      "size": [1200, 896],
+      "grid": [2, 1],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.084,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "parts (centred)",
+          "poses": ["hull, no barrel (centred on the dashes)", "barrel alone, level, pivot on the centre tick"],
+          "centred": [0, 1]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/sniper.png",
+      "type": "sheet",
+      "size": [352, 88],
+      "frame": [88, 88],
+      "baseline": 44,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "idle 1-3, fire; facing right (the game mirrors)",
+          "frames": [
+            {"from": "idle", "cell": [0, 0]},
+            {"from": "idle", "cell": [0, 1]},
+            {"from": "idle", "cell": [1, 0]},
+            {"from": "idle", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies.js updateSniper / drawSniperSight sight and shot origin (centerOf(e); today [0, 0])": {
+      "anchor": "sight",
+      "frame": [0, 0]
+    }
+  }
+}

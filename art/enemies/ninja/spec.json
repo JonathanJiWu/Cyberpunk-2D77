@@ -1,0 +1,63 @@
+{
+  "id": "ninja",
+  "name": "CYBER NINJA",
+  "category": "enemies",
+  "notes": "Melee walker. 4 frames of 84x101 at 1:1 (was 40x48 x2.1, drawn 84x100.8): run x3, dash (held through the wind-up). Baseline 101: the soles on the frame's bottom row. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "run": {
+      "file": "run.webp",
+      "label": "run and dash",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.45,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "run", "poses": ["run 1", "run 2"]},
+        {"label": "run, dash", "poses": ["run 3", "dash (low lunge)"]}
+      ]
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.603,
+      "scale": {"sourcePx": 3},
+      "anchorX": "body",
+      "rows": [
+        {"label": "new frames", "poses": ["crouch (wind-up)", "air-kick", "fall"], "air": [1, 2]},
+        {"label": "new frames", "poses": ["stunned", "hurt", "death"]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/ninja2.png",
+      "type": "sheet",
+      "size": [336, 101],
+      "frame": [84, 101],
+      "baseline": 101,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "run 1-3, dash; facing right (the game mirrors)",
+          "frames": [
+            {"from": "run", "cell": [0, 0]},
+            {"from": "run", "cell": [0, 1]},
+            {"from": "run", "cell": [1, 0]},
+            {"from": "run", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ]
+}

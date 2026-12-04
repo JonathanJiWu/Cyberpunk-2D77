@@ -1,0 +1,180 @@
+THE DEMON GOAT - ART BRIEF (art/bosses/demon-goat)
+Cyberpunk 2D77. The final boss's new art: what to paint, how to lay
+it out, what to change after the import. Read it with art/STYLE.txt
+and design/character-notes/demon-goat.txt.
+Key: plain = established. G: = guidance. OWNER: = your decision.
+
+REPLACES
+- img/goat-final.png 1344x96: 14 frames of 96x96, drawn x3.4
+  (326x326) by js/goat.js: the final fight, its death (frame 13),
+  the DATABASE (frame 0 at 120px). 316px tall with the horns (3.2x
+  Paine), ~207 wide, hitbox 170x250, mirrored to face left; tints:
+  white hit, violet stun, charge flicker, red final form.
+- img/goat-cyber.png (the v1.5 recolour): FALLBACK. RETIRE.
+  img/redgoat.png, the owner's original Demon Goat: FALLBACK. KEEP.
+
+KEEP (identity)
+- A towering bipedal cyber-demon goat and a showman: chest out,
+  roars at the sky, never sneaks. From the owner's original: the red
+  fur, brown hide, muscular biped, horns, split hooves.
+- Silhouette keys: long back-swept ridged horns; a huge V torso with
+  spiked pauldrons; digitigrade legs on split hooves; a segmented
+  cable tail ending in an arrowhead spike.
+- Fur red-orange (#ae1f08, light #e2310e, dark #751809, #3d0a04):
+  mane, arms, thighs, shins. Brown hide (#533b2f, #7d5d4d, #2a1f1a):
+  the head (a long muzzle, dark beard, small ear, dark brow ridge,
+  one red eye #ff2457 with a white centre), chest, forearms, lower legs.
+- Chrome (#e6e9f5-#2b2e45): the horns (cyan tips, red in rage, a
+  white glint), oval pauldrons with 2 short spikes (the near one
+  edged cyan), bracers, knee caps, 3 claws per fist, the hooves.
+- Cyan #19f5ff seams (near thigh, near bracer, pauldron edge, the
+  tail spike), red #ff2457 in rage; the tail grey-violet cable
+  segments (#3d3560-#8a80c0). No weapon, no gold bars: horns,
+  hooves, fire, meteors. Paine's #ff2457 only on the eye, the rage
+  seams and the lit mouth: its own red is the orange-red fur.
+
+RESTYLE
+- Painted at 1:1, the biggest sprite in the game: fur in flat clumps
+  with hard cel steps and a few sharp light tufts on top edges (no
+  fine strand noise: it mottles at 1x); leathery hide with soft
+  creases; polished chrome with sharp cool bands; cyan seams 3px+
+  with a pale core (#b5fcff), no bloom.
+- A dark ink outline (#0b0416), heavier round the silhouette; key
+  cool from the top left; a 1px red-orange rim on the right edge.
+- The eye is the head's brightest point (~6px). The open mouth dark
+  red #5c0a2b, lit orange #ff9b21 for fire, red for the roar
+  (painted, hard-edged). At ~40%: horns, the V, tail, eye.
+
+OWNER DECIDES
+- OWNER: the horns' metal (X: lore: Goldhorn "gave it the company
+  horns"; Goldhorn's logo horns are gold #ffcf4d): (a) chrome (today,
+  STYLE); (b) gold, Goldhorn's own (gold is also the elite glow: on
+  the horns only); (c) chrome with gold ridges.
+- OWNER: rearing back (X: goat.js says it "rears back" before the
+  breath; no frame does): (a) frame 9 serves the windup and the fire
+  (drop-in); (b) a new frame 14, reared back, jaw opening (code:
+  goatFrame; the mouth glow then needs that frame's mouth).
+- OWNER: rage (?: only frame 11 shows it): (a) as today: 11 and 0
+  alternate, the final form tints all red; (b) a 2nd row: the 14
+  frames with red seams and horn tips (row 1 when enraged; 2x the
+  art: 7 more sources).
+- OWNER: pawing and dazed (?: frame 6 is held while it paws; dazed
+  borrows hurt 12): (a) as today; (b) frame 15 a paw (a hoof raised,
+  scraping), 16 dazed (wobbling, eye unfocused): code in goatFrame.
+- OWNER: what it is (?: flesh, machine or both): (a) flesh and fur
+  with bolted-on chrome (today's reading); (b) a machine in fur:
+  hurt and defeat show chrome under torn fur (PG: cracked plates).
+- OWNER: a boss portrait 896x1200 for the DATABASE (STYLE ?:).
+
+SOURCES TO MAKE
+- 7 sheets, source/goat-1.png to goat-7.png (or .webp): 896x1200
+  portrait, a uniform grid of 1 x 2 cells of 896x600 (2.7x / 1.8x
+  the 326x326 frame): 2 poses each, top then bottom, facing right
+  (the game mirrors). 2 per sheet is the most that keeps 1.5x.
+- Background: flat green #00b140 (far from the fur, hide, chrome and
+  cyan; G: check the chrome for green spill). No floor or shadow.
+- Scale: 1.5 source px per game px on all 7: the idle (goat-1 top)
+  is 474px from the hooves to the horn tips; the template's height
+  guide on every sheet. G: give each sheet goat-1 as the reference.
+- Feet: hooves on the template's cyan line (y 552 of the cell, 92%)
+  at its feet mark (x 448); the leap too: its lowest hoof on the line
+  (drawn from the hitbox's bottom, as today). The importer centres
+  each pose on its hooves (idles, crouch, breath, roar) or its body
+  (run, charge, leap, hurt, defeat). The tail tip stays 20px+ above
+  the line. Frame box: 489x489, x 204-693, y 68-557, all inside.
+- goat-1: 0 idle: chest out, fists low, tail curled; 1 idle breathe
+  (G: copy 0, then edit: chest ~4px up, the mane lifted).
+- goat-2: 2 run, near leg forward; 3 passing. goat-3: 4 run, far leg
+  forward; 5 passing. A heavy stomping stride, arms pumping (G: make
+  goat-3 from goat-2: the same stride, the legs swapped).
+- goat-4: 6 charge: head low and forward, horns first, shoulders
+  hunched, a hoof back; the brow on the charge-glow anchor
+  (70,-190): sheet point (553, 267), 105 px right of and 285 above
+  the feet mark; 7 leap: arms up, legs tucked, mid-jump.
+- goat-5: 8 stomp crouch: deep, fists down by the hooves, horns
+  forward; 9 breath: head thrust forward and down, jaw wide open,
+  the mouth's centre on the mouth anchor (120,-184): (628, 876);
+  the inside lit orange, NO flame (the code's fire leaves the
+  mouth; settles X: the flame showed during the glow tell and the
+  anchor sat 55px ahead of the mouth).
+- goat-6: 10 roar: head thrown back, jaw open, mouth lit red, chest
+  out, arms spread; 11 enraged idle: frame 0 with red seams and red
+  horn tips, the eye blazing.
+- goat-7: 12 hurt: head snapped back, staggering, a hoof lifted, a
+  cracked plate, the head under the dazed stars' orbit (centre
+  (0,-260): (448, 162), 120 wide); 13 defeated: kneels, a fist
+  down, horns low, eye dim (the code explodes and fades it).
+- The chest faces forward: the brown hide chest, its 3 ab lines and
+  the chrome plate on the right-facing front (settles X: they sat on
+  its back); the back shows the mane and a spine plate.
+- Never painted (the code draws them): fire, the flame jet, meteors,
+  dust, roar arcs, smoulder, steam, sparks, glows, shockwaves,
+  rings, markers, the aura, the dazed stars.
+
+PROMPT SEEDS (G:)
+- Look: "anime-influenced painted sprite art, clean dark ink line
+  art, cel shading, a towering muscular bipedal demon goat, red-
+  orange fur in flat clumps, a red mane, brown leathery hide on its
+  long goat face, chest and forearms, a dark beard, two long ridged
+  polished chrome horns sweeping back with glowing cyan tips, one
+  glowing red eye, spiked oval chrome shoulder pads, chrome bracers
+  and knee caps, three chrome claws per fist, digitigrade legs on
+  split hooves, thin glowing cyan seams, a segmented cable tail with
+  a cyan arrowhead spike, a swaggering villain showman"
+- Layout: "character sprite sheet, two full-body poses stacked top
+  and bottom, both facing right, identical scale, hooves on one line
+  in each half, wide margins, flat solid green background #00b140,
+  no floor, no shadows, no fire, no smoke, no effects, no text"
+- Per sheet, its 2 poses, e.g. goat-5: "a deep crouch, fists down;
+  jaw wide open, the mouth glowing orange inside, no flames".
+
+OUTPUTS
+- img/goat-final.png 4564x326: 14 frames of 326x326 in one row (frame
+  n at x 326n), same order, transparent, facing right. Hooves at
+  x 163; their outline on row 322: baseline 323. Scale 1. Drawn at
+  (-163, -323) from the feet.
+- spec.json holds the brow, mouth and stars anchors (the sheet
+  points above). When the art is in, move each to its painted spot:
+  the import prints js/goat.js mouthOf (frame 9), drawGoat's charge
+  glow (6) and dazed stars' centre (12); today (120,-184), (70,-190),
+  (0,-260).
+- fps as today: idle 2, run 8 (14 charging); held: 6 charge windup
+  and skid, 7 air, 8 leap windup and landing, 9 breath, 10 roar and
+  rain, 12 hurt and dazed, 13 death; enraged idle swaps 0 and 11;
+  intro 7, 8, 10.
+- Code: js/goat.js:GOAT.scale 3.4 -> 1; drawGoatBody: every 96 / 95
+  * s (dw, dh, dy, drawGlitch, drawFrame) -> 326 / 323; its fallback
+  stays redgoat.png (IMG.goat, 320x320). js/database.js:
+  BOSSES.goat.sheet {fw: 326, fh: 326}, .fallback {img: "goat", fw:
+  80, fh: 80}. Retire goat-cyber.png: js/core.js
+  loadImage("goatCyber"), drawGoatBody's first fallback.
+- Tests: none pin goat-final.png (G: add it to "v3.2 NPC art").
+  README.md Credits: the owner's original Demon Goat, his new art.
+  G: a frame is 11.5x today's pixels. Tinted frames (final form's
+  red on every frame, the charge flicker, hit flashes, the ghosts)
+  fill js/core.js TINT_CACHE_PIXELS (2M px) after ~19: final form
+  may thrash it. Check npm run bench and a phone; raise the cap.
+  Smooth the DATABASE's 0.37x thumbnail (codex.js spriteCanvas).
+- npm run art:check passes. art:roundtrip (today's sheet x3.396)
+  reports FAIL (worst overlap 70%, moved up to 7px): the spec centres
+  each new pose on its hooves or body, today's frames sit on their
+  bounding box, tail included. A copy with cell anchors passes (14
+  frames, worst overlap 93%, moved 2px): the mapping is right.
+
+ACCEPTANCE
+- At 1x on all three city layers and at ~40%: horns, torso V, tail
+  and eye read; the fur doesn't turn to noise.
+- Frames 2-5 loop with no foot slide; one scale (idle 316px with the
+  horns); next to Paine, 3.2x her height, the same outline weight.
+- The fire leaves its mouth (9); the charge glow sits on its head
+  (6); the dazed stars circle its head (12).
+- Nothing the code draws is painted; no slivers; horns and tail
+  inside the frame; the tail never reads as a foot.
+- Reads under the white hit, violet stun, charge flicker and the
+  final form's red, and mirrored.
+- Original and PG: no gore, no gold bars; not a known demon's look.
+
+NEEDS IMPORTER
+- DONE: templates mark the cells' anchors with labelled crosshairs.
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).

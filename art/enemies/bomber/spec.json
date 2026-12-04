@@ -1,0 +1,73 @@
+{
+  "id": "bomber",
+  "name": "BOMBER DRONE",
+  "category": "enemies",
+  "notes": "Kamikaze flyer, drawn centred on its hitbox: the dashed line through each cell's middle is the casing's centre (baseline 0.5), the frame's centre row 35. 4 frames of 70x70 at 1:1 (was 32x32 x2.2): hover x3, armed. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "hover": {
+      "file": "hover.webp",
+      "label": "hover and armed",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.145,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "hover (centred)",
+          "poses": ["hover 1, rotors 0 deg (centred on the dashes)", "hover 2, 60 deg (centred on the dashes)"],
+          "centred": [0, 1]
+        },
+        {
+          "label": "hover, armed (centred)",
+          "poses": ["hover 3, 120 deg (centred on the dashes)", "armed, dome white-hot (centred on the dashes)"],
+          "centred": [0, 1]
+        }
+      ]
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [896, 1200],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.145,
+      "scale": {"sourcePx": 3},
+      "rows": [
+        {
+          "label": "new frames",
+          "poses": ["dive (centred on the dashes)", "stunned (centred on the dashes)"],
+          "centred": [0, 1]
+        },
+        {"label": "(unused)", "poses": ["", ""], "empty": [0, 1]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/bomber.png",
+      "type": "sheet",
+      "size": [280, 70],
+      "frame": [70, 70],
+      "baseline": 35,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "hover 1-3, armed; facing right (the game mirrors)",
+          "frames": [
+            {"from": "hover", "cell": [0, 0]},
+            {"from": "hover", "cell": [0, 1]},
+            {"from": "hover", "cell": [1, 0]},
+            {"from": "hover", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ratelimiter",
+  "name": "RATE LIMITER",
+  "category": "enemies",
+  "notes": "Control walker, a symmetric front view, never mirrored (the facing arrow on the template doesn't apply). 4 frames of 80x160 at 1:1 (was 36x72 x2.2, drawn 79.2x158.4): idle, walk x2, pulse. Baseline 160. anchorX cell: centred on the template's centre line as painted. The 'orb' and 'field' anchors are the code's orb glow and 429 field centre. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#00b140",
+  "sources": {
+    "walk": {
+      "file": "walk.webp",
+      "label": "idle, walk, pulse",
+      "size": [1200, 896],
+      "grid": [4, 1],
+      "facing": "front",
+      "baseline": 0.92,
+      "figureHeight": 0.516,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {
+          "label": "front view, symmetric",
+          "poses": ["idle (front view)", "walk 1 (front view)", "walk 2 (front view)", "pulse (front view)"]
+        }
+      ],
+      "cells": {"0,0": {"anchors": {"orb": [150, 404], "field": [150, 554]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [4, 1],
+      "facing": "front",
+      "baseline": 0.92,
+      "figureHeight": 0.516,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {
+          "label": "new frames, symmetric",
+          "poses": ["jump (legs telescoped)", "cut (field down)", "stunned", "death"],
+          "air": [0]
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/ratelimiter.png",
+      "type": "sheet",
+      "size": [320, 160],
+      "frame": [80, 160],
+      "baseline": 160,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "idle, walk 1, walk 2, pulse (never mirrored)",
+          "from": "walk",
+          "src": 0,
+          "cols": [0, 1, 2, 3]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies2.js drawUnder2 orb glow (e.y + 10; today [0, -140])": {"anchor": "orb", "frame": [0, 0]},
+    "js/enemies2.js fieldY2 429 field centre (e.y + e.h * 0.4; today [0, -90])": {"anchor": "field", "frame": [0, 0]}
+  }
+}

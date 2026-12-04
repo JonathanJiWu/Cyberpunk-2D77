@@ -1,0 +1,125 @@
+CITY: FAR LAYER - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/far/. Read STYLE.txt (CITY) first;
+the towers and canyon briefs share the parallax rules below.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/city-far.png 1200x600, opaque: the sky, clouds, searchlights,
+  the far skyline and the GOLDHORN mega-tower (gold horns, a screen).
+  Drawn x2 (2400x1200 game px) by js/city.js drawCityLayer, crisp
+  (smoothing off), only the part on screen. Today's art:
+  tools/art_city.py.
+- Also this directory's (INVENTORY): img/background1.jpg (the
+  owner's original backdrop: loaded, never drawn; ORIG, KEEP: stop
+  loading it) and img/BG2.jpg (ORIG, unused, shipped by the website:
+  out of img/).
+
+HOW THE GAME DRAWS IT (js/city.js)
+- Parallax 0.1, both ways, not tiled: x = -camera x x 0.1, y = H -
+  height - camera y x 0.1. Its bottom sits on the screen's bottom on
+  the street; climbing (camera y down to -1200) lowers it 120px.
+- So it must cover W + 4480 x 0.1 = 2368 game px across (the camera
+  runs 0-4480) and H + 120 = 1200 down: today's 2400x1200 exactly.
+  At the summit its top edge is the screen's top.
+- Draw order: a #05021a fill, this layer, the MOON (props/easter-
+  eggs: 200px, drawn over this layer at screen x ~1230 moving to
+  ~1090, y 170-266), traffic lanes 0-2, the towers, more traffic,
+  the canyon, the drizzle, then the world.
+- Its animated bits (js/cityart.js CITY_ART.far, source px): 1
+  screen (the Goldhorn tower's, [316, 268, 68, 40]: a bright bar
+  sweeps down it, a news ticker crawls along its bottom 12 game px),
+  8 blinkers (red lights: one source px the code darkens half the
+  time). None in Performance mode.
+- At street level the street covers the bottom 94 game px; the
+  towers and canyon cover most of the rest: the far layer shows as
+  sky and the gaps between towers.
+
+KEEP (what it says)
+- The far city at night under a heavy sky, and above it all the
+  GOLDHORN tower: the corp's spire crowned by two gold horns, its
+  screen showing the corp's face (STYLE: the GOLDHORN tower with gold
+  horns). The villain owns the skyline.
+- Searchlights sweeping the clouds, red aircraft blinkers, a haze of
+  city glow at the horizon.
+- The darkest, bluest, softest layer: depth starts here.
+
+RESTYLE
+- A painted night sky in the portraits' city style (STYLE: darker,
+  cooler, softer than the figures): violet-black to deep blue, low
+  clouds lit from below in magenta and cyan, soft searchlight beams
+  (soft is fine: this layer is opaque, nothing is keyed).
+- Skyline silhouettes in cool violet-grey with sparse window lights,
+  one or two amber VERITY signs; the Goldhorn tower taller and
+  sharper than the rest, its horns warm gold, the only warm accent.
+- No sign brighter or more saturated than the characters' neon.
+- Leave the moon's patch dark and empty: x ~1230-1780 and y ~265-490
+  game px of the layer (no moon, sun or bright cloud painted).
+- Invented glyphs or the game's words only (GOLDHORN, VERITY); AI
+  text garbles: glyphs unless a word comes out clean.
+
+OWNER DECIDES
+- OWNER: density (shared with towers and canyon): (a) today's size
+  (1200x600) drawn x2, smoothed: soft, reads as distance; (b) 1:1
+  (2400x1200): sharper, 4x the pixels (code: CITY_PX per layer,
+  cityart.js positions x2, the blinkers' 1px size).
+- OWNER: format: (a) WebP or JPEG (opaque; city.js loadImage path),
+  (b) PNG (today; a painting is several MB as PNG).
+- OWNER: the Goldhorn screen: (a) keep one screen on the tower (the
+  code animates it), (b) none (cityart.js far.screens empty).
+- OWNER: the 2021 originals: background1.jpg stops loading (core.js
+  loadImage("background")) and moves with BG2.jpg to
+  art/city/far/original/ (never deleted).
+
+SOURCES TO MAKE
+- source/far.webp: a 2:1 panorama, opaque, at least 1800x900 for (a)
+  or 3600x1800 for (b) (generate at the tool's widest, then upscale
+  or outpaint left and right). spec.json lays it out at 2400x1200
+  (a 2:1 image of any size is resized to it); the template boxes
+  the Goldhorn screen and the moon's patch.
+- The horizon (the skyline's base glow) in the lower third; the
+  Goldhorn tower's top in the upper third, left of centre (today's
+  sits at ~27% across); the moon's patch kept empty (above).
+- Plus source/far-marks.png (G:, same size): the layer with flat
+  #ff00ff boxes over each screen and #ffff00 dots on each blinker,
+  for the importer to write CITY_ART.far (or measure by hand).
+
+PROMPT SEEDS (G:)
+- "Wide 2:1 panorama of a futuristic megacity skyline at night, seen
+  from far away, anime-influenced painted background, soft and
+  atmospheric: violet-black sky, low clouds lit from below in
+  magenta and cyan, searchlight beams, a hazy horizon glow, dark
+  violet-grey towers with sparse lit windows and red aircraft
+  lights; left of centre one much taller corporate spire crowned by
+  two curved gold horns with a glowing screen. Dark, cool, low
+  contrast. Upper right sky clear and dark. No moon, no sun, no
+  readable text, no logos, no watermark, no people."
+
+OUTPUTS
+- img/city-far.png 1200x600 (a; or .webp, or 2400x1200 for (b)),
+  opaque.
+- Code: js/city.js loadImage("cityFar", ...) path; drawCityLayer
+  smoothing (a); CITY_PX per layer (b); js/cityart.js CITY_ART.far
+  (w, h, screens, flicker, blinks) re-measured; tools/art_city.py's
+  far code retires. Coverage: at least 2368x1200 game px.
+- Tests: "city: the canyon backdrop ... draw at street, mid and top
+  heights" checks the layers load and a row has 40+ colours: passes
+  as long as the layers draw.
+- spec.json writes (a) as a 256-colour PNG (drop-in; drawScale 2:
+  check warns); (b) or WebP: its size, file and png / quality. Its
+  code field prints the Goldhorn screen's box in fractions of the
+  image (CITY_ART takes image px). Roundtrip: ok (colour diff 1.8).
+
+NEEDS IMPORTER
+- js/cityart.js from the art: the screens, flicker boxes and blinker
+  dots read off a marks image (or anchors), written in image px. Today
+  rect anchors print as fractions, and point anchors (the blinkers)
+  don't show on templates. (Roadmap: art/SPEC.txt.)
+
+ACCEPTANCE
+- [ ] Street, mid and summit views: no edge or gap shows (left at
+      camera x 0, right at x 4480, top at the summit).
+- [ ] The cast and the pickups stand out over it at 1x and ~40%.
+- [ ] The Goldhorn tower reads; the moon sits in a clear dark patch.
+- [ ] The screen's sweep and ticker land on the screen; the blinkers
+      sit on red lights.
+- [ ] No franchise landmark, logo or real brand; PG.

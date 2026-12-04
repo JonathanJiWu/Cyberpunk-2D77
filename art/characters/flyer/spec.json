@@ -1,0 +1,152 @@
+{
+  "id": "flyer",
+  "name": "FLYER",
+  "category": "characters",
+  "notes": "Replacement art for Flyer and her Hornet Drones (BRIEF.txt). Two pose sheets (1200x896, flat green #00b140, facing right), a drone sheet (1200x896, 3x2 cells, 8 source px per game px) and 5 portrait paintings (896x1200). Pose sheets at 1.6 source px per game px: pilot and skiff stand 147 px (92 in game); the skids are her feet; skimming and flying poses are AIR. Anchors (burners as [near x, near y, far x, far y], dock) are measured on the real art, then added to their cells.",
+  "background": "#00b140",
+  "baseline": 0.92,
+  "figureHeight": 0.656,
+  "sources": {
+    "movement": {
+      "file": "movement.png",
+      "label": "movement sheet",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.6 },
+      "rows": [
+        { "label": "side", "poses": ["skim 1", "skim 2", "skim 3", "skim 4", "idle (landed, no flame)", "jump (flames long)"], "air": [0, 1, 2, 3, 5] },
+        { "label": "back", "poses": ["look up (landed)", "skim 2", "skim 3", "skim 4", "idle (landed)", "jump"], "air": [1, 2, 3, 5] },
+        { "label": "front (3/4)", "poses": ["skim 1", "skim 2", "skim 3", "skim 4", "idle (landed)", "jump"], "air": [0, 1, 2, 3, 5] },
+        { "label": "landing", "poses": ["drop (burners down)", "impact (struts squashed)", "hold (goggle glint)", "settle"], "air": [0], "empty": [4, 5] }
+      ]
+    },
+    "combat": {
+      "file": "combat.png",
+      "label": "combat sheet",
+      "size": [1200, 896],
+      "grid": [5, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.6 },
+      "rows": [
+        { "label": "command (landed)", "poses": ["hand to goggles", "point forward", "hold", "back to the yoke", "REF: idle (scale)"], "strip": [0, 1, 2, 3] },
+        { "label": "Shock Stomp", "poses": ["rise (nose up)", "dive (nose down)", "SLAM (struts squashed)", "recover"], "air": [0, 1], "strip": [2], "empty": [4] },
+        { "label": "(unused; OWNER: hurt)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused; OWNER: victory)", "empty": [0, 1, 2, 3, 4] }
+      ]
+    },
+    "drones": {
+      "file": "drones.png",
+      "label": "Hornet Drones sheet",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.6,
+      "figureHeight": 0.214,
+      "scale": { "sourcePx": 8 },
+      "rows": [
+        { "label": "drone", "poses": ["hover (belly on the line)", "blink (belly on the line)", "firing (no flash)"], "air": [0, 1, 2], "strip": [2] },
+        { "label": "drone", "poses": ["damaged (tilted, red eye)", "docked (rotors off, on the line)"], "air": [0, 1], "empty": [2] }
+      ]
+    },
+    "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (open grin)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-attack": { "file": "portrait-attack.png", "label": "portrait: attack (calling the drones)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-special": { "file": "portrait-special.png", "label": "portrait: special (Shock Stomp)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-hurt": { "file": "portrait-hurt.png", "label": "portrait: hurt (forced grin)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-victory": { "file": "portrait-victory.png", "label": "portrait: victory (goggles up)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } }
+  },
+  "outputs": [
+    {
+      "file": "img/flyer3.png",
+      "type": "sheet",
+      "size": [480, 960],
+      "frame": [80, 120],
+      "baseline": 115,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "front", "from": "movement", "src": 2, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 1, "label": "facing left", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 2, "label": "facing right", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 4, "label": "command, left", "from": "combat", "src": 0, "cols": [0, 1, 2, 3], "mirror": true },
+        { "row": 5, "label": "command, right", "from": "combat", "src": 0, "cols": [0, 1, 2, 3] },
+        { "row": 6, "label": "Shock Stomp, left: rise, dive, SLAM, recover", "from": "combat", "src": 1, "cols": [0, 1, 2, 3], "mirror": true },
+        { "row": 7, "label": "Shock Stomp, right: rise, dive, SLAM, recover", "from": "combat", "src": 1, "cols": [0, 1, 2, 3] }
+      ]
+    },
+    {
+      "file": "img/drones3.png",
+      "type": "sheet",
+      "size": [160, 24],
+      "frame": [32, 24],
+      "baseline": 18,
+      "drawScale": 1,
+      "rows": [
+        {
+          "row": 0,
+          "label": "hover, blink, firing, damaged, docked (facing right; the game centres each on its drone)",
+          "frames": [
+            { "from": "drones", "cell": [0, 0] },
+            { "from": "drones", "cell": [0, 1] },
+            { "from": "drones", "cell": [0, 2] },
+            { "from": "drones", "cell": [1, 0] },
+            { "from": "drones", "cell": [1, 1] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/hero-landing3.png",
+      "type": "sheet",
+      "size": [320, 600],
+      "frame": [80, 120],
+      "baseline": 115,
+      "region": [0, 480, 320, 120],
+      "rows": [
+        {
+          "row": 4,
+          "label": "Flyer's landing: drop, impact, hold, settle",
+          "frames": [
+            { "from": "movement", "cell": [3, 0] },
+            { "from": "movement", "cell": [3, 1] },
+            { "from": "movement", "cell": [3, 2] },
+            { "from": "movement", "cell": [3, 3] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/flyer-portraits.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "png": { "colors": 256, "dither": 0.5 },
+      "cells": [
+        { "from": "portrait-default", "crop": [0.519, 0.179, 0.34], "label": "default" },
+        { "from": "portrait-attack", "crop": [0.519, 0.179, 0.34], "label": "attack" },
+        { "from": "portrait-special", "crop": [0.519, 0.179, 0.34], "label": "special" },
+        { "from": "portrait-hurt", "crop": [0.519, 0.179, 0.34], "label": "hurt" },
+        { "from": "portrait-victory", "crop": [0.519, 0.179, 0.34], "label": "victory" }
+      ]
+    },
+    {
+      "file": "img/portraits3.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "region": [256, 0, 64, 64],
+      "cells": [{ "from": "portrait-default", "crop": [0.519, 0.179, 0.38], "label": "cell 4 (fallback HUD face)", "at": [4, 0] }]
+    },
+    { "file": "img/bust-flyer.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 }
+  ],
+  "code": {
+    "CHARACTERS.flyer.art.fx.burners": { "output": "img/flyer3.png", "anchor": "burners", "frame": [2, 4] },
+    "CHARACTERS.flyer.art.fx.burnersRun": { "output": "img/flyer3.png", "anchor": "burners", "frame": [2, 0] },
+    "CHARACTERS.flyer.art.fx.burnersAir": { "output": "img/flyer3.png", "anchor": "burners", "frame": [2, 5] },
+    "CHARACTERS.flyer.art.fx.burnersStomp": { "output": "img/flyer3.png", "anchor": "burners", "frames": [[7, 0], [7, 1], [7, 2], [7, 3]] },
+    "CHARACTERS.flyer.art.fx.dock": { "output": "img/flyer3.png", "anchor": "dock", "frame": [2, 4] },
+    "CHARACTERS.flyer.art.fx.docks": { "output": "img/flyer3.png", "anchor": "dock", "frames": [[2, 0], [2, 5]] },
+    "CHARACTERS.flyer.bustFace": { "output": "img/bust-flyer.webp", "anchor": "face", "as": "square" }
+  }
+}

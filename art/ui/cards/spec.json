@@ -1,0 +1,112 @@
+{
+  "id": "cards",
+  "name": "SKILL CARD ART",
+  "category": "ui",
+  "notes": "New art (BRIEF.txt): 4 sheets of 1200x896, each 2 cols x 3 rows of 600x298 panels (about 2:1), one picture per panel on its sheet's flat key colour. Each panel maps whole onto its 336x168 cell at one scale (0.56: the panel's 600 px width is the cell's 336), as painted: the composition, the clear badge corner and the clear edges stay where the artist put them (FX cells: every part of the picture is kept; the dashed line through the middle of each panel is its centre, not a ground line). The 21 cells go into one strip in CARD_ART order (cell 8 included: the card test wants every cell filled, and the first and last pixel column of each cell clear: keep 12 px of every panel's edge empty). Keys: green for the warm sheets (no green in them), magenta for the cool ones (no magenta in them).",
+  "sources": {
+    "warm": {
+      "file": "cards-warm.webp",
+      "label": "cards: Paine, Chrome, Flyer weapons (red, magenta, amber)",
+      "size": [1200, 896],
+      "background": "#00b140",
+      "grid": [2, 3],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.1,
+      "scale": { "factor": 0.56 },
+      "rows": [
+        { "label": "Paine", "poses": ["0 Cyber Bow: GPU-shroud bow, fan cams", "1 Flame On: flame wave from heat pipes"], "panel": [0, 1] },
+        { "label": "Chrome", "poses": ["17 Piledriver: PSU hammer, ram firing", "18 Mirror Steel: heat spreader, bolt back"], "panel": [0, 1] },
+        { "label": "Flyer", "poses": ["19 Hornet Drones: 3 fan-rotor drones", "20 Shock Stomp: skiff slam on burners"], "panel": [0, 1] }
+      ]
+    },
+    "cool": {
+      "file": "cards-cool.webp",
+      "label": "cards: Tetsu, Sudo weapons, Chain Lightning, Nano Armor (blue, green, cyan)",
+      "size": [1200, 896],
+      "background": "#ff00ff",
+      "grid": [2, 3],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.1,
+      "scale": { "factor": 0.56 },
+      "rows": [
+        { "label": "Tetsu", "poses": ["2 Twin Monoblades: twin katanas", "3 Iaido Dash: NVMe blade, dash streak"], "panel": [0, 1] },
+        { "label": "Sudo", "poses": ["4 EMP Blaster: emitter on a PSU", "5 Time Dilation: CPU-die clock"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["9 Chain Lightning: CPU arcing", "13 Nano Armor: RAM chest plate"], "panel": [0, 1] }
+      ]
+    },
+    "skills-a": {
+      "file": "cards-skills-a.webp",
+      "label": "cards: Seeker Missiles, Servo Legs, Heat Sink, Overclock, spare (cell 8)",
+      "size": [1200, 896],
+      "background": "#ff00ff",
+      "grid": [2, 3],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.1,
+      "scale": { "factor": 0.56 },
+      "rows": [
+        { "label": "skills", "poses": ["7 Seeker Missiles: NVMe missiles", "11 Servo Legs: servo legs, SSD panels"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["14 Heat Sink: tower cooler", "15 Overclock: CPU + speedometer"], "panel": [0, 1] },
+        { "label": "spare", "poses": ["8 spare module (unused card)", "(empty)"], "panel": [0], "empty": [1] }
+      ]
+    },
+    "skills-b": {
+      "file": "cards-skills-b.webp",
+      "label": "cards: Orbit Shards, Cyber Heart, Magnet Coil, Repair Kit",
+      "size": [1200, 896],
+      "background": "#00b140",
+      "grid": [2, 3],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.1,
+      "scale": { "factor": 0.56 },
+      "rows": [
+        { "label": "skills", "poses": ["6 Orbit Shards: RAM round a fan hub", "10 Cyber Heart: heart-shaped PSU"], "panel": [0, 1] },
+        { "label": "skills", "poses": ["12 Magnet Coil: magnet, WiFi coil", "16 Repair Kit: PC repair med-kit"], "panel": [0, 1] },
+        { "label": "(empty)", "poses": ["(empty)", "(empty)"], "empty": [0, 1] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/cards.png",
+      "type": "sheet",
+      "size": [7056, 168],
+      "frame": [336, 168],
+      "baseline": 84,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "cells 0-20 (database.js CARD_ART)",
+          "frames": [
+            { "from": "warm", "cell": [0, 0] },
+            { "from": "warm", "cell": [0, 1] },
+            { "from": "cool", "cell": [0, 0] },
+            { "from": "cool", "cell": [0, 1] },
+            { "from": "cool", "cell": [1, 0] },
+            { "from": "cool", "cell": [1, 1] },
+            { "from": "skills-b", "cell": [0, 0] },
+            { "from": "skills-a", "cell": [0, 0] },
+            { "from": "skills-a", "cell": [2, 0] },
+            { "from": "cool", "cell": [2, 0] },
+            { "from": "skills-b", "cell": [0, 1] },
+            { "from": "skills-a", "cell": [0, 1] },
+            { "from": "skills-b", "cell": [1, 0] },
+            { "from": "cool", "cell": [2, 1] },
+            { "from": "skills-a", "cell": [1, 0] },
+            { "from": "skills-a", "cell": [1, 1] },
+            { "from": "skills-b", "cell": [1, 1] },
+            { "from": "warm", "cell": [1, 0] },
+            { "from": "warm", "cell": [1, 1] },
+            { "from": "warm", "cell": [2, 0] },
+            { "from": "warm", "cell": [2, 1] }
+          ]
+        }
+      ]
+    }
+  ]
+}

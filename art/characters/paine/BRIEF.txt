@@ -1,0 +1,139 @@
+PAINE - DESIGN BRIEF FOR HER NEXT ART PASS
+Cyberpunk 2D77 v3.4.0. With art/STYLE.txt, art/SPEC.txt and
+design/character-notes/paine.txt. Her art is the owner's (d8eb835);
+this pass fills what it lacks. It is the model for every other IC.
+Key: plain = established. G: = guidance. ?: = open. OWNER: = his call.
+
+WHAT THE GAME USES NOW (spec.json, imported by tools/art_import.cjs)
+- source/movement.webp 896x1200, 6x4 cells: front (3/4) run, side
+  run, back run (each run 1-4, idle, jump), extras (leap, superhero
+  landing, crouch shot, 3/4 idle, run).
+- source/combat.webp 896x1200, 5x4: aim level, up, down (ready, draw,
+  full draw, release, recover); Flame On (crouch, ignite, swirl,
+  engulfed, recover).
+- source/reactions.webp 896x1200: hurt (y 0-306) and victory (y
+  850-1200) bands of 5.
+- source/portrait-default, -aim, -flame, -hurt, -victory.webp:
+  896x1200 paintings, one rainy neon street.
+- One scale per sheet: crown to soles = 98 game px (x0.39-0.41).
+
+WHAT THE ART STILL LACKS
+- True 9-angle aim: the art has 3 aims (up ~-42 deg, level, down ~+38
+  deg); the rows for -90, -67.5, -45, -22.5 repeat "up", +22.5 to +90
+  repeat "down". Straight up and straight down shots leave a bow drawn
+  at a diagonal. Needed: draw, full draw and release at each of -90,
+  -67.5, -45, -22.5, 0, +22.5, +45, +67.5, +90 (screen degrees toward
+  the facing; + is down).
+- Release frames with the bow: in the level and up releases the bow
+  vanishes (only the arm follows through) and a painted arrow flies
+  off (the importer erases it). Needed: the bow still in hand, string
+  relaxed, the draw hand flown back past the jaw; no arrow.
+- Landing frames: the drop plays leap (arm raised: reads as rising,
+  not falling), the superhero landing twice (impact and hold are one
+  drawing) and a 3/4 idle for the rise. Needed: fall (knees up,
+  falling), impact (deepest crouch, a hand on the ground), hold (the
+  same, settled, her flair), rise (half up).
+- Front and back views: row 0 is a 3/4 front run, not a front view;
+  the back run is a usable back view, but "looking up" (the hologram
+  easter egg) shows its idle. Needed: a true front idle and walk
+  (facing us), a back idle looking up.
+- The bow in every run frame: the side run shows it in frames 3-4
+  only; frames 1-2 and the front run have none. Needed: the bow in
+  her left hand in every movement frame (runs, idles, jumps).
+- One bow hand: the sprites hold it in her LEFT hand (a right-handed
+  archer); the default, aim and hurt portraits in her RIGHT; Flame On
+  and victory in her left. Needed: the left hand everywhere (the bust,
+  the tiles and the HUD read as the same person as the sprite).
+- Room: the poses are packed (~250 source px tall in 149-180 px
+  cells); ponytails, bows and arrows cross into the next cell and lie
+  over the next pose. The importer cuts them apart (spec.json
+  "region" polygons; the ponytails of side runs 2-3 end blunt). Needed:
+  every pose inside its cell, with a margin.
+- Smaller things: the front jump is barely off the ground; the hurt
+  and victory bands sit on a near-empty sheet; combat "ready" is
+  unused; painted sparks and dust in hurt / victory are fine, glows
+  that the code draws are not.
+
+KEEP (IDENTITY: design/character-notes/paine.txt)
+- Long dark-cherry high ponytail in a metal cuff, side-swept bangs,
+  glowing red eyes, a cool smirk; black armoured bodysuit with red
+  neon circuit lines (#ea5166), high neon collar, segmented pauldron
+  on the left shoulder, quiver of red-fletched arrows on her back,
+  gauntlets, belt, thigh pouch, knee plates; a black recurve-compound
+  bow with red neon limbs and a stabiliser. Red is hers alone.
+
+SOURCES TO MAKE (source/; G: the layout of the other ICs' briefs)
+- Paint portrait-default first; make the sheets with it as the
+  reference (face, hair, outfit, bow, bow hand). Same street in all 5
+  portraits.
+- Sheets: 1200x896, 4 rows of 224 px, flat #3e4d5d (her slate keys
+  cleanly on red and black). Facing right. ONE scale: 1.5 source px =
+  1 game px: crown to soles 147 px; the ground line at 92% of each row
+  (y 206 in row 0). Nothing crosses a cell; >= 16 px clear around.
+- movement.png, 6 cols of 200 px:
+  row 0 side: run 1-4, idle, jump (AIR, lifted ~20 game px = 30 px).
+  row 1 back: look-up (head tilted back), run 2-4, idle, jump.
+  row 2 front (facing us): walk 1-4, idle, jump.
+  row 3 landing: fall (AIR), impact, hold, rise; 2 empty.
+- aim-up.png, 4 rows (-90, -67.5, -45, -22.5) x 4 cols of 300 px
+  (room for the bow): draw, full draw, release, recover. aim-down.png:
+  rows 0, +22.5, +45, +67.5; +90 goes in reactions.png row 3. The
+  arrow drawn ON the string at draw and full draw (the game's arrow
+  leaves its tip); none at release.
+- reactions.png, 5 cols of 240 px: row 0 Flame On (crouch, ignite,
+  swirl, engulfed: FX, recover); row 1 hurt (hit, knocked back,
+  recover, kneel, stand); row 2 victory (breathe, brush off, draw,
+  arrow raised, stand); row 3 aim +90 (draw, full draw, release,
+  recover).
+- portrait-*.png 896x1200, opaque: waist-up 3/4, bow in her left
+  hand; face box about x 390-630, y 100-340 (the tiles and DATABASE
+  crop it; the bust keeps the top 1120 px).
+- Never painted: arrows in flight, release flashes, the drawn tip's
+  glow, heat-wave rings, dust puffs on the ground line (the code draws
+  them). Flame On's body flames and the hurt sparks are hers.
+
+PROMPT SEEDS (G:)
+- "anime-influenced painted game art, clean dark ink outline, hard cel
+  shading, glossy black armour, red neon circuit lines, sprite sheet,
+  N columns x 4 rows, one full-body figure per cell, a young woman
+  archer with a long dark-cherry high ponytail, glowing red eyes,
+  black armoured bodysuit with red neon lines, quiver on her back,
+  black recurve bow in her left hand, facing right, <poses>, all the
+  same size, feet on each row's ground line, flat solid #3e4d5d
+  background, no floor, shadow, effects, text or watermark".
+
+OUTPUTS (spec.json "outputs"; unchanged by this pass)
+- img/paine/paine3.png 672x3888: 27 rows x 6 of 112x144, drawn 1:1,
+  soles on row 139 (the frame's bottom 5 px under the feet). Rows 0
+  front, 1 left (mirror of 2), 2 right, 3 back (col 0 looks up): cols
+  0-3 run, 4 idle, 5 air; 4/5 level shot; 6-14 / 15-23 the 9 aims
+  left / right, cols 0-4 draw, full draw, release, recover, pierce
+  (= release); 24 Flame On; 25 hurt; 26 victory (mirrored by the code
+  when she faces left).
+- img/hero-landing3.png row 0 only (y 0-119): fall, impact, hold, rise
+  at 80x120; rows 1-4 untouched (the importer checks).
+- img/paine/paine-portraits.png 320x64: default, aim, Flame On, hurt,
+  victory faces (64x64, quantized). img/paine/paine-bust.webp 576x720
+  (cover of portrait-default, centred on "face"). img/paine/
+  paine-victory.webp 448x600 (the win panel).
+
+CODE AFTER THE IMPORT (the spec's "code" section prints them)
+- CHARACTERS.paine.art.aim.tip / .draw (9 each), .fx.bow (the level
+  tip), .bustFace. With 9 real aims the steep rows stop repeating.
+- spec.json: map rows 6-23 to the new aim sheets (one source row per
+  angle); drop the "erase" shapes and "region" polygons the old art
+  needed; scale { "sourcePx": 1.5 }; the anchors "tip" at each draw
+  and full-draw cell's arrowhead.
+
+CHECKLIST
+- npm run art:check, npm run art:paine: no "cut off", "cut apart" or
+  "sliver" notes; npm run art:roundtrip: all ok; npm test passes (the
+  art pipeline and Paine art tests: arrows from the drawn arrowhead at
+  all 9 angles, mirrored special rows, the bust filling its frame).
+- In the game at 1x and on a phone: a steady run, the bow always in
+  her left hand, feet planted through every shot, the arrow leaving
+  the drawn tip at all 9 angles, a release with the bow in hand,
+  the drop's fall, impact, hold and rise, Flame On / hurt / victory
+  read in both facings.
+- One face, hair, outfit and bow hand across sheets and portraits.
+- ?: a defeat pose or portrait (the game has none to show yet).

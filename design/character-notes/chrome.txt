@@ -1,0 +1,160 @@
+CHROME - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Playable IC, new in v3.4. Bruiser, difficulty 1/3. Title "Ironclad".
+- IC color magenta #ff4fd8. No resource (her special is passive): the
+  HUD shows MIRROR and the share returned, in #e8ecff.
+- HP 180 (most of 5), armor 40% (2nd), run 350 (slowest), jump 1000
+  (3rd, tied). Weapons Piledriver and Mirror Steel; passive Concussion.
+- Owner: slow, spiky, thick, athletic, cyberware and muscle all over.
+  Lead: not Zarya, Vi or Reinhardt; no pink hair; magenta on chrome.
+- Silhouette keys: platinum mohawk crest, spiked pauldrons, the hammer
+  on her right shoulder with its head up behind her, huge shoulders.
+
+BODY & FACE
+- Thick, heavily muscled, the broadest of the cast (PROPS shoulders
+  14.2; Tetsu 13.6, Paine 9.0); thick neck, big trapezius.
+- Sprite ~98px plus a ~6px crest; ~92px to the scalp in the wide idle
+  stance. Small head (scale 0.148, Paine 0.168): about 8 heads.
+- Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
+  Sudo ~95, Flyer ~84 (px).
+- Deep warm brown skin; heavy level brows, broad nose, full lips.
+- Magenta cyber eyes with a soft halo (bust); sprite: a magenta pixel
+  beside a pale one. Narrow, hard look; a sure half-smile (bust).
+- Hair: a platinum mohawk of spikes swept up and back, over shaved
+  sides with dark stubble (7 locks in the bust, 6 in the sprite).
+- A chrome plate on her right temple (2 bolts, a magenta seam).
+
+OUTFIT & GEAR
+- Graphite armour vest, sleeveless: chest plate, segmented belly
+  plates, raised collar; magenta seams (front, hem; bust: collar too).
+- Right arm all chrome: a piston rod across the elbow, a magenta seam
+  down the forearm. Left arm bare muscle, a spiked chrome gauntlet.
+- Spiked chrome pauldrons with magenta rims, 3 spikes each (sprites).
+- Sprites only: a spine rig (4 chrome plates), a belt with a chrome
+  buckle, slate cargo pants with thigh pockets, spiked chrome knee
+  guards, shin plates, tall black boots with chrome toe caps.
+- Piledriver: a hydraulic sledge. Gunmetal head, a chrome band round
+  each end, a magenta core window through it; the striking face is a
+  chrome piston ram that fires out on the smash; exhaust on the back.
+- Haft: hydraulic cylinder on the side away from the strike, 2 hoses,
+  dark plum wrapped grip, chrome pommel. Sprite: 40px fist to head
+  centre, head 20x13x11px, ~51px long (half her height).
+
+STORY & PERSONALITY
+- Lore: ran a demolition crew in the old Stacks until Goldhorn cleared
+  it; a street ripperdoc rebuilt her "in plated chrome, pistons and
+  spite"; she kept the hammer, and "she never ducks".
+- Dossier: "Loud, blunt and impossible to knock over. Laughs when she
+  gets hit, then hits back harder."
+- Lines: "Go on. Hit me.", "Return to sender.", "Just a dent." Win:
+  "Flattened. Every last one." THE LEGEND: "Plated, pistoned and
+  personally offended."
+- G: planted wide stance, weight low; she leans into hits, never
+  flinches. Loud and cheerful, not grim.
+
+ABILITIES & VFX
+- Piledriver: the aim tracks through a visible wind-up (she slows to
+  55%), then the SMASH hits all in the radius: shove 560, lift 340,
+  breaks guards; bosses take 60%. Damage 34 (L1) to 66 (L8); radius
+  120px, 150 (L3), 172 (L7); wind-up 0.36s, recovery 0.5s, both x0.85
+  at L4 and L7. L5 shatters shots, L6 +30% on stunned, L8 shockwaves.
+- Impact point: 60-110px ahead of her centre (fx.hammer, clamped),
+  tipped by the aim, 69 degrees up to 72 down; lands on a near floor.
+- Smash VFX: a flattened magenta ring growing to the radius (white
+  when charged), pale pink floor cracks, sparks, dust; squash, shake.
+- Concussion: 20% + 2% per level (max 50%) per minion hit, 1s stun;
+  STUN popup, violet tint, spinning stars (fx.png 6). Not bosses.
+- Mirror Steel: 15% of each hit (before armor) goes back to the
+  attacker; 20/25/35% at L2/L4/L6. L3 staggers minions 0.4s; L5
+  splashes 50% to 2 foes within 260px; L6 charges the next smash +40%.
+  No button or meter; a resource pickup: MIRROR SURGE, +15% for 8s.
+- Mirror VFX: a pale #e8ecff beam from her chest to the attacker with
+  a thin red core, a spinning silver shard (fx2.png 7), "REFLECT n";
+  her body flashes pale, pulses in a surge, glows magenta when charged.
+- Cards: cards.png 17 (a PSU sledgehammer head, its ram firing), 18 (a
+  mirror-polished CPU heat spreader bouncing a red bolt back magenta).
+
+ANIMATION & EXPRESSION
+- Run (4f, 10 fps): heavy jog, hammer on the right shoulder, left arm
+  pumping. Idle: wide stance, left fist on hip. Air: both hands on the
+  haft, knees up. Back view shows the spine rig; frame 0 looks up.
+- Swing (4f): wind-up (head low behind her), overhead (cocked up
+  behind), SMASH (deep lunge, ram on the street in front: the impact),
+  recover. Wind-up split 55/45 (cols 0/1); SMASH 0.165s, recover 0.135s.
+- Hero landing (4f): leap (hammer down), impact (crouch, the ram fires
+  into the street), hold (eye glint #ffd8f6), rise (hammer swung up).
+- Portrait pose: waist-up 3/4 view facing right, hammer on her shoulder.
+- G: expressions (none drawn yet): wind-up = jaw set; smash = open
+  shout; hit = a grin; low HP = annoyed smirk; win = a big laugh.
+
+PALETTE / MATERIALS / LIGHT
+- Neon #ff4fd8, hot core #ffd8f6 (bust #ffe0f8), rim #ff9be8 (bust).
+- Skin: bust #a2643f (shade #76432b, deep #4e2618, light #cb8c60);
+  sprite ramp #1c0d10 to #cf8f66.
+- Hair: bust #e6e4f4 (shade #aaa6ca, deep #6e6a94); sprite #3a3848 to
+  #ffffff; stubble #3c2c34. Iris (bust, top to bottom): #4a0040,
+  #d8209e, #ff6ee0, #ffd0f4.
+- Chrome: bust gradient, top to bottom, #f4f2ff, #b8b8d2, #3a3852,
+  #6a6888, #8a5a8e; sprite #16121e to #ffffff, bounce #5a1a52.
+- Vest: bust #2a2632 (shade #17141d, light #4e4860); sprite #09080c to
+  #4c4658. Hammer steel #3e3850, grip #4a2438. Pants #141722 to
+  #56617a; boots #060508 to #36303f.
+- Materials: mirror chrome (bright sky, a dark horizon band, the
+  street's magenta below); satin graphite; matte cloth; flat neon with
+  a pale core. Light: key top left (cool #d4c8ff), magenta rim from
+  behind on the right; in the bust her collar's magenta lights her jaw.
+
+SPRITE SPEC
+- img/chrome3.png, 672x720: 6 rows x 6 cols of 112x120 (wide for the
+  hammer), drawn 1:1 centred on the feet at (-56, -115).
+- Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3
+  run, 4 idle, 5 air. Rows 4/5: the swing left/right, cols 0-3; cols
+  4-5 empty. Soles on row 113, outline 114; hitbox 44x104 (every IC).
+- Landing: img/hero-landing3.png row 3, 4f of 80x120 facing right (the
+  hammer kept inside 80). Bust: img/bust-chrome.png 576x720, bustFace
+  [0.29, 0.092, 0.47]. HUD: img/portraits3.png cell 3, 64x64.
+- Anchors (from the feet, facing right): fx.hammer (27, -1.4), the
+  ram's face on SMASH; fx.heads, the head's centre per swing frame:
+  (-34.5, -39.5), (-36.1, -96.4), (36.4, -12.1), (24.7, -23.6).
+  Re-measure after any redraw (tools/art_ics.py --anchors).
+- Left frames mirror the right ones, re-shaded so the light stays
+  top-left: facing left, her chrome arm is the left one.
+- Code adds the glows (ring, cracks, beam, body glow): don't paint
+  them in. Must read at 1x on the neon city and at phone size (~40%).
+- Fallback: a 192x144 stand-in painted by js/icart.js (see GAPS).
+
+GAPS
+- X: impact point. The ram lands 27px ahead of her feet (fx.hammer);
+  kits.js clamps the reach to 60-110px, so the hit and its crater sit
+  60px ahead, past the frame's edge (56). Redraw or unclamp.
+- X: aim. The impact follows the aim (up to 69 degrees up) and can
+  land mid-air; the frames only show a ground smash.
+- X: stand-in (icart.js): purple vest, both arms chrome, chrome
+  greaves, a chrome jaw plate, one natural eye and one magenta optic.
+- X: pauldrons. Sprites: 3 spikes on both; bust: a 2-spike cap on the
+  left, a shoulder its code comment calls "bare".
+- X: bust only: ear cuff, 2 neck cables, near-brow scar, knuckle studs.
+- X: the reflect beam's core and fx2.png 7's trail are Paine's red.
+- X: the Piledriver's icon (icons.png 4) is the old Shock Stomp boot
+  with amber rings, shared with Flyer's Shock Stomp.
+- X: Tetsu's dossier: "the most HP and armor"; her 180 HP beats his 150.
+- ?: swing trail: fx.heads is exported for one; nothing draws it.
+- ?: age (reads as an adult), height, heritage, real name, her crew;
+  how much of her is chrome under the vest; Tetsu's ripperdoc too?
+- ?: expressions beyond the half-smile; frames for hurt, defeat, a
+  reflect, an upward smash, jump vs fall; voice casting.
+
+SOURCES
+- js/database.js (CHARACTERS.chrome, profile, CARD_ART), js/kits.js,
+  js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md, README.md.
+- tools/art_ics.py (CHROME, PROPS, materials), tools/art_portraits.cjs,
+  tools/art_cards.py; img/chrome3.png, bust-chrome.png,
+  hero-landing3.png, portraits3.png, cards.png, icons.png, fx2.png.
+- Owner, v3.4 (no reference images): her brief (IDENTITY); armor 0.40
+  after balance sims; Mirror Steel moved to her from Tetsu, whose
+  title "Chrome Ronin" became "Neon Ronin".

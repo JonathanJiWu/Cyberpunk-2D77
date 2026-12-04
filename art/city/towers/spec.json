@@ -1,0 +1,31 @@
+{
+  "id": "towers",
+  "name": "CITY: TOWERS LAYER",
+  "category": "city",
+  "notes": "New art (BRIEF.txt): one panorama laid out at 2560x1400 (the tile as the game shows it), the sky above the skyline flat green (keyed out). Written at today's size (1280x700, drawn x2 and tiled every 2560 game px by js/city.js: OWNER density (a)). Its left and right edges must join: the importer can't make or check that (BRIEF: NEEDS IMPORTER). The anchors are today's 5 screens (the code sweeps a bar and a ticker over them): keep them there or paste the printed boxes into CITY_ART.towers.screens.",
+  "sources": {
+    "towers": {
+      "file": "towers.webp",
+      "label": "towers layer: mid towers, window grids, glyph signs, screens, haze",
+      "size": [2560, 1400],
+      "background": "#00b140",
+      "anchors": {
+        "screen 1": [1264, 542, 1356, 598],
+        "screen 2": [608, 708, 700, 764],
+        "screen 3": [1412, 458, 1524, 526],
+        "screen 4": [2424, 436, 2516, 492],
+        "screen 5": [888, 624, 1000, 692]
+      }
+    }
+  },
+  "outputs": [
+    { "file": "img/city-towers.png", "type": "image", "size": [1280, 700], "from": "towers", "fit": "cover", "drawScale": 2, "png": { "colors": 256, "dither": 0.5 } }
+  ],
+  "code": {
+    "CITY_ART.towers.screens[0] (fractions of 1280x700: x0, y0, x1, y1)": { "output": "img/city-towers.png", "anchor": "screen 1" },
+    "CITY_ART.towers.screens[1]": { "output": "img/city-towers.png", "anchor": "screen 2" },
+    "CITY_ART.towers.screens[2]": { "output": "img/city-towers.png", "anchor": "screen 3" },
+    "CITY_ART.towers.screens[3]": { "output": "img/city-towers.png", "anchor": "screen 4" },
+    "CITY_ART.towers.screens[4]": { "output": "img/city-towers.png", "anchor": "screen 5" }
+  }
+}

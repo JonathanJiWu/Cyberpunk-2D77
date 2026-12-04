@@ -4751,7 +4751,7 @@ const fastForward = (page, seconds, bot) =>
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/paine/paine-bust.png,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
+    assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6402,8 +6402,9 @@ const fastForward = (page, seconds, bot) =>
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
-    // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 480, 3240], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings;
+    // the owner's Paine art: 27 rows of 112x144 frames, wide enough for her bow)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 3888], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -6433,10 +6434,11 @@ const fastForward = (page, seconds, bot) =>
       return out;
     }, IC_FRAMES.toString());
     const sheets = { paine: "paine3.png", tetsu: "tetsu3.png", sudo: "hackerman3.png" };
+    const sizes = { paine: [112, 144], tetsu: [80, 120], sudo: [80, 120] };
     for (const id of ["paine", "tetsu", "sudo"]) {
       const f = r[id];
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
-      assert(all.every((x) => x.sheet === sheets[id] && x.fw === 80 && x.fh === 120), `${id} sheet/frame size: ` + JSON.stringify(f));
+      assert(all.every((x) => x.sheet === sheets[id] && x.fw === sizes[id][0] && x.fh === sizes[id][1]), `${id} sheet/frame size: ` + JSON.stringify(f));
       assert(f.idle.fx === 4 && f.idle.row === 2 && f.run.fx === 2 && f.air.fx === 5 && f.left.row === 1 && f.look.row === 3 && f.look.fx === 0, `${id} frames: ` + JSON.stringify(f));
       // (Paine's bow uses the aim row for the shot's angle: level, facing right = 15 + 4)
       assert(f.attack.row === (id === "paine" ? 19 : 5) && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
@@ -6464,7 +6466,7 @@ const fastForward = (page, seconds, bot) =>
     }, IC_FRAMES.toString());
     assert(r.length === 2 && r[0].char === "paine" && r[1].char === "tetsu", "players: " + JSON.stringify(r.map((x) => x.char)));
     assert(r[0].f.idle.sheet === "paine3.png" && r[1].f.idle.sheet === "tetsu3.png", "sheets: " + JSON.stringify(r.map((x) => x.f.idle)));
-    assert(r.every((x) => x.f.idle.fw === 80 && x.f.idle.fh === 120 && x.f.drawn === true), "frame sizes: " + JSON.stringify(r.map((x) => x.f.idle)));
+    assert(r.every((x) => x.f.idle.fw === (x.char === "paine" ? 112 : 80) && x.f.idle.fh === (x.char === "paine" ? 144 : 120) && x.f.drawn === true), "frame sizes: " + JSON.stringify(r.map((x) => x.f.idle)));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -6590,7 +6592,7 @@ const fastForward = (page, seconds, bot) =>
       showGameOver();
     });
     const winArt = await page.evaluate(() => ({ hidden: paineVictoryEl.hidden, src: paineVictoryEl.getAttribute("src"), loaded: paineVictoryEl.complete && paineVictoryEl.naturalWidth > 0 }));
-    assert(!winArt.hidden && winArt.src.includes("1c1d1698") && winArt.loaded, "Paine win art: " + JSON.stringify(winArt));
+    assert(!winArt.hidden && winArt.src === "img/paine/paine-victory.webp" && winArt.loaded, "Paine win art: " + JSON.stringify(winArt));
     await page.evaluate(() => {
       coop.players.forEach((ctx) => (ctx.player.char = "tetsu"));
       showGameOver();
@@ -6598,6 +6600,272 @@ const fastForward = (page, seconds, bot) =>
     assert(await page.evaluate(() => paineVictoryEl.hidden), "Paine's victory art appeared for a non-Paine win");
     assert(!problems.length, problems.join("; "));
     await context.close();
+  });
+
+  // ------------------------------------------------ The art pipeline ----
+  // tools/art_import.cjs turns art/<category>/<id>/spec.json + source/ images
+  // into the game's images (art/SPEC.txt). Paine's art goes through it.
+  const artImport = (...args) => {
+    const r = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/art_import.cjs"), "--json", ...args], { cwd: ROOT, encoding: "utf8", timeout: 240000 });
+    return { status: r.status, reports: JSON.parse(r.stdout.slice(r.stdout.indexOf("["))), stderr: r.stderr };
+  };
+
+  await test("Art pipeline: --check validates Paine's spec (her 8 sources present, 5 outputs, the code fields) and the roundtrip rebuilds every output from fake sources", async () => {
+    const check = artImport("--check", "art/characters/paine");
+    const c = check.reports[0];
+    assert(check.status === 0 && c.ok && !c.errors.length, "check: " + JSON.stringify(c));
+    const sources = c.lines.filter((l) => l.includes("source/"));
+    assert(sources.length === 8 && sources.every((l) => /present/.test(l)), "sources: " + JSON.stringify(sources));
+    assert(["img/paine/paine3.png", "img/hero-landing3.png", "img/paine/paine-portraits.png", "img/paine/paine-bust.webp", "img/paine/paine-victory.webp"].every((f) => c.lines.some((l) => l.includes("-> " + f) && /exists/.test(l))), "outputs: " + JSON.stringify(c.lines));
+    assert(["art.aim.tip", "art.aim.draw", "art.fx.bow", "bustFace"].every((f) => c.lines.some((l) => l.includes("code: CHARACTERS.paine." + f))), "code fields: " + JSON.stringify(c.lines));
+    // a broken spec is refused with reasons, not a crash
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-spec-"));
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify({ sources: { s: { file: "s.png", size: [100, 100], grid: [2, 1] } }, outputs: [{ file: "img/x.png", type: "sheet", size: [80, 120], frame: [80, 120], region: [0, 0, 80, 120], png: { colors: 64 }, rows: [{ row: 0, from: "s", src: 0, cols: [3] }] }] }));
+    const bad = artImport("--check", tmp).reports[0];
+    fs.rmSync(tmp, { recursive: true, force: true });
+    assert(!bad.ok && bad.errors.some((e) => /scale/.test(e)) && bad.errors.some((e) => /no cell/.test(e)) && bad.errors.some((e) => /lossless/.test(e)), "a bad spec: " + JSON.stringify(bad.errors));
+    const trip = artImport("--roundtrip", "art/characters/paine");
+    const t = trip.reports[0];
+    assert(trip.status === 0 && t.ok && t.results.length === 31 && t.results.every((l) => l.startsWith("ok")), "roundtrip: " + JSON.stringify(t.results || t));
+  });
+
+  await test("Art pipeline: importing Paine's sources reproduces the committed sheets exactly (her landing row is the new art; the other landing rows untouched)", async () => {
+    const out = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-import-"));
+    const run = artImport("--out", out, "art/characters/paine");
+    const r = run.reports[0];
+    const { decodePNG } = require(path.join(ROOT, "tools/art_import.cjs"));
+    const same = (file) => {
+      const a = decodePNG(fs.readFileSync(path.join(ROOT, file)));
+      const b = decodePNG(fs.readFileSync(path.join(out, file)));
+      return a.w === b.w && a.h === b.h && Buffer.from(a.data).equals(Buffer.from(b.data));
+    };
+    const files = ["img/paine/paine3.png", "img/paine/paine-portraits.png", "img/hero-landing3.png"];
+    const results = files.map((f) => [f, same(f)]);
+    // the landing sheet: Paine's row is hers (painted, many colours), the other ICs' rows are their pixel art
+    const land = decodePNG(fs.readFileSync(path.join(ROOT, "img/hero-landing3.png")));
+    const colours = (row) => {
+      const set = new Set();
+      for (let y = row * 120; y < row * 120 + 120; y++) for (let x = 0; x < 320; x++) {
+        const i = (y * 320 + x) * 4;
+        if (land.data[i + 3] === 255) set.add((land.data[i] << 16) | (land.data[i + 1] << 8) | land.data[i + 2]);
+      }
+      return set.size;
+    };
+    fs.rmSync(out, { recursive: true, force: true });
+    assert(run.status === 0 && r.ok && r.written.length === 5, "import: " + JSON.stringify(r));
+    assert(results.every(([, s]) => s), "the committed images differ from the importer's: " + JSON.stringify(results));
+    const counts = [0, 1, 2, 3, 4].map(colours);
+    assert(counts[0] > 1500 && counts.slice(1).every((n) => n < 400), "landing rows (colours): " + JSON.stringify(counts));
+  });
+
+  await test("Art pipeline: templates mark the output frames, anchors and cell modes (centred, cut, panel, a front view, a key-aware height bar, labels apart); optional sources are skipped, keepOriginal saves today's file, and the roundtrip pads widened frames", async () => {
+    const A = require(path.join(ROOT, "tools/art_import.cjs"));
+    const ops = (dir, source) => {
+      const spec = A.loadSpec(path.join(ROOT, dir));
+      return A.templateList(spec, spec.sources[source]);
+    };
+    const texts = (list) => list.filter((o) => o.op === "text").map((o) => o.text);
+    // the Rate Limiter: a front view (no facing arrow), its frame box (80x160 at 3 source px each), its anchors
+    const rl = ops("art/enemies/ratelimiter", "walk");
+    const ground = 896 * 0.92;
+    const frameBox = rl.find((o) => o.op === "stroke" && Math.abs(o.rect[0] - (150 - 120)) < 0.01 && Math.abs(o.rect[1] - (ground - 480)) < 0.01 && o.rect[2] === 240 && o.rect[3] === 480);
+    assert(!rl.some((o) => o.op === "arrow") && frameBox && ["orb", "field"].every((n) => texts(rl).includes(n)) && texts(rl).includes("ratelimiter.png 80x160"), "Rate Limiter template: " + JSON.stringify({ arrows: rl.filter((o) => o.op === "arrow").length, box: !!frameBox, texts: texts(rl).slice(0, 12) }));
+    // modes: a flyer centred on its cross, the billboard cut by its frame, the cards whole panels
+    const bomber = texts(ops("art/enemies/bomber", "hover"));
+    const board = texts(ops("art/npcs/billboard-hologram", "billboard"));
+    const cards = ops("art/ui/cards", "warm");
+    assert(bomber.includes("CENTRED: on the cross") && !bomber.some((t) => /AIR/.test(t)), "bomber: " + JSON.stringify(bomber.slice(0, 6)));
+    assert(board.includes("CUT: the frame ends at the line") && board.includes("lips"), "billboard: " + JSON.stringify(board.slice(0, 6)));
+    assert(texts(cards).includes("PANEL: the whole picture") && !cards.some((o) => o.op === "arrow" || (o.op === "line" && o.width === 3)), "cards: no ground line, height bar or arrow");
+    // the height bar on Sudo's magenta key is not red; Paine's slate keeps it red
+    const bar = (list) => list.find((o) => o.op === "line" && o.width === 3).color;
+    assert(!bar(ops("art/characters/sudo", "movement")).startsWith("rgba(255,36,87") && bar(ops("art/characters/paine", "movement")).startsWith("rgba(255,36,87"), "height bar colours");
+    // two crops of the same square: their labels apart
+    const crops = ops("art/characters/flyer", "portrait-default").filter((o) => o.op === "text" && /this box/.test(o.text));
+    assert(crops.length >= 2 && crops.every((a, i) => crops.every((b, j) => i === j || Math.abs(a.at[1] - b.at[1]) >= a.size || Math.abs(a.at[0] - b.at[0]) > 200)), "crop labels overprint: " + JSON.stringify(crops.map((o) => o.at)));
+    // an optional source that isn't there: its frames are skipped; keepOriginal saves today's file first
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-opt-"));
+    const out = path.join(tmp, "out");
+    const sheet = { w: 200, h: 100, data: new Uint8Array(200 * 100 * 4) };
+    for (let p = 0; p < 200 * 100; p++) {
+      const x = p % 200;
+      const y = Math.floor(p / 200);
+      const body = y >= 30 && y < 92 && (Math.abs(x - 50) < 12 || Math.abs(x - 150) < 12);
+      sheet.data.set(body ? [40, 44, 60, 255] : [0, 177, 64, 255], p * 4);
+    }
+    fs.writeFileSync(path.join(tmp, "a.png"), A.encodePNG(sheet));
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify({
+      background: "#00b140",
+      sources: {
+        a: { file: "a.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 } },
+        b: { file: "b.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 }, optional: true },
+      },
+      outputs: [{ file: "img/__art_test.png", type: "sheet", size: [120, 40], frame: [40, 40], baseline: 38, keepOriginal: true, rows: [{ row: 0, frames: [{ from: "a", cell: [0, 0] }, { from: "a", cell: [0, 1] }, { from: "b", cell: [0, 0] }] }] }],
+    }));
+    fs.mkdirSync(path.join(out, "img"), { recursive: true });
+    const seed = A.encodePNG({ w: 1, h: 1, data: new Uint8Array([255, 0, 0, 255]) });
+    fs.writeFileSync(path.join(out, "img/__art_test.png"), seed);
+    const run = await A.runImport(A.loadSpec(tmp), { out });
+    const made = A.decodePNG(fs.readFileSync(path.join(out, "img/__art_test.png")));
+    const alphaIn = (x0) => {
+      let n = 0;
+      for (let y = 0; y < 40; y++) for (let x = x0; x < x0 + 40; x++) n += made.data[(y * 120 + x) * 4 + 3] > 0;
+      return n;
+    };
+    const kept = fs.existsSync(path.join(out, "original/__art_test.png")) && fs.readFileSync(path.join(out, "original/__art_test.png")).equals(seed);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    assert(run.ok && run.notes.some((n) => /skipped/.test(n)) && alphaIn(0) > 100 && alphaIn(40) > 100 && alphaIn(80) === 0, "optional source: " + JSON.stringify({ ok: run.ok, error: run.error, notes: run.notes, a: alphaIn(0), b: alphaIn(80) }));
+    assert(kept && run.notes.some((n) => /kept the original/.test(n)), "keepOriginal: " + JSON.stringify(run.notes));
+    // the Overseer's frames grew sideways (64x96 x2.5 -> 176x240): the roundtrip pads today's and compares
+    const trip = await A.runRoundtrip(A.loadSpec(path.join(ROOT, "art/bosses/overseer")), {});
+    await A.closeBrowser();
+    assert(!trip.error && trip.results.length === 1 && trip.notes.some((n) => /padded to 176x240/.test(n)), "padded roundtrip: " + JSON.stringify(trip));
+  });
+
+  await test("Paine art: every aim row's arrow leaves from the arrowhead drawn in it (tip and draw anchors on the art, both facings)", async () => {
+    const { context, page, problems } = await open(browser, url, desktop);
+    await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const art = CHARACTERS.paine.art;
+      const img = IMG.paine3;
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      const baseline = art.fh - 5; // (drawHeroSprite: soles 5 px above the frame's bottom)
+      // the glowing arrowhead: a bright red pixel within 3 px of the anchor
+      const arrowheadAt = (row, col, a, mirror) => {
+        const cx = col * art.fw + art.fw / 2 + (mirror ? -a[0] : a[0]);
+        const cy = row * art.fh + baseline + a[1];
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const x = Math.floor(cx + dx);
+            const y = Math.floor(cy + dy);
+            const i = (y * c.width + x) * 4;
+            if (px[i + 3] > 150 && px[i] > 150 && px[i] > px[i + 1] * 1.5 && px[i] > px[i + 2] * 1.2) return true;
+          }
+        }
+        return false;
+      };
+      const out = [];
+      for (let k = 0; k < art.aim.n; k++) {
+        out.push({
+          k,
+          tipRight: arrowheadAt(art.aim.rows[1] + k, 1, art.aim.tip[k], false),
+          tipLeft: arrowheadAt(art.aim.rows[0] + k, 1, art.aim.tip[k], true),
+          drawRight: arrowheadAt(art.aim.rows[1] + k, 0, art.aim.draw[k], false),
+          drawLeft: arrowheadAt(art.aim.rows[0] + k, 0, art.aim.draw[k], true),
+        });
+      }
+      // fx.bow (the spot without aim rows) is the level tip
+      return { out, bow: art.fx.bow, level: art.aim.tip[4] };
+    });
+    const bad = r.out.filter((o) => !(o.tipRight && o.tipLeft && o.drawRight && o.drawLeft));
+    assert(!bad.length, "anchors off the drawn arrowhead: " + JSON.stringify(bad));
+    assert(r.bow[0] === r.level[0] && r.bow[1] === r.level[1], "fx.bow is not the level tip: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("Paine art: Flame On, heavy-hit and victory frames mirror when she faces left; her landing row is mirrored too", async () => {
+    const { context, page, problems } = await open(browser, url, desktop);
+    await page.waitForFunction(() => isReady(IMG.paine3) && isReady(IMG.heroLanding3), null, { timeout: 8000 });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const calls = [];
+      const df = drawFrame;
+      drawFrame = (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) => {
+        calls.push({ row: sy / sh, flip: !!flip });
+        return df(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip);
+      };
+      const out = {};
+      try {
+        const states = {
+          flame: () => (p.flamePortraitT = 0.2),
+          hurt: () => ((p.flamePortraitT = 0), (p.hurtAnimT = 0.4)),
+          victory: () => ((p.hurtAnimT = 0), (game.state = "over"), (game.won = true), (game.overTime = 0.3)),
+          landing: () => ((game.state = "playing"), (game.won = false), Object.assign(intro, { active: true, phase: "land", t: 0.3 })),
+        };
+        for (const [name, set] of Object.entries(states)) {
+          for (const facing of [1, -1]) {
+            Object.assign(p, { facing, draw: null, releaseT: 0 });
+            set();
+            calls.length = 0;
+            const f = heroFrame();
+            drawHeroSprite(p.x + p.w / 2, p.y + p.h, 0);
+            out[`${name}${facing}`] = { row: f.row, flip: !!f.flip, drawn: calls[0] };
+          }
+        }
+        intro.active = false;
+      } finally {
+        drawFrame = df;
+      }
+      return out;
+    });
+    for (const [name, row] of [["flame", 24], ["hurt", 25], ["victory", 26], ["landing", 0]]) {
+      const right = r[name + "1"];
+      const left = r[name + "-1"];
+      assert(right.row === row && left.row === row && !right.flip && left.flip && right.drawn && !right.drawn.flip && left.drawn && left.drawn.flip, `${name}: ` + JSON.stringify([right, left]));
+    }
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("Paine art: her opaque painted bust fills the select stage (desktop, 720p, phone) and the co-op card, with her face in view; the tiles and the DATABASE crop her face", async () => {
+    const spec = JSON.parse(fs.readFileSync(path.join(ROOT, "art/characters/paine/spec.json"), "utf8"));
+    for (const [name, opts] of [["desktop", { viewport: { width: 1920, height: 1080 } }], ["720p", desktop], ["phone", devices["iPhone 13"]]]) {
+      const { context, page, problems } = await open(browser, url, opts);
+      await page.waitForFunction(() => document.querySelector(".cs-art .cs-bust") && document.querySelector(".cs-art .cs-bust").complete, null, { timeout: 8000 });
+      const r = await page.evaluate(async () => {
+        const at = (id) => {
+          document.querySelector(`.char-card[data-ic="${id}"]`).focus();
+          renderStage(true);
+          fitStageArt();
+          const frame = document.querySelector(".cs-art");
+          const art = frame.querySelector(".cs-bust");
+          const f = frame.getBoundingClientRect();
+          const b = art.getBoundingClientRect();
+          const inner = { l: f.left + frame.clientLeft, t: f.top + frame.clientTop, w: frame.clientWidth, h: frame.clientHeight };
+          const face = CHARACTERS[id].bustFace;
+          return {
+            opaque: art.classList.contains("cs-opaque"),
+            covers: b.left <= inner.l + 0.5 && b.top <= inner.t + 0.5 && b.right >= inner.l + inner.w - 0.5 && b.bottom >= inner.t + inner.h - 0.5,
+            // the face square's centre inside the frame
+            faceIn: (() => {
+              const x = b.left + (face[0] + face[2] / 2) * b.width;
+              const y = b.top + face[1] * b.height + (face[2] * b.width) / 2;
+              return x > inner.l && x < inner.l + inner.w && y > inner.t && y < inner.t + inner.h * 0.6;
+            })(),
+            src: art.currentSrc.split("/").pop(),
+          };
+        };
+        const paine = at("paine");
+        await new Promise((r) => setTimeout(r, 300));
+        const tetsu = at("tetsu");
+        // the co-op join card: drawJoinArt covers its box
+        let drawn = null;
+        const draw = ctx.drawImage;
+        ctx.drawImage = (img, x, y, w, h) => (drawn = { x, y, w, h });
+        const art = icBustArt("paine");
+        drawJoinArt(art, 100, 50, 260, 340);
+        ctx.drawImage = draw;
+        const card = drawn && drawn.x <= 100 && drawn.y <= 50 && drawn.x + drawn.w >= 360 && drawn.y + drawn.h >= 390;
+        return { paine, tetsu, card, cardOpaque: art.opaque, face: CHARACTERS.paine.bustFace };
+      });
+      assert(r.paine.opaque && r.paine.covers && r.paine.faceIn && r.paine.src === "paine-bust.webp", `${name}: Paine's bust does not fill the stage: ` + JSON.stringify(r.paine));
+      assert(!r.tetsu.opaque, `${name}: a cut-out bust was laid out as a painting: ` + JSON.stringify(r.tetsu));
+      assert(r.card && r.cardOpaque, `${name}: the co-op card: ` + JSON.stringify(r));
+      // the face square (tiles, DATABASE): the spec's face box, through the bust's crop
+      const f = spec.sources["portrait-default"].anchors.face;
+      const s = 576 / 896; // (cover: as wide as the bust, cropped at the bottom)
+      const want = [(f[0] * s) / 576, (f[1] * s) / 720, ((f[2] - f[0]) * s) / 576];
+      assert(r.face.every((v, i) => Math.abs(v - want[i]) < 0.005), `${name}: bustFace ${JSON.stringify(r.face)} is not the spec's face box ${JSON.stringify(want)}`);
+      assert(!problems.length, problems.join("; "));
+      await context.close();
+    }
   });
 
   await test("IC art: Tetsu's twin katanas: the combo alternates blades (each with its rows), the finisher swings both and draws both blades' arcs; the dash has its own pose; a short sheet falls back", async () => {

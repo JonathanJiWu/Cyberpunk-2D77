@@ -1,0 +1,162 @@
+FLYER - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Playable IC, new in v3.4. Skirmisher, difficulty 2/3. Title "Burner
+  Ace". IC color amber #ffb02e; resource FUEL, blue #4d8bff.
+- HP 90 (least of 5), armor 25%, run 540 (fastest), jump 1500
+  (highest). Weapons Hornet Drones and Shock Stomp; passive Ricochet.
+- Owner: 3 mini drones follow her, shoot low-damage rounds, draw the
+  enemies' focus, return to her to heal near death; the stomp, with a
+  human-sized craft landing on burners; jumps high; fast; small pilot.
+- Lead: petite but clearly adult; not D.Va-like (no pink, bunny, egg
+  mech, arm cannons, gamer styling); not Titanfall, Gundam, Iron Man.
+- Silhouette keys: a chunky open skiff with 2 burner pods and a raked
+  fin, a small helmeted pilot standing in it, the amber scarf, 3 drones.
+
+BODY & FACE
+- Petite: ~84px standing, the smallest of the cast (PROPS shoulders
+  7.6, Paine 9.0); adult proportions: Paine's head-to-height ratio.
+- In game only her hips up show, in the skiff: pilot and craft stand
+  ~92px, ~52px nose to fin.
+- Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
+  Sudo ~95, Flyer ~84 (px).
+- Bust: light warm skin, freckles, blush; big amber-brown eyes, one
+  brow up, an open grin. Sprites: goggles over the eyes, a tiny smile.
+- Hair: a dark brown bob under the helmet: a fringe under the rim,
+  locks by the cheeks, jaw length.
+
+OUTFIT & GEAR
+- Gunmetal flight helmet, an amber stripe over the crown, ear cups;
+  amber goggles in dark frames on a dark strap.
+- Slate flight jacket, amber stripes on the upper arms, dark harness
+  straps, dark gloves. Bust: a bomber with a cream shearling collar,
+  quilting, a zip, a hornet patch, a headset with a mic boom.
+- Amber-orange scarf round her neck, the tail streaming back.
+- Skiff (human-sized, open; she stands in it): gunmetal hull, an amber
+  stripe down each flank, a dark cockpit rim with amber trim; a cowl,
+  smoked windscreen and dark yoke before her; a wedge bow, white-hot
+  nose lamp; dark belly; vented stern; raked fin, drone dock on top.
+- Burner pods: 2 barrels on pylons, amber band, dark grille, flared
+  nozzle glowing amber; swivel down (hover), back (skim), up (dive).
+- Landing gear: 2 struts to a skid on each side; tucked in the air,
+  squashed on a slam. The whole craft pitches with her.
+- Hornet Drones: gunmetal thorax, amber abdomen banded black, dark
+  sensor head with an amber eye, a stinger gun under the nose, 2
+  ducted rotors on top (a pale flickering blur).
+
+STORY & PERSONALITY
+- Lore: ran medicine over the rooftops in a "patched-up jump skiff";
+  kept flying when Goldhorn closed the skylanes. Three salvaged hornet
+  drones ride with her, "each with a name and an attitude".
+- Dossier: "Fast-talking, fearless and always moving. Treats gravity
+  as a suggestion and her drones as family."
+- Lines: "Burners hot. Wheels up.", "Coming in hot!", "Mayday. Ish."
+  THE LEGEND: "Small pilot, loud engine, three drones with opinions."
+- G: the craft makes the big moves; she gestures, points and grins.
+
+ABILITIES & VFX
+- Hornet Drones: 3 fly in slots round her (ahead, behind, overhead),
+  bobbing; each fires at her aim, or on auto at a boss in range, else
+  its nearest foe. Round 6 (L1) to 12 (L8); 0.42s per drone to 0.29
+  (L7); drone HP 40, 60 from L4; taunt 220px, 300 from L5; L6 pierce.
+- Taunt: minions near a flying drone attack it instead; any enemy
+  attack can hit drones. Under 34% HP a drone flies home smoking,
+  docks and repairs (4s, 3s from L4); shot down, it's rebuilt in 6s.
+- Drone VFX: amber glow, white hit flash, HP bar (#ff5a3c when low);
+  docked, drawn at repair scale in a ring. Rounds: #ffd27a tracers.
+- Ricochet: 12% + 2% per level (max 40%): a round bounces once to the
+  nearest foe within 380px (never off a boss); the bounce flies white.
+- Shock Stomp (32 fuel, 26 from L3): hop (980 px/s; airborne, it dives
+  at once), dive (2300 px/s, scorching for 50%), SLAM: radius 210px,
+  damage 34 (x1.3, radius x1.15 at L2 and L5); bosses take 80%;
+  untouchable hop to slam, +0.3s. L4: 2 floor shockwaves; L6: burns.
+- Stomp VFX: amber and white rings, flames flaring along the floor.
+- Cards: cards.png 19 (M.2-bodied drones, fan rotors), 20 (the slam).
+
+ANIMATION & EXPRESSION
+- Run (4f, 10 fps): skimming, nose down 7 degrees, pods swung back,
+  flames out back. Idle: landed on its struts, no flame. Air: nose up
+  8 degrees, pods down, long flames. Back frame 0 looks up.
+- Command (4f in 0.3s, at most every 1.1s, while the drones fire):
+  hand to goggles, a sharp point forward, hold, back to the yoke.
+- Stomp (4f): rise (nose up 16 degrees, flames roaring), dive (nose
+  down 34, pods up, flames up), SLAM (struts squashed, flames splash
+  both ways along the street), recover; SLAM and recover 0.16s each.
+- Hero landing (4f): drop in on the burners, impact (splash), hold
+  (glint #fff0c8 on the goggles), settle.
+- Portrait pose: waist-up 3/4 view facing right, 2 drones at her side.
+- G: expressions (none drawn yet): command = calling out; stomp =
+  teeth bared; low HP = forced grin; win = goggles up, a big grin.
+
+PALETTE / MATERIALS / LIGHT
+- Neon #ffb02e, hot core #fff0c8 (bust #fff2cc), rim #ffd27a (bust).
+  Flames #ff7a1a, #ffb02e, core #fff0c8. Alert red #ff5a3c.
+- Skin: bust #ecb890 (shade #c98a6a, deep #9c5a46, light #fde6d0),
+  blush #ff8a6a; sprite ramp #2e1712 to #ffe3c8.
+- Hair: bust #2e2420 (shade #1c1512, light #5e4a3c); sprite #0c0806 to
+  #553823. Iris (bust, top to bottom): #2a1206, #7a3e14, #c87a2a,
+  #f4c27a. Goggle lens (bust): #fff2c8, #ffb02e, #b8600c, #5a2a06.
+- Helmet: bust #4c5464, sprite #121419 to #7a8294. Jacket: bust
+  #36425c, sprite #121822 to #506279; shearling #eee0c4. Scarf: bust
+  #f28a24, sprite #5a2206 to #ffa640.
+- Skiff and drones: hull #111318 to #858ea0, amber paint #5a2c04 to
+  #ffdc8e, dark parts #07080b to #22262f, glass #121a26 to #2a3a50;
+  damaged drone eye #ff5a2e; rotor blur #eef1f8.
+- Materials: satin gunmetal, matte nylon, flat glowing amber, layered
+  flames. Light: cool key top left (#cfdcff), amber rim behind right.
+
+SPRITE SPEC
+- img/flyer3.png, 480x960: 8 rows x 6 cols of 80x120, drawn 1:1 at
+  (-40, -115) from the feet. Skids on row 113; hitbox 44x104.
+- Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3
+  run, 4 idle, 5 air. Rows 4/5: the command, left/right; 6/7: Shock
+  Stomp (rise, dive, SLAM, recover). Rows 4-7: cols 4-5 empty.
+- Landing: img/hero-landing3.png row 4 (80x120, facing right). Bust:
+  img/bust-flyer.png 576x720, bustFace [0.295, 0.1, 0.465]. HUD:
+  img/portraits3.png cell 4, 64x64.
+- Anchors (from the feet, facing right), burners [near, far]: idle
+  (-9.9, -14.3), (6.5, -14.3); run (-14.1, -16.9), (2.3, -16.9); air
+  (-10, -18.8), (6.4, -18.8); per stomp frame: fx.burnersStomp. Dock
+  (fin top): idle (-18.1, -54), run (-13.8, -56.6), air (-22.8,
+  -55.4). Re-measure after any redraw (tools/art_ics.py --anchors).
+- Drones: img/drones3.png 160x24, 5 frames of 32x24 facing right
+  (flip for left), body at (16, 12), hitbox 30x22: hover, blink,
+  firing, damaged (tilted, red eye, smoke), docked (rotors off). Drawn
+  1:1, the stand-in 2x; docked, 3 sit 15px apart on the dock.
+- Flames are painted in (longer in air, rise and dive; a splash on
+  SLAM and landing); code adds only a nozzle glow. Idle: no flame.
+- Left frames mirror the right ones, re-shaded so the light stays
+  top-left. Must read at 1x and at phone size (~40%).
+- Fallback: a 144x144 stand-in by js/icart.js; then code draws flames.
+
+GAPS
+- X: no craft in the bust: a waist-up pilot with 2 drones; in every
+  sprite she stands in the skiff, hips up.
+- X: goggles: pushed up, eyes showing (bust); down over the eyes, no
+  eyes drawn (sprites).
+- X: jacket. Bust: shearling collar, quilting, zip, hornet patch, one
+  diagonal strap, a mic boom; sprites: plain, 2 straps, no mic.
+- X: skin: bust light peach #ecb890; the sprite face reads tan.
+- X: stand-in (icart.js): amber helmet, cyan goggles, brown jacket,
+  a flat sled ~110px long (real: ~52) with pods under it; plain drones.
+- X: lore's "patched-up" skiff and "salvaged" drones; the art is clean.
+- X: flyer.js says a downed drone "tumbles out of the sky"; it bursts
+  and regrows in the dock. Its "ricochet streak" is never drawn.
+- X: icons: Hornet Drones use Orbit Shards' (icons.png 2, cyan and
+  magenta); Ricochet a blue muzzle flash (fx.png 0).
+- ?: the drones' names; age (reads as a young adult), real name,
+  heritage; her face under the goggles; her body below the hips.
+- ?: frames for hurt, defeat, turning, craft damage; expressions beyond
+  the grin; voice casting.
+
+SOURCES
+- js/database.js (CHARACTERS.flyer, profile, CARD_ART), js/flyer.js,
+  js/kits.js, js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md.
+- tools/art_ics.py (FLYER), tools/art_portraits.cjs, tools/art_props.py,
+  tools/art_cards.py; img/flyer3.png, drones3.png, bust-flyer.png,
+  hero-landing3.png, portraits3.png, cards.png, icons.png, fx.png.
+- Owner, v3.4 (no reference images): her brief, in IDENTITY.

@@ -1,0 +1,111 @@
+{
+  "id": "chrome",
+  "name": "CHROME",
+  "category": "characters",
+  "notes": "Replacement art for Chrome (BRIEF.txt). Two pose sheets (1200x896, flat green #00b140, facing right) and 5 portrait paintings (896x1200). Sheets at 1.5 source px per game px: her idle stands 156 px to the crest top (104 in game); her frames are 112x120, her landing frames 80x120. Anchors (hammer, head) are measured on the real art, then added to their cells.",
+  "background": "#00b140",
+  "baseline": 0.92,
+  "figureHeight": 0.696,
+  "sources": {
+    "movement": {
+      "file": "movement.png",
+      "label": "movement sheet",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "side", "poses": ["run 1", "run 2", "run 3", "run 4", "idle (fist on hip)", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "back (spine rig)", "poses": ["look up", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "front (3/4)", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "landing (80 px frame)", "poses": ["leap (falling)", "impact (ram down)", "hold (eye glint)", "rise (hammer up)"], "air": [0], "empty": [4, 5], "anchorX": "cell" }
+      ]
+    },
+    "combat": {
+      "file": "combat.png",
+      "label": "combat sheet",
+      "size": [1200, 896],
+      "grid": [5, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "Piledriver", "poses": ["wind-up (head low behind)", "overhead", "SMASH (ram on the street)", "recover", "REF: idle (scale)"], "strip": [2], "anchorX": "cell" },
+        { "label": "(unused; OWNER: her own left frames)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused; OWNER: her own left frames)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused)", "empty": [0, 1, 2, 3, 4] }
+      ]
+    },
+    "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (half-smile)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-attack": { "file": "portrait-attack.png", "label": "portrait: attack (the smash)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-special": { "file": "portrait-special.png", "label": "portrait: special (Mirror Steel)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-hurt": { "file": "portrait-hurt.png", "label": "portrait: hurt (annoyed smirk)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-victory": { "file": "portrait-victory.png", "label": "portrait: victory (a big laugh)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } }
+  },
+  "outputs": [
+    {
+      "file": "img/chrome3.png",
+      "type": "sheet",
+      "size": [672, 720],
+      "frame": [112, 120],
+      "baseline": 115,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "front", "from": "movement", "src": 2, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 1, "label": "facing left", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 2, "label": "facing right", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 4, "label": "swing, left: wind-up, overhead, SMASH, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3], "mirror": true },
+        { "row": 5, "label": "swing, right: wind-up, overhead, SMASH, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3] }
+      ]
+    },
+    {
+      "file": "img/hero-landing3.png",
+      "type": "sheet",
+      "size": [320, 600],
+      "frame": [80, 120],
+      "baseline": 115,
+      "region": [0, 360, 320, 120],
+      "rows": [
+        {
+          "row": 3,
+          "label": "Chrome's landing: leap, impact, hold, rise (80 wide: the hammer inside)",
+          "frames": [
+            { "from": "movement", "cell": [3, 0] },
+            { "from": "movement", "cell": [3, 1] },
+            { "from": "movement", "cell": [3, 2] },
+            { "from": "movement", "cell": [3, 3] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/chrome-portraits.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "png": { "colors": 256, "dither": 0.5 },
+      "cells": [
+        { "from": "portrait-default", "crop": [0.519, 0.179, 0.34], "label": "default" },
+        { "from": "portrait-attack", "crop": [0.519, 0.179, 0.34], "label": "attack" },
+        { "from": "portrait-special", "crop": [0.519, 0.179, 0.34], "label": "special" },
+        { "from": "portrait-hurt", "crop": [0.519, 0.179, 0.34], "label": "hurt" },
+        { "from": "portrait-victory", "crop": [0.519, 0.179, 0.34], "label": "victory" }
+      ]
+    },
+    {
+      "file": "img/portraits3.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "region": [192, 0, 64, 64],
+      "cells": [{ "from": "portrait-default", "crop": [0.519, 0.179, 0.38], "label": "cell 3 (fallback HUD face)", "at": [3, 0] }]
+    },
+    { "file": "img/bust-chrome.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 }
+  ],
+  "code": {
+    "CHARACTERS.chrome.art.fx.hammer": { "output": "img/chrome3.png", "anchor": "hammer", "frame": [5, 2] },
+    "CHARACTERS.chrome.art.fx.heads": { "output": "img/chrome3.png", "anchor": "head", "frames": [[5, 0], [5, 1], [5, 2], [5, 3]] },
+    "CHARACTERS.chrome.bustFace": { "output": "img/bust-chrome.webp", "anchor": "face", "as": "square" }
+  }
+}

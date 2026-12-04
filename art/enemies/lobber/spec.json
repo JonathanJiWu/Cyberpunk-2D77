@@ -1,0 +1,74 @@
+{
+  "id": "lobber",
+  "name": "PACKET LOBBER",
+  "category": "enemies",
+  "notes": "Artillery walker. 4 frames of 106x88 at 1:1 (was 48x40 x2.2): idle (also the plant), walk x2, fire (recoil only). Baseline 88. anchorX cell: each pose stays where it is painted across, so the anchors land on the code's points. The drop-in muzzle (BRIEF option a): the 'muzzle' and 'grapple' anchors are the code's points; option b (the long tube) makes the frame 106x104 (size 424x104, baseline 104) and moves the muzzle anchor onto the art. extras: unused until the owner approves new frames (BRIEF, OWNER DECIDES); then append its cells to the output row(s) and widen the output size.",
+  "background": "#ff00ff",
+  "sources": {
+    "walk": {
+      "file": "walk.webp",
+      "label": "idle, walk, fire",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.496,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "idle, walk", "poses": ["idle (also the plant)", "walk 1"]},
+        {"label": "walk, fire", "poses": ["walk 2", "fire (recoil only)"]}
+      ],
+      "cells": {"0,0": {"anchors": {"muzzle": [350, 201], "grapple": [383, 257]}}}
+    },
+    "extras": {
+      "file": "extras.webp",
+      "optional": true,
+      "label": "new frames (only if approved)",
+      "size": [1200, 896],
+      "grid": [3, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.496,
+      "scale": {"sourcePx": 3},
+      "anchorX": "cell",
+      "rows": [
+        {"label": "new frames", "poses": ["brace (the plant)", "jump", "stunned"], "air": [1]},
+        {"label": "new frames", "poses": ["hurt", "death", ""], "empty": [2]}
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/lobber.png",
+      "type": "sheet",
+      "size": [424, 88],
+      "frame": [106, 88],
+      "baseline": 88,
+      "drawScale": 1,
+      "png": {"colors": 256, "dither": 0.5},
+      "rows": [
+        {
+          "row": 0,
+          "label": "idle, walk 1, walk 2, fire; facing right (the game mirrors)",
+          "frames": [
+            {"from": "walk", "cell": [0, 0]},
+            {"from": "walk", "cell": [0, 1]},
+            {"from": "walk", "cell": [1, 0]},
+            {"from": "walk", "cell": [1, 1]}
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/enemies2.js muzzleX2 / muzzleY2 (e.w * 0.18 ahead, e.h * 0.05 below the hitbox top; today [16.6, -70.3])": {
+      "anchor": "muzzle",
+      "frame": [0, 0]
+    },
+    "js/nav.js drawNavLine grapple start (0.3 w ahead, 0.3 h down; today [27.6, -51.8])": {
+      "anchor": "grapple",
+      "frame": [0, 0]
+    }
+  }
+}

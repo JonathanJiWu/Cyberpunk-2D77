@@ -1,0 +1,88 @@
+{
+  "id": "icons",
+  "name": "ICONS (SKILLS AND SECRETS)",
+  "category": "ui",
+  "notes": "New art (BRIEF.txt): two 1200x896 sheets on flat green, one symbol per cell, each fitted to its 48x48 cell (2 px margin, centred). With the baked tile (OWNER (a)) the tile is what fills the cell (today's tile is full-bleed: the fit leaves 2 px round it). New IC weapon icons (OWNER (b) or (c)) are a third sheet appended after cell 11 (icons.png grows by 48 px a cell).",
+  "background": "#00b140",
+  "sources": {
+    "icons": {
+      "file": "icons.webp",
+      "label": "skill icons, cells 0-11",
+      "size": [1200, 896],
+      "grid": [4, 3],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "cells 0-3", "poses": ["0 zap (Both Weapons)", "1 flame (unshown)", "2 orbit (Orbit Shards)", "3 missile (Seeker Missiles)"] },
+        { "label": "cells 4-7", "poses": ["4 stomp (Piledriver, Shock Stomp)", "5 chain (Chain Lightning)", "6 heart (Cyber Heart, Repair Kit)", "7 legs (Servo Legs)"] },
+        { "label": "cells 8-11", "poses": ["8 magnet (Magnet Coil)", "9 armor (Nano Armor)", "10 sink (Heat Sink)", "11 clock (Overclock)"] }
+      ]
+    },
+    "secrets": {
+      "file": "secrets.webp",
+      "label": "secret icons, cells 0-7",
+      "size": [1200, 896],
+      "grid": [4, 2],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "cells 0-3", "poses": ["0 Mantis Blades", "1 Katana (also Tetsu's blades)", "2 Sandevistan", "3 Ghost in the Shell"] },
+        { "label": "cells 4-7", "poses": ["4 Jack In", "5 Tears in Rain", "6 Interlinked", "7 To the Moon"] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/icons.png",
+      "type": "sheet",
+      "size": [576, 48],
+      "frame": [48, 48],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "cells 0-11",
+          "frames": [
+            { "from": "icons", "cell": [0, 0] },
+            { "from": "icons", "cell": [0, 1] },
+            { "from": "icons", "cell": [0, 2] },
+            { "from": "icons", "cell": [0, 3] },
+            { "from": "icons", "cell": [1, 0] },
+            { "from": "icons", "cell": [1, 1] },
+            { "from": "icons", "cell": [1, 2] },
+            { "from": "icons", "cell": [1, 3] },
+            { "from": "icons", "cell": [2, 0] },
+            { "from": "icons", "cell": [2, 1] },
+            { "from": "icons", "cell": [2, 2] },
+            { "from": "icons", "cell": [2, 3] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/secrets.png",
+      "type": "sheet",
+      "size": [384, 48],
+      "frame": [48, 48],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "cells 0-7 (config.js SECRETS icon)",
+          "frames": [
+            { "from": "secrets", "cell": [0, 0] },
+            { "from": "secrets", "cell": [0, 1] },
+            { "from": "secrets", "cell": [0, 2] },
+            { "from": "secrets", "cell": [0, 3] },
+            { "from": "secrets", "cell": [1, 0] },
+            { "from": "secrets", "cell": [1, 1] },
+            { "from": "secrets", "cell": [1, 2] },
+            { "from": "secrets", "cell": [1, 3] }
+          ]
+        }
+      ]
+    }
+  ]
+}

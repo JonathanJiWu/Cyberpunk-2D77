@@ -1,0 +1,88 @@
+RIPPERDOC BOOTH - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/ripperdoc-booth/. Read STYLE.txt.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/ripperdoc.png 64x72, one frame, drawn x2.5 (160x180) by
+  js/secrets.js drawSecretsBack at (x - 80, GROUND_Y - 180): on the
+  street at x 1000 (config.js EASTER.ripperdoc), its base on the
+  street, behind the action. Never mirrored.
+- A green glow (r90, pulsing) sits at (x, GROUND_Y - 150): (80, 30)
+  in the frame, on its sign. Near it: "HOLD S: RIPPERDOC" (green
+  #5aff7a) and a progress ring; held 1.2s it installs the Mantis
+  Blades secret (arm blades that slash anything close).
+- Today's art: tools/make_sprites.py. No fallback image (a #2a2440
+  box).
+
+KEEP (what it says in play)
+- "A street clinic that installs cyberware": a booth you notice on
+  the dark street at 160x180, next to Paine (~100px tall).
+- Its sign: a lit green medical cross (the code's green glow lands
+  on it at (80, 30)).
+- Interactable at a glance: one bright sign, a lit opening or
+  screen, a clear front.
+- Homage in spirit (STYLE): a generic street ripperdoc, no
+  franchise logo or look.
+
+RESTYLE
+- Painted like the city: violet-black and graphite metal (#1a1426
+  to #4a4560) with lit top edges, a dark ink outline (2px), 3-4 hard
+  value steps, cool key from the top left, no cast shadow.
+- Lights: the green #5aff7a cross with a pale core (the brightest
+  thing on it), a few small cyan and magenta indicators, a warm or
+  cool interior glow painted as flat light on the surfaces.
+- Detail that reads at 160px: a shutter or an opening, a chair or a
+  surgical arm, a monitor, cables, a rack of spare cyber-limbs
+  (mechanical: PG).
+- Never paint what the code draws: the glow on the sign, the prompt
+  and its ring.
+
+OWNER DECIDES
+- OWNER: (a) a closed booth with a half-raised shutter and a lit
+  sign (today), (b) an open booth showing a surgical chair and a
+  robotic arm (says "ripperdoc" more plainly; keep it clinical and
+  PG: no blood, no exposed bodies).
+- OWNER: a second frame for after the install (code: secrets.js
+  picks it once the Mantis Blades are taken), or one frame (today).
+
+SOURCES TO MAKE
+- source/ripperdoc-booth.webp, 896x1200, one cell: the booth ~760px
+  wide and ~860px tall, centred, its base on the baseline at 92%
+  (y 1104), the sign's centre ~1/6 down from the booth's top and
+  centred. (A second cell for OWNER's after-install frame: 1200x896,
+  grid 2 x 1, both on the same baseline.)
+- Background: flat #ff00ff magenta (the sign is green; keep magenta
+  off the booth: its small lights go cyan). Margins 60px.
+
+PROMPT SEEDS (G:)
+- "A street cyberware clinic booth as a game prop on a flat solid
+  #ff00ff magenta background: a narrow booth of dark violet-black
+  metal, a glowing green medical cross sign on top, a half-raised
+  shutter over a lit interior with a surgical chair, a robotic arm
+  and a monitor, cables, small cyan indicator lights. Front view,
+  standing on the ground line. Anime-influenced painted game art,
+  clean dark ink outline, cel shading, cool light from the top left.
+  No text, no logo, no watermark, no shadow, no floor."
+
+OUTPUTS
+- img/ripperdoc.png 160x180, transparent, scale 1 (drawn 160x180):
+  the booth's base on row 179, its sign's centre near (80, 30).
+- Code: js/secrets.js drawSecretsBack: drawFrame(IMG.ripperdoc, 0,
+  0, 64, 72, ...) -> 160, 180 (the destination stays); the glow at
+  (x, GROUND_Y - 150) moves if the sign does; js/core.js comment.
+- Tests: none pin ripperdoc.png.
+- spec.json writes it (the booth's solid height is 180 game px);
+  its code field prints the sign's offset from the feet (today [0,
+  -150]): move the sign anchor onto the painted sign first.
+  Roundtrip on today's booth: ok (98%).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
+
+ACCEPTANCE
+- [ ] Reads as a ripperdoc at 1x and ~40% on the street, in front of
+      the canyon layer's busy signs.
+- [ ] The code's green glow sits on the sign; nothing else glows
+      brighter.
+- [ ] Base on the street (no gap, no float); no slivers or halo.
+- [ ] PG: mechanical parts only; original, no franchise look.

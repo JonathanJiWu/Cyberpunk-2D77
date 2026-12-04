@@ -1,0 +1,77 @@
+CITY: END SCREEN BACKDROP - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/city/game-over/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/endgame.jpg 1468x1000, opaque: the owner's original artwork
+  (ORIG): a synthwave sunset, a striped sun behind wireframe
+  mountains over a neon grid. js/render.js draws it stretched to
+  1920x1080 (21% too wide: INVENTORY X:), smoothed, fading in over
+  0.8s when a run ends, win or lose; the HUD is hidden.
+- Over it the HTML overlay (index.html #overlay): a radial darkening
+  (55% at the centre to 85% at the edges) and the panel (a
+  translucent dark box, up to 46em wide, a magenta border) with the
+  title, the stats, the score, the leaderboard entry, the IC select
+  and the buttons (a win with Paine adds her victory picture). At
+  1920x1080 the panel covers nearly the whole screen but an ~80px
+  margin: the backdrop shows at the edges and dimly through it.
+- ORIG: never deleted; it moves to art/city/game-over/original/
+  once nothing loads it.
+
+KEEP (what it says)
+- The end of a run: a quiet, wide picture framing the panel, for a
+  win or a loss.
+- Dark and low in contrast behind the panel; its colour and interest
+  at the edges and in the sky.
+- The game's first look (the synthwave sun and grid) is the owner's:
+  an homage to it is welcome (OWNER).
+
+RESTYLE
+- A painted wide view in the portraits' city style (STYLE: darker,
+  cooler, softer than any figure): rain, neon haze, the city's
+  violet-black towers, the GOLDHORN tower's gold horns somewhere.
+- No figure in it (the panel shows the IC), no text.
+
+OWNER DECIDES
+- OWNER: the subject: (a) the 2021 sunset repainted: a striped sun
+  setting behind the city's towers, the neon grid as the street; (b)
+  the city at night from a rooftop, the GOLDHORN tower on the
+  horizon; (c) two images: a win (dawn over the city) and a loss
+  (rain, the lights) (code: render.js picks by game.won).
+- OWNER: format: JPEG (today) or WebP (js/core.js loadImage path).
+
+SOURCES TO MAKE
+- source/game-over.webp (OWNER (c): game-over-win.webp and
+  game-over-lose.webp): 16:9, opaque, at least 2880x1620 (1.5x the
+  output: generate wide, then upscale). The middle ~60% of the width
+  and ~70% of the height calm and dark; detail at the edges and in
+  the sky.
+
+PROMPT SEEDS (G:)
+- "Wide 16:9 anime-influenced painted background, a cyberpunk
+  megacity at night seen from a rooftop: violet-black towers, rain,
+  neon haze in magenta and cyan, a striped retro sun sinking behind
+  the skyline, a distant corporate spire with two gold horns. Dark,
+  cool, soft, low contrast in the centre. No people, no text, no
+  logos, no watermark."
+
+OUTPUTS
+- img/endgame.webp 1920x1080, opaque: a new file, so the owner's
+  endgame.jpg is never overwritten.
+- Code: js/core.js loadImage("endGame", "img/endgame.jpg") -> the new
+  path (render.js already draws it at W x H); OWNER (c): a second
+  image and render.js choosing by game.won.
+- Tests: none pin endgame.jpg.
+- spec.json writes it; the template boxes the panel's calm middle.
+  Roundtrip: nothing to compare yet (a new file).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it (OWNER (c): a second source and
+  output).
+
+ACCEPTANCE
+- [ ] Behind the panel at 1920x1080, 1280x720 and on a phone: every
+      line of the panel reads; the picture frames it.
+- [ ] 16:9: no stretch; no bright flash as it fades in.
+- [ ] Works for a win and a loss (or one each, OWNER (c)).
+- [ ] Original: no franchise imagery or logos; PG.

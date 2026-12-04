@@ -1,0 +1,222 @@
+CHROME - DESIGN BRIEF FOR THE REPLACEMENT ART
+Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+art/SPEC.txt and design/character-notes/chrome.txt. Model: Paine's art.
+Key: plain = established. G: = guidance. OWNER: = the owner's call.
+
+REPLACES
+- img/chrome3.png 672x720: 6 rows x 6 of 112x120 (wide for the
+  hammer), drawn 1:1 centred on the feet at (-56, -115).
+- img/hero-landing3.png row 3 (y 360-479 of 320x600): 4 frames of
+  80x120 (the hammer kept inside 80), the drop and every respawn.
+- img/bust-chrome.png 576x720 (cel cut-out): select stage and tiles,
+  co-op join, DATABASE. The new bust is bust-chrome.webp; this one
+  stays as its fallback (bustFallback), then RETIRE.
+- img/portraits3.png cell 3: the HUD face (64x64 shown 40x40), the
+  co-op panel. Becomes her own 5-face strip (OUTPUTS).
+- Keep js/icart.js's painted stand-in (shown until chrome3 loads);
+  her last resort, tetsu.png tinted, retires with Tetsu's art.
+
+KEEP (IDENTITY)
+- Owner: "slow, spiky, thick, athletic woman with cyberwear & muscle
+  all over", a heavy hammer. Lead: not Zarya, Vi or Reinhardt; no
+  pink hair; magenta on chrome.
+- The broadest IC: thick neck, big trapezius, ~98 game px plus a ~6
+  px crest, a small head. Deep warm brown skin, heavy level brows,
+  magenta cyber eyes, a chrome plate on her right temple; a platinum
+  mohawk of spikes swept up and back over shaved sides.
+- Graphite sleeveless armour vest, magenta seams. Right arm all
+  chrome (a piston rod at the elbow); left arm bare muscle, a spiked
+  chrome gauntlet. Spiked chrome pauldrons, magenta rims; spine rig,
+  cargo pants, spiked knee guards, tall boots (sprites).
+- Piledriver: gunmetal head, chrome bands, a magenta core window, a
+  chrome piston ram for a face; hydraulic haft, plum grip; ~51 px
+  long. On her right shoulder, head up behind her.
+- Magenta her only accent; loud, cheerful, planted, never flinches.
+
+RESTYLE (STYLE.txt APPLIED)
+- Paine's painted look: ink tinted plum-black (G: #16121e), 3-4 hard
+  steps per material, soft blends only in portraits. Chrome: mirror,
+  sky above (#f4f2ff), a dark horizon band (#3a3852), the street's
+  magenta below (#8a5a8e). Skin: hard planes on the muscle (#4e2618
+  to #cb8c60). Vest satin graphite #2a2632. Hair: platinum spikes.
+- Neon #ff4fd8, 2 px+, pale core #ffd8f6: vest seams and collar, the
+  chrome arm's seam, pauldron rims, the hammer's core window (her big
+  IC-colour shapes). Portraits bloom; sprites don't.
+- Eye light: magenta optics (portraits: iris #4a0040 to #ffd0f4, a
+  soft halo; sprites: a bright 1-2 px dot). Spiky reads big: 3 bold
+  spikes per pauldron, 6-7 crest locks.
+- Key top left (cool #d4c8ff), frontal; #ff9be8 rim on the right, 1 px
+  in sprites; portraits: her collar lights her jaw. At ~40%: the
+  crest, the spiked shoulders and the hammer head survive.
+
+OWNER DECIDES (THE NOTES' X: AND ?:)
+- Impact point. The SMASH ram lands 27 px ahead of her feet
+  (fx.hammer); kits.js hammerImpact clamps the reach to 60-110, so the
+  hit sits past the frame's edge (56). a) the ram ~45-50 px ahead,
+  the clamp lowered to it; b) a 160x120 frame (fw 160, drawn at -80,
+  sheet 960x720, tests; combat.png at 4 cols of 300 px) with the ram
+  ~64 px ahead; c) keep the gap.
+- Aim. The impact follows the aim (69 degrees up to 72 down) and can
+  land mid-air; the frames show a ground smash. a) one ground smash
+  (today); b) up, level and down smash rows (code: an aim table like
+  Paine's, heroFrame; the sheet grows).
+- Mirrors put her chrome arm on the left when she faces left. a)
+  mirrors (today); b) her own left frames (rows 1, 4): +10 poses, no
+  code change.
+- Pauldrons: 3 spikes on both (sprites) or a 2-spike cap on the left
+  and a bare right shoulder (bust).
+- Bust-only details (ear cuff, 2 neck cables, a scar by the near brow,
+  knuckle studs): everywhere, or nowhere.
+- The code's reflect beam core and fx2 cell 7 are Paine's red: the
+  special portrait's reflect pale #e8ecff and magenta (code follows),
+  or red.
+
+SOURCES TO MAKE (source/, .png or .webp)
+- G: paint portrait-default first; make the sheets with it as the
+  reference (same face, crest, chrome arm, hammer on the right).
+- Paint on templates/<name>.png (same size and layout: cells, labels,
+  cyan ground lines, the red height bar, facing); deliver one flat key
+  colour, no guides, as source/<name>.png.
+- Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
+  importer mirrors), flat key #00b140 (far from magenta, skin and
+  platinum; check the chrome for green spill). ONE scale: 1 game px
+  = 1.5 source px (downscale only); idle 156 px soles to crest top.
+  Each cell: a 168x180 frame window (112x120) centred on the feet
+  mark, baseline y 206 (92%), top y 34. Landing cells: an 80x120
+  window (120x180), the hammer inside. The template draws the cell,
+  not the window: keep everything within 84 px of the feet mark
+  either side (landing: 60) and below y 34. AIR keeps its height.
+- Swing and landing cells keep her where she is drawn (the hammer on
+  the street would fool the feet finder): plant her stance centred
+  on the feet mark in each. SMASH is a "strip" cell (loose debris
+  dropped).
+- movement.png, 6 cols of 200 px (>= 16 px clear to the sides):
+  row 0 side: run 1-4 (heavy jog, hammer on the right shoulder, left
+    arm pumping), idle (wide stance, left fist on hip), AIR (both
+    hands on the haft, knees up).
+  row 1 back (the spine rig): look-up, run 2-4, idle, AIR.
+  row 2 front (3/4): run 1-4, idle, AIR (G: unused today; true views).
+  row 3 landing: leap (AIR, hammer down), impact (crouch, the ram into
+    the street), hold (same, a small hard #ffd8f6 star on her eye),
+    rise (hammer swung up); 2 cells empty.
+- combat.png, 5 cols of 240 px (>= 36 px clear to the sides):
+  row 0 swing: wind-up (head low behind her), overhead (cocked up
+    behind), SMASH (deep lunge, the ram on the street ahead, piston
+    out), recover, REF (idle: scale only, not used).
+  rows 1-2: empty, or (OWNER b) her own left frames, facing left:
+    side run 1-4, idle; AIR, swing 1-4. Row 3 empty.
+- Never painted (the code draws them): the smash ring, floor cracks,
+  sparks, dust, the reflect beam and shard, body flashes and glow,
+  STUN stars, halos, motion blur. The core window is always lit.
+- portrait-default, -attack, -special, -hurt, -victory: 896x1200,
+  opaque, no key; one street, framing, outfit and light in all 5.
+  Waist-up 3/4 view facing right, hammer on her right shoulder; crest
+  may touch the top; eyes ~y 260, chin ~320, face at x ~440-490; face,
+  hands, hammer head out of the top and bottom 80 px; a 305 px square
+  round the face holds crest to chin. G: default: a sure half-smile.
+  attack: the smash, an open shout, the hammer coming down. special:
+  Mirror Steel, a grin as a hit bounces off her chrome arm, a silver
+  shard flying back. hurt: an annoyed smirk, a dented plate, scuffs,
+  sparks (PG). victory: a big laugh.
+- Background: rainy neon street at night, wet ground, low fog, magenta
+  and cyan signs in invented glyphs, darker and softer than her. G: a
+  half-demolished block of the old Stacks.
+
+PROMPT SEEDS (G:)
+- Style: "anime-influenced painted game art, clean dark ink outline,
+  hard cel shading, mirror chrome, graphite armour, magenta neon".
+- Her: "thick, heavily muscled athletic woman, deep brown skin,
+  platinum spiked mohawk, shaved sides, glowing magenta cyber eyes,
+  sleeveless graphite armour vest with magenta seams, chrome right
+  arm, bare left arm with a spiked chrome gauntlet, spiked pauldrons,
+  cargo pants, huge hydraulic sledgehammer with a magenta core".
+- Sheets: "<style>, sprite sheet, N columns x 4 rows, one full-body
+  figure per cell, <her>, facing right, <rows>, all the same size,
+  feet on each row's ground line, flat solid #00b140 background, no
+  floor, shadow, impact burst, cracks, motion blur, effects, text or
+  watermark, consistent scale".
+- Portraits: "<style>, waist-up illustration, 3/4 view, <her>, hammer
+  on her right shoulder, rainy neon street at night, <expression>".
+
+OUTPUTS
+- img/chrome3.png 672x720, same layout, 1:1 (1 art px = 1 game px):
+  row 0 front (movement row 2); 1 = mirror of 2 (or her left frames);
+  2 right (movement row 0); 3 back (movement row 1); 4/5 swing left/
+  right (combat row 0, cols 0-3). Soles on row 113, outline 114.
+- img/hero-landing3.png row 3 only (movement row 3, cols 0-3).
+- NEW img/bust-chrome.webp 576x720 (quality 0.86, ~85 KB): a cover
+  crop of portrait-default centred on its face box (y 0-1120).
+- NEW img/chrome-portraits.png 320x64, opaque: default, attack,
+  special, hurt, victory (each the 305 px face square at 64x64).
+- img/portraits3.png cell 3 only (region 192,0,64,64): the default
+  face (a 0.38 square), so the HUD shows it before the code change
+  below; the other cells stay identical (the importer checks).
+- fps (code, unchanged): run 10; wind-up 0.36 s over cols 0/1
+  (55/45), SMASH 0.165 s, recover 0.135 s; landing as today.
+- Anchors: once the art is in, add to spec.json (source px, read off
+  the --debug preview): "hammer" (the ram's face) in combat cell 0,2;
+  "head" (the hammer head's centre) in combat 0,0-0,3. The import then
+  prints CHARACTERS.chrome.art.fx.hammer (kits.js reads its x as the
+  reach) and fx.heads[0-3], from the feet.
+- Code: CHARACTERS.chrome.art keeps img "chrome3", fw 112 (160 if
+  OWNER b), fh 120, idle 4, air 5; fx as printed; hammerImpact's clamp
+  per OWNER (kits.js). CHARACTERS.chrome.bust "img/bust-chrome.webp",
+  bustFallback "img/bust-chrome.png", bustOpaque: true (the select
+  stage and co-op join fill their frame, as Paine's); bustFace as
+  printed. LANDING_ROWS.chrome (lives.js) stays 3.
+- Code, new: loadImage the strip (core.js) + a CHARACTERS.chrome field.
+  render.js switches HUD faces for Paine only (painePortraitIndex):
+  generalize it to every IC's strip, her order (victory, special, hurt,
+  attack, default). Hers: attack p.smash or p.smashT > 0; special
+  p.mirrorFlash > 0 (set by every hit: she grins when hit) or
+  p.mirrorSurge > 0; hurt p.hurtAnimT > 0 or HP <= 30% (player.js
+  hurtPlayer sets hurtAnimT for Paine only: extend it).
+- OWNER: hurt and victory sprite rows like Paine's (from a third
+  source, reactions.png: 5 cols x 2 rows on this grid) need code
+  (heroFrame's reactions are Paine-only) and a taller sheet (672x960;
+  its test pin changes).
+- OWNER: the win panel's victory image is Paine's only (index.html
+  #paine-victory, main.js, style.css): one per IC, or not.
+- Tests (tests/game.test.cjs): pinned sizes stay (chrome3 672x720,
+  heroLanding3 320x600, portraits3 320x64, busts 576x720); "v3.4 five
+  ICs" pins fw 112, 6 rows, the draw at (-56, -115), landing row 3
+  (OWNER b changes it); the DATABASE test pins "img/bust-chrome.png":
+  now .webp; add the strip to "IC art: the 80x120 sheets..."; "Paine
+  art states" follows the generalization.
+
+SPEC, TEMPLATES, CHECKS
+- spec.json is the recipe above; templates/ holds movement, combat and
+  the 5 portraits (the bust box, the HUD squares, the face box).
+- npm run art:check: ok. Sources missing until the art comes; chrome3,
+  hero-landing3 and portraits3 exist; the strip and the bust are new.
+- npm run art:roundtrip (today's art painted back into this layout):
+  ok for rows 0, 3, 4, 5, the landing row and portraits3; rows 1-2,
+  the side run, 90% overlap but 6.3 px > 5: today's run frames are
+  centred by art_ics.py's rule, the spec centres runs on the body
+  (anchorX "body", as Paine's; the hammer on her shoulder weighs in).
+  With "cell" they pass (95%, 3 px), so the mapping is right. The
+  strip and the bust are new files: not compared.
+
+NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
+- A placement point per cell ("feet": [x, y], measured on the art):
+  "feet" and "body" are centroids, and her hammer (on the street in the
+  SMASH, low behind in the wind-up, on her shoulder in the run) pulls
+  both. Swing and landing cells use "cell" (as drawn), so any drift in
+  the painting shows as sliding feet. (Roadmap: art/SPEC.txt.)
+- DONE: labels of crops that share a square no longer overprint (the
+  0.38 workaround can stay or go).
+
+ACCEPTANCE
+- Reads at 1x on all three city layers and at ~40%, mirrored, under
+  the hit, stun and slow washes: crest, spikes, hammer head first.
+- One scale: no size pop between run, idle, air, swing and landing;
+  soles on row 113-114 in grounded frames, one feet x; AIR frames
+  lifted. No slivers; no hammer cut by the frame (112; landing 80).
+- Nothing painted that the code draws; the ram meets the street where
+  the impact lands (fx.hammer, kits.js).
+- Portraits: one scene and light; the HUD square and the 4:5 crop
+  keep crest to chin; the faces read at 40 px.
+- Magenta her only accent, never pink hair; original (no franchise
+  bruiser, no real person); athletic, not pin-up; PG (dents, sparks).

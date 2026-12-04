@@ -1,0 +1,352 @@
+ENEMIES - SPRITE DESIGN NOTES
+Cyberpunk 2D77 v3.4.0. The 13 ENEMY_TYPES: sprites and visuals only
+(bosses are separate). Facts from the game files (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+SHARED RULES
+- World 1920x1080, drawn 1:1. A sheet is a row of frames, left to
+  right, facing right, scaled nearest-neighbour by sheet.scale.
+- Walkers: frame bottom on the hitbox bottom, centred, feet on the
+  last row. Flyers: centred on the hitbox. Sprites overhang their
+  hitboxes. Elites: sprite and hitbox x1.15.
+- Facing: 10 types flip (mirror). The Reaper and Wyrm use rows (1
+  left, 2 right; 0 front and 3 back never show in play). The Rate
+  Limiter is symmetric, never mirrored.
+- Loop: anim += dt x fps x slow. Special frames (dash, armed, bash,
+  fire, wind-ups) replace the loop while they last.
+- Style: 1px dark outline round each part (#0b0416 in make_sprites.py
+  and art_enemies.py), key light top left; metal ramp #1a0b2e #2a2440
+  #3d3560 #5a4f86 #8a80c0, silver #cdc8ef.
+- G: flipping mirrors the light too; the ICs re-shade left frames.
+- Code draws the glows, lines, fields, shots and popups. G: keep them
+  out of the frames.
+- DATABASE card: frame 0 of the right-facing row, fit to 96px.
+- No image and no fallback: a hitbox-sized box, melee #ff2fd6,
+  bomber #ff9b21, other v1 types #19f5ff; Fork Bomb #ffe14d, Lobber
+  #ffb347, Hotfix #5aff7a, Rate Limiter #ff9b21, Monolith #8a80c0.
+
+STATES EVERY SPRITE MUST SURVIVE
+- Tints are flat washes over the frame's pixels. First match wins:
+  hit, hijack reboot, hijack, stun, slow; then attack wind-ups.
+- Hit flash: white 85% for 0.08 s after any damage.
+- Elite: no tint. A gold glow behind it, rgba(255,200,40,0.45),
+  radius 0.9 x its longer side; HP bar #ffc828. 7% of spawns from
+  1:50, 13% from 3:20, 16% from 5:00.
+- Hijack (Hackerman's EMP, 4-7 s): green rgba(90,255,122) at 30, 45,
+  60% in steps (v3.2 types: smooth 45 +-15%), a green glow behind it
+  (0.8 x its longer side). No stroked outline. Wyrm, Enforcer, Rate
+  Limiter, Monolith and elites resist (half the chance and time).
+- PWNED tag 30px above: "PWNED" 16px #5aff7a, a 22px countdown ring
+  on its left; blinks white in the last second. Take-over: "ACCESS
+  GRANTED" #5aff7a, a green line from the EMP. Its shots turn green.
+- Hijack ends: white 60% for 0.5 s, "PATCHED" #c9b6ff, 0.4 s stun.
+- Stun: violet rgba(176,108,255) 50%; fx.png cell 6 (yellow and cyan
+  sparkles, 40px) spins 22px above it.
+- EM slow: green 35%; it moves and animates slower.
+- System Glitch (0.55-1.1 s): a 10 Hz stutter, +-9px jitter, red
+  rgba(255,0,80) and cyan rgba(0,255,220) ghosts at -/+8px, 45%.
+  Idle: every enemy flickers a red/cyan split (up to 12px) for 0.18 s
+  every 4 s. No ghosts in Performance mode.
+- Downed (a flyer hit by Paine's arrow): tumbles at 9 rad/s as it
+  falls, lands in dust and a #ffe14d burst, lies tilted 0.6 rad for
+  1.6 s, then flies up; its frame stays frozen throughout.
+- Damaged: HP bar 60x6, 14px above, #ff2457. Death: no frames; 14
+  particles, cyan #19f5ff (ranged, sniper kinds) or magenta #ff2fd6.
+
+READABILITY
+- Must read at 1x on the dark neon city (violet-black towers, cyan,
+  magenta and amber signs) and at phone size (~40%).
+- Viewed at 40% on the city layers: the Fork Bomb, Hotfix, Lobber,
+  Enforcer, Monolith and the Reaper's blade read at once; Sniper,
+  Crawler and Drone bodies sink in, their lights carry them.
+- G: one loud accent per type on a dark body, clear of the state
+  colours (white, violet, green, gold).
+
+GLITCH CRAWLER (crawler)
+- Melee walker, contact damage. Joins at 0:00 (first spawn 1.5 s).
+- Look: a low four-legged maintenance bot (lore: infected with a
+  self-replicating glitch): plated rear and front shells, a wedge
+  skull with one magenta eye, a snapping jaw, a data-cable tail with
+  a flickering tip light; magenta flank stripe and knee servos.
+- Sheet: img/crawler.png 160x28, 4 walk frames of 40x28, 1px bob;
+  frames 1 and 3 slide one body scanline 2px with cyan and magenta
+  ends (the glitch). Flip, x2.5, 12 fps. Drawn 100x70, hitbox 72x48.
+  Feet on row 26, outline row 27.
+- Palette: metal ramp; magenta #ff2fd6 #a8189c #5a0e5e, pink #ffa6f0,
+  cyan #19f5ff #b5fcff, eye core #ffffff.
+- Tells: none. Jumps up to platforms.
+- Art: tools/make_sprites.py crawler_frame; no fallback image.
+- ?: no jump, bite or hurt frame; the jaw snaps inside the walk.
+
+CHROME REAPER (reaper)
+- Melee flyer, contact damage. Joins at 0:08. Drifts at you through
+  walls and platforms, bobbing ~10px; drawn at 92% opacity.
+- Look: a legless hooded robe (lore: debt-collection android) in
+  deep violet: cyan rim down its right edge, cyan circuit traces, a
+  faceplate with red LED eyes, a staff, a magenta energy scythe.
+- Sheet: img/reaper-cyber.png 200x192, 4x4 frames of 50x48; rows 0
+  front, 1 left, 2 right, 3 back; play uses rows 1/2, a drift loop
+  (hem and blade sway). x2.2, 6 fps. Drawn 110x106, hitbox 64x92.
+- Palette: robe #0b0416 to #5d5490 (mid #352a5c), rim #19f5ff
+  #0e9fc6, traces #0b5578, blade #ff2fd6 #a8189c, edge #ffa6f0
+  #ffffff, eyes #ff2457, grille #5c0a2b, staff #5a4f86 #8a80c0.
+- Art: the owner's original img/death.png (grey robe, blue-white
+  skull, wooden scythe), recoloured in place by make_sprites.py
+  make_reaper_cyber (v1.5); death.png is its fallback and source.
+- X: named Chrome but drawn as violet cloth; in v3.4 Chrome became an
+  IC's name. Its cyan rim lights its back when it faces left.
+- ?: no swing frame; the scythe never strikes.
+
+SECURITY DRONE (drone)
+- Ranged flyer. Joins at 0:30, 4 at most; holds ~460px to your side,
+  ~250px up. DRONE ESCORT (1:10): 3 screen a Wyrm.
+- Look: a round gunmetal pod with one big red lens in front (lore:
+  it has already decided you're guilty), a red-tipped antenna and a
+  fin behind, a scanning cyan running light, a thruster flame below.
+- Sheet: img/drone.png 128x32, 4 hover frames of 32x32 (1px bob,
+  running light steps, flame flicker). Flip, x2.5, 10 fps. Drawn
+  80x80, hitbox 58x46.
+- Palette: metal ramp, lens #ff2457 #a6113e #ff86ac, light #19f5ff
+  #b5fcff on #0b5578, flame #fff6b8 #ffe14d #ff9b21.
+- Always a faint red glow rgba(255,47,109,0.25), r60. Tell: a 0.45 s
+  charge, a pulsing red glow (0.9, 50-70px) at its front, a 15-40%
+  white wash.
+- Shot from 20px ahead of centre: projectiles.png cell 2 (a red-pink-
+  white bolt) at 44x44, red glow r40, 520px/s; hits in #ff2f6d.
+- Art: tools/make_sprites.py drone_frame; no fallback image.
+- ?: no fire or recoil frame; the charge is all glow.
+
+FORK BOMB (forkbomb)
+- SWARM walker (kind melee). Joins at 0:35, 8 at most. FORK STORM
+  (1:00): 3 from each side.
+- Look: a ball in yellow-orange and dark-metal hazard bands, two red
+  LED ports, a glint fixed top left. Unfurl: the shell splits round a
+  magenta core, 4 thin legs. Leap: wide open, silver teeth.
+- Sheet: img/forkbomb.png 168x28, 6 frames of 28x28: 0-3 roll (bands
+  turn 45 degrees a frame), 4 unfurl, 5 leap. Flip, x2.3. The roll
+  steps a frame per 13px travelled (fps unused). Drawn 64x64,
+  hitbox 50x50; children at 0.66 (43x43, 33x33).
+- Palette: bands #c2510f #ff9b21 #ffe14d #fff6b8 on #1a0b2e to
+  #5a4f86, LEDs #ff2457, core #a8189c #ff2fd6 #ffa6f0.
+- Tell: unfurl 0.32 s, a pulsing pink wash rgba(255,47,214,0.2-0.62)
+  and pink glow, then the leap. Bounces off hard landings.
+- Dies: "fork()" #ff2fd6; 2 children (3 from an elite) arc out.
+- Art: tools/art_enemies.py (v3.2); no fallback image.
+- X: ENEMY_TYPES says 4 frames (6 cells). Roll frames leave the last
+  row empty: the ball floats 2px.
+- ?: no bounce or double-jump frame; no child art of its own.
+
+CYBER NINJA (ninja)
+- Melee walker. Joins at 0:45, 4 at most. PINCER (0:55): two from
+  each side.
+- Look: a corporate assassin in graphite armour: helmet with a
+  magenta visor slit, magenta scarf, waist line and forearm blade,
+  magenta rim light. Kept apart from NULL (violet, hooded, cloaked).
+- Sheet: img/ninja2.png 160x48, 4 frames of 40x48: 0-2 run, 3 dash
+  (low lunge, blade out, scarf straight back, magenta streaks), also
+  held through the wind-up. Feet on row 47. Flip, x2.1, 12 fps.
+  Drawn 84x101, hitbox 52x92.
+- Palette: suit #0a0910 #242131 #4d4866 #6c6690, plates #757096
+  #a9a4cc, scarf #6a1260 #a01e86 #ff74d4, glow #ff2fd6 #ffa6f0.
+- Tell: a 0.4 s wind-up, pink wash rgba(255,47,214,0.25-0.6), pink
+  glow r70 at hip height. Dash: 1150px/s for 0.32 s, #ff2fd6 trail.
+- Art: tools/art_npcs.py make_ninja2 (v3.2 redraw). Fallback
+  img/ninja.png (make_sprites.py, v2.0): same layout, older look.
+- X: EM-slowed, it winds up with no flash (the slow tint wins), but
+  the DATABASE says it "flashes". The pose still shows.
+- ?: no double-jump ("air-kick") frame or effect.
+
+MECHA WYRM (dragon)
+- Ranged flyer. Joins at 1:00, 2 at most; holds ~560px to your side,
+  ~330px up. Leads DRONE ESCORT (1:10).
+- Look: a winged dragon in dark steel scale plate (lore: a recalled
+  luxury pet), chrome belly edged in cyan neon, see-through cyan
+  holo wings, magenta struts, red eyes, an orange tail thruster.
+- Sheet: img/dragon-cyber.png 384x384, 4x4 frames of 96x96; rows 0
+  front, 1 left, 2 right, 3 back; play uses rows 1/2, a strut loop
+  (legs step, wings bob). x1.3, 7 fps. Drawn 125x125, hitbox 84x78.
+- Palette: steel #0d0b17 to #7a7893, chrome #524e78 #cdcae8, holo
+  #0e86a8 #3ef0ff (alpha 190), seams #19f5ff, struts #ff2fd6.
+- Faint amber glow rgba(255,155,33,0.2) r60. Tell: a 0.45 s charge,
+  a pulsing amber glow in front, a white wash. Shot from 20px ahead
+  of centre: img/fire.png's flame at 52x72, tip trailing, 380px/s.
+- Art: make_sprites.py make_dragon_cyber (v1.5) re-skins the owner's
+  original img/dragon.png (charcoal, tan belly, blue wings): fallback.
+- X: it struts on planted feet but only flies (no wingbeat). Shots
+  leave 20px ahead of centre; its snout is ~58px ahead, ~30px up.
+- ?: no breath frame; img/fire.png's maker isn't stated (no tool).
+
+PACKET LOBBER (lobber)
+- ARTILLERY walker (kind ranged). Joins at 1:10, 2 at most; stays
+  420-800px off, perched if it can. ARTILLERY (2:10): two, shielded.
+- Look: a squat mortar mech: olive hull, orange warning stripe, cyan
+  visor, tube raised ~52 degrees, an ammo drum of packets, short legs.
+- Sheet: img/lobber.png 192x40, 4 frames of 48x40: 0 idle, 1-2 walk,
+  3 fire (2px recoil, yellow-white flash, grey smoke). Flip, x2.2,
+  walk 7 fps, fire frame 0.25 s. Drawn 106x88, hitbox 92x74.
+- Palette: olive #2c3524 #48553a #6a7b51 #93a56f, stripe #ff9b21
+  #c2510f, visor #19f5ff #b5fcff, smoke #b3aed0.
+- Tell: a 0.6 s plant on the idle frame; the marker shows at once and
+  the tube glows (30-70px). Packet: a spinning 26x26 square, #ffb347
+  with a #c2510f header and #fff6b8 bits; an elite fires 3.
+- Marker: a floor ellipse (r100) #ff9b21, a ring closing in, a faster
+  pulse, a #ffe14d crosshair. Hijacked or parried: cyan #7df9ff.
+- Art: tools/art_enemies.py (v3.2); no fallback image.
+- X: ENEMY_TYPES says 3 frames (4 cells). Muzzle and flash are cut by
+  the frame top; packets launch ~7px right, ~9px below the muzzle.
+- ?: no grapple launcher (it grapples) and no brace pose.
+
+BOMBER DRONE (bomber)
+- KAMIKAZE flyer (kind bomber). Joins at 1:20, 3 at most. BOMBING RUN
+  (1:35): 4 dive from the sky in a line.
+- Look: a round metal bomb, a black and yellow hazard band round its
+  lower half, two rotor masts, a red dome light on top, a cyan sensor
+  in front, an orange nozzle below.
+- Sheet: img/bomber.png 128x32, 4 frames of 32x32: 0-2 hover (rotor
+  blur, 1px bob), 3 armed (dome white-hot, red glow ring, sparks).
+  Flip, x2.2, 14 fps. Drawn 70x70, hitbox 54x54.
+- Palette: metal ramp, hazard #ffe14d, seams #2b2e45, light #ff2457
+  #a6113e, hot #ff86ac #ffffff, sensor #19f5ff, nozzle #ff9b21.
+- Tell: within 170px it arms a 0.55 s fuse: the armed frame blinks
+  with frame 0 (8 a second), a red glow rgba(255,60,40,0.8) r90.
+- Blast: ring #ff9b21 r150, bursts #ff9b21 #ffe14d, screen shake.
+  Shot or downed, it blows up.
+- Art: tools/make_sprites.py make_bomber (v2.0); no fallback image.
+- ?: no dive pose; its blast stays orange when hijacked.
+
+HOTFIX (hotfix)
+- SUPPORT flyer. Joins at 1:40, 2 at most; SIEGE (2:55) brings two
+  with a Monolith. Hovers above its patient, away from players.
+- Look: a flying band-aid: white capsule, green "+" pad, cyan sensor,
+  a green halo ring above, two cyan jets, a tether emitter below.
+- Sheet: img/hotfix.png 216x28, 6 frames of 36x28: 0-3 hover (halo
+  glint travels, 1px bob), 4-5 tether (emitter lit). Flip, x2.2,
+  12 fps. Drawn 79x62, hitbox 58x46.
+- Palette: capsule #ffffff #dcd8ef #b3aed0, pad and halo #39ff8a
+  #169a5c, jets #19f5ff. Halo glow rgba(90,255,150,0.55), pulsing.
+- Tether from 80% down its body, two from an elite: a sagging line,
+  12px rgba(90,255,150,0.35) round a pale core; "+N" heals #5aff7a.
+- Every 6 s a one-hit shield, "PATCHED" #5aff7a: a 3px #7dffb0
+  bubble (0.62 x longer side + 6) with a "+" #c8ffd8 on top; it pops
+  (#9dffb0, "BLOCK") on a hit or when the Hotfix dies.
+- Art: tools/art_enemies.py (v3.2); no fallback image.
+- X: ENEMY_TYPES says 4 frames (6 cells). Sprite green #39ff8a, its
+  effects #5aff7a and #7dffb0.
+- G: tether frames differ only at the emitter; the line is the tell.
+
+ENFORCER (enforcer)
+- Melee walker with a riot shield; always faces you. Joins at 1:50, 2
+  at most. SHIELD WALL (2:00, two Snipers), ARTILLERY (2:10).
+- Look: a heavy chrome riot mech (red visor line, hazard waist band,
+  yellow knee lamp) behind a tall dark-violet shield, cyan edges.
+- Sheet: img/enforcer.png 224x56, 4 frames of 56x56: 0-2 walk, 3 bash
+  (shield 9px out, cyan speed lines), also held in the 0.45 s
+  wind-up. Flip, x2.3, 6 fps. Drawn 129x129, hitbox 96x116.
+- Palette: chrome #e6e9f5 #aab1cf #717898 #454a68 #2b2e45, visor
+  #ff2457, shield #3d3560 #5a4f86, edge #19f5ff #b5fcff.
+- Tell: the Ninja's pink wash and glow on the wind-up; bash 0.3 s.
+- Shield edge: a 6px rgba(25,245,255,0.7) strip on its front side,
+  20-80% of its height, gone while stunned. Blocks: "BLOCK" #19f5ff.
+- Grapple: a 3px rgba(25,245,255,0.85) line from 0.3w ahead of its
+  centre, 0.3h down, to the ledge; a cyan glow at the hook.
+- Art: tools/make_sprites.py make_enforcer (v2.0); no fallback image.
+- X: the edge strip sits 3-9px in front of the drawn shield on walk
+  frames; only the bash frame meets it.
+- ?: no grapple launcher, climb or reel frame.
+
+RATE LIMITER (ratelimiter)
+- CONTROL walker. Joins at 2:05, one at a time; keeps 110-210px off.
+- Look: a walking signal tower: tripod legs, lattice mast, a dark
+  panel showing "429" in amber, a dish, a glowing amber orb on top.
+- Sheet: img/ratelimiter.png 144x72, 4 frames of 36x72: 0 idle, 1-2
+  walk, 3 pulse (white "429", bigger yellow-white orb). Symmetric,
+  never mirrored. x2.2, walk 5 fps. Drawn 79x158, hitbox 58x150.
+- Palette: metal ramp, "429" and orb #ff9b21 #ffc56e (pulse #ffffff
+  #ffe14d), prong tips #ff2457. Orb glow rgba(255,150,40,0.7).
+- 429 field: a circle centred 40% down it (the panel), r260, pulsing
+  to 430 every 5.5 s (elite 4 s): out in 0.35 s, back by 2.5 s. 9%
+  #ff9b21 fill, a rolling 4px dashed edge, three "429" orbiting.
+- Cut by a finisher or dash: the field shrinks away for 2.5 s, cyan
+  "LIMIT CUT", the orb glow goes cyan. Dies: "200 OK" #5aff7a.
+- Hijacked, the field goes green #5aff7a. Throttled: "429" #ff9b21.
+- Art: tools/art_enemies.py (v3.2); no fallback image.
+- X: ENEMY_TYPES says 2 frames (4 cells). The pulse frame's orb is
+  cut by the frame top.
+- ?: the "telescoping legs" (database.js comment) aren't drawn.
+
+SNIPER SENTRY (sniper)
+- SNIPER flyer. Joins at 2:20 (2:00 in SHIELD WALL), 2 at most;
+  holds ~820px to your side, ~400px up.
+- Look: a dark flying gun turret: oval violet hull, two yellow eye
+  dots, a scope with a yellow lens, a long barrel with a muzzle
+  brake, two swept tail fins, a cyan hover jet.
+- Sheet: img/sniper.png 160x40, 4 frames of 40x40: 0-2 idle (1px bob,
+  jet flicker), 3 fire (2px kick, muzzle flash). Flip, x2.2, 6 fps;
+  fire frame 0.2 s. Drawn 88x88, hitbox 70x56.
+- Palette: hull #2a2440 #3d3560 #5a4f86 #8a80c0, eyes and lens
+  #ffe14d #fff6b8, jet #19f5ff #0e9fc6 #b5fcff, flash #ff9b21.
+- Tell: a 1.2 s laser sight (2200px) from its centre, thin red
+  rgba(255,40,70,0.35-0.65) flickering as it tracks; for the last
+  0.25 s it locks: solid white 5px over a 12px red band. Holds still.
+- Shot: a 90px red tracer, 6px, white head, 1600px/s; #ff2f6d hit.
+- Art: tools/make_sprites.py make_sniper (v2.0); no fallback image.
+- X: sight and shot start at its centre, not the lens or the muzzle
+  (~40px ahead). The fire flash is cut by the frame's right edge.
+- G: the darkest body in the cast; at 40% only eyes and jet read.
+
+LEGACY MONOLITH (monolith)
+- HEAVY ARMOR walker (kind melee), one at a time, no knockback. Joins
+  at 2:45, in the Overseer fight (no spawns): first seen after it.
+- Look: a walking mainframe, face-on (lore: forty years old): beige
+  case, tape-reel eyes, blinkenlights, an orange reactor core, boxy
+  fists. Plates: front (right chest half), back (left), crown slab.
+- Sheet: img/monolith.png 448x128, frames of 64x64. Row 0: 0 armoured
+  (DATABASE only), 1-2 walk, 3 idle, 4 slam wind-up, 5 slam, 6 charge.
+  Row 1: plates. Flip, x2.6, 3 fps. Drawn 166x166, hitbox 124x150.
+- Plate anchors (sheet px, facing right): front 42,32, back 22,32,
+  crown 32,6; torso shift per frame (MONO_DY) 0,0,1,0,-2,2,1.
+- Palette: beige #5e5244 #8f806a #b9a98b #ddd0b2, core #c2510f
+  #ff9b21 #ffc56e, lights #39ff8a #ff2457 #ffe14d, plates #5a4f86.
+- Tells: amber wash and glow on the slam (0.85 s) and charge (0.55 s)
+  wind-ups. Slam: #ffb020 shockwaves along its floor, both ways.
+- Plates: sparks on blocked hits; a broken one tumbles off ("PLATE
+  BROKEN" #cdc8ef, "CORE EXPOSED" #ffb020), orange glow in its place.
+- Art: tools/art_enemies.py (v3.2); no fallback image.
+- X: ENEMY_TYPES says 2 frames (7 + 3 cells). Fists cut by the cell
+  edge (frames 4-6); feet float 1px; no core under the crown glow.
+
+GAPS
+- X: "PATCHED" is both a Hotfix shield (#5aff7a) and a hijack wearing
+  off (#c9b6ff).
+- X: README Credits call all other pixel art make_sprites.py's; six
+  in-play sheets come from art_enemies.py and art_npcs.py.
+- X: ENEMY_TYPES frame counts match none of the five v3.2 sheets
+  (their code ignores them).
+- X: code anchors miss the art: the Enforcer's edge strip, the
+  Sniper's sight, the Wyrm's fireball, the Lobber's muzzle.
+- X: state tints hide wind-up washes: an EM-slowed Ninja, Enforcer,
+  Fork Bomb or Monolith winds up with no flash.
+- X: hijacked shots turn green; hijacked packets turn cyan.
+- X: hijack tint: 3 cached steps on v1 types (for the tint cache,
+  says enemies.js), a smooth pulse on the v3.2 five.
+- ?: no death, hurt, stun, jump, fall or grapple frames anywhere;
+  walkers run in mid-air.
+- G: green does four jobs (EM slow, hijack, Hotfix, "200 OK").
+
+SOURCES
+- js/database.js ENEMY_TYPES; js/enemies.js (director, squads, tells,
+  drawing, tints, shots); js/enemies2.js (the v3.2 five);
+  js/hijack.js; js/kits.js (downed, glitch); js/nav.js (grapple);
+  js/codex.js (DATABASE); js/core.js (sheets, tints, glows);
+  js/config.js (world, boss at 2:30).
+- tools/make_sprites.py (palette; crawler, drone, ninja, enforcer,
+  bomber, sniper; the Reaper and Wyrm re-skins), tools/art_enemies.py
+  (the v3.2 five), tools/art_npcs.py (ninja2).
+- img/: the sheets above plus death.png, dragon.png, ninja.png,
+  projectiles.png, fx.png, fire.png; viewed enlarged, at game scale
+  and at 40% on the city layers.
+- README.md (Credits, the run), PATCH_NOTES.md (v1.5 re-skins, v2.0
+  four enemies and elites, v3.2 five enemies, the Ninja redraw, the
+  hijack).
+- Owner: the original Reaper and Dragon sprites are the owner's.

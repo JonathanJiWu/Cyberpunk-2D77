@@ -1,0 +1,37 @@
+{
+  "id": "xp-hardware",
+  "name": "XP HARDWARE (XP CHIPS)",
+  "category": "props",
+  "notes": "New art (BRIEF.txt): one 1200x896 sheet of 4x3 cells on flat magenta: rows RAM, NVMe, CPU; cols the rest frame and 3 shine-sweep frames (OWNER (a)). Each part is fitted to its 64x64 cell (2 px margin, centred), which also keeps the 4 frames of a row the same size and place. pickups.js pre-renders the cells at 50 / 56 / 62 px (XP_TYPES size; XP_CELL 32 -> 64). OWNER (b), one still per part: every frame of a row from col 0 (no sweep) until the importer can add the band (BRIEF: NEEDS IMPORTER).",
+  "background": "#ff00ff",
+  "sources": {
+    "xp": {
+      "file": "xp-hardware.webp",
+      "label": "XP chips: RAM, NVMe, CPU x rest + 3 shine frames",
+      "size": [1200, 896],
+      "grid": [4, 3],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [
+        { "label": "RAM stick (green)", "poses": ["rest", "shine 1", "shine 2", "shine 3"] },
+        { "label": "NVMe drive (blue)", "poses": ["rest", "shine 1", "shine 2", "shine 3"] },
+        { "label": "CPU (gold)", "poses": ["rest", "shine 1", "shine 2", "shine 3"] }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/xp-hardware.png",
+      "type": "sheet",
+      "size": [256, 192],
+      "frame": [64, 64],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "RAM", "from": "xp", "src": 0 },
+        { "row": 1, "label": "NVMe", "from": "xp", "src": 1 },
+        { "row": 2, "label": "CPU", "from": "xp", "src": 2 }
+      ]
+    }
+  ]
+}

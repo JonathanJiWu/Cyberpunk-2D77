@@ -1,0 +1,97 @@
+PICKUPS (POWER-UPS) - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/pickups/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/pickups.png 128x16: 8 cells of 16x16 (config.js POWERUPS
+  icon = cell): 0-1 unused (two old gems), 2 heal, 3 heat, 4
+  overdrive, 5 shield, 6 magnet, 7 EMP.
+- World: js/pickups.js drawPickups, 48x48 (x3), bobbing +-5px over
+  a glow (r50, its colour), blinking its last 3 of 20s. Dropped by
+  supply crates (70%) and enemies (5%).
+- HUD: js/render.js drawHUD, overdrive and shield at 44x44 while
+  active, a timer bar under each.
+- Today's art: tools/make_sprites.py. No fallback image (a square in
+  its colour). Never mirrored.
+
+KEEP (what each says in play)
+- Each pops at a glance by colour and shape, in the code's colours:
+  - 2 heal #ff2f6d: +30 HP. A heart.
+  - 3 heat #ff9b21: +50 of the IC's resource (HEAT, FOCUS, RAM or
+    FUEL; Chrome gets a Mirror surge). Today a canister with a flame.
+  - 4 overdrive #ffe14d: 8s of power. A lightning bolt.
+  - 5 shield #19f5ff: 6s shield. A hexagonal shield.
+  - 6 magnet #ff5a5a: pulls in every XP chip. A horseshoe magnet.
+  - 7 EMP #b06cff: stuns and hurts everything on screen, clears
+    shots. A charged orb or grenade.
+- Six different silhouettes (heart, cell, bolt, hexagon, U, sphere)
+  that still read as dark shapes at 40%.
+- Icon-like: one bold object each, centred, upright.
+
+RESTYLE
+- Painted objects: chunky and glossy, a dark ink outline (2px at
+  48px), 3-4 hard value steps, a pale hot core or specular on each,
+  one colour each (STYLE: pickups are bright, simple, one colour).
+- G: tech versions: heal a cyber heart (a heart-shaped power cell
+  with a seam and a lit core), heat an energy cell with a glowing
+  window, overdrive a bolt with a hot white edge, shield a hex
+  emitter plate, magnet a red horseshoe with silver tips, EMP a
+  violet core in a caged shell with a stub antenna.
+- No halo, sparkle or glow painted round them (the code's glow sits
+  behind them, in their colour).
+
+OWNER DECIDES
+- OWNER: the heat pickup: (a) a generic energy cell in amber (it
+  fills every IC's resource), (b) keep the flame (Paine's HEAT).
+- OWNER: cells 0-1 (unused gems): (a) left empty: drop-in, the icon
+  numbers stay; (b) dropped: 6 cells, config.js POWERUPS icon -2,
+  upgrades.js SHEET_CELLS.pickups 6.
+- OWNER: the HUD shows 48px cells at 44px with smoothing off (a
+  little uneven): (a) accept, (b) draw them at 48 (render.js), (c)
+  let drawCell smooth when it shrinks (core.js).
+
+SOURCES TO MAKE
+- source/pickups.webp, 1200x896, grid 3 cols x 2 rows (cells
+  400x448), reading order: heal, heat, overdrive / shield, magnet,
+  EMP. (Cells 0-1 of the output stay empty.)
+- Background: flat #00b140 green (no green pickups). Margins 50px.
+- Each object ~300px across, centred in its cell (they float: no
+  baseline), about the same size: spec.json fits each to its 48px
+  cell (2px margin, centred).
+
+PROMPT SEEDS (G:)
+- "Game power-up icon sheet, 6 cells in a 3x2 grid on a flat solid
+  #00b140 green background, one bold object per cell, centred,
+  upright, same size: a glossy red cyber heart power cell, an amber
+  energy cell with a glowing window, a yellow lightning bolt, a cyan
+  hexagonal shield emitter, a red horseshoe magnet with silver tips,
+  a violet glowing orb in a dark caged shell. Anime-influenced
+  painted game art, clean thick dark ink outline, cel shading, a hot
+  pale highlight on each. No glow halo, no text, no watermark, no
+  shadow, consistent scale."
+
+OUTPUTS
+- img/pickups.png 384x48: 8 cells of 48x48 (cells 0-1 empty, or per
+  OWNER), transparent, scale 1 (drawn 48 in the world). Each object
+  ~42-46px, centred.
+- Code: js/pickups.js drawPickups: drawCell("pickups", def.icon, 16,
+  ...) -> 48; js/render.js ICON_CELL.pickups 16 -> 48, and drawHUD's
+  drawIcon("pickups", 16, ...) -> 48; js/core.js loadImage comment.
+  js/upgrades.js SHEET_CELLS.pickups stays 8 (CSS works in cells).
+- Tests: none pin pickups.png.
+- spec.json writes it; templates/pickups.png. Roundtrip on today's
+  pickups: ok (88% overlap).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
+
+ACCEPTANCE
+- [ ] All six told apart at 1x and at ~40%, on the street and on the
+      city layers, by colour and by silhouette alone.
+- [ ] With the code's glow behind and the bob, each stays crisp; the
+      blink before they vanish still reads.
+- [ ] At 44px on the HUD, overdrive and shield read next to the
+      weapon and skill icons.
+- [ ] Same scale and centring across cells; no slivers between them.
+- [ ] Nothing painted the code draws (glow, sparkles, popups).
+- [ ] Original, PG; colours exactly the code's six.

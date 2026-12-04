@@ -1,0 +1,81 @@
+{
+  "id": "easter-eggs",
+  "name": "EASTER EGGS (KATANA, DOVE, MOON)",
+  "category": "props",
+  "notes": "New 1:1 art (BRIEF.txt), three 1200x896 sheets on flat green. The katana and the moon are fitted to their frames (80x24, 200x200). The dove keeps one scale (its level-wings pose is 27 game px tall) and its place in the cell: each cell's centre goes to the 48x48 frame's centre (the source's ground line is drawn through the middle of each cell, the output's baseline is row 24).",
+  "background": "#00b140",
+  "sources": {
+    "katana": {
+      "file": "katana.webp",
+      "label": "the Katana secret's blade, level, hilt left",
+      "size": [1200, 896],
+      "grid": [1, 1],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [{ "label": "katana", "poses": ["katana, hilt left, tip right"] }]
+    },
+    "dove": {
+      "file": "dove.webp",
+      "label": "the Tears in Rain dove: 4 wing frames, flying right",
+      "size": [1200, 896],
+      "grid": [2, 2],
+      "facing": "right",
+      "baseline": 0.5,
+      "figureHeight": 0.25,
+      "scale": { "ref": [0, 1], "height": 27 },
+      "rows": [
+        { "label": "wings 1-2", "poses": ["1 wings up", "2 wings level"], "centred": [0, 1] },
+        { "label": "wings 3-4", "poses": ["3 wings down", "4 wings level"], "centred": [0, 1] }
+      ]
+    },
+    "moon": {
+      "file": "moon.webp",
+      "label": "the To the Moon moon",
+      "size": [1200, 896],
+      "grid": [1, 1],
+      "facing": "right",
+      "scale": "fit",
+      "rows": [{ "label": "moon", "poses": ["full moon"] }]
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/katana.png",
+      "type": "sheet",
+      "size": [80, 24],
+      "frame": [80, 24],
+      "drawScale": 1,
+      "rows": [{ "row": 0, "label": "katana", "from": "katana", "src": 0 }]
+    },
+    {
+      "file": "img/dove.png",
+      "type": "sheet",
+      "size": [192, 48],
+      "frame": [48, 48],
+      "baseline": 24,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "wing loop, 10 fps",
+          "frames": [
+            { "from": "dove", "cell": [0, 0] },
+            { "from": "dove", "cell": [0, 1] },
+            { "from": "dove", "cell": [1, 0] },
+            { "from": "dove", "cell": [1, 1] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/moon.png",
+      "type": "sheet",
+      "size": [200, 200],
+      "frame": [200, 200],
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [{ "row": 0, "label": "moon", "from": "moon", "src": 0 }]
+    }
+  ]
+}

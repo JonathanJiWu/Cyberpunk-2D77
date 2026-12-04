@@ -1,0 +1,165 @@
+THE LEGEND - CHARACTER DESIGN NOTES
+Cyberpunk 2D77 v3.4.0, narrator NPC. Facts from the game files and the
+owner's direction (see SOURCES).
+Key: plain line = established. G: = guidance, not established.
+GAPS: X: = sources contradict, ?: = not established yet.
+
+IDENTITY
+- Narrator and skill guide; never playable, never in the world. Seen
+  as a talking head (LEGEND // LINK panel), a bust (cold open) and
+  "THE LEGEND: ..." neon notes (cyan, 4s, left edge). Always in caps.
+- "A burned-out legend who has watched the system win too many times
+  and still can't stop fighting it. Legacy code, deprecated years
+  ago, still running." (narrator.js: "an original hologram mentor")
+- Signal colour: hologram cyan #19f5ff (rim, scanlines, implant, UI).
+- Silhouette keys: swept-back hair with one silver lock, short
+  salt-and-pepper beard, black suit with peaked lapels and an open
+  collar, cyan temple implant, cyan rim down his far edge.
+- Original character (README Credits). Owner, v3.2: a narrator in the
+  spirit of a rocker rebel legend, kept original: no silver cyber-arm,
+  no aviators, no "Samurai" shirt, no real-actor likeness.
+
+BODY & FACE
+- Weathered man, head and shoulders only (a hand only in v3.0 art).
+  G: reads about 50 (grey beard, crow's feet, a forehead line).
+- Faces right, 3/4 (both eyes show). Bust: body 40deg from profile,
+  head +18; talking head 52 + 20 (90 = full face); head tilted 5deg.
+- Warm tan skin, rust-brown shade. Head model: the cast's largest nose
+  (1.12), a slightly wider jaw (1.06); 1.0 is the default.
+- Eyes "tired, amused": a heavy upper lid over the top third,
+  grey-green iris, crow's feet, a line under each eye.
+- Brows dark, straight, flecked grey. Mouth closed in a faint one-sided
+  smile; the smirk creases the near cheek; teeth show only mid-word.
+- Beard short and full, ear to chin along the jaw, with a moustache:
+  dark, about a quarter of it flecked grey.
+- Hair dark slate, swept straight back off the forehead in locks that
+  fall past the ears to the collar, ends flicking out. One silver lock
+  from the near temple back over the ear: his brightest shape.
+- Near-temple implant: a small rounded silver box, cyan line, hot node.
+- No scars, tattoos, jewelry or other cyberware.
+
+OUTFIT & GEAR
+- Black suit jacket, glossy leather-like sheen; peaked satin lapels.
+- Dark teal-grey shirt, no tie, collar points open over a V of throat.
+- No weapon or kit; the implant is his only tech.
+- G: plain and tailored: no logos, insignia or accessories.
+
+STORY & PERSONALITY
+- Voice of the world: the menu line ("It's 2D77. The corps own the
+  city, the cameras and the truth, and they rent all three back to
+  you. Stop paying. Don't kiss the Demon Goat.") and the cold open.
+- "Sarcastic, rebellious and anti-corporate" (v3.2): dry jabs at the
+  Board, Legal, shareholders, quarterly reports; dev and hardware
+  jargon (overclocked, warranty void, stock firmware); a mentor's push.
+- Backstory hints only: "I picked wrong in '52 and look at me: a
+  screensaver." "...or I start telling war stories."
+- "Name's THE LEGEND. Deprecated, still running. Go make them
+  nervous." "Reroll. Refusing what you're offered is the first
+  freedom." "Patched. Not fixed, patched. Story of this city."
+- Calm: one exclamation mark in 270 lines. G: amused, never cruel to
+  the player; roots for the IC, mocks the corps; he has seen it all.
+
+ROLE IN GAME & UI
+- Talks on the menu (plain text), the cold open, each run's start (a
+  note), the pre-drop loadout, level-ups, WEAPON UPGRADE and respec.
+  Notes: NULL's 1-life reward; once a session, the first weapon crate,
+  Chrome's first Mirror surge, Flyer's first drone dock.
+- 270 lines: 146 neutral, 110 smirk, 14 skeptic; 112 IC-specific; one
+  per level of every skill, with the real numbers.
+- LEGEND // LINK panel: a cam feed of his head (cyan frame, teal feed,
+  a scan band every 3.8s, a LIVE dot: red #ff2457 blinking while he
+  types, else green #5aff7a) and a terminal bubble (cyan left bar, pink
+  corner bracket, gold edge pins, signal bars). Milestones: pink.
+- Types 3 characters per 24ms, the line laid out in full (the bubble
+  never resizes); a click finishes it; never blocks input.
+- Level-up: reacts to the offer (a boss's data core, milestone, rare,
+  bleeding with no defense on offer...), explains the card you point
+  at (hover 220ms, key or pad 140ms, a 380ms touch long press), then
+  the pick; rare, maxed and first picks also land as notes.
+- Loadout: an opener, each skill's level 1, add, swap, remove, ready.
+  Respec: open, reset, apply.
+- Cold open: once a session, 350ms after the first menu: his bust over
+  the city, the menu dimmed to 8%, an "INCOMING // LEGEND LINK" bubble,
+  3 beats each held 600ms + 28ms a character, a 450ms fade. Any key,
+  click, tap, wheel or pad button skips it and still acts.
+- Voice hooks: narrator.say(id) is the only way a line shows; it fires
+  "narrator:line" ({id, text, mood, context}) and plays
+  sound/voice/legend/<id>.ogg if the id is in the manifest (SFX volume
+  x0.9, respects mute). Voice is off; nothing is recorded yet.
+
+ANIMATION & EXPRESSION
+- Head frames: 0 idle, 1 blink, 2 talk (open), 3 talk (half), 4 smirk,
+  5 far brow raised.
+- Waiting: frame 0, blinking for the last 5% of every 4.6s. Typing:
+  2 and 3 swap every 0.12s, one blink per 1.92s loop.
+- Done: he rests on the line's mood: neutral 0, smirk 4, skeptic 5.
+- Flicker every 4s: one beat at 35% opacity, shoved 2px, skewed 6deg.
+- Bust: one still frame (idle); rises and fades in (0.7s), flickers;
+  a scan band sweeps down him every 4.2s.
+- G: tired-amused range: heavy lids, one-sided smile, one brow up. No
+  broad grin, anger or shouting; no gestures.
+
+PALETTE / MATERIALS / LIGHT
+- Skin #2e1a1e #58333a #835048 #a66e5c #c28c72 #d9aa8e; line #4a262c,
+  outline #1c0c12; rim #3fd9e8, #b4f8ff.
+- Hair #07070b to #525266, light #7a86a0; silver lock #383c4a #545a6c
+  #787e92 #9ea4b8 #c4cad8 #e4e8f0, glint #ffffff.
+- Beard #121216 to #5a5a66, flecks #3c3c44-#8a8a96, #5c5c66-#c2c2cc.
+- Suit #05060a #0c0e15 #141722 #1e2230 #2a2f42 #3a4058, light #5a6688;
+  lapels #0a0c14 to #5c6c8c, light #8ea0c8; shirt #16222a to #6c888e.
+- Implant metal #141822 to #c8d0e0, line #19f5ff, node #d8feff.
+- Eyes: white #e6dcd6, iris #6e8a7a / #3a5046, lid #8e5a4e; brows
+  #16161e, grey #7a7a88; lips #a05e56 (#6e3a38, #c08070).
+- Glossy leather-like suit, satin lapels, glossy hair, matte skin.
+- Light: the IC pipeline's top-left key, cel shading, ambient
+  occlusion, 1px selective outline; cyan rim on his far (right) edges;
+  every 3rd row tinted 12% toward cyan (baked scanlines).
+- Panel: feed #06303d to #020a11, text #e9fdff, milestone #ff2fd6.
+- G: cyan is his only accent; keep the IC colours off him.
+
+SPRITE SPEC
+- Head: img/legend2.png, 576x96: 1 row of 6 frames of 96x96. CSS
+  background-size 600% 100%, frame n at x = n x 20%.
+- Shown 5.5em square (4em on respec and phones, 3em in the phone
+  loadout); smoothed on phones, where it draws under 96px.
+- Bust: img/legend-bust.png, 192x240, 1 frame, cut by the bottom edge;
+  crown at y 36, figure spans x 28-144.
+- Cold open: the bust at whole device pixels per art pixel, about 70%
+  of the stage height, 4% from the left; upright: centred, under 40%
+  of the height, bubble above. A failed bust: the 96px head (45%).
+- tools/art_legend.py renders both (IC pipeline): one model per sheet,
+  only the face repainted per frame, so frames never jitter.
+- Fallback head: img/legend.png, 320x64, 5 frames of 64x64 (v3.0,
+  make_sprites.py), tinted cyan by a CSS filter.
+- Code adds the glow, flicker, scan bands, a scanline mask and the LIVE
+  dot: don't paint them in. The art's own scanlines are baked.
+- G: at phone size the silver lock, implant, beard and rim carry him.
+
+GAPS
+- X: hair reads as a hood. Text: shoulder-length, swept back in locks;
+  art: a smooth slate cap, locks only behind the near ear. The model
+  cuts the hair clear of the ears, but no ear reads.
+- X: the cold open sets "talking" and moods on the bust, but the bust
+  has one frame: his face never moves there.
+- X: suit. Text: black; render: blue-black slate under the cyan cast.
+- X: fallback legend.png is the retired v3.0 look ("a zen action-hero
+  hologram"): front view, centre-parted straight hair, violet suit, a
+  finger-gun frame, the implant hidden under the hair.
+- X: README Credits credits make_sprites.py for THE LEGEND and the
+  billboard; their current art comes from art_legend.py, art_npcs.py.
+- ?: what he is: a live link ("INCOMING", LIVE light, cam feed) or a
+  recording or program ("deprecated", "a screensaver").
+- ?: real name, age, what went wrong in '52, ties to Goldhorn or ICs.
+- ?: voice casting; no recordings (no sound/voice/, empty manifest).
+- ?: body, hands, in-world presence; angry, laughing or sad faces.
+
+SOURCES
+- js/narrator.js, upgrades.js, kits.js, null.js, lives.js, main.js,
+  core.js; index.html, style.css (LEGEND // LINK, cold open, moods).
+- tests/game.test.cjs: lines at most 92 characters (intro excepted),
+  ids legend.<group>.<n>, no repeats, numbers match the stats.
+- tools/art_legend.py, tools/art_ics.py, tools/make_sprites.py.
+- PATCH_NOTES.md: v3.0 first bust; v3.2 narrator and skill guide,
+  moods, voice hooks; v3.3 IC-pipeline redraw, LEGEND // LINK, cold
+  open; v3.4 weapon, crate, Chrome and Flyer lines.
+- README.md (Features, Credits). Owner, v3.2 and v3.3 (see IDENTITY).

@@ -1,0 +1,92 @@
+SUPPLY CRATE - ART BRIEF
+Cyberpunk 2D77 v3.4.0, art/props/supply-crate/. Read STYLE.txt first.
+Key: plain = established. G: = guidance. OWNER: = the owner decides.
+
+REPLACES
+- img/crate.png 64x32: 2 frames of 32x32: 0 whole, 1 damaged. Drawn
+  x2 (64x64) by js/world.js drawCrates at (x-2, y-4) over a 60x60
+  hitbox, so the case stands on the frame's last row. 18 crates
+  (config.js LEVEL.crates): the street, platforms, the summit.
+- Frame 1 shows at hp < 6 of 10. Smashed: gone, then back after
+  LEVEL.crateRespawn. Drops a power-up (70%), else XP, and now and
+  then the WEAPON CRATE (props/weapon-crate).
+- Today's art: tools/make_sprites.py. No fallback image: a flat
+  #3d3560 box until it loads. Never mirrored.
+
+KEEP (what it says in play)
+- "Smash me for loot": a sturdy supply case, waist-high next to the
+  ICs (the case ~56px; Paine ~100px).
+- Cool and common: cyan #19f5ff and magenta #ff2fd6 lights, the
+  colours of the code's break bursts (cyan, magenta) and respawn
+  burst (cyan). Never gold: gold is the WEAPON CRATE's.
+- At a glance and at 40% the two crates never get confused: this one
+  is a squat cube with a cyan lid line, the weapon crate a gold-
+  trimmed case under a beam of light.
+- Frame 1: the same case, visibly beaten (dented lid, a cracked
+  panel, its light half out), same size and footing.
+
+RESTYLE
+- Painted like the cast, simpler: a dark ink outline (1-2px at
+  64px), 3-4 hard value steps, cool key from the top left, no cast
+  shadow, no floor.
+- Matte graphite case (#1a1426 to #4a4560) with lit top edges,
+  chamfered corners, bolted bands; one cyan neon strip (2px or more)
+  along the lid; a small magenta lock light or diamond on the front
+  with a pale core.
+- At 64px: 3-4 big shapes and one light; stencils and rivets merge.
+- G: front view from slightly above (a sliver of lid shows), like
+  the platform decks; asymmetric details are fine (never mirrored).
+- Never paint what the code draws: the white hit flash, the break
+  and respawn bursts, any glow.
+
+OWNER DECIDES
+- OWNER: whose crates: (a) unmarked street cargo (today), (b) corp
+  logistics (a stencil of invented glyphs; no gold horns: gold is
+  the weapon crate's).
+- OWNER: damage stages: (a) 2 frames (today), (b) a 3rd "about to
+  break" frame at hp < 3 (code: world.js drawCrates picks it).
+
+SOURCES TO MAKE
+- source/supply-crate.webp, 1200x896, grid 2 cols x 1 row (cells
+  600x896): 0 whole, 1 damaged. Same crate, same view and scale.
+- Background: flat #00b140 green (no green on the crate). Margins
+  60px or more; nothing crosses a cell edge.
+- The case ~440px wide and ~440px tall, centred, its base on the
+  baseline at 92% of the cell (y 824). No floor line, no shadow.
+- spec.json measures the scale on the art: the whole crate in cell
+  0 is 56 game px tall; the damaged one gets the same scale.
+
+PROMPT SEEDS (G:)
+- "Game prop sheet, 2 cells side by side on a flat solid #00b140
+  green background: the same heavy sci-fi supply crate, front view
+  from slightly above; left intact, right dented and cracked with a
+  dimmed light. Dark graphite metal, chamfered corners, bolted
+  bands, a glowing cyan neon strip along the lid, a small magenta
+  diamond light on the front. Anime-influenced painted game art,
+  clean dark ink outline, cel shading, cool light from the top
+  left. Both crates centred on one ground line, same size. No text,
+  no logo, no watermark, no shadow, no floor, consistent scale."
+
+OUTPUTS
+- img/crate.png 128x64: 2 frames of 64x64 (0 whole, 1 damaged),
+  transparent, scale 1 (1 art px = 1 game px). The case ~56x56,
+  centred, its base on row 63 (the last row).
+- Code: js/world.js drawCrates: drawFrame(IMG.crate, damaged * 32,
+  0, 32, 32, ...) -> damaged * 64, 0, 64, 64 (the drawn 64x64 at
+  x-2, y-4 stays); js/core.js loadImage("crate") comment.
+- Tests: none pin crate.png.
+- Then retire the crate code in tools/make_sprites.py (README).
+- spec.json writes it; templates/supply-crate.png is the layout.
+  Roundtrip on today's crate: ok (97% overlap).
+
+NEEDS IMPORTER
+- Nothing: spec.json covers it.
+
+ACCEPTANCE
+- [ ] At 1x and ~40%, next to the weapon crate: never confused.
+- [ ] Reads on the street and on every platform look (awning, sign,
+      catwalk, roof, hover pad); the cyan lid line survives at 40%.
+- [ ] Both frames: same size, same base row, no jump between them.
+- [ ] Under the 80% white hit flash the shape still reads.
+- [ ] No painted bursts, glow, sparks, shadow or floor; no slivers.
+- [ ] Original, no brand or real logo; no IC hue as its colour.

@@ -1,7 +1,7 @@
 {
   "name": "cyberpunk-2d77",
   "productName": "Cyberpunk 2D77",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "private": true,
   "description": "Cyberpunk 2D77, a neon side-scrolling action game. No build step: open index.html.",
   "author": "JonathanJiWu",
@@ -13,7 +13,11 @@
   "scripts": {
     "test": "node tests/game.test.cjs",
     "bench": "node tools/bench.cjs",
-    "art:paine": "node tools/art_paine.cjs",
+    "art": "node tools/art_import.cjs",
+    "art:check": "node tools/art_import.cjs --check",
+    "art:templates": "node tools/art_import.cjs --templates",
+    "art:roundtrip": "node tools/art_import.cjs --roundtrip",
+    "art:paine": "node tools/art_import.cjs art/characters/paine",
     "desktop": "electron .",
     "pack:linux": "electron-builder --linux dir --x64 --publish never",
     "dist": "electron-builder --publish never",

@@ -1,0 +1,173 @@
+THE LEGEND - ART BRIEF (art/npcs/the-legend)
+Cyberpunk 2D77. THE LEGEND's new art: his talking head with its
+moods and his cold-open bust, all cut from one set of paintings.
+Read it with art/STYLE.txt and design/character-notes/the-legend.txt.
+Key: plain = established. G: = guidance. OWNER: = your decision.
+
+REPLACES
+- img/legend2.png 576x96: 6 frames of 96x96: 0 idle, 1 blink, 2 talk
+  (open), 3 talk (half), 4 smirk, 5 far brow raised. His cam feed in
+  the LEGEND // LINK panel (level-up, loadout, respec) through CSS
+  .legend-sprite (600% 100%): 121px wide on a 1920 screen, 81 at
+  1280, 33-44 on phones.
+- img/legend-bust.png 192x240: one bust cut by the bottom edge, the
+  cold open (index.html .li-bust), ~70% of the stage's height.
+- img/legend.png 320x64 (the v3.0 look): FALLBACK. RETIRE.
+
+KEEP (identity)
+- An original weathered man about 50, a hologram mentor: tired,
+  amused, rooting for the ICs. Head and shoulders, no gestures.
+  Faces right in 3/4 (both eyes show), head tilted ~5 degrees.
+- Silhouette keys: swept-back hair with one silver lock; a short
+  salt-and-pepper beard; a black suit with peaked lapels and an open
+  collar; a cyan temple implant; a cyan rim down his far edge.
+- Face: warm tan skin (#2e1a1e-#d9aa8e), a broad nose (the cast's
+  largest), a slightly wide jaw; heavy upper lids over grey-green
+  eyes (#6e8a7a), crow's feet, a line under each eye, a forehead
+  line; dark straight brows flecked grey; a faint one-sided smile
+  creasing the near cheek; teeth only mid-word.
+- Beard short and full, ear to chin, with a moustache; dark, about a
+  quarter flecked grey.
+- Hair dark slate (#07070b-#525266), swept straight back in separate
+  locks past the ears to the collar, ends flicking out; one silver
+  lock (#9ea4b8-#e4e8f0) from the near temple back over the ear: his
+  brightest shape.
+- Implant: a small rounded silver box at the near temple, a cyan
+  line, a hot node (#d8feff). No other tech, scars, tattoos, jewelry.
+- Suit black, glossy, peaked satin lapels; a dark teal-grey shirt
+  (#16222a-#6c888e), no tie, the collar open in a V. No logos.
+- Never: a silver cyber-arm, aviators, a band shirt, a rocker
+  costume, any real actor's likeness.
+
+RESTYLE
+- The Paine portrait look: anime-influenced painted illustration,
+  clean ink line, cel shadows with soft blends on the skin and the
+  satin lapels, sharp light bands in the hair and the silver lock.
+- Hair as hair (settles X: it read as a hood): separate locks with
+  gaps and light bands, the near ear showing, the silver lock
+  crossing over it; never a smooth cap.
+- The suit truly black with STYLE's cool blue-grey gloss (#677083-
+  #8a93a5) (settles X: black in the text, blue-black slate in the
+  render); cyan only on the rim, the implant and the catchlights.
+- A hologram: full colour under a light cyan cast; key cool from the
+  top left; a cyan #19f5ff rim on his far (right) edges; no IC
+  colours. Eyes: STYLE's portrait eye (iris, darker ring, pale cyan
+  catchlight, heavy upper lash line), half-lidded.
+- No scanlines, glow or flicker painted: the CSS adds the scanline
+  mask, the scan band, the glow and the flicker (baked lines would
+  moire when the head shrinks to 33-121px).
+- At ~40% the silver lock, implant, beard and rim carry him.
+
+OWNER DECIDES
+- OWNER: the cold-open bust's face (X: the cold open sets talking and
+  moods on the bust, which has one frame): (a) a still bust, frame 0
+  (today); (b) the head frames laid over the bust's face (they're
+  cut from the same paintings at about the bust's scale): talking
+  and moods play there too (code: index.html, style.css,
+  narrator.js; no extra image); (c) a 6-frame bust sheet, 3456x720
+  (~6x the bytes). The sources below serve all three.
+- OWNER: the bust's background: (a) a cut-out on flat magenta, keyed
+  (today's layout: over the menu's city, the CSS glow follows his
+  outline); (b) an opaque painting with a night city behind him like
+  the IC busts (the cold open then needs a frame and fade in
+  style.css .li-art; the cam feed shows that city behind his face).
+- OWNER: more moods (?: no angry, laughing or sad face): (a) the 6
+  frames; (b) more, e.g. a dry laugh, a grim look: one more face
+  edit each, new moods in js/narrator.js (LEGEND_MOODS), style.css.
+
+SOURCES TO MAKE
+- 6 paintings, one per frame, each 896x1200 (3:4), no grid:
+  source/legend-0-idle.png, legend-1-blink.png, legend-2-talk.png,
+  legend-3-talk-half.png, legend-4-smirk.png, legend-5-brow.png (or
+  .webp).
+- One picture, six faces: identical but for the face, so the frames
+  never jitter. G: paint legend-0 whole, then make each other one by
+  repainting only the face (brows, lids, mouth: an inpaint or region
+  edit of x 380-600, y 190-370, the template's red "face" box);
+  nothing outside it may move.
+- Faces: 0 idle: the faint one-sided smile, heavy lids; 1 blink:
+  eyes closed; 2 talk: mouth open mid-word, teeth showing; 3 talk
+  half: mouth half open; 4 smirk: one-sided, the near cheek creased;
+  5 skeptic: the far brow raised. Never a broad grin.
+- Framing (STYLE's busts): crown ~y 110, eyes ~y 260, chin ~y 320,
+  the face centred at x ~440-490; head, shoulders and upper chest,
+  cut by the bottom edge, hands out of frame; nothing important in
+  the top and bottom 80px (the 4:5 crop).
+- Head crop: the 305px square x 312-617, y 100-405 (0.34 of the
+  width, like the ICs' HUD face): crown to collar, the template's
+  yellow square. The whole head inside it. The bust: the cyan box.
+- Background: flat magenta #ff00ff (nothing on him is magenta), or
+  the night city (OWNER).
+
+PROMPT SEEDS (G:)
+- legend-0: "anime-influenced painted illustration, clean ink line
+  art, cel shading, soft blends on the skin, a head-and-shoulders
+  portrait of an original weathered man about fifty, three-quarter
+  view facing right, heavy-lidded tired amused grey-green eyes,
+  crow's feet, a broad nose, a wide jaw, a faint one-sided smile, a
+  short full salt-and-pepper beard and moustache, dark slate hair
+  swept straight back in separate locks past the ears to the collar,
+  one bright silver lock from the temple back over the ear, a small
+  silver implant with a glowing cyan line at the temple, a glossy
+  black suit jacket with peaked satin lapels, a dark teal-grey shirt
+  open at the collar, no tie, a light cyan hologram cast, cyan rim
+  light on the right, flat solid magenta background #ff00ff, no
+  text, no watermark, no glow, no scanlines"
+- Avoid: "sunglasses, metal arm, band t-shirt, hood, cap, a real
+  actor's likeness".
+- Face edits (the face only): "eyes closed", "mouth open mid-word,
+  teeth showing", "mouth half open", "a one-sided smirk", "the far
+  eyebrow raised, skeptical".
+
+OUTPUTS
+- img/legend2.png 1152x192: 6 frames of 192x192 in one row, the head
+  crop of paintings 0-5 in order, transparent (or opaque, OWNER).
+  The CSS's 600% 100% and frame positions (n x 20%) stay.
+- img/legend-bust.png 576x720: painting 0's 896x1120 crop (y 40-1160)
+  at 0.643, never stretched; transparent (or opaque, OWNER).
+- Timing as today (CSS): a blink at the end of every 4.6s; talking
+  swaps 2 and 3 every 0.12s, one blink per 1.92s; at rest 0, 4 or 5
+  by mood.
+- Code: style.css .legend-sprite image-rendering pixelated -> auto
+  (the painted 192px frame shows at 33-121px: smooth; the body.touch
+  override can go). js/narrator.js legendIntro.fitArt: [192, 240] ->
+  [576, 720], [96, 96] -> [192, 192], and fit smoothly (k = room / h:
+  no whole-pixel floor for painted art); style.css .li-bust
+  image-rendering auto, .legend-intro --li-art-w/h 576px / 720px;
+  index.html .li-bust width 576, height 720.
+- OWNER (b), the overlay: the head crop sits at (201, 39) in the
+  bust, 196px square; spec.json's code field prints it as [left,
+  top, size] over the bust's width ([0.348, 0.054, 0.34]) for a
+  .legend-sprite placed there in the cold open.
+- Retire legend.png: js/core.js loadImage("legend"), narrator.js
+  legendSheetFailed, style.css body.legend-v1 (a failed legend2.png
+  then leaves the cam feed empty).
+- Tests (tests/game.test.cjs): "v3.2 NPC art": sizes.legend2 "576x96"
+  -> "1152x192", legendBust "192x240" -> "576x720"; "THE LEGEND //
+  LINK": its legend.png fallback check goes; the cold open: "his bust
+  at 2x on a 720p stage" ("192,240,384,480") -> the smooth fit
+  ("576,720,403,504"); the phone checks (bust on screen and 192px+
+  wide, the head standing in 96px+) still hold.
+- README.md Credits: THE LEGEND is new art (not make_sprites.py).
+- npm run art:check passes. art:roundtrip (today's x2 and x3): the
+  bust passes (colour diff 8.5); the head strip FAILs (19.4) because
+  painting 0 feeds both and today's head isn't cut from today's bust
+  (two drawings). The head strip alone passes (6.8): the crops are
+  right.
+
+ACCEPTANCE
+- At 121px and at 33px his face reads (silver lock, implant, beard,
+  cyan rim); the cold-open bust is sharp, not blurred.
+- Flipping through frames 0-5: only the face moves; no jitter.
+- The hair reads as hair: locks, an ear, the silver lock.
+- Tired and amused in every frame: heavy lids, a one-sided smile.
+- The 4:5 crop and the head crop hold the whole face.
+- Nothing painted that the CSS adds (scanlines, glow, flicker).
+- Cyan his only accent; original and PG; like no real person.
+
+NEEDS IMPORTER
+- Nothing required: the head cells (a "cells" output with rect
+  crops) and the bust (an "image" output) are standard.
+- Nice to have: a check that paintings 1-5 match painting 0 outside the
+  face box (a warning before a jittering head ships). (Roadmap:
+  art/SPEC.txt.)

@@ -1,0 +1,90 @@
+{
+  "id": "overseer",
+  "name": "THE OVERSEER",
+  "category": "bosses",
+  "notes": "New 1:1 art (BRIEF.txt): 2 landscape sheets of 4x2 poses at 1.5 source px per game px, on flat green. Frames 176x240 (STYLE's 160 widened for the cannon), feet on row 238, drawn at scale 1 by js/overseer.js. Every pose stands on the ground line, the air pose too (the game draws all 14 from the hitbox's bottom). Anchors mark where the muzzle, the eye and the core must be painted; move them to the painted spots when the art arrives.",
+  "background": "#00b140",
+  "sources": {
+    "overseer-a": {
+      "file": "overseer-a.png",
+      "label": "Overseer sheet a: idle, run, air, dash (frames 0-7)",
+      "size": [1200, 896],
+      "grid": [4, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.77,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "idle, run", "poses": ["0 idle", "1 idle breathe", "2 run: near leg fwd", "3 run: passing"] },
+        { "label": "run, air, dash", "poses": ["4 run: far leg fwd", "5 run: passing", "6 air: tucked, on the line", "7 dash lean"] }
+      ],
+      "cells": {
+        "0,2": { "anchorX": "body" },
+        "0,3": { "anchorX": "body" },
+        "1,0": { "anchorX": "body" },
+        "1,1": { "anchorX": "body" },
+        "1,2": { "anchorX": "body" },
+        "1,3": { "anchorX": "body" }
+      }
+    },
+    "overseer-b": {
+      "file": "overseer-b.png",
+      "label": "Overseer sheet b: cannon, laser, slam, vent, taunt, hurt (frames 8-13)",
+      "size": [1200, 896],
+      "grid": [4, 2],
+      "facing": "right",
+      "baseline": 0.92,
+      "figureHeight": 0.77,
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "attacks", "poses": ["8 cannon: hip shot", "9 laser brace, eye hot", "10 slam landing", "11 vent: kneel, core"] },
+        { "label": "taunt, hurt, spares", "poses": ["12 taunt: beckon", "13 hurt", "spare (OWNER: 14)", "spare (OWNER: 15)"], "empty": [2, 3] }
+      ],
+      "cells": {
+        "0,0": { "anchors": { "muzzle": [261, 229] } },
+        "0,1": { "anchors": { "eye": [465, 142] } },
+        "0,2": { "anchorX": "body" },
+        "0,3": { "anchorX": "body", "anchors": { "core": [1050, 241] } },
+        "1,1": { "anchorX": "body" }
+      }
+    }
+  },
+  "outputs": [
+    {
+      "file": "img/overseer-avatar.png",
+      "type": "sheet",
+      "size": [2464, 240],
+      "frame": [176, 240],
+      "baseline": 238,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        {
+          "row": 0,
+          "label": "0-1 idle, 2-5 run, 6 air, 7 dash, 8 cannon, 9 laser, 10 slam, 11 vent, 12 taunt, 13 hurt",
+          "frames": [
+            { "from": "overseer-a", "cell": [0, 0] },
+            { "from": "overseer-a", "cell": [0, 1] },
+            { "from": "overseer-a", "cell": [0, 2] },
+            { "from": "overseer-a", "cell": [0, 3] },
+            { "from": "overseer-a", "cell": [1, 0] },
+            { "from": "overseer-a", "cell": [1, 1] },
+            { "from": "overseer-a", "cell": [1, 2] },
+            { "from": "overseer-a", "cell": [1, 3] },
+            { "from": "overseer-b", "cell": [0, 0] },
+            { "from": "overseer-b", "cell": [0, 1] },
+            { "from": "overseer-b", "cell": [0, 2] },
+            { "from": "overseer-b", "cell": [0, 3] },
+            { "from": "overseer-b", "cell": [1, 0] },
+            { "from": "overseer-b", "cell": [1, 1] }
+          ]
+        }
+      ]
+    }
+  ],
+  "code": {
+    "js/overseer.js cannonOf: [e.facing * dx, e.y + e.h + dy] (today [74, -122])": { "output": "img/overseer-avatar.png", "anchor": "muzzle", "frame": [0, 8] },
+    "js/overseer.js eyeOf: [e.facing * dx, e.y + e.h + dy] (today [10, -180])": { "output": "img/overseer-avatar.png", "anchor": "eye", "frame": [0, 9] },
+    "js/overseer.js drawOverseer vent glow: [dx, e.y + e.h + dy] (today [0, -114])": { "output": "img/overseer-avatar.png", "anchor": "core", "frame": [0, 11] }
+  }
+}

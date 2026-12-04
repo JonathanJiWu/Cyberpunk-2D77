@@ -24,7 +24,7 @@ const { pathToFileURL } = require("url");
 
 const GAME_DIR = path.join(__dirname, ".."); // index.html, js/, img/, ... (inside app.asar when packaged)
 const ORIGIN = "app://cp2d77";
-const PUBLIC = /^\/(index\.html|style\.css|(js|img|sound|fonts)\/[^/]+)$/; // all the page may load
+const PUBLIC = /^\/(index\.html|style\.css|(js|img|sound|fonts)\/([\w-]+\/)?[^/]+)$/; // all the page may load (one folder deep: img/paine/...)
 const DEV = !app.isPackaged || process.env.CP2D77_DEVTOOLS === "1";
 const MIN_SIZE = { width: 480, height: 270 };
 
