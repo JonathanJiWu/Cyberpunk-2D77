@@ -1,0 +1,22 @@
+{
+  "id": "app-icons",
+  "name": "APP ICONS",
+  "category": "ui",
+  "notes": "New art (BRIEF.txt): one 1024x1024 opaque painting of the icon on its tile; the importer writes the website's PNG icons and the desktop app's icon from it, each a uniform downscale (cover of a square: the whole picture). Not expressible yet (BRIEF: NEEDS IMPORTER): img/favicon.ico (16, 32 and 48 px in one file), clear rounded corners, hand-pixelled small sizes. The roundtrip paints today's icons back into one source: the desktop icon (today the old Paine face) can't come back from the web icons' monogram, so it is listed first (the later, bigger web icons paint over it).",
+  "sources": {
+    "icon": {
+      "file": "app-icon.webp",
+      "label": "the app icon: the whole design on its tile, the mark in the middle 80%",
+      "size": [1024, 1024],
+      "background": "none",
+      "anchors": { "safe zone: the mark": [102, 102, 922, 922] }
+    }
+  },
+  "outputs": [
+    { "file": "desktop/icon.png", "type": "image", "size": [512, 512], "from": "icon", "fit": "cover" },
+    { "file": "img/favicon-32.png", "type": "image", "size": [32, 32], "from": "icon", "fit": "cover" },
+    { "file": "img/apple-touch-icon.png", "type": "image", "size": [180, 180], "from": "icon", "fit": "cover" },
+    { "file": "img/icon-192.png", "type": "image", "size": [192, 192], "from": "icon", "fit": "cover" },
+    { "file": "img/icon-512.png", "type": "image", "size": [512, 512], "from": "icon", "fit": "cover" }
+  ]
+}

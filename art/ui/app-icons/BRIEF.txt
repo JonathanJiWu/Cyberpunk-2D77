@@ -76,8 +76,13 @@ OUTPUTS
   32x32, img/apple-touch-icon.png 180x180 (every pixel opaque),
   img/icon-192.png 192x192, img/icon-512.png 512x512,
   desktop/icon.png 512x512 (or 1024). Same names: no code change.
-- The importer writes the PNGs; the .ico needs an ICO writer (G: the
-  importer's, or tools/art_favicon.py packing the 3 PNGs).
+- spec.json writes the 5 PNGs from the 1024 painting (opaque
+  squares). The .ico and clear corners: NEEDS IMPORTER; until then
+  tools/art_favicon.py packs the .ico.
+- Roundtrip: icon-192 and icon-512 ok (colour diff 3-4); favicon-32
+  FAIL (pixel-drawn at 32 today), the touch icon FAIL (full-bleed
+  today, the others rounded), desktop/icon.png FAIL (the old Paine
+  face): one source can't hold today's two designs.
 - Retire: tools/make_icon.py. Then img/portraits.png may go too
   (INVENTORY: RETIRE once the desktop icon is replaced; its fallback
   code is the IC directories'). tools/art_favicon.py: retire, or
@@ -86,6 +91,13 @@ OUTPUTS
   32 and 48; every link loads at its size; the touch icon opaque;
   the manifest's icons 192 and 512, name and #0b0416. Unchanged
   while the names and sizes stay.
+
+NEEDS IMPORTER
+- An .ico output (16, 32 and 48 px in one file: img/favicon.ico).
+- A corner mask: clear rounded corners on the PWA and desktop icons
+  from the one opaque painting (the touch icon stays opaque).
+- (OWNER (c) small sizes work already: one source per size, each
+  feeding its own output.)
 
 ACCEPTANCE
 - [ ] At 16px in a browser tab, light and dark: recognisable.

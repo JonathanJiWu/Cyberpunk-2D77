@@ -81,7 +81,7 @@ SOURCES TO MAKE
 - Background: flat #00b140 green (no green in these: the Sandevistan
   streaks yellow, magenta and cyan). Each symbol ~240px, margins
   30px; tile (a): the tile painted round each symbol, same size in
-  every cell.
+  every cell. spec.json fits each to its 48px cell (2px margin).
 
 PROMPT SEEDS (G:)
 - "Game UI icon sheet, 4x3 grid on a flat solid #00b140 green
@@ -111,6 +111,13 @@ OUTPUTS
   .js SHEET_CELLS.icons 12 -> n, database.js CHARACTERS[id].primary /
   .special .icon. codex.js reads iconCell: no change.
 - Tests: none pin icons.png or secrets.png.
+- spec.json writes both. Roundtrip: 84% on today's (their tiles fill
+  the cell, the fit leaves 2px; 85% passes); ok (100%) on copies
+  fitted the same way.
+
+NEEDS IMPORTER
+- Tile (a): a fit margin of 0, so a painted tile fills its cell to
+  the edge as today's do (the fit always leaves 2px).
 
 ACCEPTANCE
 - [ ] Each icon reads at 32, 44 and 56px on dark panels and on the
