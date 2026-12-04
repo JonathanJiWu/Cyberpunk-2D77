@@ -149,11 +149,11 @@ SPRITES: FRAME SIZES
 - Enemies, today -> new (frame at scale 1):
   crawler 40x28 x2.5 -> 100x70     reaper 50x48 x2.2 -> 110x106
   drone 32x32 x2.5 -> 80x80        forkbomb 28x28 x2.3 -> 64x64
-  ninja 40x48 x2.1 -> 84x100       wyrm 96x96 x1.3 -> 124x124
+  ninja 40x48 x2.1 -> 84x101       wyrm 96x96 x1.3 -> 124x124
   lobber 48x40 x2.2 -> 106x88      bomber 32x32 x2.2 -> 70x70
   hotfix 36x28 x2.2 -> 80x62       enforcer 56x56 x2.3 -> 128x128
-  ratelimiter 36x72 x2.2 -> 80x158 sniper 40x40 x2.2 -> 88x88
-  monolith 64x64 x2.6 -> 166x166   (elites draw them x1.15)
+  ratelimiter 36x72 x2.2 -> 80x160 sniper 40x40 x2.2 -> 88x88
+  monolith 64x64 x2.6 -> 192x192   (elites draw them x1.15)
 - A frame may grow to fit what today's cuts (the Lobber's muzzle, the
   Rate Limiter's orb, the Sniper's flash, the Monolith's fists): the
   BRIEF gives the size and the new draw offset.
