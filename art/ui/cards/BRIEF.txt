@@ -157,9 +157,8 @@ OUTPUTS
   box lands where today's is (checked cell by cell).
 
 NEEDS IMPORTER
-- Templates: a cell mode for a whole-panel picture, without the
-  ground line, feet mark and height bar FX cells get. (A cells
-  output keeps panels as painted but its template draws squares.)
+- DONE: a "panel" mode (spec.json uses it): no ground line, feet mark,
+  height bar or facing arrow.
 
 ACCEPTANCE
 - [ ] Each of the 21 reads at ~110x55 and full size as its subject.

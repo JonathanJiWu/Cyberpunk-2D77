@@ -166,10 +166,10 @@ ACCEPTANCE
   eye and in rage.
 
 NEEDS IMPORTER
-- Sheet templates mark no cell anchors: the muzzle (261, 229), eye
-  (465, 142) and core (1050, 241) need a crosshair on
-  templates/overseer-b.png (until then, mark them by hand).
-- Sheet templates don't draw the frame box (264x360 here), the line
-  the importer cuts at.
-- The roundtrip can't check a frame that grew sideways (176 wide vs
-  today's 64 x 2.5): padding today's frames would let it.
+- DONE: templates mark the cells' anchors with labelled crosshairs.
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
+- DONE: the roundtrip scales today's frames to the new height and
+  centres them in the wider frame, so it compares now; it fails where
+  today's pixel frames stand off-centre (npm run art:roundtrip -- <dir>
+  --verbose lists the frames).

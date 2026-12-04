@@ -67,8 +67,8 @@ OUTPUTS
   today's tile: ok (colour diff 0.1).
 
 NEEDS IMPORTER
-- Seamless tiling: cross-fade a painted overlap into the other edge,
-  or check that the left and right edges join.
+- Seamless tiling: cross-fade a painted overlap into the other edge, or
+  check that the left and right edges join. (Roadmap: art/SPEC.txt.)
 
 ACCEPTANCE
 - [ ] No seam along the street; the repeat isn't obvious.

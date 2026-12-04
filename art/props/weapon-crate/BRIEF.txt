@@ -95,8 +95,9 @@ OUTPUTS
   ok (89% overlap) on a copy of frame 0 without them.
 
 NEEDS IMPORTER
-- Loop (b): 4 frames made from one painted still (pulse the
-  emblem's lit pixels, or sweep a shine band across the case).
+- Loop (b): 4 frames made from one painted still (pulse the emblem's lit
+  pixels, or sweep a shine band across the case). (Roadmap:
+  art/SPEC.txt.)
 
 ACCEPTANCE
 - [ ] Next to the supply crate at 1x and ~40%: never confused; gold

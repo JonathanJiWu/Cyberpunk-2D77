@@ -168,5 +168,6 @@ ACCEPTANCE
 NEEDS IMPORTER
 - Nothing required: the head cells (a "cells" output with rect
   crops) and the bust (an "image" output) are standard.
-- Nice to have: a check that paintings 1-5 match painting 0 outside
-  the face box (a warning before a jittering head ships).
+- Nice to have: a check that paintings 1-5 match painting 0 outside the
+  face box (a warning before a jittering head ships). (Roadmap:
+  art/SPEC.txt.)

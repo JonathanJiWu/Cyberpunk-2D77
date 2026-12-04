@@ -101,8 +101,9 @@ OUTPUTS
 
 NEEDS IMPORTER
 - Seamless tiling: cross-fade a painted overlap into the other edge
-  (seam (a)), or at least check that the edges join.
-- js/cityart.js from the art (see city/far).
+  (seam (a)), or at least check that the edges join. (Roadmap:
+  art/SPEC.txt.)
+- js/cityart.js from the art (see city/far). (Roadmap: art/SPEC.txt.)
 
 ACCEPTANCE
 - [ ] Scrolling the whole street: no seam; street, mid and summit

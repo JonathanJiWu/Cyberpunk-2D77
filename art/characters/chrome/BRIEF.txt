@@ -198,17 +198,15 @@ SPEC, TEMPLATES, CHECKS
   strip and the bust are new files: not compared.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
-- Templates draw the cell, not the output frame: the 168x180 window
-  (and the landing row's 120x180) is invisible, so the hammer can be
-  painted where the import cuts it off. Wanted: a faint frame box
-  round each feet mark, per output (112x120 or 80x120 here).
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
 - A placement point per cell ("feet": [x, y], measured on the art):
-  "feet" and "body" are centroids, and her hammer (on the street in
-  the SMASH, low behind in the wind-up, on her shoulder in the run)
-  pulls both. Swing and landing cells use "cell" (as drawn), so any
-  drift in the painting shows as sliding feet.
-- Two outputs cropping the same square print their template labels on
-  top of each other (worked around: portraits3's cell crops 0.38).
+  "feet" and "body" are centroids, and her hammer (on the street in the
+  SMASH, low behind in the wind-up, on her shoulder in the run) pulls
+  both. Swing and landing cells use "cell" (as drawn), so any drift in
+  the painting shows as sliding feet. (Roadmap: art/SPEC.txt.)
+- DONE: labels of crops that share a square no longer overprint (the
+  0.38 workaround can stay or go).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under

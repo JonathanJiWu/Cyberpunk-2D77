@@ -66,8 +66,8 @@ OUTPUTS
   (colour diff 5).
 
 NEEDS IMPORTER
-- Keeping originals: an option to move today's wasd.png into
-  original/ before the first write (same name).
+- DONE: "keepOriginal": true (spec.json sets it): the first import
+  copies today's file to original/ before overwriting it.
 
 ACCEPTANCE
 - [ ] W, A, S, D legible at 145x157 on the dark hint box, and in a

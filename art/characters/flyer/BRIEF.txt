@@ -203,15 +203,14 @@ SPEC, TEMPLATES, CHECKS
   files: not compared.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
-- Templates draw the cell, not the output frame: the 128x192 window
-  inside a 200x224 cell (and the drones' 256x192) is invisible, so the
-  fin or a flame can be painted where the import cuts it off. Wanted:
-  a faint frame box round each feet mark, per output.
+- DONE: templates draw each output frame's box at the source's scale
+  (where the import cuts).
 - Anchors are points or rects: the burners are a pair of points per
-  frame ([near, far]), printed flat and re-paired by hand. Wanted:
-  point lists ("burners": [[x, y], [x, y]]) printed as pairs.
-- Two outputs cropping the same square print their template labels on
-  top of each other (worked around: portraits3's cell crops 0.38).
+  frame ([near, far]), printed flat and re-paired by hand. Wanted: point
+  lists ("burners": [[x, y], [x, y]]) printed as pairs. (Roadmap:
+  art/SPEC.txt.)
+- DONE: labels of crops that share a square no longer overprint (the
+  0.38 workaround can stay or go).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
