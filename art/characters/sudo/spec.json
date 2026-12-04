@@ -1,0 +1,114 @@
+{
+  "id": "sudo",
+  "name": "SUDO",
+  "category": "characters",
+  "notes": "Replacement art for Sudo (BRIEF.txt). Two pose sheets (1200x896, flat magenta #ff00ff, facing right) and 5 portrait paintings (896x1200). Sheets at 1.6 source px per game px: his idle stands 152 px (95 in game). Anchors (muzzle, keys, glint) are measured on the real art, then added to their cells.",
+  "background": "#ff00ff",
+  "baseline": 0.92,
+  "figureHeight": 0.679,
+  "sources": {
+    "movement": {
+      "file": "movement.png",
+      "label": "movement sheet",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.6 },
+      "rows": [
+        { "label": "side", "poses": ["run 1", "run 2", "run 3", "run 4", "idle (slouch)", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "back (the pack)", "poses": ["look up", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "front (3/4)", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "landing", "poses": ["leap (falling)", "impact", "hold (star on lens)", "rise"], "air": [0], "empty": [4, 5] }
+      ]
+    },
+    "combat": {
+      "file": "combat.png",
+      "label": "combat sheet",
+      "size": [1200, 896],
+      "grid": [5, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.6 },
+      "rows": [
+        { "label": "EMP Blaster", "poses": ["fire (emitter white-hot)", "recoil", "pump", "recover", "REF: idle (scale)"], "strip": [0, 1] },
+        { "label": "(unused; OWNER: hurt)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused; OWNER: victory)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused; OWNER: Time Dilation)", "empty": [0, 1, 2, 3, 4] }
+      ]
+    },
+    "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (lopsided grin)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-attack": { "file": "portrait-attack.png", "label": "portrait: attack (firing)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-special": { "file": "portrait-special.png", "label": "portrait: special (Time Dilation)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-hurt": { "file": "portrait-hurt.png", "label": "portrait: hurt", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
+    "portrait-victory": { "file": "portrait-victory.png", "label": "portrait: victory (big grin)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } }
+  },
+  "outputs": [
+    {
+      "file": "img/hackerman3.png",
+      "type": "sheet",
+      "size": [480, 720],
+      "frame": [80, 120],
+      "baseline": 115,
+      "drawScale": 1,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "front", "from": "movement", "src": 2, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 1, "label": "facing left", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 2, "label": "facing right", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 4, "label": "attack, left: fire, recoil, pump, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3], "mirror": true },
+        { "row": 5, "label": "attack, right: fire, recoil, pump, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3] }
+      ]
+    },
+    {
+      "file": "img/hero-landing3.png",
+      "type": "sheet",
+      "size": [320, 600],
+      "frame": [80, 120],
+      "baseline": 115,
+      "region": [0, 240, 320, 120],
+      "rows": [
+        {
+          "row": 2,
+          "label": "Sudo's landing: leap, impact, hold, rise",
+          "frames": [
+            { "from": "movement", "cell": [3, 0] },
+            { "from": "movement", "cell": [3, 1] },
+            { "from": "movement", "cell": [3, 2] },
+            { "from": "movement", "cell": [3, 3] }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "img/sudo-portraits.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "png": { "colors": 256, "dither": 0.5 },
+      "cells": [
+        { "from": "portrait-default", "crop": [0.519, 0.179, 0.34], "label": "default" },
+        { "from": "portrait-attack", "crop": [0.519, 0.179, 0.34], "label": "attack" },
+        { "from": "portrait-special", "crop": [0.519, 0.179, 0.34], "label": "special" },
+        { "from": "portrait-hurt", "crop": [0.519, 0.179, 0.34], "label": "hurt" },
+        { "from": "portrait-victory", "crop": [0.519, 0.179, 0.34], "label": "victory" }
+      ]
+    },
+    {
+      "file": "img/portraits3.png",
+      "type": "cells",
+      "size": [320, 64],
+      "cell": [64, 64],
+      "region": [128, 0, 64, 64],
+      "cells": [{ "from": "portrait-default", "crop": [0.519, 0.179, 0.38], "label": "cell 2 (fallback HUD face)", "at": [2, 0] }]
+    },
+    { "file": "img/bust-sudo.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 }
+  ],
+  "code": {
+    "CHARACTERS.sudo.art.fx.muzzle": { "output": "img/hackerman3.png", "anchor": "muzzle", "frame": [5, 0] },
+    "CHARACTERS.sudo.art.fx.muzzles": { "output": "img/hackerman3.png", "anchor": "muzzle", "frames": [[5, 0], [5, 1], [5, 2], [5, 3]] },
+    "CHARACTERS.sudo.art.fx.idleMuzzle": { "output": "img/hackerman3.png", "anchor": "muzzle", "frame": [2, 4] },
+    "CHARACTERS.sudo.art.fx.keys": { "output": "img/hackerman3.png", "anchor": "keys", "frame": [5, 0] },
+    "CHARACTERS.sudo.art.fx.glint": { "output": "img/hackerman3.png", "anchor": "glint", "frame": [2, 4] },
+    "CHARACTERS.sudo.bustFace": { "output": "img/bust-sudo.webp", "anchor": "face", "as": "square" }
+  }
+}

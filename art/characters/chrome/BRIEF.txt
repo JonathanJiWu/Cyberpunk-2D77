@@ -1,6 +1,6 @@
 CHROME - DESIGN BRIEF FOR THE REPLACEMENT ART
-Cyberpunk 2D77 v3.4.0. With art/STYLE.txt and design/character-notes/
-chrome.txt. Model: Paine's new art (img/paine/), minus its faults.
+Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+art/SPEC.txt and design/character-notes/chrome.txt. Model: Paine's art.
 Key: plain = established. G: = guidance. OWNER: = the owner's call.
 
 REPLACES
@@ -8,7 +8,9 @@ REPLACES
   hammer), drawn 1:1 centred on the feet at (-56, -115).
 - img/hero-landing3.png row 3 (y 360-479 of 320x600): 4 frames of
   80x120 (the hammer kept inside 80), the drop and every respawn.
-- img/bust-chrome.png 576x720: select stage, tiles, co-op, DATABASE.
+- img/bust-chrome.png 576x720 (cel cut-out): select stage and tiles,
+  co-op join, DATABASE. The new bust is bust-chrome.webp; this one
+  stays as its fallback (bustFallback), then RETIRE.
 - img/portraits3.png cell 3: the HUD face (64x64 shown 40x40), the
   co-op panel. Becomes her own 5-face strip (OUTPUTS).
 - Keep js/icart.js's painted stand-in (shown until chrome3 loads);
@@ -72,14 +74,22 @@ OWNER DECIDES (THE NOTES' X: AND ?:)
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
   reference (same face, crest, chrome arm, hammer on the right).
+- Paint on templates/<name>.png (same size and layout: cells, labels,
+  cyan ground lines, the red height bar, facing); deliver one flat key
+  colour, no guides, as source/<name>.png.
 - Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
   importer mirrors), flat key #00b140 (far from magenta, skin and
   platinum; check the chrome for green spill). ONE scale: 1 game px
   = 1.5 source px (downscale only); idle 156 px soles to crest top.
-  Each cell: a 168x180 frame window (112x120) centred on the feet,
-  baseline y 206 (92%), top y 34; nothing outside it. Landing cells:
-  an 80x120 window (120x180), the hammer inside. AIR poses keep their
-  height over the baseline.
+  Each cell: a 168x180 frame window (112x120) centred on the feet
+  mark, baseline y 206 (92%), top y 34. Landing cells: an 80x120
+  window (120x180), the hammer inside. The template draws the cell,
+  not the window: keep everything within 84 px of the feet mark
+  either side (landing: 60) and below y 34. AIR keeps its height.
+- Swing and landing cells keep her where she is drawn (the hammer on
+  the street would fool the feet finder): plant her stance centred
+  on the feet mark in each. SMASH is a "strip" cell (loose debris
+  dropped).
 - movement.png, 6 cols of 200 px (>= 16 px clear to the sides):
   row 0 side: run 1-4 (heavy jog, hammer on the right shoulder, left
     arm pumping), idle (wide stance, left fist on hip), AIR (both
@@ -134,21 +144,26 @@ OUTPUTS
   2 right (movement row 0); 3 back (movement row 1); 4/5 swing left/
   right (combat row 0, cols 0-3). Soles on row 113, outline 114.
 - img/hero-landing3.png row 3 only (movement row 3, cols 0-3).
-- img/bust-chrome.png 576x720, now opaque: portrait-default, an
-  896x1120 crop (G: y 0-1120, keeps the crest) at x0.643, smoothed.
+- NEW img/bust-chrome.webp 576x720 (quality 0.86, ~85 KB): a cover
+  crop of portrait-default centred on its face box (y 0-1120).
 - NEW img/chrome-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
-  G: the default face in portraits3.png cell 3 too, until it retires.
+- img/portraits3.png cell 3 only (region 192,0,64,64): the default
+  face (a 0.38 square), so the HUD shows it before the code change
+  below; the other cells stay identical (the importer checks).
 - fps (code, unchanged): run 10; wind-up 0.36 s over cols 0/1
   (55/45), SMASH 0.165 s, recover 0.135 s; landing as today.
-- Re-measure (from the feet, facing right) in CHARACTERS.chrome.art:
-  fx.hammer = the ram's face on SMASH (the impact: kits.js reads its
-  x as the reach); fx.heads[0-3] = the hammer head in frames 0-3.
+- Anchors: once the art is in, add to spec.json (source px, read off
+  the --debug preview): "hammer" (the ram's face) in combat cell 0,2;
+  "head" (the hammer head's centre) in combat 0,0-0,3. The import then
+  prints CHARACTERS.chrome.art.fx.hammer (kits.js reads its x as the
+  reach) and fx.heads[0-3], from the feet.
 - Code: CHARACTERS.chrome.art keeps img "chrome3", fw 112 (160 if
-  OWNER b), fh 120, idle 4, air 5; fx re-measured; hammerImpact's
-  clamp per OWNER (kits.js); .bust stays; .bustFace re-measured (the
-  face square's TOP-LEFT x, y, and size, as fractions: codex.js).
-  LANDING_ROWS.chrome (lives.js) stays 3.
+  OWNER b), fh 120, idle 4, air 5; fx as printed; hammerImpact's clamp
+  per OWNER (kits.js). CHARACTERS.chrome.bust "img/bust-chrome.webp",
+  bustFallback "img/bust-chrome.png", bustOpaque: true (the select
+  stage and co-op join fill their frame, as Paine's); bustFace as
+  printed. LANDING_ROWS.chrome (lives.js) stays 3.
 - Code, new: loadImage the strip (core.js) + a CHARACTERS.chrome field.
   render.js switches HUD faces for Paine only (painePortraitIndex):
   generalize it to every IC's strip, her order (victory, special, hurt,
@@ -165,8 +180,35 @@ OUTPUTS
 - Tests (tests/game.test.cjs): pinned sizes stay (chrome3 672x720,
   heroLanding3 320x600, portraits3 320x64, busts 576x720); "v3.4 five
   ICs" pins fw 112, 6 rows, the draw at (-56, -115), landing row 3
-  (OWNER b changes it); add the strip to "IC art: the 80x120
-  sheets..."; "Paine art states" follows the generalization.
+  (OWNER b changes it); the DATABASE test pins "img/bust-chrome.png":
+  now .webp; add the strip to "IC art: the 80x120 sheets..."; "Paine
+  art states" follows the generalization.
+
+SPEC, TEMPLATES, CHECKS
+- spec.json is the recipe above; templates/ holds movement, combat and
+  the 5 portraits (the bust box, the HUD squares, the face box).
+- npm run art:check: ok. Sources missing until the art comes; chrome3,
+  hero-landing3 and portraits3 exist; the strip and the bust are new.
+- npm run art:roundtrip (today's art painted back into this layout):
+  ok for rows 0, 3, 4, 5, the landing row and portraits3; rows 1-2,
+  the side run, 90% overlap but 6.3 px > 5: today's run frames are
+  centred by art_ics.py's rule, the spec centres runs on the body
+  (anchorX "body", as Paine's; the hammer on her shoulder weighs in).
+  With "cell" they pass (95%, 3 px), so the mapping is right. The
+  strip and the bust are new files: not compared.
+
+NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
+- Templates draw the cell, not the output frame: the 168x180 window
+  (and the landing row's 120x180) is invisible, so the hammer can be
+  painted where the import cuts it off. Wanted: a faint frame box
+  round each feet mark, per output (112x120 or 80x120 here).
+- A placement point per cell ("feet": [x, y], measured on the art):
+  "feet" and "body" are centroids, and her hammer (on the street in
+  the SMASH, low behind in the wind-up, on her shoulder in the run)
+  pulls both. Swing and landing cells use "cell" (as drawn), so any
+  drift in the painting shows as sliding feet.
+- Two outputs cropping the same square print their template labels on
+  top of each other (worked around: portraits3's cell crops 0.38).
 
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
