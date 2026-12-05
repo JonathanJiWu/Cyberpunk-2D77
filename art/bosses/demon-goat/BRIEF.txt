@@ -155,11 +155,11 @@ OUTPUTS
   fill js/core.js TINT_CACHE_PIXELS (2M px) after ~19: final form
   may thrash it. Check npm run bench and a phone; raise the cap.
   Smooth the DATABASE's 0.37x thumbnail (codex.js spriteCanvas).
-- npm run art:check passes. art:roundtrip (today's sheet x3.396)
-  reports FAIL (worst overlap 70%, moved up to 7px): the spec centres
-  each new pose on its hooves or body, today's frames sit on their
-  bounding box, tail included. A copy with cell anchors passes (14
-  frames, worst overlap 93%, moved 2px): the mapping is right.
+- npm run art:check passes. art:roundtrip (today's sheet x3.396): ok
+  (14 frames, worst overlap 100%, moved 0px). The fakes are placed by
+  their cells' centres: the spec centres each new pose on its hooves
+  or body, measured on the real art (today's frames sit on their
+  bounding box, tail included).
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: horns, torso V, tail

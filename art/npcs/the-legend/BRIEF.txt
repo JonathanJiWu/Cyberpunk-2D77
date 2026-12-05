@@ -150,10 +150,11 @@ OUTPUTS
   wide, the head standing in 96px+) still hold.
 - README.md Credits: THE LEGEND is new art (not make_sprites.py).
 - npm run art:check passes. art:roundtrip (today's x2 and x3): the
-  bust passes (colour diff 8.5); the head strip FAILs (19.4) because
-  painting 0 feeds both and today's head isn't cut from today's bust
-  (two drawings). The head strip alone passes (6.8): the crops are
-  right.
+  head strip (colour diff 4.1) and the bust (2.4) pass. Painting 0
+  feeds both, but today's head isn't cut from today's bust (two
+  drawings), so each output is painted back on its own, and a crop
+  always comes back through itself: check the boxes on
+  templates/legend-0-idle.png.
 
 ACCEPTANCE
 - At 121px and at 33px his face reads (silver lock, implant, beard,

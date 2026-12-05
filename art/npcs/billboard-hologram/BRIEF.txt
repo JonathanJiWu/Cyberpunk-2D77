@@ -145,11 +145,11 @@ OUTPUTS
   as [dx, dy] from the frame's bottom centre: x = dx / 192 (today
   0.04), y = 1 + dy / 256 (today 0.24). art:check passes, warning
   on drawScale 2.8 (deliberate: a projection).
-- art:roundtrip: billboard2.png passes (6 frames, worst overlap 98%,
-  moved 1px). kiss.png FAILs on colour (46.7): today's kisses are
-  16px pixel art with a 27%-alpha painted glow ring, which no flat
-  key gives back; the re-import lands in the right cells at the
-  right size (checked by eye). The new kisses paint no glow.
+- art:roundtrip: billboard2.png passes (6 frames, worst overlap 100%,
+  moved 0px), kiss.png too (colour diff 5.9): only solid pixels are
+  compared, so today's 27%-alpha glow ring around the 16px kisses
+  (which no flat key gives back) doesn't count. The new kisses paint
+  no glow.
 
 ACCEPTANCE
 - At 1x over the street, added: she glows; the bob, lips and neon

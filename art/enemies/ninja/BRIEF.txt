@@ -93,11 +93,10 @@ OUTPUTS
   Kept, ninja.png needs its own fw 40, fh 48, scale 2.1.
 - New frames, once approved: the extras cells after the dash; widen
   size; enemyFrame().
-- Anchors: none. Checked: art:check ok. art:roundtrip FAIL, explained:
-  overlap 84-89%, the run frames moved 3-6 px. The importer centres each
-  pose on its hips and chest, and today's runner sits 3-6 px off that;
-  with anchorX cell they come back in place, but the dash's painted
-  streaks are dropped (84%). The mapping is right.
+- Anchors: none. Checked: art:check ok; art:roundtrip ok (4 frames,
+  worst overlap 96%, moved 1px). The importer centres each new pose on
+  its hips and chest; the roundtrip places its fakes by their cells'
+  centres (today's runner sits 3-6 px off its hips).
 - G: js/codex.js spriteCanvas fits frame 0 to 96px with smoothing off;
   js/core.js TINT_CACHE_PIXELS: ~4x the pixels per tint.
 

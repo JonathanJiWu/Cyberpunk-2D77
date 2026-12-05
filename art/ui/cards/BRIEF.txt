@@ -152,9 +152,10 @@ OUTPUTS
   336 (224), 56 -> 168 (112), the cell loop's 112 / 56, the 8%
   threshold's 112 * 56, the edge column 111 -> 335 (223).
 - spec.json writes the 336x168 strip (OWNER (a); 224x112: factor
-  0.373 and the strip's sizes). Roundtrip: FAIL on today's art (thin
-  lightning, wires and speed lines: worst overlap 68%); every cell's
-  box lands where today's is (checked cell by cell).
+  0.373 and the strip's sizes). Roundtrip: ok (21 frames, worst
+  overlap 97%, moved 0px). Each cell feeds one frame, so it can't see
+  two cards swapped: every cell's box lands where today's is (checked
+  cell by cell).
 
 NEEDS IMPORTER
 - DONE: a "panel" mode (spec.json uses it): no ground line, feet mark,

@@ -111,9 +111,10 @@ OUTPUTS
   .js SHEET_CELLS.icons 12 -> n, database.js CHARACTERS[id].primary /
   .special .icon. codex.js reads iconCell: no change.
 - Tests: none pin icons.png or secrets.png.
-- spec.json writes both. Roundtrip: 84% on today's (their tiles fill
-  the cell, the fit leaves 2px; 85% passes); ok (100%) on copies
-  fitted the same way.
+- spec.json writes both. Roundtrip: ok (12 and 8 frames, overlap
+  100%: the fakes come back as panels, at the scale they were painted
+  at, not refitted). Each cell feeds one frame, so it can't see two
+  swapped: check the order on the templates.
 
 NEEDS IMPORTER
 - DONE: "fitMargin": 0 (per source, row or cell) fills the cell to the

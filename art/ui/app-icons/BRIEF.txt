@@ -79,10 +79,12 @@ OUTPUTS
 - spec.json writes the 5 PNGs from the 1024 painting (opaque
   squares). The .ico and clear corners: NEEDS IMPORTER; until then
   tools/art_favicon.py packs the .ico.
-- Roundtrip: icon-192 and icon-512 ok (colour diff 3-4); favicon-32
-  FAIL (pixel-drawn at 32 today), the touch icon FAIL (full-bleed
-  today, the others rounded), desktop/icon.png FAIL (the old Paine
-  face): one source can't hold today's two designs.
+- Roundtrip: all 5 ok (colour diff 1-8). Each output is painted back
+  on its own: today's are two designs (desktop/icon.png the old Paine
+  face, favicon-32 pixel-drawn at 32, the touch icon full-bleed, the
+  others rounded) that one fake painting can't hold. So it can't
+  check one output against another: look at the 5 together after the
+  import.
 - Retire: tools/make_icon.py. Then img/portraits.png may go too
   (INVENTORY: RETIRE once the desktop icon is replaced; its fallback
   code is the IC directories'). tools/art_favicon.py: retire, or

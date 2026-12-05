@@ -215,14 +215,14 @@ SPEC, TEMPLATES, CHECKS
   squares, the face box).
 - npm run art:check: ok; sources missing until the art comes; a
   warning that chrome3 is 672x720 until the import makes it 672x1584.
-- npm run art:roundtrip can't compare today's chrome3 as it is (its
-  frames grow to 144 tall and it gains rows). With today's frames
-  re-framed into the new layout (v3.5): rows 0, 3, 4, 5, the landing
-  row and portraits3 ok; rows 1-2, the side run, 90% but 6.3 px > 5:
-  today's run frames are centred by art_ics.py's rule, the spec
-  centres runs on the body (anchorX "body", as Paine's; the hammer on
-  her shoulder weighs in). The crouch, hurt, victory and special rows,
-  the strip, the bust and the win panel are new: not compared.
+- npm run art:roundtrip: ok. The output's "today" lays today's 112x120
+  frames on the new 112x144 grid (baseline 115 on 139): rows 0-5, the
+  landing row and portraits3 ok (overlap 99-100%, moved up to 4px).
+  Rows 6-10 (crouch, hurt, victory, special) are planned, not
+  compared until the art lands; the strip, the bust and the win panel
+  are new files. The fakes are placed by their cells' centres: the
+  spec centres runs on the body (anchorX "body", as Paine's; the
+  hammer on her shoulder weighs in), measured on the real art.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale

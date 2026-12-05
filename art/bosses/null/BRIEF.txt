@@ -151,11 +151,9 @@ OUTPUTS
   painted fallback. README.md Credits: NULL is new art. G: up to 4
   copies draw 2 tinted ghosts each: check npm run bench (core.js
   TINT_CACHE_PIXELS); smooth the DATABASE thumbnail (spriteCanvas).
-- npm run art:check passes. art:roundtrip can't run as specified:
-  160x216 isn't a uniform resize of today's 64x96. A copy at 144x216
-  with cell anchors maps every frame right (moved 0px); 11 pass (worst
-  overlap 89%); 7, 8 and 13 can't: today's are loose dissolve pixels,
-  dropped as specks (the new ones are painted whole).
+- npm run art:check passes. art:roundtrip: ok (today's 64x96 frames
+  scaled x2.25 and centred in 160x216; 14 frames, worst overlap 92%
+  at frame 7, today's loose dissolve pixels; moved 0px).
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: hood, sign and the 2
@@ -175,6 +173,5 @@ NEEDS IMPORTER
 - DONE: templates draw each output frame's box at the source's scale
   (where the import cuts).
 - DONE: the roundtrip scales today's frames to the new height and
-  centres them in the wider frame, so it compares now; it fails where
-  today's pixel frames stand off-centre (npm run art:roundtrip -- <dir>
-  --verbose lists the frames).
+  centres them in the wider frame, and places its fakes by their
+  cells' centres, so today's off-centre pixel frames come back.

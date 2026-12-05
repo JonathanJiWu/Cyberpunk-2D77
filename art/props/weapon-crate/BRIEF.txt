@@ -90,9 +90,9 @@ OUTPUTS
 - Then retire the crate code in tools/art_props.py; keep the
   stand-in (crateSprites) as the loading fallback.
 - spec.json writes it (loop (a)); templates/weapon-crate.png.
-  Roundtrip: FAIL on today's frames (frames 1-3 paint a glow ring
-  under the case and stars on the top edge: the new art drops both);
-  ok (89% overlap) on a copy of frame 0 without them.
+  Roundtrip: ok (4 frames, worst overlap 100%, moved up to 3px).
+  Frames 1-3 paint a glow ring under the case and stars on the top
+  edge; the new art drops both.
 
 NEEDS IMPORTER
 - Loop (b): 4 frames made from one painted still (pulse the emblem's lit

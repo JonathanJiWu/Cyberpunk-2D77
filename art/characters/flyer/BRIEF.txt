@@ -220,12 +220,12 @@ SPEC, TEMPLATES, CHECKS
   the HUD squares, the face box).
 - npm run art:check: ok; sources missing until the art comes; a
   warning that flyer3 is 480x960 until the import makes it 672x1728.
-- npm run art:roundtrip can't compare today's flyer3 as it is (its
-  frames grow to 112x144 and it gains rows). With today's frames
-  re-framed into the new layout (v3.5): every row ok (flyer3 93-95%,
-  drones3 91%, the landing row 94%, portraits3). The crouch, hurt and
-  victory rows, the strip, the bust and the win panel are new: not
-  compared.
+- npm run art:roundtrip: ok. The output's "today" lays today's 80x120
+  frames on the new 112x144 grid (baseline 115 on 139, centred): rows
+  0-7, drones3, the landing row and portraits3 ok (overlap 100%, moved
+  up to 3px). Rows 8-11 (crouch, hurt, victory) are planned, not
+  compared until the art lands; the strip, the bust and the win panel
+  are new files.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale

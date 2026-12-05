@@ -144,12 +144,11 @@ OUTPUTS
   tinted frames are cached (core.js TINT_CACHE_PIXELS, 2M px) and a
   frame is 6.9x bigger: check npm run bench and a phone in a raging
   fight; smooth the DATABASE thumbnail (codex.js spriteCanvas).
-- npm run art:check passes. art:roundtrip can't run as specified:
-  176x240 isn't a uniform resize of today's 64x96 ("nothing to
-  compare"). A copy at 160x240 with cell anchors passes (14 frames,
-  worst overlap 93%, moved 0px): the mapping is right. With the
-  spec's own anchors it moves up to 6px (overlap 59%): today's dash
-  sits 17px off its body; the new art is centred on it.
+- npm run art:check passes. art:roundtrip: ok (today's 64x96 frames
+  scaled x2.5 and centred in 176x240; 14 frames, worst overlap 97%,
+  moved up to 1px). The fakes are placed by their cells' centres, not
+  the spec's anchors (measured on the real art: today's dash sits
+  17px off its body; the new art is centred on it).
 
 ACCEPTANCE
 - At 1x on all three city layers and at ~40%: the hexagon and red
@@ -170,6 +169,5 @@ NEEDS IMPORTER
 - DONE: templates draw each output frame's box at the source's scale
   (where the import cuts).
 - DONE: the roundtrip scales today's frames to the new height and
-  centres them in the wider frame, so it compares now; it fails where
-  today's pixel frames stand off-centre (npm run art:roundtrip -- <dir>
-  --verbose lists the frames).
+  centres them in the wider frame, and places its fakes by their
+  cells' centres, so today's off-centre pixel frames come back.
