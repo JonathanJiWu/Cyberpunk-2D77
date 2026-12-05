@@ -1,10 +1,12 @@
 "use strict";
 // =============================================================================
 // Input and settings.
-//   Keyboard: A/D run, W/S aim, Space jump, J fire, K flame.
+//   Keyboard: A/D run, W/S aim (S held on the ground crouches), Space
+//             jump (S + Space drops through a platform), J fire, K special.
 //   Mouse:    left button fires at the cursor, right button uses the special.
 //   Touch:    left stick runs; flick it up to jump (again in the air for a
-//             double jump); hold it down on a platform to drop through.
+//             double jump); hold it down to crouch, flick it down twice on
+//             a platform to drop through (player.js CROUCH).
 //             Right side, "twin-stick": a second stick, push it to aim + fire.
 //             Right side, "tap": tap to fire at that spot, hold to rapid-fire.
 //             SPECIAL: a button in the corner (Paine's flame toggles on/off).

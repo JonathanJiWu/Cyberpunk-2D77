@@ -23,7 +23,7 @@ You have **1 life** (3 with the LIVES setting), and the game runs at 60% speed u
 - **1 life by default** (3 lives is a setting), and **GAME SPEED** runs at 60% by default (80% and 100% are settings).
 - **A new score** from kills, damage, boss-kill speed, levels, bosses and the win, times your mode, with a breakdown at the end of each run. Old scores stay on a LEGACY board.
 
-v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.5 adds a **crouch**: hold down on the ground to duck and fire low and level, straight into a Glitch Crawler (Paine crouches now, the rest of the cast as their crouch art lands), plus art kits for the rest of the cast and a plan for Paine's bow at all 9 aim angles. v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
@@ -147,9 +147,10 @@ These are on the start and pause menus and remembered between visits.
 |---|---|
 | Run | A / D or ← / → |
 | Aim | W / S or ↑ / ↓ (combine with A / D for diagonals) |
-| Jump | Space (again in the air to double jump; S + Space drops through a platform) |
+| Jump | Space (again in the air to double jump; S + Space, or S twice quickly, drops through a platform) |
+| Crouch | Hold S or ↓ on the ground: a shorter hitbox, no running (A / D turn you round) and a level shot from low down that hits a Glitch Crawler head-on. A mouse shot aimed steeply stands you up to fire. Paine crouches now; until an IC's crouch art lands, S aims down as before. |
 | Primary attack | J (hold to keep attacking) or left click (aims at the cursor) |
-| Special | K or right click: Paine's Flame On, Tetsu's Iaido Dash, Sudo's Time Dilation. |
+| Special | K or right click: Paine's Flame On, Tetsu's Iaido Dash, Sudo's Time Dilation, Flyer's Shock Stomp. Chrome's Mirror Steel is always on. |
 | Level-up cards | 1 / 2 / 3, arrows + Enter, or click. **R** rerolls (3 per run). |
 | Pause | P or Esc. The pause menu has Respec and the IC hot-swap. |
 | Mute | M |
@@ -159,10 +160,10 @@ These are on the start and pause menus and remembered between visits.
 
 | Control | What it does |
 |---|---|
-| Left stick (left half of the screen) | Run. Flick up to jump, and again in the air to double jump. Hold down on a platform to drop through. |
+| Left stick (left half of the screen) | Run. Flick up to jump, and again in the air to double jump. Hold down to crouch (Paine for now); flick down twice on a platform to drop through. |
 | Twin-stick (right half) | A second stick: push it in a direction to aim and fire that way. |
 | Tap (right half) | Tap to fire toward that exact spot. Keep your finger down to rapid-fire, and drag to aim. |
-| SPECIAL (bottom-right corner) | FLAME ON, DASH or SLOW-MO. The ring shows your heat, focus or RAM. |
+| SPECIAL (bottom-right corner) | FLAME ON, DASH, SLOW-MO or STOMP. The ring shows your heat, focus, RAM or fuel. |
 
 ## Controllers
 Plug in a pad (USB or Bluetooth) and press any button. A toast confirms it (**CONTROLLER CONNECTED: Xbox**) and every prompt switches to that pad's buttons. It uses the standard Gamepad API, so it works the same in Chrome, Edge and the Electron app.
@@ -176,7 +177,8 @@ Plug in a pad (USB or Bluetooth) and press any button. A toast confirms it (**CO
 |---|---|---|---|
 | Run | Left stick or D-pad | Left stick or D-pad | Left stick or D-pad |
 | Jump (again in the air to double jump) | A | ✕ | 1 |
-| Drop through a platform | Down + A | Down + ✕ | Down + 1 |
+| Crouch (Paine for now) | Hold down | Hold down | Hold down |
+| Drop through a platform | Down + A, or down twice quickly | Down + ✕, or down twice quickly | Down + 1, or down twice quickly |
 | Primary attack | RT (or RB, X) | R2 (or R1, □) | R2 (or R1, 3) |
 | Special | LT (or LB, B) | L2 (or L1, ○) | L2 (or L1, 2) |
 | Aim and fire that way | Right stick | Right stick | Right stick |
@@ -310,7 +312,7 @@ The art is being replaced, piece by piece, by new painted art in the style of Pa
 - `templates/`: layout guides for each source image (cells, poses, ground lines, the character's height, facing, the background colour), made from the spec;
 - `source/`: the new source images.
 
-`tools/art_import.cjs` turns a directory's sources into the game's images: it keys out the flat background, finds each pose (whole, even if it crosses a grid line, without its neighbours' slivers), scales each sheet by one factor, puts the feet on the baseline (jumps stay lifted), mirrors the left-facing rows, can rewrite one region of a shared sheet and nothing else, crops portraits and busts, and writes small PNGs (or WebP for opaque paintings). It prints the code fields to update, such as Paine's arrow anchors.
+`tools/art_import.cjs` turns a directory's sources into the game's images: it keys out the flat background, finds each pose (whole, even if it crosses a grid line, without its neighbours' slivers), scales each sheet by one factor, puts the feet on the baseline (jumps stay lifted), mirrors the left-facing rows, fills a row from a stand-in (`"else"`) until its new source image is painted, can rewrite one region of a shared sheet and nothing else, crops portraits and busts, and writes small PNGs (or WebP for opaque paintings). It prints the code fields to update, such as Paine's arrow anchors.
 
 | Command | What it does |
 |---|---|

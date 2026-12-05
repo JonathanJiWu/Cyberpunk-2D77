@@ -1,5 +1,20 @@
 # Patch Notes
 
+## v3.5: The Crouch Update (2026-12-05)
+
+- **Crouch:** hold down on the ground (S, ↓, the left stick or the D-pad):
+  - you duck: the hitbox drops from 104 px to 72 px tall, feet where they were;
+  - you stop running: left / right only turn you round;
+  - your weapon fires dead level from low down: Paine's arrow hits a Glitch Crawler (the robot dog) head-on instead of at an angle;
+  - a mouse, finger or aim-stick shot aimed more than about 26° off level stands you up to fire, and so does a jump or a hit's hop.
+  - Paine crouches now. The other ICs crouch once their crouch art is in; until then down aims down as before.
+- **Dropping through a platform:** down + jump as before, or down twice quickly. On a phone, flick the stick down twice; holding it down crouches.
+- **Flyer:** her burner glow and drone dock now follow her pose (run, jump, Shock Stomp). Since she arrived in v3.4 they stayed where her idle pose has them.
+- **For artists:**
+  - an art kit for Tetsu, Sudo, Chrome and Flyer: posters, full sprite sets, the crouch and the new action rows (art/characters/ART-KIT.txt and each IC's BRIEF.txt);
+  - Paine's bow at all 9 aim angles and her crouch shot: the sheets, poses, timing and transitions (art/characters/paine/BRIEF.txt, BOW AIMS), with templates to paint on;
+  - the importer fills a row from a stand-in (`"else"`) until its new source image is painted, so a sheet takes new art row by row.
+
 ## v3.4.1: Paine's new art, optimized (2026-12-04)
 
 - **Paine's new art** (the owner's) is re-imported through the new art importer:

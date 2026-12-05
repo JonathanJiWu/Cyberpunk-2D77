@@ -6,11 +6,12 @@
 //             USB / Bluetooth pads. Pads without the "standard" mapping get a
 //             fallback: axes 0/1 run, axes 2/3 or 3/4 aim, buttons 0-3 are the
 //             face buttons.
-//   Playing:  left stick / D-pad run, A jumps (Down + A drops through), RT or
-//             RB fires, LT or LB is the special (held for Paine's flame), the
-//             right stick aims and fires like the touch twin-stick, Start
-//             pauses. It all goes through the shared input model (input.pad,
-//             input.aim, input.jumpQueued, input.specialQueued in input.js).
+//   Playing:  left stick / D-pad run (held down: crouch), A jumps (Down + A,
+//             or down twice quickly, drops through), RT or RB fires, LT or LB
+//             is the special (held for Paine's flame), the right stick aims
+//             and fires like the touch twin-stick, Start pauses. It all goes
+//             through the shared input model (input.pad, input.aim,
+//             input.jumpQueued, input.specialQueued in input.js).
 //   Menus:    the D-pad / left stick move a neon focus ring around whatever
 //             screen is on top. A clicks, B is Escape, Y rerolls, Start
 //             pauses / resumes / starts, Back opens the DATABASE.
