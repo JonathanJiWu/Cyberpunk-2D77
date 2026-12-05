@@ -2862,6 +2862,199 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  // v3.5 CROUCH (player.js CROUCH): hold down on the ground
+  await test("crouch: holding S crouches (a 72 px hitbox on the same feet, no running, A / D turn her round); Paine's level arrow from the crouch flies dead level into a Glitch Crawler her standing level arrow flies over", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const run = (n) => {
+        for (let i = 0; i < n; i++) update(1 / 60);
+      };
+      const firstArrow = () => {
+        let t = 0;
+        while (!playerShots.some((s) => s.kind === "arrow") && t < 2) {
+          update(1 / 60);
+          t += 1 / 60;
+        }
+        return playerShots.find((s) => s.kind === "arrow");
+      };
+      player.x = 900;
+      run(2);
+      const feet = player.y + player.h;
+      // standing, nothing to snap onto: a level arrow from her chest
+      input.keys.add("KeyJ");
+      const a0 = firstArrow();
+      out.stand = { up: Math.round(feet - a0.y), vy: Math.round(a0.vy), h: player.h };
+      input.keys.clear();
+      run(40);
+      playerShots.length = 0;
+      // crouch: shorter, same feet, the crouch row's idle frame (after the enter frame)
+      input.keys.add("KeyS");
+      run(1);
+      const enter = heroFrame();
+      run(12);
+      const idle = heroFrame();
+      const C = CHARACTERS.paine.art.crouch;
+      out.rows = C.rows;
+      out.crouch = { on: player.crouch, h: player.h, feet: Math.round(player.y + player.h - feet), enter: [enter.row, enter.fx], idle: [idle.row, idle.fx], want: [C.rows[1], C.enter, C.idle] };
+      // A / D turn her round without moving her; she stays down
+      const x0 = player.x;
+      input.keys.add("KeyA");
+      run(30);
+      out.turn = { facing: player.facing, moved: Math.round(player.x - x0), crouch: player.crouch, row: heroFrame().row };
+      input.keys.delete("KeyA");
+      input.keys.add("KeyD");
+      run(5);
+      out.turnBack = player.facing;
+      input.keys.delete("KeyD");
+      // a Glitch Crawler ahead (held still): the crouched level arrow hits it head-on
+      const e = spawnEnemy("crawler", player.x + 420, GROUND_Y - ENEMY_TYPES.crawler.h, { elite: false });
+      e.hp = e.maxHp = 9999;
+      e.stun = 30;
+      input.keys.add("KeyJ");
+      run(1);
+      out.drawRow = heroFrame().row;
+      const a1 = firstArrow();
+      out.low = { up: Math.round(feet - a1.y), vy: Math.round(a1.vy), crouch: player.crouch, row: heroFrame().row, fx: heroFrame().fx };
+      input.keys.delete("KeyJ");
+      for (let i = 0; i < 40 && e.hp >= 9999; i++) update(1 / 60);
+      out.hit = e.hp < 9999;
+      out.crawler = { top: Math.round(feet - e.y), reach: Math.round(feet - e.y) + a1.r };
+      // let go of S: standing again, same feet
+      input.keys.clear();
+      run(3);
+      out.up = { on: player.crouch, h: player.h, feet: Math.round(player.y + player.h - feet) };
+      return out;
+    });
+    assert(r.stand.h === 104 && r.stand.vy === 0 && r.stand.up > 60, "a standing level arrow: " + JSON.stringify(r.stand));
+    assert(r.crouch.on && r.crouch.h === 72 && r.crouch.feet === 0, "S did not crouch on the same feet: " + JSON.stringify(r.crouch));
+    assert(r.crouch.enter[0] === r.crouch.want[0] && r.crouch.enter[1] === r.crouch.want[1] && r.crouch.idle[1] === r.crouch.want[2], "crouch frames (enter, then idle): " + JSON.stringify(r.crouch));
+    assert(r.turn.facing === -1 && r.turn.moved === 0 && r.turn.crouch && r.turn.row === r.rows[0] && r.turnBack === 1, "A / D while crouched: " + JSON.stringify(r.turn));
+    assert(r.drawRow === r.rows[1] && r.low.crouch && r.low.row === r.rows[1], "the crouched draw shows the crouch row: " + JSON.stringify(r));
+    assert(r.low.vy === 0 && r.low.up < r.crawler.reach && r.low.up > 20, "the crouched arrow is not level and low: " + JSON.stringify(r));
+    assert(r.hit, "the crouched level arrow missed the crawler: " + JSON.stringify(r));
+    assert(r.stand.up > r.crawler.reach, "the standing arrow should fly over a crawler: " + JSON.stringify(r));
+    assert(!r.up.on && r.up.h === 104 && r.up.feet === 0, "letting go of S: " + JSON.stringify(r.up));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("crouch: an IC whose loaded sheet has no crouch rows yet (Sudo) doesn't crouch: holding S on the ground still aims down, the hitbox stays standing", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.hackerman3), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      for (let i = 0; i < 2; i++) update(1 / 60);
+      input.keys.add("KeyS");
+      for (let i = 0; i < 20; i++) update(1 / 60);
+      const aim = holdAim();
+      const out = { rows: crouchRows(heroArt()), crouch: player.crouch, h: player.h, aimY: aim.y, ground: player.onGround };
+      input.keys.clear();
+      return out;
+    });
+    assert(!r.rows && !r.crouch && r.h === 104 && r.ground, "Sudo crouched without crouch frames: " + JSON.stringify(r));
+    assert(r.aimY > 0, "S should still aim down: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("crouch: on a platform, holding S stays on it, S + Space drops through, so does S twice quickly; jumping or a hit stands you up; a steep mouse shot stands Paine up, a level one keeps her down", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 }); // (her crouch rows)
+    const r = await page.evaluate(() => {
+      const out = {};
+      const run = (n) => {
+        for (let i = 0; i < n; i++) update(1 / 60);
+      };
+      const plat = platforms[0];
+      const onPlat = () => {
+        Object.assign(player, { x: plat.x + 40, y: plat.y - player.h - 1, vx: 0, vy: 0, onGround: false, standingOn: null });
+        input.keys.clear();
+        run(20);
+      };
+      // hold S: crouched on the platform, not through it
+      onPlat();
+      input.keys.add("KeyS");
+      run(40);
+      out.hold = { crouch: player.crouch, on: player.standingOn === plat };
+      // S + Space: through
+      input.jumpQueued = true;
+      run(20);
+      out.spaceDrop = player.y > plat.y;
+      // S, let go, S again quickly: through
+      onPlat();
+      input.keys.add("KeyS");
+      run(4);
+      input.keys.delete("KeyS");
+      run(4);
+      input.keys.add("KeyS");
+      run(20);
+      out.doubleDrop = player.y > plat.y;
+      // ...but not two slow presses
+      onPlat();
+      input.keys.add("KeyS");
+      run(30);
+      input.keys.delete("KeyS");
+      run(30);
+      input.keys.add("KeyS");
+      run(20);
+      out.slow = { on: player.standingOn === plat, crouch: player.crouch };
+      // jumping from the crouch stands you up
+      input.keys.clear();
+      Object.assign(player, { x: 900, y: GROUND_Y - player.h, vx: 0, vy: 0 });
+      run(5);
+      input.keys.add("KeyS");
+      run(10);
+      input.jumpQueued = true;
+      run(3);
+      out.jump = { air: !player.onGround, crouch: player.crouch, h: player.h };
+      run(80);
+      // a hit's hop stands you up too
+      input.keys.add("KeyS");
+      run(10);
+      player.invuln = 0;
+      hurtPlayer(5, player.x + 100, player.y);
+      run(2);
+      out.hit = { crouch: player.crouch, h: player.h };
+      input.keys.clear();
+      run(90);
+      // mouse: a level shot keeps her down, a steep one stands her up to take it
+      // (nothing else may hit her meanwhile: a hit's hop would stand her up)
+      enemies.length = 0;
+      enemyShots.length = 0;
+      player.invuln = 99;
+      input.keys.add("KeyS");
+      run(10);
+      const pc = centerOf(player);
+      Object.assign(input.mouse, { zap: true, x: pc.x + 600, y: player.y + player.h - 40 });
+      run(8);
+      out.mouseLevel = { crouch: player.crouch, draw: !!player.draw };
+      input.mouse.y = pc.y - 600;
+      run(8);
+      out.mouseSteep = { crouch: player.crouch, draw: !!player.draw, row: heroFrame().row };
+      input.mouse.zap = false;
+      run(60);
+      out.after = player.crouch;
+      out.rows = CHARACTERS.paine.art.crouch.rows;
+      input.keys.clear();
+      return out;
+    });
+    assert(r.hold.crouch && r.hold.on, "holding S on a platform: " + JSON.stringify(r.hold));
+    assert(r.spaceDrop, "S + Space did not drop through: " + JSON.stringify(r));
+    assert(r.doubleDrop, "S twice quickly did not drop through: " + JSON.stringify(r));
+    assert(r.slow.on && r.slow.crouch, "two slow presses of S dropped through: " + JSON.stringify(r.slow));
+    assert(r.jump.air && !r.jump.crouch && r.jump.h === 104, "a jump from the crouch: " + JSON.stringify(r.jump));
+    assert(!r.hit.crouch && r.hit.h === 104, "a hit while crouched: " + JSON.stringify(r.hit));
+    assert(r.mouseLevel.crouch && r.mouseLevel.draw, "a level mouse shot from the crouch: " + JSON.stringify(r.mouseLevel));
+    assert(!r.mouseSteep.crouch && r.mouseSteep.draw && !r.rows.includes(r.mouseSteep.row), "a steep mouse shot did not stand her up: " + JSON.stringify(r.mouseSteep));
+    assert(r.after, "she did not crouch again after the steep shot: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("parried enemy shots keep their look: shuriken, meteors and rings aren't drawn as the old energy ball", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
@@ -5004,7 +5197,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("phone: left stick flick up jumps, a second flick double-jumps, holding down drops", async () => {
+  await test("phone: left stick flick up jumps, a second flick double-jumps; holding it down crouches on a platform, flicking it down twice drops through", async () => {
     const { context, page } = await open(browser, url, phone);
     await startRun(page, { settings: { autoFire: false, touchAim: "twin" } });
     const vp = page.viewportSize();
@@ -5022,7 +5215,8 @@ const fastForward = (page, seconds, bot) =>
     await touch(cdp, "touchEnd", [base]);
     assert(first.air && first.jumps === 1, "first flick did not jump: " + JSON.stringify(first));
     assert(second === 2, "second flick did not double-jump: " + second);
-    // drop through a platform by holding the stick down
+    // v3.5: holding the stick down crouches (and stays on the platform);
+    // flicking it down twice quickly drops through
     await page.evaluate(() => {
       const p = platforms[0];
       player.x = p.x + 40;
@@ -5034,10 +5228,22 @@ const fastForward = (page, seconds, bot) =>
     await touch(cdp, "touchStart", [base]);
     await touch(cdp, "touchMove", [{ ...base, y: base.y + 60 }]);
     await page.waitForTimeout(1000); // (real time at the default 60% game speed)
+    const held = await page.evaluate(() => ({ crouch: player.crouch, on: player.standingOn === platforms[0] }));
+    await touch(cdp, "touchMove", [base]); // back to the centre: up she gets
+    await page.waitForTimeout(700);
+    const stood = await page.evaluate(() => !player.crouch);
+    await touch(cdp, "touchMove", [{ ...base, y: base.y + 60 }]); // flick down...
+    await page.waitForTimeout(60);
+    await touch(cdp, "touchMove", [base]);
+    await page.waitForTimeout(60);
+    await touch(cdp, "touchMove", [{ ...base, y: base.y + 60 }]); // ...and again
+    await page.waitForTimeout(600);
     const dropped = await page.evaluate(() => player.y > platforms[0].y);
     await touch(cdp, "touchEnd", [base]);
     assert(on, "player not standing on the platform before dropping");
-    assert(dropped, "holding the stick down did not drop through");
+    assert(held.crouch && held.on, "holding the stick down should crouch on the platform: " + JSON.stringify(held));
+    assert(stood, "letting the stick back did not stand her up");
+    assert(dropped, "flicking the stick down twice did not drop through");
     await context.close();
   });
 
@@ -6418,8 +6624,8 @@ const fastForward = (page, seconds, bot) =>
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings;
-    // the owner's Paine art: 27 rows of 112x144 frames, wide enough for her bow)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 3888], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // the owner's Paine art: 29 rows of 112x144 frames, wide enough for her bow; v3.5: + 2 crouch rows)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {

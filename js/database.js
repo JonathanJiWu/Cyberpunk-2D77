@@ -40,6 +40,10 @@ const CHARACTERS = {
       },
       special: { row: 24, frames: 5, fps: 15 },
       reactions: { hurtRow: 25, victoryRow: 26, frames: 5, fps: 8 },
+      // v3.5 crouch rows (left, right): enter, idle, then draw, full draw,
+      // release, recover. For now all her low stance from the movement
+      // sheet (the bow held flat), the enter its squat: art/characters/paine
+      crouch: { rows: [27, 28], enter: 0, idle: 1, attack: 2, tip: [26, -45.9] },
     },
     // (no title: she's just PAINE. The UI shows a title only when an IC has one.)
     color: "#ff2457",

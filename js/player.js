@@ -10,13 +10,32 @@
 // around it: a v3.2 80x120 frame 1:1, or an older 32x48 frame at 2.5x.
 // `player`, `stats`, `playerShots` and `missiles` are `let`: in local co-op
 // (coop.js) they point at whichever player a per-player system runs for.
+const PLAYER_H = 104; // the standing hitbox's height
+
+// v3.5 CROUCH: hold down on the ground. The hitbox gets shorter with the feet
+// kept where they are; you stop running (left / right turn you round); your
+// weapon fires from low down: a level shot from the crouch hits a Glitch
+// Crawler (48 px tall) head-on. Down + jump, or down twice quickly, on a
+// platform still drops through it. The art: each IC's two crouch rows
+// (CHARACTERS[id].art.crouch: cols enter, idle, attack x4; anchors in its fx).
+// An IC whose loaded sheet has no crouch rows yet doesn't crouch: down aims
+// and drops as before (art/characters/<id>/BRIEF.txt: the rows to paint).
+const CROUCH = {
+  h: 72, // the crouched hitbox's height (the crouch art stands about 76 px)
+  push: 0.5, // how far down the stick (or the keys) must point...
+  cone: 1.05, // ...and how close to straight down: |x| <= y * cone (keys' S + D crouches facing right)
+  shift: 0.08, // s the transition frame shows, going down and coming up
+  band: 0.45, // rad: a pointer aim (mouse, finger, aim stick) this close to level fires from the crouch; steeper stands you up to shoot
+  doubleTap: 0.3, // s: down pressed twice this quickly on a platform drops through it
+};
+
 function makePlayerBody() {
   return {
     char: "paine",
     x: 200,
-    y: GROUND_Y - 104,
+    y: GROUND_Y - PLAYER_H,
     w: 44,
-    h: 104,
+    h: PLAYER_H,
     vx: 0,
     vy: 0,
     kbX: 0,
@@ -33,6 +52,10 @@ function makePlayerBody() {
     coyote: 0,
     jumpBuffer: 0,
     dropTimer: 0,
+    crouch: false, // v3.5 (setCrouch)
+    crouchShift: 0, // the transition frame's time left
+    downWas: false, // down held last frame (the double tap)
+    downTapT: 0, // time left for a second tap of down
     hp: TUNING.player.maxHp,
     ghostHp: TUNING.player.maxHp,
     heat: TUNING.heat.start,
@@ -133,6 +156,7 @@ function freshPlayer(char) {
   resetFlyerKit(); // (v3.4: the old body's drones go)
   player.char = char;
   computeStats();
+  setCrouch(player, false); // (standing: the y below uses the full height)
   Object.assign(player, {
     x: 200,
     y: GROUND_Y - player.h,
@@ -149,6 +173,9 @@ function freshPlayer(char) {
     coyote: 0,
     jumpBuffer: 0,
     dropTimer: 0,
+    crouchShift: 0,
+    downWas: false,
+    downTapT: 0,
     hp: stats.maxHp,
     ghostHp: stats.maxHp,
     heat: TUNING.heat.start,
@@ -208,14 +235,20 @@ function updatePlayer(dt) {
   p.hurtAnimT = Math.max(0, p.hurtAnimT - dt);
   p.pierceFlash = Math.max(0, p.pierceFlash - dt);
 
-  // Run (Chrome slows down to wind up her hammer: kitSpeedMul)
-  const target = move.x * stats.speed * kitSpeedMul();
+  // v3.5 Crouch: hold down on the ground (see CROUCH)
+  const down = downHeld(move);
+  p.crouchShift = Math.max(0, p.crouchShift - dt);
+  setCrouch(p, down && p.onGround && canCrouch(p));
+
+  // Run (Chrome slows down to wind up her hammer: kitSpeedMul); crouched, you
+  // stay put and left / right only turn you round
+  const target = p.crouch ? 0 : move.x * stats.speed * kitSpeedMul();
   const a = T.accel * dt;
   p.vx = p.vx < target ? Math.min(target, p.vx + a) : Math.max(target, p.vx - a);
-  p.moving = Math.abs(move.x) > 0.1;
+  p.moving = !p.crouch && Math.abs(move.x) > 0.1;
   // You keep facing the way you fired for a moment, even running backwards
   p.faceLock -= dt;
-  if (p.moving && p.faceLock <= 0) p.facing = move.x > 0 ? 1 : -1;
+  if (Math.abs(move.x) > 0.1 && p.faceLock <= 0) p.facing = move.x > 0 ? 1 : -1;
 
   // Jump (with coyote time, buffering, double jump and drop-through)
   p.coyote -= dt;
@@ -225,27 +258,18 @@ function updatePlayer(dt) {
     input.jumpQueued = false;
     p.jumpBuffer = T.jumpBuffer;
   }
-  const standingOnPlatform = p.onGround && p.standingOn && !p.standingOn.ground;
-  if (input.stick.id !== null && move.y > 0.7 && standingOnPlatform) {
-    p.dropHold = (p.dropHold || 0) + dt;
-    if (p.dropHold > 0.22) {
-      p.dropHold = 0;
-      p.dropTimer = 0.25;
-      p.onGround = false;
-      p.standingOn = null;
-      p.vy = 80;
-    }
-  } else {
-    p.dropHold = 0;
+  // Drop through a platform: down + jump, or down twice quickly (on a phone:
+  // flick the stick down twice; holding it down crouches)
+  const onPlatform = p.onGround && p.standingOn && !p.standingOn.ground;
+  p.downTapT -= dt;
+  if (down && !p.downWas) {
+    if (p.downTapT > 0 && onPlatform) dropThrough(p);
+    else p.downTapT = CROUCH.doubleTap;
   }
+  p.downWas = down;
   if (p.jumpBuffer > 0) {
-    const onPlatform = p.onGround && p.standingOn && !p.standingOn.ground;
-    if (onPlatform && move.y > 0.6) {
-      p.dropTimer = 0.25;
-      p.jumpBuffer = 0;
-      p.onGround = false;
-      p.standingOn = null;
-      p.vy = 80;
+    if (onPlatform && down) {
+      dropThrough(p);
     } else if (p.onGround || p.coyote > 0) {
       const vent = ventUnder(p); // an updraft vent: a much bigger launch
       doJump(vent ? Math.max(stats.jump, vent.power) : stats.jump, 1);
@@ -279,6 +303,7 @@ function updatePlayer(dt) {
     p.vy = p.dash.vy;
   }
   const landed = moveBody(p, dt, p.dash ? 0 : T.gravity, p.stomp && p.stomp.phase === "dive" ? STOMP.dive : T.maxFall); // (Flyer's dive outruns the fall cap)
+  if (!p.onGround) setCrouch(p, false); // (a jump, a hit's hop, a platform's edge: up you get)
   if (p.onGround) {
     p.jumps = 0;
     p.coyote = T.coyoteTime;
@@ -339,6 +364,53 @@ function updatePlayer(dt) {
   p.ghostHp = Math.max(p.hp, p.ghostHp - 40 * dt);
 }
 
+// ------------------------------------------------------------- Crouch -------
+// Down held: the stick (or the keys) pointing down, within CROUCH.cone of
+// straight down, so a diagonal still runs on an analog stick
+function downHeld(move) {
+  return move.y > CROUCH.push && Math.abs(move.x) <= move.y * CROUCH.cone;
+}
+
+// Crouch or stand, keeping the feet where they are
+function setCrouch(p, on) {
+  if (!!p.crouch === on) return;
+  const feet = p.y + p.h;
+  p.crouch = on;
+  p.h = on ? CROUCH.h : PLAYER_H;
+  p.y = feet - p.h;
+  p.crouchShift = CROUCH.shift; // the transition frame (heroFrame)
+  if (on) {
+    p.sx = 1.08; // a little give in the knees
+    p.sy = 0.92;
+  }
+}
+
+// What stands you up (or keeps you up) while down is held: Tetsu's dash,
+// Flyer's Shock Stomp, and a shot aimed steeply with a pointer (the mouse,
+// a finger, the aim stick; the keys always fire level from the crouch)
+function canCrouch(p) {
+  if (p.dash || p.stomp || p.hidden) return false;
+  if (!crouchRows(heroArt(CHARACTERS[p.char]))) return false; // (no crouch frames yet)
+  const attacking = p.draw || p.releaseT > 0 || p.smash || p.fireAnim > 0;
+  return !(attacking && p.char !== "flyer" && Math.abs(aimPitch(p.fireAngle || 0, p.facing)) > CROUCH.band);
+}
+
+// An angle as a pitch from level toward the facing: 0 level, + down, - up
+function aimPitch(angle, facing) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle) * (facing < 0 ? -1 : 1));
+}
+
+// Off the platform you're on: it lets you through for a moment
+function dropThrough(p) {
+  setCrouch(p, false);
+  p.dropTimer = 0.25;
+  p.jumpBuffer = 0;
+  p.downTapT = 0;
+  p.onGround = false;
+  p.standingOn = null;
+  p.vy = 80;
+}
+
 function doJump(velocity, jumpsAfter) {
   const p = player;
   p.vy = -velocity;
@@ -359,6 +431,9 @@ function holdAim() {
   const finger = fingerAim(); // tap mode: aim exactly where the finger is
   if (finger) return { x: finger.x - pc.x, y: finger.y - (pc.y - 10), assist: false };
   if (aimStickActive()) return { x: input.aim.x, y: input.aim.y, assist: true, cone: 0.22 }; // twin-stick
+  // crouched: dead level from the low weapon line, no snapping up or down
+  // (Flyer's drones still pick their targets that way)
+  if (player.crouch) return { x: player.facing, y: 0, assist: player.char === "flyer" };
   const m = moveAxis();
   if (!m.analog && (m.x || m.y)) return { x: m.x, y: m.y, assist: true }; // keys
   return { x: player.facing, y: 0, assist: true };
@@ -713,11 +788,52 @@ const sheetRows = (img, fh) => Math.floor((img.naturalHeight || img.height || 0)
 // Paine's bow follows the shot: the art's aim row closest to `angle` (straight
 // up to straight down, measured toward the facing), or -1 when the sheet has no
 // aim rows (an older sheet: the level attack rows are used instead)
-function aimStep(art, angle, facing) {
-  const A = art && art.aim;
+// (A: another set of aim rows in the same shape, e.g. art.crouch.aim)
+function aimStep(art, angle, facing, A = art && art.aim) {
   if (!A || sheetRows(IMG[art.img], art.fh) < Math.max(A.rows[0], A.rows[1]) + A.n) return -1;
-  const pitch = (Math.atan2(Math.sin(angle), Math.cos(angle) * (facing < 0 ? -1 : 1)) * 180) / Math.PI; // + is down
+  const pitch = (aimPitch(angle, facing) * 180) / Math.PI; // + is down
   return clamp(Math.round((pitch - A.from) / A.step), 0, A.n - 1);
+}
+
+// v3.5: does the loaded sheet have the art's crouch rows? (An IC without them,
+// or a fallback sheet, doesn't crouch at all: canCrouch.)
+function crouchRows(art) {
+  const C = art && art.crouch;
+  return !!C && sheetRows(IMG[art.img], art.fh) > Math.max(C.rows[0], C.rows[1]);
+}
+
+// Where the current attack is, as one of the 4 attack phases its art has
+// (the bow: draw, full draw, release, recover; the pierce flash holds the
+// release), or -1 between attacks
+function attackPhase(p) {
+  if (p.char === "paine") {
+    if (!p.draw && !(p.releaseT > 0)) return -1;
+    const f = bowFrame();
+    return f === 4 ? 2 : Math.min(3, f);
+  }
+  if (p.char === "chrome") return p.smash || p.smashT > 0 ? hammerFrame() : -1;
+  return p.fireAnim > 0 ? Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4)) : -1;
+}
+
+// The crouch frame to show (or null): going down / coming up, the held
+// crouch, or the attack from the crouch. Paine's art may also have crouch
+// aim rows (art.crouch.aim, like art.aim); else the one crouch row serves
+// every angle the crouch fires at (CROUCH.band).
+function crouchFrame(art, sheet) {
+  const p = player;
+  const C = art.crouch;
+  const rising = !p.crouch && p.crouchShift > 0 && p.onGround;
+  if ((!p.crouch && !rising) || !crouchRows(art)) return null;
+  const phase = attackPhase(p);
+  if (rising && phase >= 0) return null; // (stood up to shoot: the standing attack)
+  const side = p.facing < 0 ? 0 : 1;
+  let row = C.rows[side];
+  if (phase >= 0 && C.aim) {
+    const k = aimStep(art, p.fireAngle || 0, p.facing, C.aim);
+    if (k >= 0) row = C.aim.rows[side] + k;
+  }
+  const fx = phase >= 0 ? C.attack + phase : p.crouchShift > 0 ? C.enter : C.idle;
+  return { sheet, row, fx, tint: null, fw: art.fw, fh: art.fh };
 }
 
 // Which sheet / row / frame to draw: walking, or the attack pose while firing
@@ -751,6 +867,8 @@ function heroFrame() {
       const fx = p.stomp ? (p.stomp.phase === "hop" ? 0 : 1) : p.slamT > STOMP.pose * 0.5 ? 2 : 3;
       return { sheet, row: st.rows[p.facing < 0 ? 0 : 1], fx, tint: null, fw: art.fw, fh: art.fh };
     }
+    const crouched = crouchFrame(art, sheet); // v3.5
+    if (crouched) return crouched;
     const hammer = p.char === "chrome" && (p.smash || p.smashT > 0);
     if (hammer && !p.lookUp) return { sheet, row: ch.sprite.attackRows[p.facing < 0 ? 0 : 1], fx: hammerFrame(), tint: null, fw: art.fw, fh: art.fh };
     if ((p.fireAnim > 0 || bow) && !p.lookUp && p.char !== "chrome") {
@@ -820,8 +938,7 @@ function heroPoint(a) {
 // frame (`frame` picks one, e.g. 0 = the firing frame; else the frame on show,
 // or idleMuzzle out of an attack); "tip": Paine's nocked arrow; any other fx key.
 function heroAnchor(name, frame) {
-  const art = heroArt();
-  const fx = art && art.fx;
+  const fx = heroFx();
   if (!fx) return null;
   const p = player;
   if (name === "tip") return bowTip(p.fireAngle || 0, p.draw ? bowFrame() : 1);
@@ -832,10 +949,30 @@ function heroAnchor(name, frame) {
   return fx[name] ? heroPoint(fx[name]) : null;
 }
 
+// The effect anchors of the pose on show: the art's fx, with the crouch's
+// own (art.crouch.fx: the muzzle, the hammer, the burners down low) over
+// them while crouched on a sheet that has the crouch rows
+const crouchFxs = new WeakMap();
+function heroFx(art = heroArt()) {
+  const fx = art && art.fx;
+  const C = art && art.crouch;
+  if (!fx || !C || !C.fx || !player.crouch || !crouchRows(art)) return fx || null;
+  if (!crouchFxs.has(C)) crouchFxs.set(C, { ...fx, ...C.fx });
+  return crouchFxs.get(C);
+}
+
 // The tip of Paine's nocked arrow at the aim row for `angle`: full draw
 // (frame 1, where the arrow leaves from) or mid-draw (frame 0). Null without aim art.
+// Crouched: the crouch row's arrow (art.crouch.tip / draw, or per crouch aim row).
 function bowTip(angle, frame = 1) {
   const art = player.char === "paine" ? heroArt() : null;
+  const C = art && player.crouch && crouchRows(art) ? art.crouch : null;
+  if (C && C.tip) {
+    const k = C.aim ? aimStep(art, angle, player.facing, C.aim) : -1;
+    const set = k >= 0 ? C.aim : C;
+    const at = frame === 0 ? set.draw || set.tip : set.tip;
+    return heroPoint(k >= 0 ? at[k] : at);
+  }
   const k = aimStep(art, angle, player.facing);
   return k < 0 ? null : heroPoint((frame === 0 ? art.aim.draw : art.aim.tip)[k]);
 }
@@ -867,7 +1004,7 @@ function drawAttackFx(cx, time) {
   const fresh = p.fireAnim > p.fireAnimMax - 0.09;
   // The v3.2 art says where its arrow tip, dish, laptop and blade are
   // (offsets from the feet, facing right); the old sheets keep the old spots
-  const art = (heroArt() || {}).fx || {};
+  const art = heroFx() || {}; // (crouched: the crouch pose's anchors)
   const spot = (a, x, y) => (a ? { x: cx + p.facing * a[0], y: p.y + p.h + a[1] } : { x, y });
   if (p.char === "paine") {
     // (the aim art: the tip of the arrow as drawn at this angle and frame)

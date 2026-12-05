@@ -629,18 +629,20 @@ function burnerPoints() {
 // The art's anchors move with the pose (the burner pods swivel, the craft
 // pitches): fx.burners / fx.dock are the idle frame's; the sheet also gives
 // them for the run cycle (burnersRun, docks[0]), airborne (burnersAir,
-// docks[1]) and each Shock Stomp frame (burnersStomp[f]), when it has them
+// docks[1]) and each Shock Stomp frame (burnersStomp[f]), when it has them;
+// v3.5: crouched, the crouch's own (art.crouch.fx, through heroFx)
 function flyerPose(art) {
   const f = heroFrame();
   if (!f || f.sheet !== IMG[art.img]) return { kind: "idle" }; // (the landing poses)
   if (art.stomp && art.stomp.rows.includes(f.row)) return { kind: "stomp", f: f.fx };
+  if (art.crouch && art.crouch.rows.includes(f.row)) return { kind: "crouch" };
   if (f.fx === art.air) return { kind: "air" };
   if (f.row < 4 && f.fx < 4) return { kind: "run" };
   return { kind: "idle" };
 }
 function flyerAnchorList(name) {
   const art = heroArt();
-  const fx = art && art.fx;
+  const fx = heroFx(art);
   if (!fx || !fx[name]) return null;
   const pose = flyerPose(art);
   const by = { run: fx[name + "Run"], air: fx[name + "Air"], stomp: fx[name + "Stomp"] && fx[name + "Stomp"][pose.f] };
@@ -648,7 +650,7 @@ function flyerAnchorList(name) {
 }
 function flyerAnchor(name) {
   const art = heroArt();
-  const fx = art && art.fx;
+  const fx = heroFx(art);
   if (!fx || !fx[name]) return null;
   const pose = flyerPose(art);
   const docks = name === "dock" && fx.docks;

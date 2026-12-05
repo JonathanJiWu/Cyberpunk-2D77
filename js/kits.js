@@ -411,7 +411,7 @@ function hammerImpact(aim) {
   const p = player;
   const pc = centerOf(p);
   const dir = p.facing;
-  const fx = (heroArt() || {}).fx || {};
+  const fx = heroFx() || {}; // (crouched: the crouch smash's reach)
   const reach = fx.hammer ? clamp(fx.hammer[0], 60, 110) : HAMMER.reach;
   // the front half only: level, tipped up or down by the aim
   const pitch = clamp(Math.atan2(aim.y, Math.abs(aim.x) < 1e-3 ? 1e-3 : Math.abs(aim.x)), HAMMER.pitch[0], HAMMER.pitch[1]);
@@ -622,7 +622,7 @@ const EMP = {
 function empMuzzle() {
   const p = player;
   const pc = centerOf(p);
-  const fx = (heroArt() || {}).fx || {};
+  const fx = heroFx() || {}; // (crouched: the muzzle down low)
   const a = fx.muzzle || fx.dish || fx.blaster;
   return a ? { x: pc.x + p.facing * a[0], y: p.y + p.h + a[1] } : { x: pc.x + p.facing * 30, y: pc.y - 10 };
 }

@@ -21,6 +21,7 @@ const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // (v
 // --------------------------------------------------------------- The drop ---
 function startIntro(kind = "drop") {
   const p = player;
+  setCrouch(p, false); // (v3.5: the drop and the landing are standing poses)
   intro.active = true;
   intro.kind = kind;
   intro.t = 0;

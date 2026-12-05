@@ -55,7 +55,7 @@ function updateCamera(dt) {
   camera.x += (target - camera.x) * (1 - Math.exp(-5 * dt));
   camera.x = clamp(camera.x, 0, WORLD_W - W);
   // Follow climbs, keeping the player a bit below the middle of the screen
-  const targetY = clamp((pair ? pair.y : player.y + player.h / 2) - H * 0.58, WORLD_TOP, 0);
+  const targetY = clamp((pair ? pair.y : player.y + player.h - PLAYER_H / 2) - H * 0.58, WORLD_TOP, 0); // (from the feet: a crouch doesn't move the camera)
   camera.y += (targetY - camera.y) * (1 - Math.exp(-4 * dt));
 }
 

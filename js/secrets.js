@@ -163,7 +163,7 @@ function updateSecrets(dt) {
   const nearHolo = onStreet && Math.abs(pc.x - holo.x) < 200;
   const idle = Math.abs(moveAxis().x) < 0.1 && !zapHeld() && !flameHeld();
   holo.idle = nearHolo && idle ? (holo.idle || 0) + dt : 0;
-  player.lookUp = nearHolo && (lookingUp() || holo.idle > 0.8);
+  player.lookUp = nearHolo && !player.crouch && (lookingUp() || holo.idle > 0.8); // (v3.5: not from a crouch)
   if (player.lookUp && !holo.done) {
     holo.look += dt;
     if (holo.look > 2) {

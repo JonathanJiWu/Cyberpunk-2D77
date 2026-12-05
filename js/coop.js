@@ -514,7 +514,7 @@ function coopFrame() {
   if (coop.players.length < 2) return null;
   const live = coop.players.filter((c) => targetable(c) && !c.intro.active);
   if (live.length < 2) return null;
-  const cs = live.map((c) => centerOf(c.player));
+  const cs = live.map((c) => ({ x: c.player.x + c.player.w / 2, y: c.player.y + c.player.h - PLAYER_H / 2 })); // (from the feet: a crouch doesn't move the camera)
   return { x: (cs[0].x + cs[1].x) / 2, y: (cs[0].y + cs[1].y) / 2 };
 }
 
