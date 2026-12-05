@@ -1,0 +1,1194 @@
+art/characters/AGENT-INSTRUCTIONS.txt - MAKE THE ICS' ART, PLUG IT IN
+Cyberpunk 2D77 3.5.0. For an AI agent that can generate images and
+edit this repo: how to make the new art for the five ICs (playable
+characters) to spec, import it with tools/art_import.cjs, wire it into
+the code and keep npm test green. Self-contained: every size, colour,
+layout, pose, file name, command, code field and test is here.
+Built from ART-KIT.txt, the five BRIEF.txt and spec.json, art/STYLE.txt,
+art/SPEC.txt and the code at commit 17a7887. A file:line below is from
+there: if the line moved, search for the code quoted next to it.
+Where this file and spec.json differ on a layout, spec.json is right
+(the importer reads it); on an IC's look, its BRIEF.txt is. Then fix
+this file.
+Key: plain = a rule. G: = guidance. DEFAULT: = an open call of the
+owner's (a BRIEF's OWNER DECIDES), settled here as the option that
+matches today's in-game sprites and needs no code change. The owner
+can overrule any DEFAULT; record the choice in the IC's BRIEF.
+
+CONTENTS
+ 1. THE JOB                     9. CODE, ONCE (BEFORE THE FIRST IC)
+ 2. HARD RULES                 10. TETSU
+ 3. THE LOOK                   11. SUDO
+ 4. SHEET GEOMETRY             12. CHROME
+ 5. PORTRAIT GEOMETRY          13. FLYER (+ THE HORNET DRONES)
+ 6. MAKING THE IMAGES          14. PAINE: BOW AIMS
+ 7. CHECK BEFORE THE IMPORT    15. DONE: CHECKS, COMMIT, STATUS
+ 8. THE IMPORT AND THE ANCHORS 16. THE DEFAULTS TAKEN
+
+1. THE JOB
+- Make these sources, in art/characters/<id>/source/, under these
+  exact names (PNG):
+  tetsu, chrome: movement.png combat.png actions.png + 5 portraits
+  sudo:          the same + aim.png (optional; DEFAULT: skip it)
+  flyer:         the same + drones.png
+  paine:         aim-up.png aim-down.png actions.png (BOW AIMS; her
+                 other 8 sources exist) + air-aim.png (optional;
+                 DEFAULT: skip it, it needs code first)
+  The 5 portraits: portrait-default.png, portrait-attack.png,
+  portrait-special.png, portrait-hurt.png, portrait-victory.png.
+- Then: import them (the importer writes img/), paste the code fields
+  it prints, make this file's code and test changes, npm test green.
+- Today: the source/ folders of tetsu, sudo, chrome and flyer are
+  empty: the game shows their v3.4 pixel art (80x120 frames, Chrome's
+  112x120) and painted cut-out busts. Paine plays on the owner's art
+  (img/paine/); her bow sheets are missing: her 9 aim rows repeat 3
+  drawn aims and her crouch is one held pose.
+- Templates exist for every source: art/characters/<id>/templates/
+  <file>.png. The spec.json files are ready (layouts, outputs, code
+  fields); only the anchors are added once the art exists (8.).
+- Order:
+  a. 9. CODE, ONCE: shared code, no art needed; its own commit.
+  b. One IC at a time, each its own commit: Tetsu, Sudo, Chrome,
+     Flyer, then Paine's BOW AIMS. (G: any order works once 9. is
+     in; the first IC to land also makes the line 6885 change that
+     10. writes out, and the later ones refer to.)
+  c. Inside an IC (ART-KIT.txt): portrait-default first (it fixes the
+     face, outfit, colours and weapon hand), then movement, combat,
+     actions (its crouch row first), the other 4 portraits, then
+     aim.png or drones.png.
+- The import needs all of an IC's required sources: a missing one
+  stops it ("missing source images"); optional ones are skipped.
+  Paine's bow sheets can come one at a time: each row that reads a
+  missing one keeps today's frame (its "else").
+- Never: edit img/ outputs by hand (a test re-imports Paine and
+  compares byte for byte); change tools/art_import.cjs or its
+  thresholds to make art pass; resize one pose to fit its cell;
+  change a sheet's frame size or scale (a size change means code and
+  test changes the BRIEFs don't plan); paint what the code draws;
+  retire old images (15.: the owner does that after DONE).
+
+2. HARD RULES (STYLE.txt; THEY NEVER BEND)
+- Original: no likeness of a real person; no character, costume or
+  signature look from a game, film, anime or comic. Avoid: Chrome as
+  Zarya, Vi or Reinhardt (and no pink hair); Flyer as D.Va (no pink,
+  bunny, egg mech, arm cannons, gamer styling), Titanfall, Gundam or
+  Iron Man; Sudo as the 80s parody hacker (mullet, power glove);
+  Tetsu as any franchise ronin.
+- No real brands, logos or landmarks; no text, signatures or
+  watermarks. Sign glyphs are invented, or the game's own words
+  (GOLDHORN, VERITY, RAMEN, SUDO, TRUTH).
+- PG: full-coverage clothing, no pin-up poses or framing, no gore.
+  Damage is scuffs, scratches, cracked plates, dents, sparks, smoke.
+- Each IC owns one colour, and it is never another IC's accent:
+  Paine #ff2457 red, Tetsu #4da6ff blue, Sudo #5aff7a green, Chrome
+  #ff4fd8 magenta, Flyer #ffb02e amber.
+- Readable at 1x on the dark neon city and at phone size (~40%):
+  first the silhouette, then the IC colour, then the eye light.
+- Drop-in: the sizes and layouts below; nothing else changes size.
+
+3. THE LOOK (STYLE.txt CONDENSED; THE MODEL IS PAINE'S ART, img/paine/)
+- Portraits: anime-influenced painted illustration. Clean ink line
+  art, cel shadows, soft blends only on skin and gloss, dark armoured
+  techwear, bold neon panel lines that bloom, a glowing eye light. A
+  rainy neon city at night behind: darker, cooler, softer.
+- Sprites: painted sprites with a pixel-art finish. A dark ink
+  outline (1 game px, near-black tinted to the local colour, never
+  flat grey); 3-4 hard value steps per material; big shapes first (a
+  detail under 2 game px = 3 source px merges into the suit).
+- Light: night, low values; figures read by neon, rim and highlights,
+  never by a bright body colour. Key cool, from the top left, frontal
+  (the left frames are mirrors: a frontal key hides the flip). A 1
+  game px rim in the IC colour on the right edge. No cast shadow.
+- Neon: emissive lines in the IC colour along seams, bold and angular
+  (right angles, 45-degree chamfers), 2 game px wide or more, few and
+  long, a pale hot core and dark edges. Sprites: the stripe only, no
+  bloom (glows are the code's). Every IC has one big shape in its
+  colour (each section names it).
+- Eye light: a bright 1-2 game px dot in the IC colour (Tetsu: his
+  blue slit). Whites: only specular on gloss, neon cores, catchlights.
+- Style line for every prompt: "anime-influenced painted illustration,
+  clean ink line art, cel shading, dark armoured techwear, glowing <IC
+  colour> neon panel lines, <eye light>, rainy neon city at night, <IC
+  colour> rim light" (sprite sheets: "...painted game sprite, hard cel
+  shading, clean dark ink outline...").
+
+4. SHEET GEOMETRY (EVERY SPRITE SHEET; THE TEMPLATES DRAW ALL OF IT)
+The template (templates/<file>.png) is the source's exact size, on
+the key colour: each cell with its row,col, pose label and mode tag
+(AIR...), the ground lines, the feet marks, the height bar (soles to
+crown), a facing arrow, the dashed frame window each output cuts,
+and a legend. Guide colours change with the key (cyan reads white on
+green, red reads yellow on magenta). Paint that layout (or give it to
+the image tool as the layout); deliver no guides.
+- Canvas, exactly: 1200x896 (movement, combat, actions, aim,
+  aim-down, drones); 1200x1120 (aim-up, air-aim). Another size of the
+  same shape is resized to it (with a note; upscaling blurs); any
+  other shape is refused.
+- File: PNG, 8-bit sRGB, RGB or RGBA. No JPEG (it smears the key into
+  the outline). Lossless WebP works if spec.json's "file" changes too.
+- Background: the exact key colour, flat, edge to edge, empty cells
+  included: #00b140 (Tetsu, Chrome, Flyer), #ff00ff (Sudo; green is
+  his accent), #3e4d5d (Paine's slate). Or transparent (RGBA, alpha
+  0): the importer takes both. Keying: a colour under 14 (RGB
+  distance) from the key is background wherever it is; 14-44 within
+  2 px of background is a soft edge. So keep every character colour
+  50+ from the key (or it gets holes and fringes), and no key-tinted
+  spill on chrome or gloss.
+- Rows are 224 px. Cells: 6 cols of 200 px (movement, actions); 5 of
+  240 (combat); 4 of 300 (aim, aim-up, aim-down, air-aim); drones: 3
+  cols of 400, 2 rows of 448.
+- Ground line of row r: y = 210 + 224 r (94% down the row; exactly
+  210.56 + 224 r): 210, 434, 658, 882 (and 1106 on 5-row sheets).
+- Feet mark: the cell's centre column on the ground line: x = 100 300
+  500 700 900 1100 (6 cols); 120 360 600 840 1080 (5); 150 450 750
+  1050 (4); 200 600 1000 (drones).
+- Facing right in every cell (the importer mirrors the left rows).
+  Never mirror a render to fix its facing: that swaps the weapon hand
+  (and Chrome's chrome arm). Generate it facing right.
+- ONE scale: 1.5 source px = 1 game px on every sheet (drones.png: 8).
+  The standing idle, soles to crown (the height bar): Tetsu 162 px (108
+  game px, to the kasa top), Sudo 142 (95), Chrome 156 (104, to the
+  crest top), Flyer 138 (92, skids to helmet), Paine 147 (98). Other
+  poses keep that scale: crouches come out shorter, reaches taller;
+  nothing is resized to fill its cell.
+- The frame window (the dashed box; nothing outside it shows): 168 x
+  216 px round the feet mark, 84 px each side, 208 above the ground
+  line, 8 below. It is the game's 112x144 frame (soles on its row
+  139). Landing row (movement row 3): 120 x 180, 60 each side, 172
+  above, 8 below (an 80x120 frame, soles on row 115). Nothing crosses
+  a cell line. G: 16 px clear of the cell's sides.
+- Grounded poses: soles on the ground line, the stance's middle
+  (between the feet) on the feet mark. The importer puts the feet on
+  the frame's baseline; run rows are placed by the body's middle
+  (hips to chest), so the cycle doesn't slide.
+- AIR poses (jumps, falls, Flyer's skim): drawn lifted. The importer
+  keeps them where they are painted (the cell's centre column over the
+  row's ground line, which is where the row's grounded soles are: keep
+  those on the template's line), so the lift is what you paint: a
+  jump's soles ~30 px up (20 game px), Flyer's skim 15 px (10 game px).
+- "Cell" rows (Chrome's swing, crouch and landing rows): placed as
+  painted: her stance's middle exactly on the feet mark.
+- "Strip" cells drop loose painted bits that don't touch the figure
+  (pellets, flashes, painted drones, debris). Don't paint them.
+- REF cells ("REF: idle (scale)"): the standing idle, a scale check
+  for people; not imported. Empty cells ("(unused)"): the key only.
+- The crouch (actions.png row 0, every IC): the crown 105-120 px above
+  the ground line (70-80 game px: two thirds of the height bar); the
+  feet on the standing feet mark (crouching never slides the IC); in
+  the level attack the weapon line 45-68 px above the line (30-45
+  game px: a level attack from the crouch must hit a 48 px tall
+  Glitch Crawler head-on; Sudo's muzzle 57-69 px). Enter: halfway
+  down, the weapon as in the idle.
+- Every frame reads on its own (the game cuts with no in-betweens): a
+  clear silhouette, the weapon visible, the feet planted.
+- Timings (the code's; a pose must read at its speed): run 4 frames
+  at 10 a second; idle and jump held; landing: fall while dropping,
+  impact 0.12 s, hold to 0.75 s, rise; an attack's 4 frames in ~0.25
+  s (Tetsu 0.24, his finisher 0.32; Sudo 0.26; Flyer's command 0.3;
+  Chrome: wind-up 0.36 over 2 frames, SMASH 0.165, recover 0.135);
+  crouch: enter 0.08 s, idle held, attack as standing; hurt 5 frames
+  at 8 a second, once (0.625 s, on a hit of 25+ damage); victory 5 at
+  8 a second, looped (the win screen); special 5 at 15 a second, once
+  (0.35 s).
+- Never painted (the code draws them): muzzle and release flashes,
+  projectiles, pellets, slash arcs, trails, motion blur, afterimages,
+  glows, halos, sparks, dust, smoke, shockwaves, rings, ground
+  shadows, UI, text. Painted: the character, the weapon, the gear's
+  own lights (an emitter face, a neon ring, LEDs) and only the effects
+  an IC's section names (Flyer's flames; a landing's small hard star).
+- One character in every cell: the approved portrait-default's face,
+  outfit, colours, weapon hand and proportions.
+
+5. PORTRAIT GEOMETRY (THE 5 PAINTINGS)
+- 896x1200 (3:4), opaque, no key colour; PNG under the spec's names
+  (another size of the same shape is resized to it). G: save exactly
+  896x1200, so the boxes below hold as measured.
+- Waist-up (to mid-thigh), 3/4 view, facing right, the weapon in the
+  sprites' hand. One street, framing, outfit and light in all 5: only
+  the pose, expression and the IC's own effects change.
+- The face box (spec.json: "anchors": { "face": [355, 105, 575, 325]
+  }): the face inside x 355-575, y 105-325; crown ~y 110, eyes ~y 260,
+  chin ~y 320, the face centred at x 440-490. Hats, crests, hair and
+  weapon tips may touch the top edge.
+- What the importer cuts (keep the whole head in each):
+  img/<id>-portraits.png 320x64: from each painting, the 305 px square
+  centred on (465, 215), x 312-617, y 62-367, at 64x64: the HUD face,
+  shown at 40 px (the expression must read there).
+  img/portraits3.png, the IC's cell: a 340 px square on the same
+  centre (x 295-635, y 45-385) of the default, at 64x64.
+  img/bust-<id>.webp 576x720: the default's top 896x1120 (y 0-1120)
+  at x0.643: the select screen, the co-op join card, the DATABASE.
+  img/<id>-victory.webp 448x600: the victory painting at half size:
+  the win panel.
+- So: face, hands and weapon out of the top and bottom 80 px (y < 80,
+  y > 1120); nothing important below y 1120.
+- Background: the city at night: a rainy neon street, wet ground, low
+  fog, signs in the IC colour and cyan with invented glyphs; darker,
+  cooler and softer than the figure; each IC its own street (its
+  section).
+- The figure: an IC-colour rim, neon bloom allowed here, a glowing eye
+  light; the face is the lightest skin area. Hurt stays PG.
+- (Paine's portraits use their own face box, x 390-630, y 100-340.
+  BOW AIMS doesn't touch them.)
+
+6. MAKING THE IMAGES (A PIPELINE THAT HOLDS THE NUMBERS)
+Image models don't hold a grid, a scale or a key colour exactly.
+Generate freely, then build every sheet with a script that enforces
+section 4. G: Python 3 + Pillow, or Node; anything that writes 8-bit
+PNG. Keep the script out of the repo (or in tools/ if the owner wants
+it); keep every generation's prompt with the result.
+6.1 Identity
+- Generate portrait-default from the IC's prompt seed (its section)
+  until it matches the IC's identity list. Then a full-body model
+  sheet: side view facing right, 3/4 front, back, on a plain
+  background. These two are the references for every later image:
+  give them to the image tool (image-to-image or reference images)
+  and repeat the IC's description block word for word in every
+  prompt. Check the weapon hand in both.
+6.2 Poses, one sheet row at a time
+- Generate each sheet row as one wide image: the standing idle first
+  (the scale reference), then the row's poses left to right; the same
+  character at the same size, full body, facing right, all on one
+  ground line, wide gaps between the figures, a flat plain background
+  (the key colour if the tool can), no floor, shadow or effects.
+  Poses made in one image share a scale; separate images don't.
+- A pose that fails: regenerate it with the idle beside it (two
+  figures), never alone.
+- Render big (figures 400-1000 px tall) and only ever scale down.
+- Reject an image with: extra or missing limbs or fingers, the weapon
+  in the wrong hand, a changed outfit, face or colour, text, a logo,
+  a watermark, a floor or cast shadow, motion lines, glows or other
+  effects the code draws, any part cut by the image edge.
+6.3 Build a sheet (the script), for each row image:
+  a. Background to alpha: pixels within RGB distance ~40 of the
+     image's border colour (the median of its edge pixels) become
+     transparent (or use a matting tool); then shrink the alpha by
+     1 px to remove halos.
+  b. Split the figures: image columns with no opaque pixel separate
+     them. Join small detached pieces (a blade tip, a strap: under 2%
+     of a figure's pixels) to the nearest figure; delete effects.
+  c. Measure the idle: H = its lowest opaque row minus its top opaque
+     row (alpha >= 0.5). f = (the idle height in 4.) / H. Scale every
+     figure of this image by the same f, with a downscaling filter
+     (area or Lanczos).
+  d. Place each figure in its cell (row r, col c): grounded: its
+     lowest opaque row on y = 210 + 224 r and the stance's middle (a
+     run: the hips) on the feet mark x; AIR: lifted by its gap over
+     the image's ground line times f, the body centred on the feet
+     mark; a "cell" row: the stance's middle exactly on the mark.
+  e. Composite onto a 1200-wide canvas filled with the exact key:
+     alpha >= 0.5 opaque, else the key (crisp edges, no fringe). Or
+     keep the alpha on a transparent canvas.
+  f. Save it as 8-bit PNG under the exact name in source/.
+- A figure that breaks its window at the shared scale gets re-posed
+  (the blade turned toward or away from us, the hammer raised less),
+  never shrunk on its own.
+6.4 Portraits
+- Generate at 3:4 with room round the figure, then crop and scale so
+  the face sits in the face box (crown ~y 110, eyes ~260, chin ~320,
+  centre x 440-490) at exactly 896x1200.
+- The other 4 from portrait-default (image-to-image): the same street,
+  camera, light and outfit; change only the pose, expression and the
+  IC's effects. Re-check the face position in each: the HUD crop is
+  fixed.
+
+7. CHECK BEFORE THE IMPORT (SCRIPT THESE; REDO UNTIL ALL PASS)
+Every sheet:
+- the size and file name exactly (4.);
+- every non-figure pixel exactly the key (or alpha 0); no colour
+  within distance 50 of the key inside a figure;
+- every figure inside its cell's window, 2+ px clear of the cell
+  lines; nothing in an "(unused)" cell;
+- grounded figures: lowest opaque row on the ground line (+-1); the
+  idle (movement cell 0,4) height = the target in 4. (+-3 px); the
+  other standing poses within ~5% of it (no size pops);
+- the crouch row: the crown 105-120 px above the line; the weapon
+  line of the level attack 45-68 px above it (Sudo's muzzle 57-69);
+- facing right; the weapon in the IC's hand; no painted effects.
+Portraits: 896x1200; the face in the box; the 305 px square holds the
+whole head; nothing important in y < 80 or y > 1120; all 5 the same
+street, framing and light.
+Then: npm run art:check -- art/characters/<id> (no ERROR; it lists
+which sources are present and which outputs they make).
+
+8. THE IMPORT AND THE ANCHORS (FROM THE REPO ROOT)
+tools/art_import.cjs needs Node and Playwright's Chromium (npm install
+if Playwright is missing). art/SPEC.txt has the details.
+1. Dry run with previews (writes nothing to img/):
+     npm run art -- art/characters/<id> --out /tmp/<id>-try --debug /tmp/<id>-debug
+   Read the notes. Not acceptable: "cut off" (a pose crosses its
+   frame window), "cut apart" (poses touching across a cell line),
+   "is empty" (a pose is missing). "dropped" is fine in strip cells
+   and for specks; a "sliver" means a pose reaches into its
+   neighbour's cell. Look at the previews (each sheet at 2x: cells
+   yellow, ground lines and feet cyan, anchors magenta, dropped bits
+   red) and at /tmp/<id>-try/img/: no size pops, the feet on one line.
+2. Anchors: the points the code reads (each IC's section names the
+   cells and the features). Measure each in source px, absolute on
+   the source canvas (not within its cell), and add it to spec.json
+   under that source's "cells", for example:
+     "movement": { ...as now..., "cells": { "0,4": { "anchors": { "gleam": [x, y] } } } }
+   A cell that has an entry already (Tetsu's combat "0,4": {
+   "anchorX": "body" }) gets "anchors" added inside it. Dry-run again:
+   each magenta cross must sit on its feature.
+   G: find them with code where you can (the farthest pixel of the
+   blade colour for a blade tip, the centre of the emitter's disc),
+   then confirm on the preview.
+3. The import (writes img/; prints each file's size before -> after,
+   the scale per source, notes, then the code fields):
+     npm run art -- art/characters/<id>
+   The code fields print as:
+       code fields (paste where the spec's code section says):
+         CHARACTERS.tetsu.art.fx.gleam: [26.6,-39.6]
+   A sheet anchor is [dx, dy] in game px from the frame's feet (dx
+   forward, dy up is negative), as in a right-facing frame; bustFace
+   is [left, top, size], fractions of the bust. Paste each into
+   js/database.js where its name says. A field whose frame has no
+   anchor prints null, with a warning ('code.<field>: no "<anchor>"
+   anchor in output frame <row>,<col>'): add the anchor, or (a field
+   of an optional source not made) don't paste it.
+4. npm run art:roundtrip -- art/characters/<id>: every line "ok".
+- An early preview of one sheet: the import refuses while a required
+  source is missing. Copy the directory (spec.json and source/) to
+  /tmp, set "optional": true on the missing sources in the copy, and
+  dry-run the copy (--out, --debug).
+
+9. CODE, ONCE (BEFORE THE FIRST IC; NO ART NEEDED; ITS OWN COMMIT)
+Today the hurt, victory and special rows, the HUD's 5 faces and the
+win-panel painting are Paine's alone. These changes make them every
+IC's, driven by fields, so each IC's art plugs in with database.js
+fields only. Without the new fields nothing changes in play.
+a. js/database.js, CHARACTERS.paine (line 15): after bustFace add
+     faces: "img/paine/paine-portraits.png", // HUD: default, attack, special, hurt, victory (64x64)
+     victory: "img/paine/paine-victory.webp", // the win panel (448x600)
+b. js/core.js: delete line 97,
+     loadImage("painePortraits", "img/paine/paine-portraits.png"); // ...
+   and inside the CHARACTER_ORDER.forEach at line 139, after line 142
+   (if (ch.bustFallback) loadImage(...)), add
+     if (ch.faces) loadImage(id + "Portraits", ch.faces); // v3.5: the HUD's 5 faces (IMG.painePortraits, IMG.tetsuPortraits...)
+c. js/render.js: replace lines 210-229 (drawPortrait's 2-line
+   comment, painePortraitIndex, and drawPortrait's first line and
+   first if-block, down to its closing "}") with:
+     // An IC's HUD face: the cell of its 5-face strip (CHARACTERS[id].faces:
+     // default, attack, special, hurt, victory) for its state, or null
+     const FACE_SPECIAL = {
+       paine: (p) => p.flamePortraitT > 0,
+       tetsu: (p) => !!p.dash || p.guard > 0,
+       sudo: (p) => p.dilation > 0,
+       chrome: (p) => p.mirrorFlash > 0 || p.mirrorSurge > 0,
+       flyer: (p) => !!p.stomp || p.slamT > 0,
+     };
+     const FACE_ATTACK = {
+       paine: (p) => !!p.draw || p.releaseT > 0,
+       chrome: (p) => !!p.smash || p.smashT > 0,
+     };
+     function faceIndex(p, maxHp, won = false) {
+       const ch = CHARACTERS[p.char];
+       if (!ch || !ch.faces) return null;
+       if (won) return 4;
+       if (FACE_SPECIAL[p.char] && FACE_SPECIAL[p.char](p)) return 2;
+       if (p.hurtAnimT > 0 || p.hp / maxHp <= 0.3) return 3;
+       if (FACE_ATTACK[p.char] ? FACE_ATTACK[p.char](p) : p.fireAnim > 0) return 1;
+       return 0;
+     }
+
+     // An IC's HUD portrait. The 64px v3.2 portraits are shown smaller than that,
+     // so they're smoothed rather than having whole pixel rows dropped.
+     function drawPortrait(cell, x, y, s, p = player, maxHp = stats.maxHp, won = false) {
+       const face = faceIndex(p, maxHp, won);
+       const strip = IMG[p.char + "Portraits"];
+       if (face !== null && isReady(strip)) {
+         ctx.imageSmoothingEnabled = true;
+         ctx.imageSmoothingQuality = "high";
+         ctx.drawImage(strip, face * 64, 0, 64, 64, x, y, s, s);
+         ctx.imageSmoothingEnabled = false;
+         return;
+       }
+   (the rest of drawPortrait, from "const [sheet, size] =
+   portraitSheet();", stays). coop.js:575 draws player 2's face
+   through it.
+d. js/player.js:
+   - lines 75 and 193: after "hurtAnimT: 0," add
+       specialPoseT: 0, // v3.5: the special row's clock (heroFrame)
+   - line 235: after "p.hurtAnimT = Math.max(0, p.hurtAnimT - dt);" add
+       p.specialPoseT = Math.max(0, (p.specialPoseT || 0) - dt);
+   - hurtPlayer, lines 646-655 (if (p.char === "paine") { ... }) become
+     (a heavy hit sets the hurt clock for every IC; Paine's draw is
+     dropped as before):
+       if (p.char === "paine" && (p.draw || p.releaseT > 0 || p.fireAnim > 0)) {
+         p.draw = null;
+         p.releaseT = 0;
+         p.fireAnim = 0;
+         p.pierceFlash = 0;
+         input.shots.length = 0;
+       }
+       if (damage >= 25) p.hurtAnimT = 0.625; // v3.5: every IC (its hurt row, its HUD face)
+   - above heroFrame (line 841) add
+       // v3.5: the special row's clock, 0.35 s from the special's start:
+       // Paine's Flame On (kits.js flameOn sets flamePortraitT), the others'
+       // specialPoseT (Tetsu's dash, Sudo's Time Dilation, Chrome's reflect)
+       const specialClock = (p) => (p.char === "paine" ? p.flamePortraitT : p.specialPoseT) || 0;
+   - heroFrame, lines 848-860 (its comment, const flip and the three
+     p.char === "paine" blocks; line 861, const bow = ..., stays)
+     become:
+       // The victory, special and heavy-hit rows face right: mirrored when
+       // the IC faces left (v3.5: every IC whose sheet has them)
+       const flip = p.facing < 0;
+       const has = (row) => sheetRows(IMG[art.img], art.fh) > row;
+       if (game.state === "over" && game.won && art.reactions && has(art.reactions.victoryRow)) {
+         return { sheet: IMG[art.img], row: art.reactions.victoryRow, fx: Math.floor((game.overTime || 0) * art.reactions.fps) % art.reactions.frames, tint: null, flip, fw: art.fw, fh: art.fh };
+       }
+       const sp = specialClock(p);
+       if (art.special && sp > 0 && has(art.special.row)) {
+         const fx = Math.min(art.special.frames - 1, Math.floor((0.35 - sp) * art.special.fps));
+         return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, flip, fw: art.fw, fh: art.fh };
+       }
+       // (Chrome's smash plays out: its impact lands where the drawn ram does)
+       if (art.reactions && p.hurtAnimT > 0 && !p.smash && has(art.reactions.hurtRow)) {
+         const fx = Math.min(art.reactions.frames - 1, Math.floor((0.625 - p.hurtAnimT) * art.reactions.fps));
+         return { sheet: IMG[art.img], row: art.reactions.hurtRow, fx, tint: null, flip, fw: art.fw, fh: art.fh };
+       }
+e. Where each special starts, add "p.specialPoseT = 0.35;":
+   - js/heroes.js:182, after
+       p.dash = { vx: ..., t: 0.2, hit: new Set() };
+     (Tetsu's Iaido Dash: the 5 beats cover the 0.2 s dash and its end;
+     they show instead of combat cell 0,4's dash pose while they play)
+   - js/kits.js:769, after p.dilation = p.dilationMax = D.duration;
+   - js/kits.js:496 in mirrorSteel, after
+       damageEnemy(src, dmg, { source: "reflect" });
+     add instead: if (!p.smash) p.specialPoseT = 0.35;
+     (a real reflect, not one mid-swing: line 489's mirrorFlash is set
+     on every hit, and a smash must play out to its impact)
+   (Paine: kits.js:279 sets flamePortraitT already. Flyer has no
+   special row: her Shock Stomp has its own rows, art.stomp.)
+f. The win panel shows the winner's own painting:
+   - index.html:55: id="paine-victory" class="paine-victory" ->
+     id="victory-art" class="victory-art" (src stays Paine's file).
+   - style.css lines 2657, 2662, 2675: .paine-victory -> .victory-art
+   - js/main.js:170:
+       const victoryArtEl = document.getElementById("victory-art");
+     line 196: victoryArtEl.hidden = true;
+     line 245 becomes:
+       // the first player whose IC has a victory painting (co-op: player 1 first)
+       const winner = coop.players.map((c) => CHARACTERS[c.player.char]).find((ch) => ch && ch.victory);
+       if (winner && victoryArtEl.getAttribute("src") !== winner.victory) victoryArtEl.src = winner.victory;
+       victoryArtEl.hidden = !winner;
+g. tests/game.test.cjs, same commit:
+   - "Paine art states: portraits switch..." (line 6771):
+     painePortraitIndex -> faceIndex (lines 6778, 6793); paineVictoryEl
+     -> victoryArtEl (lines 6819, 6825). Its non-Paine win (lines
+     6822-6825, Tetsu) stays hidden until Tetsu has a victory field.
+   - G: a new test: faceIndex for each IC's states (Tetsu's dash and
+     guard, Sudo's dilation, Chrome's mirrorFlash and smash, Flyer's
+     stomp: 2 and 1; hurt and low HP: 3; won: 4), with a faces field
+     set in the page; and an IC's special row from p.specialPoseT.
+   - npm test: all pass.
+
+10. TETSU (art/characters/tetsu; img/tetsu3.png; key #00b140)
+Identity (keep; design/character-notes/tetsu.txt):
+- Always masked: a black lacquer oni menpo with one blue eye slit; no
+  skin, face or hair ever shows. A wide, shallow straw kasa, wider
+  than his shoulders, with a blue neon ring.
+- The tallest IC: 108 game px to the kasa top (162 px on the sheet).
+  Broad plated shoulders, long legs, big boots, chrome cyber limbs.
+- Twin monoblades of blue light (#4da6ff, core #dff0ff, a white tip),
+  ~45 game px overall, chrome tsuba; the main blade in his RIGHT hand.
+- Indigo cloth, coat skirts that stream. Blue is his only accent. A
+  street ronin, no logos; planted, patient.
+- Palette: ink #060912; lacquer black with sharp cool top-edge
+  highlights #3b4260, gloss #c9d8ff; chrome a mirror (bright sky above,
+  a dark horizon band, blue street bounce #1d3f86 below); straw matte,
+  2-3 bold weave bands, never fine texture; cloth dull indigo #1b1f2c;
+  neon #4da6ff on the kasa ring, obi, coat seam and sode edges; rim
+  #8cc8ff. The blades are his big blue shape: a solid 2-3 game px
+  stripe at 1x, no halo. At 40%: the kasa, the blades, the slit.
+DEFAULT (his BRIEF's OWNER DECIDES; today's sprites):
+- Torso: the sprites' sleeveless indigo coat, chrome plastron, obi
+  and sode on both shoulders, in the portraits too. Both arms chrome.
+  Both blades always in hand. Mouth: a glowing blue grin line. Kasa:
+  flat, the ring at the brim. His dash sparks, ring and GUARD hexagon
+  stay red in code (heroes.js): paint none in the special portrait.
+movement.png (6 x 4)
+  row 0 side: 0-3 run 1-4 | 4 idle (blades low, an inverted V) |
+    5 jump (AIR: knees up, blades split)
+  row 1 back: 0 look up (kasa tipped back) | 1-3 run 2-4 | 4 idle |
+    5 jump (AIR)
+  row 2 front 3/4: 0-3 run 1-4 | 4 idle | 5 jump (AIR) (true views;
+    not shown in play yet)
+  row 3 landing (120x180 window): 0 leap (AIR, falling) | 1 impact
+    (deep crouch, blades back) | 2 hold (the same, a small hard star
+    on the slit, painted) | 3 rise | 4-5 empty
+combat.png (5 x 4)
+  row 0 main blade: 0 wind-up (over the shoulder) | 1 cut (falling) |
+    2 follow-through (low) | 3 recover | 4 Iaido DASH (a crouched
+    lean, blades back)
+  row 1 off-hand blade: 0 wind-up (low behind) | 1 cut (rising) |
+    2 follow-through (up past the head) | 3 recover | 4 REF idle
+  row 2 finisher, both blades: 0 up in a V | 1 out level, both sides |
+    2 low forward | 3 recover | 4 empty
+  row 3 empty
+  Swings stay level (the code's arcs show the aim). A blade that
+  would leave the window turns toward or away from us, never cut.
+actions.png (6 x 4)
+  row 0 crouch: 0 enter (half down, blades as in the idle) | 1 idle
+    (one knee down, blades low and ready) | 2 wind-up (low) | 3 cut (a
+    level sweep at knee-to-hip height, 45-68 px above the line) |
+    4 follow-through | 5 recover. One low cut serves all three swings.
+  row 1 hurt: hit | knocked back | recover | kneel (a blade planted) |
+    stand | empty
+  row 2 victory: breathe | flick the blades | sheathe the off-hand |
+    a slight bow | stand | empty
+  row 3 special, Iaido Dash: hand on hilt (low) | draw | lunge (the
+    dash) | cut through | sheathe | empty
+Never painted: arcs, trails, motion blur, sparks, the idle gleam,
+afterimages, dust, the dash ring, the GUARD hexagon, halos.
+Portraits (the main blade in his right hand; a narrow alley in the
+Stacks, blue and cyan signs; the 305 px square holds the whole mask):
+default: calm, a steady slit, a blade on his shoulder. attack:
+mid-swing, both blades out, the slit narrowed. special: Iaido Dash, a
+low lean, the blade drawn, the slit flaring white. hurt: head down,
+the slit flickering, a cracked plate, sparks. victory: blades lowered,
+a slight bow.
+Prompt seed: "tall masked cyborg ronin, wide straw kasa with a blue
+neon ring, black lacquer oni half-mask with one glowing blue eye slit,
+blue-edged shoulder guards, sleeveless indigo coat with knee-length
+skirts, chrome arms and shins, two long katanas of blue light". Sheets
+add: "flat solid #00b140 background, no floor, shadow, slash trails,
+motion blur, effects, text or watermark".
+Outputs (the import writes them):
+- img/tetsu3.png 672x2160 (today 480x1200): 15 rows x 6 of 112x144.
+  0 front (movement row 2), 1 left (mirror of 2), 2 right (movement 0),
+  3 back (movement 1); 4/5 main swing left/right (combat 0, col 4 the
+  dash); 6/7 off-hand; 8/9 finisher; 10/11 crouch left/right (actions
+  0); 12 hurt, 13 victory, 14 Iaido Dash (actions 1-3, facing right:
+  the code mirrors them).
+- img/hero-landing3.png row 1 (y 120-239): movement row 3, cols 0-3.
+- New: img/tetsu-portraits.png 320x64, img/bust-tetsu.webp 576x720,
+  img/tetsu-victory.webp 448x600; img/portraits3.png cell 1.
+Anchors: "gleam", the main blade's tip, in movement cell "0,4" (the
+idle) and actions cell "0,1" (the crouch idle). They print
+CHARACTERS.tetsu.art.fx.gleam and CHARACTERS.tetsu.art.crouch.fx.gleam.
+js/database.js, CHARACTERS.tetsu (line 108), after the import (these
+replace its bust, bustFace and art; the other fields are new):
+    bust: "img/bust-tetsu.webp",
+    bustFallback: "img/bust-tetsu.png",
+    bustOpaque: true,
+    bustFace: [printed],
+    faces: "img/tetsu-portraits.png",
+    victory: "img/tetsu-victory.webp",
+    art: {
+      img: "tetsu3", fw: 112, fh: 144, idle: 4, air: 5, fx: { gleam: [printed] },
+      swing: { rows: [[4, 5], [6, 7], [8, 9]], dash: 4, height: 10 },
+      crouch: { rows: [10, 11], enter: 0, idle: 1, attack: 2, fx: { gleam: [printed] } },
+      reactions: { hurtRow: 12, victoryRow: 13, frames: 5, fps: 8 },
+      special: { row: 14, frames: 5, fps: 15 },
+    },
+  The rest stays (sprite, LANDING_ROWS.tetsu 1 in js/lives.js:19,
+  js/core.js:88's load). Fix the comments that say 80x120.
+art/characters/tetsu/spec.json: delete the tetsu3 output's "today"
+(the new art is in img/).
+Tests (tests/game.test.cjs):
+- BEFORE the import, keep today's sheet as a test fixture (commit it):
+    mkdir -p tests/fixtures
+    cp img/tetsu3.png tests/fixtures/tetsu3-80x120.png
+  The roundtrip test 'Art pipeline: the roundtrip names a planned
+  layout...' (line 6952) maps Tetsu's 80x120 sheet (480x1200) onto the
+  new grid; once img/ has the new sheet it reads the fixture. In it:
+    // v3.5: Tetsu's new art is in img/: his 80x120 sheet is a fixture
+    const FIX = "tests/fixtures/tetsu3-80x120.png";
+    const old = (spec) => {
+      spec.outputs = [spec.outputs[0]];
+      Object.assign(spec.outputs[0], { path: path.join(ROOT, FIX), today: { frame: [80, 120], baseline: 115 } });
+      return spec;
+    };
+  the first trip runs on old(A.loadSpec(dir)); const off =
+  old(A.loadSpec(dir)) (its next line sets baseline 100, as now); in
+  the temp spec add json.outputs[0].file = FIX; next to its delete
+  json.outputs[0].today; and expect FIX instead of img/tetsu3.png in
+  the note ("note: " + FIX + " is 480x1200 today, the spec plans
+  672x2160: ...") and in the last line's pattern
+  (\(tests\/fixtures\/tetsu3-80x120\.png\)$). The trips' result lines
+  and planned list still say img/tetsu3.png (they name the output,
+  not its path). (Checked on 17a7887 with a copy of today's sheet:
+  the same results, rows 0-9 ok, rows 10-14 planned.)
+- Line 6632: ["tetsu3", 480, 1200] -> ["tetsu3", 672, 2160]. Add
+  "tetsuPortraits" to the image lists at lines 6613 and 6625 and
+  ["tetsuPortraits", 320, 64] to the sizes at 6632.
+- Line 6662: sizes.tetsu [80, 120] -> [112, 144]; line 6694 (co-op):
+  Tetsu's frames are 112x144 like Paine's.
+- Line 4962 (DATABASE): "img/bust-tetsu.png" -> "img/bust-tetsu.webp".
+- Lines 6822-6825 ("Paine art states", the non-Paine win): Tetsu's win
+  now shows img/tetsu-victory.webp: assert that; keep the hidden case
+  with an IC that has no victory field (G: delete the field in the
+  page for the check).
+- Line 7183 ("Paine art: her opaque painted bust..."): !r.tetsu.opaque
+  fails now: check an IC whose bust is still a cut-out (at("sudo")).
+- Line 6885 (Paine's re-import test): counts.slice(1).every((n) =>
+  n < 400) expects landing rows 1-4 to be the v3.4 pixel art; row 1
+  is painted now. Make it:
+    const painted = [1]; // v3.5: other ICs' landing rows with new art (Tetsu 1, Sudo 2, Chrome 3, Flyer 4)
+    assert(counts[0] > 1500 && counts.slice(1).every((n, i) => (painted.includes(i + 1) ? n > 400 : n < 400)), "landing rows (colours): " + JSON.stringify(counts));
+  (each later IC adds its row to painted).
+- G: add: Tetsu crouches (crouchRows true; rows 10/11), plays his
+  hurt, victory and special rows, switches his HUD faces, and his
+  win shows his painting.
+
+11. SUDO (art/characters/sudo; img/hackerman3.png; key #ff00ff)
+Identity (keep; design/character-notes/sudo.txt):
+- His own original face. The black leather jacket is the one borrowed
+  cue; never the 80s parody hacker (no mullet, no power glove).
+- A messy dark-blond mop (clumps falling down and out, a fringe, no
+  spikes), round thin-framed glasses with a green glare, a lopsided
+  nervous-cocky grin. Slight: 95 game px (142 px on the sheet),
+  slouched, head forward.
+- The leather jacket open over a heather-grey terminal tee, indigo
+  jeans, sneakers with a green LED stripe; a big black battery pack
+  (green charge bars, an antenna with a green tip, a cable to the
+  blaster).
+- The EMP Blaster, a DIY shotgun: gunmetal, a tiny green status
+  screen, 3 copper coils, a pump, a flared muzzle with a round face of
+  green light. His RIGHT fist on the grip, his left hand on the pump.
+- Green #5aff7a his only accent; copper and orange stay small.
+- Palette: ink #050508; leather glossy black #1f1f29, sharp gloss
+  bands #d4d7ec; hair glossy #c99a5c, glints #f2d49c; tee and denim
+  matte; gunmetal satin. Not armoured: no panel lines on his clothes.
+  Neon #5aff7a (core #d4ffdc) lives on his gear only: pack bars,
+  antenna tip, the blaster's charge line, screen and emitter, sneaker
+  LEDs. The emitter's green disc (~10 game px) is his big green
+  shape. Sneakers light grey, not white. Rim #a8ffba. At 40%: the mop,
+  the pack, the disc.
+DEFAULT (his BRIEF's OWNER DECIDES; today's sprites):
+- Glasses: glare-filled lenses (as his sprites read), in the portraits
+  too. Skin: warm tan. Hands: bare. No headphones. The emitter green;
+  the code's pellets and wavefront stay violet and cyan, its idle glint
+  cyan. No visible "microwave" part. aim.png: not made.
+movement.png (6 x 4)
+  row 0 side: 0-3 run 1-4 (leaning in, the blaster at the hip, aimed
+    down-forward) | 4 idle (slouched, head turned, blaster low) |
+    5 jump (AIR: knees up, blaster raised)
+  row 1 back (the pack): 0 look up (head tipped back) | 1-3 run 2-4 |
+    4 idle | 5 jump (AIR)
+  row 2 front 3/4: 0-3 run 1-4 | 4 idle | 5 jump (AIR)
+  row 3 landing (120x180 window): 0 leap (AIR) | 1 impact (deep
+    crouch, muzzle down) | 2 hold (the same, a small hard star on the
+    near lens) | 3 rise | 4-5 empty
+combat.png (5 x 4)
+  row 0 attack: 0 fire (level, the emitter white-hot #d4ffdc) |
+    1 recoil (the muzzle kicks up, he leans back) | 2 pump (the
+    fore-grip racked) | 3 recover | 4 REF idle. Cols 0-1: strip.
+  rows 1-3 empty
+actions.png (6 x 4)
+  row 0 crouch: 0 enter (half down) | 1 idle (low, blaster level) |
+    2 fire | 3 recoil | 4 pump | 5 recover. The muzzle 57-69 px above
+    the line in the fire frame. Cols 2-3: strip.
+  row 1 hurt: hit | knocked back | recover | kneel | stand | empty
+  row 2 victory: breathe | push up the glasses | spin the blaster |
+    blaster on the shoulder | stand | empty
+  row 3 special, Time Dilation: hand to the temple | hands up to the
+    keys | typing | hit Enter | settle | empty (his hands only: the
+    holo keyboard and the slowed code are the code's)
+aim.png (optional; not made by DEFAULT; 4 x 4, cells 300 x 224)
+  rows -90 (straight up), -45, +45, +90 (straight down, airborne: AIR);
+  each fire | recoil | pump | recover; cols 0-1 strip.
+Painted: the emitter face and LEDs, bright on fire and recoil. Never
+painted: the flash wedge, pellets, the wavefront, the holo readout,
+the lens glint, aura, code rain, rings, tethers, smoke, halos.
+Art rule from a test: in the fire frame the muzzle is more than 10
+game px ahead of his feet.
+Portraits (the blaster on his right shoulder; a market lane under
+tangled cables, green and cyan signs; the square holds hair to chin):
+default: the lopsided grin. attack: firing, a gritted grin, the
+emitter blazing. special: Time Dilation, calm, eyes narrowed behind
+the glare, slowed green code round him. hurt: wide eyes, a sweat drop,
+a cracked lens, a smoking pack. victory: a big open grin, the blaster
+raised.
+Prompt seed: "slight young adult hacker, messy dark-blond hair, round
+thin glasses with a green glare, black leather jacket over a grey
+terminal-print tee, jeans, black battery backpack with green bars and
+an antenna, homemade shotgun, copper coils, flared green emitter".
+Sheets add: "slouched, flat solid #ff00ff background, no floor,
+shadow, muzzle flash, effects, text or watermark".
+Outputs:
+- img/hackerman3.png 672x3024 (today 480x720): 21 rows x 6 of 112x144.
+  0 front, 1 left, 2 right, 3 back; 4/5 attack left/right (combat 0,
+  cols 0-3); 6/7 crouch left/right (actions 0); 8 hurt, 9 victory,
+  10 Time Dilation (actions 1-3, facing right); 11-15 / 16-20 aim -90,
+  -45, 0, +45, +90 left / right (13 and 18 are combat row 0; the
+  others stay empty without aim.png).
+- img/hero-landing3.png row 2 (y 240-359).
+- New: img/sudo-portraits.png 320x64, img/bust-sudo.webp 576x720,
+  img/sudo-victory.webp 448x600; img/portraits3.png cell 2.
+Anchors: "muzzle", the emitter face's centre: combat cells 0,0-0,3,
+movement 0,4, actions 0,1-0,5. "keys", the status screen: combat 0,0,
+actions 0,2. "glint", the near lens: movement 0,4, actions 0,1. (With
+aim.png: "muzzle" in aim cells 0,0, 1,0, 2,0 and 3,0.) They print
+CHARACTERS.sudo.art.fx.muzzle, .muzzles (4), .idleMuzzle, .keys,
+.glint; the same five under .art.crouch.fx; and .art.aim.muzzle (5:
+without aim.png 4 of them print null, with 4 warnings: expected; don't
+paste it).
+js/database.js, CHARACTERS.sudo (line 181), after the import (these
+replace its bust, bustFace and art; the other fields are new):
+    bust: "img/bust-sudo.webp",
+    bustFallback: "img/bust-sudo.png",
+    bustOpaque: true,
+    bustFace: [printed],
+    faces: "img/sudo-portraits.png",
+    victory: "img/sudo-victory.webp",
+    art: {
+      img: "hackerman3", fw: 112, fh: 144, idle: 4, air: 5,
+      fx: { muzzle: [printed], muzzles: [printed x4], keys: [printed], glint: [printed], idleMuzzle: [printed] },
+      crouch: { rows: [6, 7], enter: 0, idle: 1, attack: 2, fx: { muzzle, muzzles, idleMuzzle, keys, glint: as printed } },
+      reactions: { hurtRow: 8, victoryRow: 9, frames: 5, fps: 8 },
+      special: { row: 10, frames: 5, fps: 15 },
+    },
+  The rest stays (sprite { img: "hackerman", fallback: "sudo",
+  fallbackSameLayout: true, attackRows: [4, 5] }; LANDING_ROWS.sudo 2).
+  Only if aim.png is made: art.aim = { rows: [11, 16], n: 5, from: -90,
+  step: 45, muzzle: [printed x5] }; js/player.js:877 aims the attack
+  row for him too:
+    const k = bow || (p.char === "sudo" && art.aim) ? aimStep(art, p.fireAngle || 0, p.facing) : -1;
+  heroAnchor (player.js:940): while he attacks standing (p.fireAnim >
+  0, not crouched) "muzzle" returns heroPoint(art.aim.muzzle[k]) for
+  that k when k >= 0, before fx.muzzles; and the EMP Blaster test
+  (line 7262) aims level (fireAngle 0) instead of Math.PI / 2.
+art/characters/sudo/spec.json: delete the output's "today".
+Tests:
+- Line 6632: ["hackerman3", 480, 720] -> 672, 3024; add sudoPortraits
+  to the lists (6613, 6625) and ["sudoPortraits", 320, 64] at 6632;
+  line 6662: sizes.sudo -> [112, 144].
+- Line 4962: "img/bust-sudo.png" -> "img/bust-sudo.webp".
+- 'crouch: an IC whose loaded sheet has no crouch rows yet (Sudo)...'
+  (line 2944): he crouches now. Keep the case with a short sheet: in
+  the page, before pressing S, keep IMG.hackerman3 and set
+    IMG.hackerman3 = Object.assign(document.createElement("canvas"), { width: 672, height: 864 });
+  (6 rows: no crouch rows); restore it after.
+- 'IC select: tiles and a stage...' (line 7292; lines 7360-7398 break
+  Sudo's bust on purpose): with a bustFallback the broken bust now
+  falls back to img/bust-sudo.png, not the canvas the test expects.
+  After CHARACTERS.sudo.bust = "data:image/png;base64,AAAA"; add
+    delete CHARACTERS.sudo.bustFallback;
+- Line 7183: if it checks at("sudo") since Tetsu, use an IC still on
+  a cut-out bust; with none left, set its bustOpaque false in the page.
+- 'IC art: Sudo's EMP Blaster...' (line 7262): unchanged; it reads the
+  new fx (muzzles[0][0] > 10).
+- Line 6885: add 2 to painted (10.).
+
+12. CHROME (art/characters/chrome; img/chrome3.png; key #00b140)
+Identity (keep; design/character-notes/chrome.txt):
+- The owner: "slow, spiky, thick, athletic woman with cyberwear &
+  muscle all over", a heavy hammer. Not Zarya, Vi or Reinhardt; no
+  pink hair; magenta on chrome.
+- The broadest IC: a thick neck, big trapezius, ~98 game px plus a ~6
+  px crest (156 px on the sheet), a small head. Deep warm brown skin,
+  heavy level brows, magenta cyber eyes, a chrome plate on her right
+  temple; a platinum mohawk of spikes swept up and back over shaved
+  sides.
+- A graphite sleeveless armour vest with magenta seams. Her RIGHT arm
+  all chrome (a piston rod at the elbow); her left arm bare muscle
+  with a spiked chrome gauntlet. Spiked chrome pauldrons with magenta
+  rims; a spine rig, cargo pants, spiked knee guards, tall boots.
+- The Piledriver: a gunmetal head, chrome bands, a magenta core
+  window, a chrome piston ram for a face; a hydraulic haft, a plum
+  grip; ~51 game px long. Carried on her right shoulder, head up
+  behind her.
+- Magenta her only accent. Loud, cheerful, planted; never flinches.
+- Palette: ink #16121e; chrome a mirror (sky #f4f2ff above, a dark
+  horizon band #3a3852, the street's magenta #8a5a8e below); skin in
+  hard planes on the muscle, #4e2618 to #cb8c60; vest satin graphite
+  #2a2632; platinum spikes. Neon #ff4fd8 (core #ffd8f6): vest seams and
+  collar, the chrome arm's seam, pauldron rims, the hammer's core
+  window (her big magenta shape). Spiky reads big: 3 bold spikes per
+  pauldron, 6-7 crest locks. Key #d4c8ff; rim #ff9be8. At 40%: the
+  crest, the spiked shoulders, the hammer head.
+DEFAULT (her BRIEF's OWNER DECIDES; today's sprites):
+- The impact: keep today's gap (fx.hammer as printed; kits.js:415
+  clamps the reach to 60-110 game px). One ground smash, no aimed
+  smash rows. Mirrored left frames (her chrome arm switches sides
+  facing left). 3 spikes on both pauldrons. The bust-only details
+  (ear cuff, neck cables, brow scar, knuckle studs) nowhere. The
+  code's reflect beam stays red: the special portrait shows a silver
+  shard (#e8ecff) flying back, no red.
+movement.png (6 x 4; 16+ px clear of the cell sides)
+  row 0 side: 0-3 run 1-4 (a heavy jog, the hammer on her right
+    shoulder, the left arm pumping) | 4 idle (a wide stance, left fist
+    on hip) | 5 jump (AIR: both hands on the haft, knees up)
+  row 1 back (the spine rig): 0 look up | 1-3 run 2-4 | 4 idle |
+    5 jump (AIR)
+  row 2 front 3/4: 0-3 run 1-4 | 4 idle | 5 jump (AIR)
+  row 3 landing (120x180 window, the hammer inside; a "cell" row):
+    0 leap (AIR, hammer down) | 1 impact (crouched, the ram into the
+    street) | 2 hold (the same, a small hard #ffd8f6 star on her eye) |
+    3 rise (the hammer swung up) | 4-5 empty
+combat.png (5 x 4; 36+ px clear of the cell sides)
+  row 0 swing (a "cell" row): 0 wind-up (the head low behind her) |
+    1 overhead (cocked up behind) | 2 SMASH (a deep lunge, the ram on
+    the street ahead, piston out; strip) | 3 recover | 4 REF idle
+  rows 1-3 empty
+actions.png (6 x 4; her stance on the feet mark in every cell)
+  row 0 crouch (a "cell" row): 0 enter (half down) | 1 idle (low, the
+    hammer ready across her body) | 2 wind-up (low) | 3 overhead (from
+    the knee) | 4 SMASH (the ram on the street ahead; strip) |
+    5 recover
+  row 1 hurt: hit | knocked back | recover | kneel | stand | empty
+  row 2 victory: breathe | hammer on the shoulder | flex | fist up |
+    stand | empty
+  row 3 special, Mirror Steel: brace (the chrome forearm up) | catch |
+    reflect (push out) | hold | recover | empty (the beam and the
+    shard are the code's)
+Never painted: the smash ring, floor cracks, sparks, dust, the reflect
+beam and shard, body flashes and glow, STUN stars, halos, motion blur.
+The core window is always lit.
+Portraits (the hammer on her right shoulder; a half-demolished block
+of the old Stacks, magenta and cyan signs; the square holds crest to
+chin): default: a sure half-smile. attack: the smash, an open shout,
+the hammer coming down. special: Mirror Steel, a grin as a hit bounces
+off her chrome arm, a silver shard flying back. hurt: an annoyed
+smirk, a dented plate, scuffs, sparks. victory: a big laugh.
+Prompt seed: "thick, heavily muscled athletic woman, deep brown skin,
+platinum spiked mohawk, shaved sides, glowing magenta cyber eyes,
+sleeveless graphite armour vest with magenta seams, chrome right arm,
+bare left arm with a spiked chrome gauntlet, spiked pauldrons, cargo
+pants, huge hydraulic sledgehammer with a magenta core". Sheets add:
+"flat solid #00b140 background, no floor, shadow, impact burst,
+cracks, motion blur, effects, text or watermark".
+Outputs:
+- img/chrome3.png 672x1584 (today 672x720 of 112x120): 11 rows x 6 of
+  112x144. 0 front, 1 left, 2 right, 3 back; 4/5 swing left/right
+  (combat 0, cols 0-3); 6/7 crouch left/right (actions 0); 8 hurt,
+  9 victory, 10 Mirror Steel (actions 1-3, facing right).
+- img/hero-landing3.png row 3 (y 360-479).
+- New: img/chrome-portraits.png 320x64, img/bust-chrome.webp 576x720,
+  img/chrome-victory.webp 448x600; img/portraits3.png cell 3.
+Anchors: "head", the hammer head's centre: combat cells 0,0-0,3 and
+actions 0,2-0,5. "hammer", the ram's face where it meets the street:
+combat 0,2 and actions 0,4. They print CHARACTERS.chrome.art.fx.hammer
+(kits.js reads its x as the smash's reach), .fx.heads (4), and the
+same under .art.crouch.fx.
+js/database.js, CHARACTERS.chrome (line 259), after the import (these
+replace its bust, bustFace and art; the other fields are new):
+    bust: "img/bust-chrome.webp",
+    bustFallback: "img/bust-chrome.png",
+    bustOpaque: true,
+    bustFace: [printed],
+    faces: "img/chrome-portraits.png",
+    victory: "img/chrome-victory.webp",
+    art: {
+      img: "chrome3", fw: 112, fh: 144, idle: 4, air: 5,
+      fx: { hammer: [printed], heads: [printed x4] },
+      crouch: { rows: [6, 7], enter: 0, idle: 1, attack: 2, fx: { hammer: [printed], heads: [printed x4] } },
+      reactions: { hurtRow: 8, victoryRow: 9, frames: 5, fps: 8 },
+      special: { row: 10, frames: 5, fps: 15 },
+    },
+  The rest stays (sprite, LANDING_ROWS.chrome 3, js/icart.js's
+  stand-in for when chrome3 fails to load).
+art/characters/chrome/spec.json: delete the output's "today".
+Tests:
+- Line 6632: ["chrome3", 672, 720] -> 672, 1584; chromePortraits in
+  the lists (6613, 6625) and ["chromePortraits", 320, 64] at 6632.
+- 'v3.4 five ICs on the menus...' (line 7920): line 8000 fh 120 -> 144
+  and rows 6 -> 11; line 8003: real[3] === -139 and real[5] === 144
+  (were -115, 120): drawn 1:1, centred on the feet at (-56, -139).
+- Line 4962: "img/bust-chrome.png" -> "img/bust-chrome.webp".
+- Line 6885: add 3 to painted (10.).
+
+13. FLYER (art/characters/flyer; img/flyer3.png, img/drones3.png; key #00b140)
+Identity (keep; design/character-notes/flyer.txt):
+- The owner: a small pilot, a human-sized craft that lands on burners,
+  3 mini drones, fast, jumps high. Petite but clearly adult. Not D.Va
+  (no pink, bunny, egg mech, arm cannons, gamer styling); not
+  Titanfall, Gundam or Iron Man.
+- The smallest IC (~84 game px); in play she stands in the skiff,
+  hips up: pilot and craft 92 game px tall (138 px on the sheet), ~52
+  game px from nose to fin.
+- A gunmetal helmet (amber stripe, ear cups), amber goggles, a dark
+  brown bob; a slate flight jacket, amber arm stripes, a harness, dark
+  gloves; an amber-orange scarf streaming back.
+- The skiff: chunky and open; a gunmetal hull with an amber stripe on
+  each flank, a smoked windscreen, a yoke, a wedge bow with a white-hot
+  nose lamp, a raked fin with the drone dock on top; 2 burner pods on
+  pylons that swivel (down: hover; back: skim; up: dive); struts to
+  skids, tucked in the air, squashed on a slam. It pitches with her.
+- The Hornet Drones: a gunmetal thorax, an amber abdomen banded black,
+  a dark head with an amber eye, a stinger gun under the nose, 2
+  ducted rotors on top.
+- Amber her only accent; the craft moves big, she points.
+- Palette: ink #07080b; hull and helmet satin gunmetal #111318 to
+  #858ea0; jacket matte slate #36425c; glass smoked #121a26 to
+  #2a3a50; neon #ffb02e (core #fff0c8): the flank stripes as lit lines,
+  burner bands, nozzle rings, the helmet stripe. Her big amber shapes:
+  the scarf and the stripes. Key #cfdcff; rim #ffd27a. At 40%: the
+  skiff's wedge and fin, the scarf, the stripes.
+DEFAULT (her BRIEF's OWNER DECIDES; today's sprites):
+- Portraits: she stands in the skiff's cockpit (its rim and windscreen
+  across the lower frame), as in every sprite. Goggles down in the
+  sprites, up in the portraits. The plain jacket with 2 straps. Tan
+  skin. Clean craft and drones (not patched). Flames painted in, hard
+  cel flames (#ff7a1a, #ffb02e, core #fff0c8; 2-3 flat tones; inside
+  the window); the code adds only their glow. One look for all 3
+  drones.
+movement.png (6 x 4)
+  row 0 side: 0-3 run 1-4 = SKIM (AIR: skids 15 px over the line, nose
+    down 7 degrees, pods back, flames out back) | 4 idle (landed on its
+    struts, no flame) | 5 jump (AIR: nose up 8 degrees, pods down, long
+    flames, gear tucked)
+  row 1 back: 0 look up (landed, the helmet tipped back) | 1-3 skim
+    2-4 (AIR) | 4 idle (landed) | 5 jump (AIR)
+  row 2 front 3/4: 0-3 skim 1-4 (AIR) | 4 idle (landed) | 5 jump (AIR)
+  row 3 landing (120x180 window): 0 drop (AIR, burners down) | 1 impact
+    (struts squashed, flames splashing both ways) | 2 hold (the same,
+    a small hard #fff0c8 star on the goggles) | 3 settle | 4-5 empty
+combat.png (5 x 4)
+  row 0 command (landed): 0 hand to goggles | 1 a sharp point forward |
+    2 hold | 3 back to the yoke | 4 REF idle. Cols 0-3: strip (the code
+    draws the drones).
+  row 1 Shock Stomp: 0 rise (AIR, nose up 16 degrees, flames roaring) |
+    1 dive (AIR, nose down 34, pods up, flames up) | 2 SLAM (struts
+    squashed on the line, flames splashing along it; strip) |
+    3 recover | 4 empty
+  rows 2-3 empty
+actions.png (6 x 4)
+  row 0 crouch (the skiff settles low; pilot and craft 105-120 px tall,
+    the skids on the feet mark): 0 enter (the skiff settling) | 1 idle
+    (struts squashed, the skiff low, her ducked behind the windscreen)
+    | 2 hand to goggles | 3 point forward | 4 hold | 5 back to the yoke
+    (cols 2-5: strip)
+  row 1 hurt: hit | knocked back | recover | slump on the yoke |
+    steady | empty
+  row 2 victory: breathe | goggles up | wave | salute | settle | empty
+  row 3 empty (her special, Shock Stomp, is combat row 1)
+drones.png (1200x896; 3 cols x 2 rows of 400x448; key #00b140; facing
+right; scale 8 source px = 1 game px; every cell AIR)
+  Each drone 96 px tall, rotors to belly (the height bar), ~184 px long,
+  its belly on the dashed line 60% down each row (y 269 and 717),
+  centred on the cell's centre (x 200, 600, 1000). Its frame window:
+  256 x 192 px, 128 each side, 144 above the line, 48 below (the
+  game's 32x24 frame). The stinger's tip ~112 px (14 game px) ahead of
+  the centre: the rounds leave there.
+  row 0: hover | blink (the eye dim, the rotor blur shifted) | firing
+    (the stinger recoiled, a hot muzzle dot, no flash; strip)
+  row 1: damaged (tilted, a red eye #ff5a2e, a cracked plate; the code
+    adds smoke) | docked (rotors stopped) | empty
+  At 32x24 only the banded body, the amber eye and a pale rotor disc
+  survive: paint for that.
+Never painted: nozzle glows, rings, floor shockwaves, the slam flare,
+dust, drone glows, rounds, HP bars, the dock ring, smoke, halos, motion
+blur.
+Portraits (in the cockpit, 2 drones clear of the face square;
+rooftops over a rainy neon street, a landing pad under the skylanes,
+amber and cyan signs; the square holds helmet to chin): default: an
+open grin, one brow up. attack: calling out, pointing, the drones
+firing. special: Shock Stomp, teeth bared, burners roaring. hurt: a
+forced grin, scuffs, a smoking drone. victory: goggles up, a big grin.
+Prompt seed: "petite adult pilot, gunmetal flight helmet, amber
+goggles, dark brown bob, slate flight jacket, amber-orange scarf,
+standing in a chunky open hover skiff with a raked fin and two
+swivelling burner pods"; drones: "small hornet-like drones, gunmetal
+thorax, black and amber striped abdomen, one amber eye, two rotors on
+top". Sheets add: "skids on each row's ground line, flat solid #00b140
+background, no floor, shadow, smoke, glow, effects, text or
+watermark".
+Outputs:
+- img/flyer3.png 672x1728 (today 480x960): 12 rows x 6 of 112x144.
+  0 front, 1 left, 2 right, 3 back; 4/5 command left/right (combat 0,
+  cols 0-3); 6/7 Shock Stomp left/right (combat 1); 8/9 crouch
+  left/right (actions 0); 10 hurt, 11 victory (actions 1-2, facing
+  right). Skids on row 139.
+- img/drones3.png 160x24 (the same size): hover, blink, firing,
+  damaged, docked, 32x24 each, the belly on frame row 18.
+- img/hero-landing3.png row 4 (y 480-599).
+- New: img/flyer-portraits.png 320x64, img/bust-flyer.webp 576x720,
+  img/flyer-victory.webp 448x600; img/portraits3.png cell 4.
+Anchors: "burners", the two nozzles as one 4-number anchor [x1, y1,
+x2, y2], in the order today's code has them (first the rear nozzle,
+today [-9.9, -14.3], then the front, [6.5, -14.3]): movement cells 0,4
+(idle), 0,0 (skim), 0,5 (jump); combat 1,0-1,3 (stomp); actions 0,1
+(crouch idle). "dock", the fin top where a drone docks: movement 0,4,
+0,0, 0,5 and actions 0,1. The import prints burners flat [x1, y1, x2,
+y2] (the order kept): paste each as [[x1, y1], [x2, y2]].
+js/database.js, CHARACTERS.flyer (line 335), after the import (these
+replace its bust, bustFace and art; the other fields are new):
+    bust: "img/bust-flyer.webp",
+    bustFallback: "img/bust-flyer.png",
+    bustOpaque: true,
+    bustFace: [printed],
+    faces: "img/flyer-portraits.png",
+    victory: "img/flyer-victory.webp",
+    art: {
+      img: "flyer3", fw: 112, fh: 144, idle: 4, air: 5,
+      fx: {
+        burners: [[x, y], [x, y]], dock: [printed],
+        burnersRun: [[x, y], [x, y]], burnersAir: [[x, y], [x, y]],
+        burnersStomp: [4 pairs], docks: [[run], [air]],
+      },
+      stomp: { rows: [6, 7], height: 8 },
+      crouch: { rows: [8, 9], enter: 0, idle: 1, attack: 2, fx: { burners: [[x, y], [x, y]], dock: [printed] } },
+      reactions: { hurtRow: 10, victoryRow: 11, frames: 5, fps: 8 },
+    },
+    drones: { img: "drones3", fw: 32, fh: 24 }, (as today)
+  (No special row. js/flyer.js flyerPose knows the crouch rows already;
+  drawBurners adds the glow only on the real sheet: flames stay
+  painted. LANDING_ROWS.flyer 4; icart.js's stand-ins stay.)
+art/characters/flyer/spec.json: delete the output's "today".
+Tests:
+- Line 6632: ["flyer3", 480, 960] -> 672, 1728 (drones3 stays 160x24);
+  flyerPortraits in the lists (6613, 6625) and ["flyerPortraits", 320,
+  64] at 6632.
+- Line 4962: "img/bust-flyer.png" -> "img/bust-flyer.webp".
+- 'v3.5 Flyer's burner glow and drone dock follow her pose...' (line
+  7744) compares the glow points of idle, skim, jump and SLAM with
+  fx.burners, .burnersRun, .burnersAir and .burnersStomp[2] (paste
+  them as pairs) and needs 3 different docks (idle, skim, jump): paint
+  the fin where each pose puts it. The Hornet Drones (line 7616) and
+  Shock Stomp tests keep their rows: run them.
+- Line 6885: add 4 to painted (10.).
+
+14. PAINE: BOW AIMS (art/characters/paine; img/paine/paine3.png; key #3e4d5d)
+Her art is the owner's and the model for the cast: the new sheets
+must match img/paine/paine3.png and source/*.webp exactly (face,
+hair, outfit, colours, the bow, the scale). No shared code is needed:
+every row is wired.
+Identity: a long dark-cherry high ponytail in a metal cuff,
+side-swept bangs, glowing red eyes, a cool smirk; a black armoured
+bodysuit with red neon circuit lines (#ea5166), a high neon collar, a
+segmented pauldron on the left shoulder, a quiver of red-fletched
+arrows on her back, gauntlets, belt, thigh pouch, knee plates; a black
+recurve-compound bow with red neon limbs and a stabiliser, in her LEFT
+hand (a right-handed archer). Red is hers alone. 98 game px tall: 147
+px on the sheet (the height bar).
+Sheets (her slate key #3e4d5d; facing right; 1.5 source px = 1 game
+px; the ground line y = 210 + 224 r; the window 84 px each side of
+the feet mark, 208 above, 8 below; cells 300 x 224 on the aim sheets):
+  aim-up.png 1200x1120, 4 x 5: rows -90 (straight up), -67.5, -45,
+    -22.5, 0 (level)
+  aim-down.png 1200x896, 4 x 4: rows +22.5, +45, +67.5, +90 (straight
+    down)
+  actions.png 1200x896, 6 x 4 (cells 200 x 224): row 0 the crouch,
+    level: enter (halfway down) | idle (low, an arrow nocked) | draw |
+    full draw | release | recover (cols 4-5 strip); rows 1-3 empty
+  air-aim.png (optional; not made by DEFAULT; it needs code first)
+- Each aim row's 4 columns: draw (the string halfway back, the arrow
+  nocked along the aim) | full draw (the string at the corner of her
+  chin, the arrowhead just past the grip: the game's arrow leaves from
+  there) | release (the string snapped straight, the bow still in her
+  left hand on the aim line, the draw hand flown back past the jaw, no
+  arrow) | recover (the bow arm easing back toward her idle). The
+  arrow is on the string in draw and full draw only. Cols 2-3: strip.
+- Angles are screen degrees from level toward her facing; + is down.
+  The game shows the nearest row (it switches every 11.25 degrees).
+- One pivot: down the rows the bow turns about her bow shoulder; feet,
+  stance, hips and head height stay put; only the lean, the head
+  tilt, the arms and the bow change. -90: both arms up, the bow flat
+  over her head, head tipped back. -67.5 / -45: arched back from the
+  waist, chest open. -22.5 / 0 / +22.5: upright, the chin up / level /
+  down; at 0 the arrowhead ~120 px (80 game px) above the soles. +45 /
+  +67.5: leaning over the bow from the hips, knees soft. +90: bent
+  over, the bow under her chest, the arrowhead above the ground line.
+  At -90 and +90 keep her near her centre line (she turns there).
+- Her idle's stance in every cell, so idle -> draw and recover -> idle
+  don't jump; the same bow at the same size, in her left hand; the
+  ponytail swings toward her back when she arches, forward when she
+  leans over.
+- The crouch: the crown 105-120 px above the line; the arrow level,
+  45-68 px above it; the feet on the standing feet mark.
+- Timing (the 0.5 s draw): draw 0.23 s, full draw 0.28 s, release
+  0.1 s, recover 0.1 s.
+- Never painted: glows, the release flash, arrows in flight, dust.
+Prompt seed (her BRIEF): "...a young woman archer with a long
+dark-cherry high ponytail, glowing red eyes, black armoured bodysuit
+with red neon lines, quiver on her back, black recurve bow in her left
+hand, facing right, <poses>, all the same size, feet on each row's
+ground line, flat solid #3e4d5d background, no floor, shadow,
+effects, text or watermark". G: give the tool her paine3.png frames
+(the level shot, row 19, and the idle) and portrait-default.webp as
+references.
+Outputs: img/paine/paine3.png stays 672x4176: rows 4/5 (the level
+shot) and 6-14 / 15-23 (the 9 aims, left / right; cols draw, full
+draw, release, recover, then release again for the pierce) take
+aim-up and aim-down; rows 27/28 (the crouch) take actions.png row 0.
+A row whose new file is missing keeps today's frame ("else").
+Anchors: "tip", the arrowhead, in aim-up cells r,0 and r,1 (r = 0-4),
+aim-down r,0 and r,1 (r = 0-3), actions 0,2 and 0,3. They print
+CHARACTERS.paine.art.aim.tip and .aim.draw (9 each, -90 to +90),
+.art.fx.bow (the level full-draw tip), .art.crouch.tip and
+.art.crouch.draw.
+js/database.js, CHARACTERS.paine.art (line 34): paste aim.tip,
+aim.draw and fx.bow; crouch becomes { rows: [27, 28], enter: 0, idle:
+1, attack: 2, tip: [printed], draw: [printed] } (bowTip reads both).
+With 9 true aims the steep rows stop repeating the diagonals: rewrite
+the comments above art (lines 30-31: "The art has 3 aims...") and
+above crouch (lines 43-45: "For now all her low stance...") to say
+so. Nothing else changes.
+Tests: 'Art pipeline: --check validates Paine's spec...' (line 6838)
+takes the new files as they come (present or planned); its roundtrip
+expects 33 lines, all ok, and the re-import test (line 6859) 5 files
+written (an air-aim.png, not made by DEFAULT, would change both
+counts). The bow tests read the pasted fields: run them all.
+Import with npm run art:paine (the same as npm run art --
+art/characters/paine). Commit exactly the files it writes: 'Art
+pipeline: importing Paine's sources reproduces the committed sheets
+exactly' re-imports and compares byte for byte.
+Keep spec.json's old "erase" and "region" entries (Flame On and the
+runs still use those sheets).
+Not in this job unless the owner asks (her BRIEF, WHAT THE ART STILL
+LACKS): new landing frames, front and back views, the bow in every
+run frame, the bow in her left hand in the portraits. Each repaint
+needs spec.json's sources pointed at the new files.
+
+15. DONE: CHECKS, COMMIT, STATUS
+An IC is done when all of these hold:
+- its sources pass section 7; npm run art:check -- art/characters/<id>
+  is ok; the dry run's notes are clean (8.);
+- the import is written; the anchors are in spec.json; the code fields
+  are pasted; database.js is as its section says; "today" is gone;
+- npm run art:roundtrip: every line ok (all directories);
+- npm test: every test passes (several minutes; keep its output);
+- in the game: serve the repo over http (tests/game.test.cjs starts a
+  server, then open() and startRun() with settings.character), and
+  take screenshots at 1280x720 and on an iPhone 13 viewport: idle,
+  run, jump, each attack, the crouch and its attack, hurt (set
+  player.hurtAnimT = 0.6), the special, victory (game over and won),
+  the landing (startRun with intro: true), facing both ways, on the
+  city. No size pops, no foot slide, nothing cut off; the code's
+  effects sit on the drawn parts (Tetsu's gleam on the blade tip,
+  Sudo's blast from the emitter, Chrome's impact where the ram lands,
+  Flyer's glows on the nozzles and drones on the fin); the HUD face
+  follows the state; the select screen and the DATABASE show the new
+  bust with the face in view;
+- art/README.txt STATUS: the IC's row reads "new AI art" under ART IN
+  THE GAME NOW and IN GAME under STATUS (Paine's stays 2ND PASS); its
+  BRIEF records the DEFAULT choices taken and its new roundtrip result;
+- one commit: source/, img/ outputs, spec.json, js/, index.html or
+  style.css if touched, tests/, the docs. The message lists what was
+  made and the defaults taken.
+The owner then plays it, decides the DEFAULTs, and marks it DONE; the
+old files (img/tetsu.png, hackerman.png, sudo.png, the bust .png
+cut-outs) retire after that, with INVENTORY.txt and the fallback
+tests: not in this job.
+
+16. THE DEFAULTS TAKEN (TELL THE OWNER WITH THE RESULT)
+The art ones match today's in-game sprites and need no code change;
+the last bullet is 9.'s own choices:
+- Tetsu: the sprites' torso (sleeveless coat, plastron, obi, sode on
+  both shoulders) in the portraits too; both arms chrome; both blades
+  always in hand; a blue grin line; a flat kasa, the ring at the brim;
+  the dash effects stay red.
+- Sudo: glare-filled lenses; warm tan skin; bare hands; no
+  headphones; the blast stays violet and cyan, the idle glint cyan;
+  no microwave part; no aim.png.
+- Chrome: the hammer's impact gap kept (the 60-110 clamp); one ground
+  smash; mirrored left frames; 3 spikes on both pauldrons; no
+  bust-only details; the reflect stays red in code, and her special
+  portrait shows a pale #e8ecff shard (STYLE: red is Paine's, so not
+  red; the code isn't recoloured).
+- Flyer: in the cockpit in the portraits; goggles down in the sprites,
+  up in the portraits; the plain jacket; tan skin; clean craft; hard
+  painted flames; one look for all drones.
+- Paine: no air-aim.png.
+- Code (9.): every IC's heavy hit (25+) plays its hurt row and HUD
+  hurt face, as Paine's does; Tetsu's special row plays from the
+  dash's start, Sudo's from Time Dilation's, Chrome's on a real
+  reflect when she isn't mid-swing (before a heavy hit's hurt row),
+  and her smash plays out before any hurt row; the HUD's special face
+  follows the BRIEFs (Chrome's on every hit: she grins); the win panel
+  shows player 1's IC's painting, else the first co-op player's that
+  has one.
