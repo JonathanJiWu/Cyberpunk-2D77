@@ -871,18 +871,30 @@ function buildCells(src, s, errors, where) {
 
 const cellOf = (src, r, c) => src && src.cells.find((x) => x.r === r && x.c === c);
 
-// Each output frame of a sheet: { row, col, from, cell, mirror } or null
+// Each output frame of a sheet: { row, col, from, cell, mirror, alt } or null.
+// A row's "else" (the same shape: from/src/cols or frames, mirror) is where
+// each frame comes from while its own source isn't there yet: alt.
 function sheetFrames(out, sources) {
   const frames = [];
-  for (const row of out.rows || []) {
-    const list = row.frames || (row.cols || []).map((c) => (c === null ? null : typeof c === "object" ? c : { from: row.from, cell: [row.src, c] }));
-    if (!row.frames && !row.cols && row.from) {
-      const src = sources[row.from];
-      if (src) for (const cell of src.cells.filter((x) => x.r === row.src)) list[cell.c] = { from: row.from, cell: [row.src, cell.c] };
+  const listOf = (r) => {
+    const list = r.frames || (r.cols || []).map((c) => (c === null ? null : typeof c === "object" ? c : { from: r.from, cell: [r.src, c] }));
+    if (!r.frames && !r.cols && r.from) {
+      const src = sources[r.from];
+      if (src) for (const cell of src.cells.filter((x) => x.r === r.src)) list[cell.c] = { from: r.from, cell: [r.src, cell.c] };
     }
+    return list;
+  };
+  for (const row of out.rows || []) {
+    const list = listOf(row);
+    const E = row.else && typeof row.else === "object" ? row.else : null;
+    const alts = E ? listOf(E) : [];
+    const mirrorOf = (f, r, dflt) => (f.mirror !== undefined ? !!f.mirror : r.mirror !== undefined ? !!r.mirror : dflt);
     list.forEach((f, col) => {
       if (!f) return;
-      frames.push({ row: row.row, col, from: f.from || row.from, cell: f.cell, mirror: f.mirror !== undefined ? !!f.mirror : !!row.mirror, optional: !!(f.optional || row.optional), rowSpec: row });
+      const a = alts[col];
+      const mirror = mirrorOf(f, row, false);
+      const alt = a ? { from: a.from || E.from, cell: a.cell, mirror: mirrorOf(a, E, mirror) } : null;
+      frames.push({ row: row.row, col, from: f.from || row.from, cell: f.cell, mirror, optional: !!(f.optional || row.optional), alt, rowSpec: row });
     });
   }
   return frames;
@@ -901,6 +913,7 @@ function checkSheetOutput(out, sources, errors, warnings, where) {
     if (rowsSeen.has(row.row)) errors.push(`${where}: row ${row.row} is filled twice`);
     rowsSeen.add(row.row);
   }
+  for (const row of out.rows || []) if (row.else !== undefined && !(row.else && typeof row.else === "object" && (row.else.from || row.else.frames))) errors.push(`${where} row ${row.row}: "else" is { "from", "src", "cols" } or { "frames" }, like a row`);
   for (const f of sheetFrames(out, sources)) {
     const at = `${where} row ${f.row} col ${f.col}`;
     const src = sources[f.from];
@@ -910,6 +923,13 @@ function checkSheetOutput(out, sources, errors, warnings, where) {
     }
     if (!src.grid) errors.push(`${at}: "${f.from}" is not a sheet (no grid)`);
     else if (!isPair(f.cell) || !cellOf(src, f.cell[0], f.cell[1])) errors.push(`${at}: no cell ${JSON.stringify(f.cell)} in "${f.from}"`);
+    if (f.alt) {
+      const alt = sources[f.alt.from];
+      if (!alt) errors.push(`${at} (else): no source "${f.alt.from}"`);
+      else if (!alt.grid) errors.push(`${at} (else): "${f.alt.from}" is not a sheet (no grid)`);
+      else if (!isPair(f.alt.cell) || !cellOf(alt, f.alt.cell[0], f.alt.cell[1])) errors.push(`${at} (else): no cell ${JSON.stringify(f.alt.cell)} in "${f.alt.from}"`);
+      if (alt && alt.optional) errors.push(`${at} (else): "${f.alt.from}" is optional; an else needs a source that is there`);
+    }
     const x = f.col * fw;
     const y = f.row * fh;
     if (x < region[0] || y < region[1] || x + fw > region[0] + region[2] || y + fh > region[1] + region[3]) errors.push(`${at}: outside the ${out.region ? "region" : "file"}`);
@@ -1521,7 +1541,15 @@ async function buildSheet(out, sources, analyses, base, notes) {
   for (let y = region[1]; y < region[1] + region[3]; y++) img.data.fill(0, (y * W + region[0]) * 4, (y * W + region[0] + region[2]) * 4);
   const frames = [];
   const skipped = new Set();
-  for (const f of sheetFrames(out, sources)) {
+  const fellBack = new Map(); // source name -> rows built from their "else"
+  for (const f0 of sheetFrames(out, sources)) {
+    let f = f0;
+    if (!analyses[f.from] && f.alt && analyses[f.alt.from]) {
+      // (its own source isn't there yet: today's frame, from the row's "else")
+      if (!fellBack.has(f.from)) fellBack.set(f.from, new Set());
+      fellBack.get(f.from).add(f.row);
+      f = { ...f, from: f.alt.from, cell: f.alt.cell, mirror: f.alt.mirror, alt: null };
+    }
     const an = analyses[f.from];
     if (!an) {
       skipped.add(f.from);
@@ -1547,6 +1575,7 @@ async function buildSheet(out, sources, analyses, base, notes) {
     frames.push({ ...f, fig, an, pl });
   }
   for (const name of skipped) notes.push(`${out.file}: the frames from "${name}" are skipped (no source/${sources[name].file} yet; optional)`);
+  for (const [name, rows] of fellBack) notes.push(`${out.file}: rows ${[...rows].join(", ")} use their "else" frames (no source/${sources[name].file} yet)`);
   return { img, frames };
 }
 
@@ -1684,7 +1713,7 @@ function codeFields(spec, built) {
 // --------------------------------------------------------------- Import ----
 // The sources an output reads
 function sourcesOf(out, spec) {
-  if (out.type === "sheet") return [...new Set(sheetFrames(out, spec.sources).map((f) => f.from))];
+  if (out.type === "sheet") return [...new Set(sheetFrames(out, spec.sources).flatMap((f) => (f.alt ? [f.from, f.alt.from] : [f.from])))];
   if (out.type === "cells") return [...new Set(out.cells.map((c) => c.from))];
   return [out.from];
 }
@@ -1791,7 +1820,7 @@ async function runImport(spec, opts) {
 function optionalUse(out, name, spec) {
   if (!sourcesOf(out, spec).includes(name)) return true;
   if (out.optional) return true;
-  if (out.type === "sheet") return sheetFrames(out, spec.sources).every((f) => f.from !== name || f.optional);
+  if (out.type === "sheet") return sheetFrames(out, spec.sources).every((f) => f.from !== name || f.optional || f.alt);
   if (out.type === "cells") return out.cells.every((c) => c.from !== name || c.optional);
   return false;
 }
@@ -1933,7 +1962,8 @@ function templateList(spec, src) {
     // every output frame cut from each cell: its box at the source's scale
     const framesOf = new Map();
     for (const out of spec.outputs.filter((o) => o.type === "sheet" && isPair(o.frame))) {
-      for (const fr of sheetFrames(out, spec.sources).filter((x) => x.from === src.name)) {
+      // (a row's "else" cells too: they still feed the sheet until the new art comes)
+      for (const fr of sheetFrames(out, spec.sources).flatMap((x) => [x, x.alt]).filter((x) => x && x.from === src.name)) {
         const key = `${fr.cell[0]},${fr.cell[1]}`;
         const list = framesOf.get(key) || [];
         const id = `${out.file} ${out.frame} ${out.baseline}`;

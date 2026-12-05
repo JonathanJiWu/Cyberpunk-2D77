@@ -6831,14 +6831,16 @@ const fastForward = (page, seconds, bot) =>
     return { status: r.status, reports: JSON.parse(r.stdout.slice(r.stdout.indexOf("["))), stderr: r.stderr };
   };
 
-  await test("Art pipeline: --check validates Paine's spec (her 8 sources present, 5 outputs, the code fields) and the roundtrip rebuilds every output from fake sources", async () => {
+  await test("Art pipeline: --check validates Paine's spec (her 8 sources present and the 4 bow sheets planned, 6 outputs, the code fields) and the roundtrip rebuilds every output from fake sources", async () => {
     const check = artImport("--check", "art/characters/paine");
     const c = check.reports[0];
     assert(check.status === 0 && c.ok && !c.errors.length, "check: " + JSON.stringify(c));
+    // v3.5: the bow sheets (BRIEF.txt BOW AIMS) may not be painted yet: their rows stand in ("else")
+    const planned = ["aim-up.png", "aim-down.png", "actions.png", "air-aim.png"];
     const sources = c.lines.filter((l) => l.includes("source/"));
-    assert(sources.length === 8 && sources.every((l) => /present/.test(l)), "sources: " + JSON.stringify(sources));
-    assert(["img/paine/paine3.png", "img/hero-landing3.png", "img/paine/paine-portraits.png", "img/paine/paine-bust.webp", "img/paine/paine-victory.webp"].every((f) => c.lines.some((l) => l.includes("-> " + f) && /exists/.test(l))), "outputs: " + JSON.stringify(c.lines));
-    assert(["art.aim.tip", "art.aim.draw", "art.fx.bow", "bustFace"].every((f) => c.lines.some((l) => l.includes("code: CHARACTERS.paine." + f))), "code fields: " + JSON.stringify(c.lines));
+    assert(sources.length === 12 && sources.filter((l) => /present/.test(l)).length >= 8 && sources.every((l) => /present/.test(l) || planned.some((f) => l.includes("source/" + f))), "sources: " + JSON.stringify(sources));
+    assert(["img/paine/paine3.png", "img/hero-landing3.png", "img/paine/paine-portraits.png", "img/paine/paine-bust.webp", "img/paine/paine-victory.webp"].every((f) => c.lines.some((l) => l.includes("-> " + f) && /exists/.test(l))) && c.lines.some((l) => l.includes("-> img/paine/paine3-air.png")), "outputs: " + JSON.stringify(c.lines));
+    assert(["art.aim.tip", "art.aim.draw", "art.fx.bow", "art.crouch.tip", "art.crouch.draw", "art.air.aim.tip", "art.air.aim.draw", "bustFace"].every((f) => c.lines.some((l) => l.includes("code: CHARACTERS.paine." + f))), "code fields: " + JSON.stringify(c.lines));
     // a broken spec is refused with reasons, not a crash
     const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-spec-"));
     fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify({ sources: { s: { file: "s.png", size: [100, 100], grid: [2, 1] } }, outputs: [{ file: "img/x.png", type: "sheet", size: [80, 120], frame: [80, 120], region: [0, 0, 80, 120], png: { colors: 64 }, rows: [{ row: 0, from: "s", src: 0, cols: [3] }] }] }));
@@ -6847,7 +6849,7 @@ const fastForward = (page, seconds, bot) =>
     assert(!bad.ok && bad.errors.some((e) => /scale/.test(e)) && bad.errors.some((e) => /no cell/.test(e)) && bad.errors.some((e) => /lossless/.test(e)), "a bad spec: " + JSON.stringify(bad.errors));
     const trip = artImport("--roundtrip", "art/characters/paine");
     const t = trip.reports[0];
-    assert(trip.status === 0 && t.ok && t.results.length === 31 && t.results.every((l) => l.startsWith("ok")), "roundtrip: " + JSON.stringify(t.results || t));
+    assert(trip.status === 0 && t.ok && t.results.length === 33 && t.results.every((l) => l.startsWith("ok")), "roundtrip: " + JSON.stringify(t.results || t)); // 29 sheet rows, her landing row, 3 portrait outputs
   });
 
   await test("Art pipeline: importing Paine's sources reproduces the committed sheets exactly (her landing row is the new art; the other landing rows untouched)", async () => {
@@ -6941,6 +6943,70 @@ const fastForward = (page, seconds, bot) =>
     const trip = await A.runRoundtrip(A.loadSpec(path.join(ROOT, "art/bosses/overseer")), {});
     await A.closeBrowser();
     assert(!trip.error && trip.results.length === 1 && trip.notes.some((n) => /padded to 176x240/.test(n)), "padded roundtrip: " + JSON.stringify(trip));
+  });
+
+  await test('Art pipeline: a row\'s "else" stands in while its own source is missing (the import says so), the new source takes over once it exists; the templates box both, and --check refuses a malformed one', async () => {
+    const A = require(path.join(ROOT, "tools/art_import.cjs"));
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-else-"));
+    const out = path.join(tmp, "out");
+    // a 2-cell sheet on the green key, one figure per cell, each its own colour
+    const sheetOf = (colours) => {
+      const img = { w: 200, h: 100, data: new Uint8Array(200 * 100 * 4) };
+      for (let p = 0; p < 200 * 100; p++) {
+        const x = p % 200;
+        const y = Math.floor(p / 200);
+        const cell = x < 100 ? 0 : 1;
+        const body = y >= 30 && y < 92 && Math.abs(x - (cell ? 150 : 50)) < 12;
+        img.data.set(body ? colours[cell] : [0, 177, 64, 255], p * 4);
+      }
+      return A.encodePNG(img);
+    };
+    const DARK = [40, 44, 60, 255];
+    const RED = [200, 40, 40, 255];
+    const BLUE = [40, 40, 200, 255];
+    fs.writeFileSync(path.join(tmp, "a.png"), sheetOf([DARK, RED]));
+    const specWith = (rowElse) => ({
+      background: "#00b140",
+      sources: {
+        a: { file: "a.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 } },
+        b: { file: "b.png", size: [200, 100], grid: [2, 1], baseline: 0.92, scale: { sourcePx: 2 } },
+      },
+      outputs: [{ file: "img/__art_else.png", type: "sheet", size: [80, 40], frame: [40, 40], baseline: 38, rows: [{ row: 0, from: "b", src: 0, cols: [0, 1], else: rowElse }] }],
+    });
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify(specWith({ from: "a", src: 0, cols: [1, 0] })));
+    // the colour that fills each of the 2 frames written
+    const fills = () => {
+      const img = A.decodePNG(fs.readFileSync(path.join(out, "img/__art_else.png")));
+      return [0, 1].map((f) => {
+        const n = { dark: 0, red: 0, blue: 0 };
+        for (let y = 0; y < 40; y++) {
+          for (let x = f * 40; x < f * 40 + 40; x++) {
+            const i = (y * 80 + x) * 4;
+            if (img.data[i + 3] < 255) continue;
+            const [r, g, b] = [img.data[i], img.data[i + 1], img.data[i + 2]];
+            if (r > 150 && g < 80 && b < 80) n.red++;
+            else if (b > 150 && r < 80 && g < 80) n.blue++;
+            else if (r < 70 && g < 70 && b < 90) n.dark++;
+          }
+        }
+        return Object.keys(n).reduce((best, k) => (n[k] > n[best] ? k : best));
+      });
+    };
+    const before = await A.runImport(A.loadSpec(tmp), { out });
+    const standIn = before.ok ? fills() : [];
+    const spec = A.loadSpec(tmp);
+    const boxes = A.templateList(spec, spec.sources.a).filter((o) => o.op === "text" && /__art_else\.png/.test(o.text)).length;
+    fs.writeFileSync(path.join(tmp, "b.png"), sheetOf([BLUE, BLUE]));
+    const after = await A.runImport(A.loadSpec(tmp), { out });
+    const real = after.ok ? fills() : [];
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify(specWith(5)));
+    const bad = artImport("--check", tmp).reports[0];
+    fs.rmSync(tmp, { recursive: true, force: true });
+    await A.closeBrowser();
+    assert(before.ok && before.notes.some((n) => n.includes('rows 0 use their "else" frames (no source/b.png yet)')) && standIn.join() === "red,dark", "the stand-in: " + JSON.stringify({ ok: before.ok, error: before.error, notes: before.notes, standIn }));
+    assert(after.ok && !after.notes.some((n) => n.includes('"else"')) && real.join() === "blue,blue", "the new source: " + JSON.stringify({ ok: after.ok, error: after.error, notes: after.notes, real }));
+    assert(boxes > 0, "the template of the else source marks the frames it still feeds");
+    assert(!bad.ok && bad.errors.some((e) => e.includes('"else"')), "a malformed else: " + JSON.stringify(bad.errors));
   });
 
   await test("Paine art: every aim row's arrow leaves from the arrowhead drawn in it (tip and draw anchors on the art, both facings)", async () => {

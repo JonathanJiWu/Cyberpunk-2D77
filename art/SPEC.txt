@@ -212,6 +212,16 @@ OUTPUT (A SHEET)
   ] }
 - A source cell may feed many frames (a held pose, mirrored rows).
 - Mirrored frames flip around the frame's centre: the feet stay put.
+- "else" on a row: its stand-in until the row's own source exists,
+  written like a row ("from", "src", "cols" or "frames", "mirror").
+  While that source file is missing, each frame comes from the frame
+  at the same place in "else" (mirrored as the row is, unless "else"
+  says), the import notes the rows that fell back, and the missing
+  file doesn't stop the import. Once the file is there, "else" goes
+  unused. Its source must be there (not optional); --check and the
+  templates count both. Paine's level shot, facing right:
+    { "row": 19, "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2],
+      "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } }
 
 OUTPUT (CELLS FROM ILLUSTRATIONS)
 { "file": "img/x-portraits.png", "type": "cells", "size": [320, 64],

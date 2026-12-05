@@ -5,8 +5,10 @@ crouch, the posters, the timings and what happens after delivery.
 Each IC's BRIEF.txt has its look and its poses cell by cell,
 spec.json is the importer's recipe and templates/ the layouts to
 paint on. Paine's set (art/characters/paine) is the model: the same
-112x144 frames. Where a BRIEF and this file differ, the BRIEF is
-right for its IC; for the importer, art/SPEC.txt is.
+112x144 frames; her own new sheets (the bow at 9 angles, the crouch
+shot) are in her BRIEF's BOW AIMS. Where a BRIEF and this file
+differ, the BRIEF is right for its IC; for the importer, art/SPEC.txt
+is.
 
 THE FILES (art/characters/<id>/source/, these exact names)
 FILE                   CANVAS    GRID, CELL     HOLDS

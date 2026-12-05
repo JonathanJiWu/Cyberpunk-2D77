@@ -5,7 +5,7 @@ and fonts (.github/workflows/pages.yml); the desktop app packs the
 same plus desktop/ (package.json build.files). Nothing in art/ ships:
 the importer writes the images the game loads into img/.
 The owner is replacing every piece of art in the game with new art
-in the style of his new Paine art (commit d8eb835). This folder holds
+in the style of the new Paine art (commit d8eb835). This folder holds
 one design directory per artwork, with its brief, its importer recipe,
 its layout templates and the new source images.
 
@@ -119,12 +119,10 @@ city/game-over            2021 original (endgame.jpg)      BRIEF
   scale, feet on the ground, no slivers or painted arrows, re-measured
   arrow anchors, a new landing row, a cropped bust, a sized win-panel
   image, 0.56 MB shipped instead of 4.79). Her 2nd pass needs new
-  art: art/characters/paine/BRIEF.txt (9 true aim angles, landing
-  frames, front and back views, one bow hand).
-- OWNER: Paine's 8 sources sit next to her spec.json (an agent could
-  not run the move). Run once from the repo root:
-  mkdir -p art/characters/paine/source && git mv \
-    art/characters/paine/*.webp art/characters/paine/source/
+  art: art/characters/paine/BRIEF.txt (first BOW AIMS: the 9 true aim
+  angles and the crouch shot, wired in row by row as they come; then
+  landing frames, front and back views, one bow hand). Her 8 sources
+  are in source/ now.
 - The tools named above made today's art. G: retire a tool's code
   for a file once that file's replacement is DONE.
 

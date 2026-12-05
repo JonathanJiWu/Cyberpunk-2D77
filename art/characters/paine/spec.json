@@ -2,7 +2,7 @@
   "id": "paine",
   "name": "PAINE",
   "category": "characters",
-  "notes": "The owner's art (Dec 2026): 3 pose sheets and 5 portrait paintings, 896x1200 each. Sheet poses face right on a flat blue-grey background.",
+  "notes": "The owner's art (Dec 2026): 3 pose sheets and 5 portrait paintings, 896x1200 each. Sheet poses face right on a flat blue-grey background. v3.5 (art/characters/paine/BRIEF.txt BOW AIMS): aim-up.png, aim-down.png and actions.png replace the aim and crouch rows when they come (each row's \"else\" is today's frame until then); air-aim.png is optional.",
   "background": "#3e4d5d",
   "sources": {
     "movement": {
@@ -75,7 +75,74 @@
     "portrait-aim": { "file": "portrait-aim.webp", "label": "portrait: aiming", "size": [896, 1200], "background": "none" },
     "portrait-flame": { "file": "portrait-flame.webp", "label": "portrait: Flame On", "size": [896, 1200], "background": "none" },
     "portrait-hurt": { "file": "portrait-hurt.webp", "label": "portrait: hurt", "size": [896, 1200], "background": "none" },
-    "portrait-victory": { "file": "portrait-victory.webp", "label": "portrait: victory", "size": [896, 1200], "background": "none" }
+    "portrait-victory": { "file": "portrait-victory.webp", "label": "portrait: victory", "size": [896, 1200], "background": "none" },
+    "aim-up": {
+      "file": "aim-up.png",
+      "label": "bow aims, straight up to level (v3.5)",
+      "size": [1200, 1120],
+      "grid": [4, 5],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "baseline": 0.94,
+      "figureHeight": 0.656,
+      "rows": [
+        { "label": "aim -90 (straight up)", "poses": ["draw at -90 (up)", "full draw at -90 (up)", "release at -90 (up)", "recover at -90 (up)"], "strip": [2, 3] },
+        { "label": "aim -67.5", "poses": ["draw at -67.5", "full draw at -67.5", "release at -67.5", "recover at -67.5"], "strip": [2, 3] },
+        { "label": "aim -45", "poses": ["draw at -45", "full draw at -45", "release at -45", "recover at -45"], "strip": [2, 3] },
+        { "label": "aim -22.5", "poses": ["draw at -22.5", "full draw at -22.5", "release at -22.5", "recover at -22.5"], "strip": [2, 3] },
+        { "label": "aim 0 (level)", "poses": ["draw at 0 (level)", "full draw at 0 (level)", "release at 0 (level)", "recover at 0 (level)"], "strip": [2, 3] }
+      ]
+    },
+    "aim-down": {
+      "file": "aim-down.png",
+      "label": "bow aims, below level (v3.5)",
+      "size": [1200, 896],
+      "grid": [4, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "baseline": 0.94,
+      "figureHeight": 0.656,
+      "rows": [
+        { "label": "aim +22.5", "poses": ["draw at +22.5", "full draw at +22.5", "release at +22.5", "recover at +22.5"], "strip": [2, 3] },
+        { "label": "aim +45", "poses": ["draw at +45", "full draw at +45", "release at +45", "recover at +45"], "strip": [2, 3] },
+        { "label": "aim +67.5", "poses": ["draw at +67.5", "full draw at +67.5", "release at +67.5", "recover at +67.5"], "strip": [2, 3] },
+        { "label": "aim +90 (straight down)", "poses": ["draw at +90 (down)", "full draw at +90 (down)", "release at +90 (down)", "recover at +90 (down)"], "strip": [2, 3] }
+      ]
+    },
+    "actions": {
+      "file": "actions.png",
+      "label": "actions sheet: the crouch (v3.5)",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "baseline": 0.94,
+      "figureHeight": 0.656,
+      "rows": [
+        { "label": "crouch", "poses": ["enter (half down)", "idle (low, an arrow nocked)", "draw (level)", "full draw (level)", "release", "recover"], "strip": [4, 5] },
+        { "label": "(Paine: hurt is on reactions)", "empty": [0, 1, 2, 3, 4, 5] },
+        { "label": "(Paine: victory is on reactions)", "empty": [0, 1, 2, 3, 4, 5] },
+        { "label": "(Paine: Flame On is on combat)", "empty": [0, 1, 2, 3, 4, 5] }
+      ]
+    },
+    "air-aim": {
+      "file": "air-aim.png",
+      "label": "bow aims in the air (optional, v3.5)",
+      "optional": true,
+      "size": [1200, 1120],
+      "grid": [4, 5],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "baseline": 0.94,
+      "figureHeight": 0.656,
+      "rows": [
+        { "label": "air -90 (straight up)", "poses": ["draw at -90 (up)", "full draw at -90 (up)", "release at -90 (up)", "recover at -90 (up)"], "air": [0, 1, 2, 3], "strip": [2, 3] },
+        { "label": "air -45", "poses": ["draw at -45", "full draw at -45", "release at -45", "recover at -45"], "air": [0, 1, 2, 3], "strip": [2, 3] },
+        { "label": "air 0 (level)", "poses": ["draw at 0 (level)", "full draw at 0 (level)", "release at 0 (level)", "recover at 0 (level)"], "air": [0, 1, 2, 3], "strip": [2, 3] },
+        { "label": "air +45", "poses": ["draw at +45", "full draw at +45", "release at +45", "recover at +45"], "air": [0, 1, 2, 3], "strip": [2, 3] },
+        { "label": "air +90 (straight down)", "poses": ["draw at +90 (down)", "full draw at +90 (down)", "release at +90 (down)", "recover at +90 (down)"], "air": [0, 1, 2, 3], "strip": [2, 3] }
+      ]
+    }
   },
   "outputs": [
     {
@@ -90,31 +157,67 @@
         { "row": 1, "label": "facing left", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
         { "row": 2, "label": "facing right", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
         { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 2, "cols": [4, 0, 1, 2, 4, 5] },
-        { "row": 4, "label": "level shot, left", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 5, "label": "level shot, right", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] },
-        { "row": 6, "label": "aim -90 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 7, "label": "aim -67.5 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 8, "label": "aim -45 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 9, "label": "aim -22.5 left", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 10, "label": "aim 0 left", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 11, "label": "aim +22.5 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 12, "label": "aim +45 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 13, "label": "aim +67.5 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 14, "label": "aim +90 left", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3], "mirror": true },
-        { "row": 15, "label": "aim -90 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
-        { "row": 16, "label": "aim -67.5 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
-        { "row": 17, "label": "aim -45 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
-        { "row": 18, "label": "aim -22.5 right", "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] },
-        { "row": 19, "label": "aim 0 right", "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] },
-        { "row": 20, "label": "aim +22.5 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
-        { "row": 21, "label": "aim +45 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
-        { "row": 22, "label": "aim +67.5 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
-        { "row": 23, "label": "aim +90 right", "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] },
+        { "row": 4, "label": "level shot, left", "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 5, "label": "level shot, right", "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 6, "label": "aim -90 left", "from": "aim-up", "src": 0, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 7, "label": "aim -67.5 left", "from": "aim-up", "src": 1, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 8, "label": "aim -45 left", "from": "aim-up", "src": 2, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 9, "label": "aim -22.5 left", "from": "aim-up", "src": 3, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 10, "label": "aim 0 left", "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 11, "label": "aim +22.5 left", "from": "aim-down", "src": 0, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 12, "label": "aim +45 left", "from": "aim-down", "src": 1, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 13, "label": "aim +67.5 left", "from": "aim-down", "src": 2, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 14, "label": "aim +90 left", "from": "aim-down", "src": 3, "cols": [0, 1, 2, 3, 2], "mirror": true, "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 15, "label": "aim -90 right", "from": "aim-up", "src": 0, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 16, "label": "aim -67.5 right", "from": "aim-up", "src": 1, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 17, "label": "aim -45 right", "from": "aim-up", "src": 2, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 18, "label": "aim -22.5 right", "from": "aim-up", "src": 3, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 1, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 19, "label": "aim 0 right", "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 20, "label": "aim +22.5 right", "from": "aim-down", "src": 0, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 21, "label": "aim +45 right", "from": "aim-down", "src": 1, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 22, "label": "aim +67.5 right", "from": "aim-down", "src": 2, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
+        { "row": 23, "label": "aim +90 right", "from": "aim-down", "src": 3, "cols": [0, 1, 2, 3, 2], "else": { "from": "combat", "src": 2, "cols": [1, 2, 3, 4, 3] } },
         { "row": 24, "label": "Flame On", "from": "combat", "src": 3, "cols": [0, 1, 2, 3, 4] },
         { "row": 25, "label": "hurt", "from": "reactions", "src": 0, "cols": [0, 1, 2, 3, 4] },
         { "row": 26, "label": "victory", "from": "reactions", "src": 1, "cols": [0, 1, 2, 3, 4] },
-        { "row": 27, "label": "crouch, left: enter, idle, draw, full draw, release, recover (stand-in: the extras' low stance)", "from": "movement", "src": 3, "cols": [1, 2, 2, 2, 2, 2], "mirror": true },
-        { "row": 28, "label": "crouch, right: enter, idle, draw, full draw, release, recover (stand-in: the extras' low stance)", "from": "movement", "src": 3, "cols": [1, 2, 2, 2, 2, 2] }
+        {
+          "row": 27,
+          "label": "crouch, left: enter, idle, draw, full draw, release, recover",
+          "from": "actions",
+          "src": 0,
+          "cols": [0, 1, 2, 3, 4, 5],
+          "mirror": true,
+          "else": { "from": "movement", "src": 3, "cols": [1, 2, 2, 2, 2, 2] }
+        },
+        {
+          "row": 28,
+          "label": "crouch, right: enter, idle, draw, full draw, release, recover",
+          "from": "actions",
+          "src": 0,
+          "cols": [0, 1, 2, 3, 4, 5],
+          "else": { "from": "movement", "src": 3, "cols": [1, 2, 2, 2, 2, 2] }
+        }
+      ]
+    },
+    {
+      "file": "img/paine/paine3-air.png",
+      "type": "sheet",
+      "optional": true,
+      "size": [672, 1440],
+      "frame": [112, 144],
+      "baseline": 139,
+      "png": { "colors": 256, "dither": 0.5 },
+      "rows": [
+        { "row": 0, "label": "air -90 left", "from": "air-aim", "src": 0, "cols": [0, 1, 2, 3, 2], "mirror": true },
+        { "row": 1, "label": "air -45 left", "from": "air-aim", "src": 1, "cols": [0, 1, 2, 3, 2], "mirror": true },
+        { "row": 2, "label": "air 0 left", "from": "air-aim", "src": 2, "cols": [0, 1, 2, 3, 2], "mirror": true },
+        { "row": 3, "label": "air +45 left", "from": "air-aim", "src": 3, "cols": [0, 1, 2, 3, 2], "mirror": true },
+        { "row": 4, "label": "air +90 left", "from": "air-aim", "src": 4, "cols": [0, 1, 2, 3, 2], "mirror": true },
+        { "row": 5, "label": "air -90 right", "from": "air-aim", "src": 0, "cols": [0, 1, 2, 3, 2] },
+        { "row": 6, "label": "air -45 right", "from": "air-aim", "src": 1, "cols": [0, 1, 2, 3, 2] },
+        { "row": 7, "label": "air 0 right", "from": "air-aim", "src": 2, "cols": [0, 1, 2, 3, 2] },
+        { "row": 8, "label": "air +45 right", "from": "air-aim", "src": 3, "cols": [0, 1, 2, 3, 2] },
+        { "row": 9, "label": "air +90 right", "from": "air-aim", "src": 4, "cols": [0, 1, 2, 3, 2] }
       ]
     },
     {
@@ -128,12 +231,7 @@
         {
           "row": 0,
           "label": "Paine's landing: leap, impact, hold, rise",
-          "frames": [
-            { "from": "movement", "cell": [3, 0] },
-            { "from": "movement", "cell": [3, 1] },
-            { "from": "movement", "cell": [3, 1] },
-            { "from": "movement", "cell": [3, 3] }
-          ]
+          "frames": [{ "from": "movement", "cell": [3, 0] }, { "from": "movement", "cell": [3, 1] }, { "from": "movement", "cell": [3, 1] }, { "from": "movement", "cell": [3, 3] }]
         }
       ]
     },
@@ -159,6 +257,9 @@
     "CHARACTERS.paine.art.aim.draw": { "output": "img/paine/paine3.png", "anchor": "tip", "frames": [[15, 0], [16, 0], [17, 0], [18, 0], [19, 0], [20, 0], [21, 0], [22, 0], [23, 0]] },
     "CHARACTERS.paine.art.fx.bow": { "output": "img/paine/paine3.png", "anchor": "tip", "frame": [19, 1] },
     "CHARACTERS.paine.art.crouch.tip": { "output": "img/paine/paine3.png", "anchor": "tip", "frame": [28, 3] },
+    "CHARACTERS.paine.art.crouch.draw": { "output": "img/paine/paine3.png", "anchor": "tip", "frame": [28, 2] },
+    "CHARACTERS.paine.art.air.aim.tip": { "output": "img/paine/paine3-air.png", "anchor": "tip", "frames": [[5, 1], [6, 1], [7, 1], [8, 1], [9, 1]] },
+    "CHARACTERS.paine.art.air.aim.draw": { "output": "img/paine/paine3-air.png", "anchor": "tip", "frames": [[5, 0], [6, 0], [7, 0], [8, 0], [9, 0]] },
     "CHARACTERS.paine.bustFace": { "output": "img/paine/paine-bust.webp", "anchor": "face", "as": "square" }
   }
 }

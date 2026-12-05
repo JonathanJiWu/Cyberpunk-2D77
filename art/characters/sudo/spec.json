@@ -58,10 +58,10 @@
       "facing": "right",
       "scale": { "sourcePx": 1.5 },
       "rows": [
-        { "label": "aim straight up (-90)", "poses": ["fire", "recoil", "pump", "recover"], "strip": [0, 1] },
-        { "label": "aim up (-45)", "poses": ["fire", "recoil", "pump", "recover"], "strip": [0, 1] },
-        { "label": "aim down (+45)", "poses": ["fire", "recoil", "pump", "recover"], "strip": [0, 1] },
-        { "label": "aim straight down (+90: jumping)", "poses": ["fire", "recoil", "pump", "recover"], "strip": [0, 1], "air": [0, 1, 2, 3] }
+        { "label": "aim straight up (-90)", "poses": ["fire at -90 (up)", "recoil at -90 (up)", "pump at -90 (up)", "recover at -90 (up)"], "strip": [0, 1] },
+        { "label": "aim up (-45)", "poses": ["fire at -45", "recoil at -45", "pump at -45", "recover at -45"], "strip": [0, 1] },
+        { "label": "aim down (+45)", "poses": ["fire at +45", "recoil at +45", "pump at +45", "recover at +45"], "strip": [0, 1] },
+        { "label": "aim straight down (+90: jumping)", "poses": ["fire at +90 (down)", "recoil at +90 (down)", "pump at +90 (down)", "recover at +90 (down)"], "strip": [0, 1], "air": [0, 1, 2, 3] }
       ]
     },
     "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (lopsided grin)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },

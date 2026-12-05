@@ -1,8 +1,10 @@
 PAINE - DESIGN BRIEF FOR HER NEXT ART PASS
-Cyberpunk 2D77 v3.4.0. With art/STYLE.txt, art/SPEC.txt and
-design/character-notes/paine.txt. Her art is the owner's (d8eb835);
-this pass fills what it lacks. It is the model for every other IC.
-Key: plain = established. G: = guidance. ?: = open. OWNER: = his call.
+Cyberpunk 2D77 v3.5. With art/STYLE.txt, art/SPEC.txt,
+art/characters/ART-KIT.txt and design/character-notes/paine.txt. Her
+art is the owner's (d8eb835); this pass fills what it lacks. It is the
+model for every other IC. Start with BOW AIMS: its sheets are wired.
+Key: plain = established. G: = guidance. ?: = open. OWNER: = the
+owner decides.
 
 WHAT THE GAME USES NOW (spec.json, imported by tools/art_import.cjs)
 - source/movement.webp 896x1200, 6x4 cells: front (3/4) run, side
@@ -16,18 +18,22 @@ WHAT THE GAME USES NOW (spec.json, imported by tools/art_import.cjs)
 - source/portrait-default, -aim, -flame, -hurt, -victory.webp:
   896x1200 paintings, one rainy neon street.
 - One scale per sheet: crown to soles = 98 game px (x0.39-0.41).
+- Her crouch (v3.5, rows 27/28) borrows the extras: the superhero
+  landing as the enter, the crouch shot for every other frame.
 
 WHAT THE ART STILL LACKS
 - True 9-angle aim: the art has 3 aims (up ~-42 deg, level, down ~+38
   deg); the rows for -90, -67.5, -45, -22.5 repeat "up", +22.5 to +90
   repeat "down". Straight up and straight down shots leave a bow drawn
-  at a diagonal. Needed: draw, full draw and release at each of -90,
-  -67.5, -45, -22.5, 0, +22.5, +45, +67.5, +90 (screen degrees toward
-  the facing; + is down).
+  at a diagonal. Needed: aim-up.png and aim-down.png (BOW AIMS).
+- A crouch shot: every crouch frame is the one held pose, so the
+  draw, release and recover don't move. Needed: actions.png row 0
+  (BOW AIMS).
 - Release frames with the bow: in the level and up releases the bow
   vanishes (only the arm follows through) and a painted arrow flies
   off (the importer erases it). Needed: the bow still in hand, string
-  relaxed, the draw hand flown back past the jaw; no arrow.
+  relaxed, the draw hand flown back past the jaw; no arrow. The BOW
+  AIMS release column fixes it at every angle.
 - Landing frames: the drop plays leap (arm raised: reads as rising,
   not falling), the superhero landing twice (impact and hold are one
   drawing) and a 3/4 idle for the rise. Needed: fall (knees up,
@@ -47,8 +53,8 @@ WHAT THE ART STILL LACKS
 - Room: the poses are packed (~250 source px tall in 149-180 px
   cells); ponytails, bows and arrows cross into the next cell and lie
   over the next pose. The importer cuts them apart (spec.json
-  "region" polygons; the ponytails of side runs 2-3 end blunt). Needed:
-  every pose inside its cell, with a margin.
+  "region" polygons; the ponytails of side runs 2-3 end blunt).
+  Needed: every pose inside its cell, with a margin.
 - Smaller things: the front jump is barely off the ground; the hurt
   and victory bands sit on a near-empty sheet; combat "ready" is
   unused; painted sparks and dust in hurt / victory are fine, glows
@@ -62,29 +68,94 @@ KEEP (IDENTITY: design/character-notes/paine.txt)
   gauntlets, belt, thigh pouch, knee plates; a black recurve-compound
   bow with red neon limbs and a stabiliser. Red is hers alone.
 
+BOW AIMS (v3.5: spec.json reads these files; templates/ has them)
+FILE           CANVAS     GRID, CELL     ROWS, TOP TO BOTTOM
+aim-up.png     1200x1120  4x5, 300x224   -90 (straight up), -67.5,
+                                         -45, -22.5, 0 (level)
+aim-down.png   1200x896   4x4, 300x224   +22.5, +45, +67.5, +90
+                                         (straight down)
+actions.png    1200x896   6x4, 200x224   row 0 the crouch, level:
+                                         enter, idle, draw, full
+                                         draw, release, recover;
+                                         rows 1-3 empty
+air-aim.png    1200x1120  4x5, 300x224   airborne -90, -45, 0, +45,
+(optional)                               +90
+- The sheet rules of SOURCES TO MAKE below (and ART-KIT.txt), her
+  slate #3e4d5d: facing right, 1.5 source px = 1 game px (the red
+  bar, 147 px), the ground line y = 210 + 224 x row, everything in
+  the dashed box: 84 px either side of the feet mark, 208 px above.
+- Aim columns: draw (the string halfway back, the arrow nocked along
+  the aim), full draw (the string at the corner of her chin, the
+  arrowhead just past the grip: the game's arrow leaves from it),
+  release (the string snapped straight, the bow still in her left
+  hand on the aim line, the draw hand flown back past the jaw, no
+  arrow), recover (the bow arm easing back toward her idle). The
+  arrow is on the string in draw and full draw only.
+- Angles: screen degrees from level toward her facing, + is down. The
+  game shows the nearest row, switching halfway (every 11.25 deg).
+  Pointer, touch and the aim stick reach all 9; keys reach 5 (W -90,
+  W+D -45, D 0, S+D +45, S +90, snapping to an enemy within ~20 deg);
+  on the ground S crouches, so the key aims at +45 and +90 are in the
+  air.
+- G: one pivot: down a column the 9 angles turn about her bow
+  shoulder; feet, stance, hips and head height stay put, only the
+  lean, head tilt, arms and bow change. -90: both arms up, the bow
+  flat over her head, head tipped back. -67.5 / -45: arched back from
+  the waist, chest open. -22.5 / 0 / +22.5: upright, the chin up /
+  level / down; at 0 the arrowhead ~80 game px above the soles. +45 /
+  +67.5: leaning over the bow from the hips, knees soft. +90: bent
+  over, the bow under her chest, the arrowhead above the ground line.
+  At -90 and +90 keep her near her center line: she turns there.
+- G: her idle's stance, so idle to draw and recover to idle don't
+  jump; the same bow at the same size in every cell, in her left
+  hand; the ponytail swings toward her back when she arches, forward
+  when she leans over.
+- Crouch: the crown 70-80 game px up (105-120 px on the sheet), the
+  arrow 30-45 game px above the soles (45-68 px), level, the feet on
+  the standing feet mark: a level arrow hits a 48 px Glitch Crawler
+  head-on. Enter: halfway down. Idle: low, an arrow nocked.
+- Air: legs tucked as in her jump (soles ~30 px above the line), the
+  upper body as in the matching standing angle.
+- Timing, at the 0.5 s draw (levels 1-4; 0.33 s at the top level,
+  x0.55 in Overdrive): draw 0.23 s (the first 45%), full draw 0.28 s
+  (the held, bow-open frame), release 0.1 s (0.08 s while fire is
+  held: the next draw starts; up to 0.25 s after an arrow pierces),
+  recover 0.1 s, then her movement frames. No in-betweens: each frame
+  reads on its own.
+- Cuts: a new aim, crouching or standing up swaps the row and keeps
+  the column; she turns when the aim crosses the vertical; a pointer
+  aimed more than ~26 deg off level stands her up; letting go of fire
+  mid-draw drops the shot (no arrow, straight to her movement
+  frames); a hit that gets through drops it too (25+ damage plays her
+  hurt row); Flame On's pose plays over any frame for 0.35 s while
+  the draw runs on; the win screen loops her victory row.
+- Never painted: glows, the release flash, arrows in flight, dust.
+- In the game: rows 4-23 of paine3.png (the level shot and the 9
+  aims, both facings) take aim-up / aim-down, rows 27/28 actions.png
+  row 0; a row whose file is missing keeps today's frame (its
+  "else", art/SPEC.txt). air-aim.png becomes img/paine/paine3-air.png.
+
 SOURCES TO MAKE (source/; G: the layout of the other ICs' briefs)
 - Paint portrait-default first; make the sheets with it as the
   reference (face, hair, outfit, bow, bow hand). Same street in all 5
   portraits.
-- Sheets: 1200x896, 4 rows of 224 px, flat #3e4d5d (her slate keys
-  cleanly on red and black). Facing right. ONE scale: 1.5 source px =
-  1 game px: crown to soles 147 px; the ground line at 92% of each row
-  (y 206 in row 0). Nothing crosses a cell; >= 16 px clear around.
+- Sheets: 1200 px wide, rows of 224 px (896 tall for 4 rows, 1120 for
+  5), flat #3e4d5d (her slate keys cleanly on red and black). Facing
+  right. ONE scale: 1.5 source px = 1 game px: crown to soles 147 px;
+  the ground line at 94% of each row (y 210 in row 0). Nothing
+  crosses a cell; >= 16 px clear around.
+- The BOW AIMS sheets above first. spec.json still reads
+  movement.webp, combat.webp and reactions.webp: repaints of those
+  (below) need its sources pointed at the new files.
 - movement.png, 6 cols of 200 px:
   row 0 side: run 1-4, idle, jump (AIR, lifted ~20 game px = 30 px).
   row 1 back: look-up (head tilted back), run 2-4, idle, jump.
   row 2 front (facing us): walk 1-4, idle, jump.
   row 3 landing: fall (AIR), impact, hold, rise; 2 empty.
-- aim-up.png, 4 rows (-90, -67.5, -45, -22.5) x 4 cols of 300 px
-  (room for the bow): draw, full draw, release, recover. aim-down.png:
-  rows 0, +22.5, +45, +67.5; +90 goes in reactions.png row 3. The
-  arrow drawn ON the string at draw and full draw (the game's arrow
-  leaves its tip); none at release.
 - reactions.png, 5 cols of 240 px: row 0 Flame On (crouch, ignite,
   swirl, engulfed: FX, recover); row 1 hurt (hit, knocked back,
   recover, kneel, stand); row 2 victory (breathe, brush off, draw,
-  arrow raised, stand); row 3 aim +90 (draw, full draw, release,
-  recover).
+  arrow raised, stand); row 3 empty.
 - portrait-*.png 896x1200, opaque: waist-up 3/4, bow in her left
   hand; face box about x 390-630, y 100-340 (the tiles and DATABASE
   crop it; the bust keeps the top 1120 px).
@@ -102,14 +173,18 @@ PROMPT SEEDS (G:)
   same size, feet on each row's ground line, flat solid #3e4d5d
   background, no floor, shadow, effects, text or watermark".
 
-OUTPUTS (spec.json "outputs"; unchanged by this pass)
-- img/paine/paine3.png 672x3888: 27 rows x 6 of 112x144, drawn 1:1,
+OUTPUTS (spec.json "outputs")
+- img/paine/paine3.png 672x4176: 29 rows x 6 of 112x144, drawn 1:1,
   soles on row 139 (the frame's bottom 5 px under the feet). Rows 0
   front, 1 left (mirror of 2), 2 right, 3 back (col 0 looks up): cols
   0-3 run, 4 idle, 5 air; 4/5 level shot; 6-14 / 15-23 the 9 aims
   left / right, cols 0-4 draw, full draw, release, recover, pierce
   (= release); 24 Flame On; 25 hurt; 26 victory (mirrored by the code
-  when she faces left).
+  when she faces left); 27 / 28 crouch left / right: enter, idle,
+  draw, full draw, release, recover.
+- img/paine/paine3-air.png 672x1440, only once air-aim.png exists: 10
+  rows x 6 of 112x144, rows 0-4 the air aims -90 to +90 facing left
+  (mirrors), 5-9 facing right, cols as the aims.
 - img/hero-landing3.png row 0 only (y 0-119): fall, impact, hold, rise
   at 80x120; rows 1-4 untouched (the importer checks).
 - img/paine/paine-portraits.png 320x64: default, aim, Flame On, hurt,
@@ -119,11 +194,16 @@ OUTPUTS (spec.json "outputs"; unchanged by this pass)
 
 CODE AFTER THE IMPORT (the spec's "code" section prints them)
 - CHARACTERS.paine.art.aim.tip / .draw (9 each), .fx.bow (the level
-  tip), .bustFace. With 9 real aims the steep rows stop repeating.
-- spec.json: map rows 6-23 to the new aim sheets (one source row per
-  angle); drop the "erase" shapes and "region" polygons the old art
-  needed; scale { "sourcePx": 1.5 }; the anchors "tip" at each draw
-  and full-draw cell's arrowhead.
+  tip), .crouch.tip / .crouch.draw, .bustFace. With 9 real aims the
+  steep rows stop repeating.
+- spec.json: a "tip" anchor at the arrowhead of every new draw and
+  full-draw cell (read off the --debug previews). Once no row falls
+  back to the old sheets, their "erase" shapes and "region" polygons
+  can go.
+- The air rows need code first: IMG loads paine3-air, and heroFrame
+  and bowTip use art.air.aim = { img, rows [0, 5], n 5, from -90,
+  step 45, tip, draw } while she is airborne (the twin of art.aim).
+  The import prints CHARACTERS.paine.art.air.aim.tip / .draw.
 
 CHECKLIST
 - npm run art:check, npm run art:paine: no "cut off", "cut apart" or
@@ -132,8 +212,10 @@ CHECKLIST
   all 9 angles, mirrored special rows, the bust filling its frame).
 - In the game at 1x and on a phone: a steady run, the bow always in
   her left hand, feet planted through every shot, the arrow leaving
-  the drawn tip at all 9 angles, a release with the bow in hand,
-  the drop's fall, impact, hold and rise, Flame On / hurt / victory
-  read in both facings.
+  the drawn tip at all 9 angles, the aim swept in a full circle with
+  no jump between rows, the 5 key aims, a release with the bow in
+  hand, the crouch shot hitting a Glitch Crawler, the drop's fall,
+  impact, hold and rise, Flame On / hurt / victory read in both
+  facings.
 - One face, hair, outfit and bow hand across sheets and portraits.
 - ?: a defeat pose or portrait (the game has none to show yet).
