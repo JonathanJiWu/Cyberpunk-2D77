@@ -1,0 +1,200 @@
+art/characters/ART-KIT.txt - THE PLAYABLE CAST ART KIT (v3.5)
+Cyberpunk 2D77. The rules the new art for Tetsu, Sudo, Chrome and
+Flyer shares: the files to make, their formats and layouts, the
+crouch, the posters, the timings and what happens after delivery.
+Each IC's BRIEF.txt has its look and its poses cell by cell,
+spec.json is the importer's recipe and templates/ the layouts to
+paint on. Paine's set (art/characters/paine) is the model: the same
+112x144 frames. Where a BRIEF and this file differ, the BRIEF is
+right for its IC; for the importer, art/SPEC.txt is.
+
+THE FILES (art/characters/<id>/source/, these exact names)
+FILE                   CANVAS    GRID, CELL     HOLDS
+movement.png           1200x896  6x4, 200x224   side run, back, front
+                                                3/4, landing
+combat.png             1200x896  5x4, 240x224   the attacks (Tetsu's
+                                                dash, Flyer's stomp)
+actions.png (new)      1200x896  6x4, 200x224   crouch, hurt, victory,
+                                                special
+portrait-default.png   896x1200  one painting   and -attack, -special,
+                                                -hurt, -victory
+aim.png (Sudo, opt.)   1200x896  4x4, 300x224   the blaster at -90,
+                                                -45, +45, +90
+drones.png (Flyer)     1200x896  3x2, 400x448   the Hornet Drones
+8 per IC, 34 in all with Sudo's aim and Flyer's drones. The order,
+so each image copies an approved look:
+1. portrait-default: it fixes the face, outfit, colours, weapon hand.
+2. movement, then combat, the default portrait beside you.
+3. actions, the crouch row first (an IC crouches only once its
+   crouch row is in the game: THE CROUCH).
+4. the other 4 portraits, in the default's street and light.
+5. Sudo's aim.png, only if his shots should show the angle.
+Part of a set can be pushed: what is ready gets imported.
+
+SPRITE SHEETS: THE RULES
+- Canvas: the template's size, 1200x896. Larger at the same 4:3
+  shape is scaled down; any other shape is refused.
+- File: PNG, 8-bit sRGB, RGB or RGBA. Lossless WebP works (say so:
+  the recipe's file name changes). No JPEG: its blocks smear the key
+  colour into the outline.
+- Background: one flat key colour, the exact hex, edge to edge: green
+  #00b140 for Tetsu, Chrome and Flyer; magenta #ff00ff for Sudo
+  (green is his accent). No gradient, noise, floor, shadow or
+  vignette. A transparent PNG also works.
+- Facing right in every cell: the importer mirrors the left rows.
+- ONE scale: 1.5 source px = 1 game px, every pose on every sheet
+  (drones.png: 8). The template's red bar is the standing height:
+  Tetsu 162 px (108 game px), Sudo 142 (95), Chrome 156 (104),
+  Flyer 138 (92). A crouch is shorter at the same scale; nothing is
+  resized to fill its cell.
+- The ground line 94% down each row: y = 210 + 224 x row. Grounded
+  feet stand on it; airborne poses are lifted by their real height.
+- The frame window, the dashed box: 168x216 px (112x144 game px)
+  round the feet mark: 84 px either side, 208 px above the line, 8
+  below. The landing row's: 120x180 (80x120), 60 either side.
+  Everything inside; nothing crosses a cell line.
+- Light: key top left and frontal, a 1 px rim on the right (mirrored
+  frames flip it: expected).
+- Never painted (the game draws them): muzzle flashes, projectiles,
+  pellets, slash arcs, trails, motion blur, glows and halos, sparks,
+  dust, shockwaves, rings, ground shadows, UI, text, watermarks. A
+  sheet holds the character, the weapon and the lights that belong to
+  the gear (an emitter face, a neon ring, LEDs).
+- One character in every cell: one outfit, one set of colours, one
+  weapon hand, one set of proportions, after the default portrait.
+
+THE LAYOUTS (the BRIEF names each IC's poses)
+movement.png, 6 x 4:
+  row 0 side: run 1-4, idle, jump (airborne). Every step: first.
+  row 1 back: look up (col 0: the hologram), run 2-4, idle, jump
+    (reserved).
+  row 2 front 3/4: run 1-4, idle, jump. Not shown in play yet: may
+    stay key colour.
+  row 3 landing: fall (airborne), impact, hold, rise; 2 empty. The
+    drop at the run's start and every respawn; the 120x180 window.
+combat.png, 5 x 4: the attacks, 4 phases each (wind-up, strike,
+  follow-through, recover), col 4 an idle for scale or a special
+  pose. Unused rows stay key colour.
+actions.png, 6 x 4 (new in v3.5):
+  row 0 crouch: enter, idle, attack 1-4 (the attack from low).
+  row 1 hurt: hit, knocked back, recover, kneel, stand; 1 empty.
+  row 2 victory: 5 beats; 1 empty.
+  row 3 special: 5 beats; 1 empty. Flyer: empty (her Shock Stomp is
+    combat row 1).
+aim.png (Sudo, optional), 4 x 4: rows -90, -45, +45, +90 (the last
+  airborne), each fire, recoil, pump, recover; the level shot is
+  combat row 0. Without it every shot shows the level frames.
+
+THE CROUCH (actions.png row 0)
+- In play: hold down on the ground (S or the down arrow, the stick or
+  the d-pad down; S + D crouches facing right). The hitbox drops from
+  104 to 72 game px, feet kept; no running; keys and pads shoot level
+  (Flyer's drones keep their assist); a pointer aimed more than about
+  26 degrees off level stands the IC up to shoot; leaving the ground
+  (a jump, a hit's hop) stands it up; down + jump or a double-tap of
+  down drops through a platform.
+- Height: the crown 70-80 game px above the soles (105-120 px on the
+  sheet), about two thirds of the red bar.
+- Feet: on the standing feet mark, so crouching never slides the IC.
+- Weapon line, low and level: in the level attack frames the muzzle,
+  blade or hammer travels 30-45 game px above the soles (45-68 px on
+  the sheet). A Glitch Crawler, the robot dog, is 48 px tall: a level
+  shot from the crouch must hit it head-on.
+- Enter: halfway down, the weapon as in the idle; it plays 0.08 s
+  going down and again coming up.
+- Attack: the IC's standing attack phases, from the crouch, level.
+- Gated: js/player.js canCrouch crouches an IC only once its loaded
+  sheet has crouch rows (art.crouch). Until then down aims down and
+  drops through, as before. Paine crouches today.
+
+TIMINGS (from the code)
+ANIMATION    FRAMES  HOW THE GAME PLAYS IT
+run          4       10 a second, looping
+idle, jump   1 each  held standing still / for the whole airtime
+landing      4       fall while dropping, impact 0.12 s, hold to
+                     0.75 s, rise
+attack       4       across the attack, about 0.25 s (Tetsu 0.24, his
+                     finisher 0.32; Sudo 0.26; Flyer's command 0.3)
+crouch       6       enter 0.08 s, idle held, attack as standing
+hurt         5       8 a second, once (0.625 s), on a hit of 25+
+victory      5       8 a second, looped (the win screen)
+special      5       15 a second, once (0.35 s)
+Frames cut with no in-betweens: each must read on its own (a clear
+silhouette, the weapon visible, the feet planted).
+
+POSTERS (the 5 portraits)
+- 896x1200 (3:4) paintings, opaque, PNG preferred (a high-quality
+  JPEG or WebP is fine: the game re-encodes them). Larger at the same
+  shape is fine.
+- Waist-up, 3/4 view, facing right, the weapon in the usual hand. The
+  face inside the face box x 355-575, y 105-325: eyes about y 260,
+  chin about y 320. Face, hands and weapon out of the top and bottom
+  80 px. The 305 px square round the face holds the whole head.
+- One street, framing, outfit and light for all 5: only the pose and
+  expression change. PG (scuffs, cracks, sparks; no blood); no text,
+  logos or watermarks; no real person's likeness, no other
+  franchise's characters.
+- default (calm, weapon at rest), attack, special, hurt (hit hard or
+  under 30% HP), victory.
+What the importer cuts from them:
+- img/bust-<id>.webp 576x720: a 4:5 crop of portrait-default centred
+  on the face box (about y 0-1120): the select screen, co-op join,
+  the DATABASE.
+- img/<id>-portraits.png 320x64: the 5 face squares at 64x64: the
+  HUD face, which follows the IC's state.
+- img/portraits3.png, the IC's cell: a slightly wider square of the
+  default: the fallback HUD face.
+- img/<id>-victory.webp 448x600 (new): portrait-victory at half
+  size: the win panel.
+Each portrait template draws the boxes that apply to it.
+
+THE GAME FILES (the import writes them)
+- One sheet per IC: 112x144 frames (Paine's), 6 columns, 1:1 pixel
+  art (1 art px = 1 game px), at most 256 colours, soles on row 139:
+  tetsu3.png 672x2160 (15 rows), hackerman3.png 672x3024 (21, with
+  the aim rows), chrome3.png 672x1584 (11), flyer3.png 672x1728 (12).
+  Rows 0-3 front, left (the mirror), right, back; then the attacks
+  left/right, the crouch left/right, then hurt, victory and the
+  special facing right (the code mirrors them). Each BRIEF's OUTPUTS
+  list the rows.
+- hero-landing3.png: the IC's row, 80x120 frames.
+- The bust, the face strip, the portraits3 cell, the win panel.
+- Flyer's drones3.png 160x24 (5 frames of 32x24).
+
+AFTER DELIVERY (the importer's side)
+1. A dry run with previews: npm run art -- art/characters/<id> --out
+   <tmp> --debug <tmp-debug>. Every cell keyed, the feet found,
+   whatever is cut off flagged; the recipe fixed or a repaint asked
+   for.
+2. The weapon points (muzzle, blades, hammer, burners, dock) read off
+   the previews into spec.json's anchors; the real import, which
+   prints the code fields.
+3. The code: fw 112, fh 144, art.crouch, reactions (hurt, victory),
+   special and the win panel image. heroFrame's reactions and special
+   rows, hurtPlayer's hurtAnimT and the win panel are Paine-only
+   today: generalized with the first IC that brings them.
+4. The game at 1x and at phone size; the pinned test sizes; npm test.
+
+CHECK BEFORE PUSHING
+- The template's size (or larger, the same shape); the exact name.
+- Sheets: one flat key colour edge to edge; no guide lines, labels or
+  bars left in.
+- Every pose faces right, inside its cell's dashed box.
+- One scale: standing poses reach the red bar, crouches about two
+  thirds of it; nothing resized to fill a cell.
+- Grounded feet on the ground line; airborne poses lifted.
+- No painted flashes, projectiles, arcs, glows, dust or shadows.
+- The same face, outfit, colours and weapon hand everywhere.
+- Portraits: the face in the face box; one street and light in all
+  5; nothing important in the top or bottom 80 px.
+- At about 40% (a phone) the silhouette, the weapon and the accent
+  colour still read.
+- PG and original.
+
+COMMANDS (from the repo root)
+  npm run art:check -- art/characters/tetsu       what is in, what
+                                                  is missing
+  npm run art:templates -- art/characters/tetsu   rewrite templates/
+  npm run art -- art/characters/tetsu --out /tmp/try --debug
+    /tmp/try-debug                                a dry run
+  npm run art -- art/characters/tetsu             the import (img/)

@@ -1,5 +1,6 @@
 TETSU - DESIGN BRIEF FOR THE REPLACEMENT ART
-Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
+all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/tetsu.txt. Model: Paine's art.
 Key: plain = established. G: = guidance. OWNER: = the owner's call.
 
@@ -67,11 +68,12 @@ SOURCES TO MAKE (source/, .png or .webp)
 - Sprite sources: 1200x896, uniform cells, 4 rows of 224 px. Flat key
   #00b140 (far from blue, straw, chrome; check chrome for green
   spill). Facing right (the importer mirrors). ONE scale: 1 game px =
-  1.6 source px, downscale only; his idle 173 px soles to kasa top.
-- In every cell a 128x192 frame window (80x120 game px) centred on the
-  feet mark: baseline y 206 (92%), window top y 22. The template draws
-  the cell, not this window: keep everything within 64 px of the feet
-  mark either side and below y 22. AIR poses keep their height.
+  1.5 source px, downscale only; his idle 162 px soles to kasa top.
+- In every cell a 168x216 frame window (112x144 game px, Paine's
+  frame) round the feet mark: the ground line y 210 (94%), the window
+  208 px above it to 8 px below. Landing cells: 120x180 (80x120).
+  Keep everything within 84 px of the feet mark either side (landing:
+  60). AIR poses keep their height. The template draws each window.
 - movement.png, 6 cols of 200 px, in reading order:
   row 0 side: run 1-4, idle (blades low, inverted V), AIR (knees up,
     blades split).
@@ -88,6 +90,19 @@ SOURCES TO MAKE (source/, .png or .webp)
     forward, recover; 1 empty. Row 3 empty.
 - Swings are level (the code's arcs show the aim); a blade that would
   leave the window turns toward or away from us, never cut.
+- actions.png (v3.5), 6 cols of 200 px, the movement grid:
+  row 0 crouch: enter (half down, blades as in the idle), idle (one
+    knee down, blades low and ready), wind-up (low), cut (one level
+    sweep at knee-to-hip height, 30-45 game px above the soles: a
+    Glitch Crawler is 48 px tall), follow-through, recover. Crown
+    70-80 game px up (105-120 px here), feet on the feet mark. One
+    low cut serves all three swings.
+  row 1 hurt: hit, knocked back, recover, kneel (a blade planted),
+    stand; 1 empty.
+  row 2 victory: breathe, flick the blades, sheathe the off-hand, a
+    slight bow, stand; 1 empty.
+  row 3 special, Iaido Dash: hand on hilt (low), draw, lunge, cut
+    through, sheathe; 1 empty (the dash itself stays combat 0,4).
 - Never painted (the code draws them): arcs, trails, motion blur,
   sparks, the idle gleam, afterimages, dust, the dash ring, the GUARD
   hexagon, halos. The landing's hold star is the art's own.
@@ -122,14 +137,18 @@ PROMPT SEEDS (G:)
   fog, signs with invented glyphs, <expression>, no text".
 
 OUTPUTS
-- img/tetsu3.png 480x1200, same layout, 1:1 (1 art px = 1 game px):
-  row 0 front (movement row 2); 1 = mirror of 2; 2 right (movement
-  row 0); 3 back (movement row 1); 4/5 main swing left/right (combat
-  row 0; col 4 the dash); 6/7 off-hand; 8/9 finisher. Other cells
-  empty. Soles on row 113, outline 114.
+- img/tetsu3.png 672x2160 (v3.5: 15 rows x 6 of 112x144, Paine's
+  frame), 1:1 (1 art px = 1 game px): row 0 front (movement row 2);
+  1 = mirror of 2; 2 right (movement row 0); 3 back (movement row 1);
+  4/5 main swing left/right (combat row 0; col 4 the dash); 6/7
+  off-hand; 8/9 finisher; 10/11 crouch left/right (actions row 0);
+  12 hurt, 13 victory, 14 Iaido Dash (actions rows 1-3, facing right:
+  the code mirrors them). Other cells empty. Soles on row 139.
 - img/hero-landing3.png row 1 only (movement row 3, cols 0-3).
 - NEW img/bust-tetsu.webp 576x720 (quality 0.86, ~85 KB): a cover
   crop of portrait-default centred on its face box (y 0-1120).
+- NEW img/tetsu-victory.webp 448x600 (quality 0.82): portrait-victory
+  at half size, the win panel (as Paine's paine-victory.webp).
 - NEW img/tetsu-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
 - img/portraits3.png cell 1 only (region 64,0,64,64): the default face
@@ -141,6 +160,8 @@ OUTPUTS
   movement cell "0,4" in spec.json (the main blade's tip, source px,
   read off the --debug preview); the import then prints
   CHARACTERS.tetsu.art.fx.gleam (frame row 2 col 4, from the feet).
+  The same "gleam" in actions cell "0,1" (the crouch idle) prints
+  CHARACTERS.tetsu.art.crouch.fx.gleam.
 - Code: CHARACTERS.tetsu.art keeps img, fw, fh, idle, air and swing
   {rows [[4,5],[6,7],[8,9]], dash 4, height 10}; fx.gleam as printed.
   CHARACTERS.tetsu.bust "img/bust-tetsu.webp", bustFallback
@@ -153,29 +174,36 @@ OUTPUTS
   attack, default). His: attack p.fireAnim > 0, special p.dash or
   p.guard > 0, hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer
   sets hurtAnimT for Paine only: extend it).
-- OWNER: hurt and victory sprite rows like Paine's (from a third
-  source, reactions.png: 5 cols x 2 rows on this grid) need code
-  (heroFrame's reactions are Paine-only) and a taller sheet
-  (480x1440; its test pin changes).
-- OWNER: the win panel's victory image is Paine's only (index.html
-  #paine-victory, main.js, style.css): one per IC, or not.
-- Tests (tests/game.test.cjs): pinned sizes stay (tetsu3 480x1200,
-  heroLanding3 320x600, portraits3 320x64, busts 576x720); the
+- Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [10,
+  11], enter 0, idle 1, attack 2, fx: { gleam } } (player.js crouches
+  an IC only once its sheet has these rows); reactions { hurtRow 12,
+  victoryRow 13, frames 5, fps 8 }, special { row 14, frames 5, fps
+  15 }: heroFrame's reactions, special rows and hurtPlayer's hurtAnimT
+  are Paine-only today: generalize them to every IC with the fields.
+- Code, v3.5: the win panel shows each IC's own victory image
+  (index.html #paine-victory, main.js paineVictoryEl, style.css:
+  generalize to img/<id>-victory.webp).
+- Tests (tests/game.test.cjs): tetsu3's pinned size becomes 672x2160
+  (the rest stay: heroLanding3 320x600, portraits3 320x64, busts
+  576x720); the
   DATABASE test pins "img/bust-tetsu.png": now .webp; add the strip
   to "IC art: the 80x120 sheets..."; "Paine art states"
   (painePortraitIndex, the non-Paine win) follows the generalization.
 
 SPEC, TEMPLATES, CHECKS
-- spec.json is the recipe above; templates/ holds movement, combat and
-  the 5 portraits (the bust box, the HUD squares, the face box).
-- npm run art:check: ok. Sources missing until the art comes; tetsu3,
-  hero-landing3 and portraits3 exist; the strip and the bust are new.
-- npm run art:roundtrip (today's art painted back into this layout):
-  every row ok but 1-2, the side run (91% overlap, 5.4 px > 5): today's
-  run frames are centred by art_ics.py's rule, the spec centres runs on
-  the body (anchorX "body", as Paine's). With "cell" they pass (94%, 2
-  px), so the rows, columns and mirrors are right. The strip and the
-  bust are new files: not compared.
+- spec.json is the recipe above; templates/ holds movement, combat,
+  actions and the 5 portraits (the bust and win-panel boxes, the HUD
+  squares, the face box).
+- npm run art:check: ok; sources missing until the art comes; a
+  warning that tetsu3 is 480x1200 until the import makes it 672x2160.
+- npm run art:roundtrip can't compare today's tetsu3 as it is (its
+  frames grow to 112x144 and it gains rows). With today's frames
+  re-framed into the new layout (v3.5): rows 0 and 3-9, the landing
+  row and portraits3 ok; rows 1-2, the side run, 92% but 5-6 px > 5:
+  today's run frames are centred by art_ics.py's rule, the spec centres
+  runs on the body (anchorX "body", as Paine's). The crouch, hurt,
+  victory and special rows, the strip, the bust and the win panel are
+  new: not compared.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale
@@ -186,9 +214,12 @@ NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
   the hit, stun and slow washes: kasa, slit and blades first.
-- One scale: no size pop between run, idle, air, swings, dash and the
-  landing; soles on row 113-114 in grounded frames, one feet x; AIR
-  frames lifted, not dropped. No slivers, no cut blades.
+- One scale: no size pop between run, idle, air, swings, dash, the
+  landing, crouch, hurt, victory and the special; soles on row 139 in
+  grounded frames, one feet x; AIR frames lifted, not dropped. No
+  slivers, no cut blades.
+- The crouch: crown 70-80 game px, feet on the standing feet, the
+  level cut 30-45 px up (it hits a 48 px crawler).
 - Nothing painted that the code draws; the gleam on the blade tip.
 - Portraits: one scene and light; the HUD square and the 4:5 crop
   keep the whole mask; the faces read at 40 px.

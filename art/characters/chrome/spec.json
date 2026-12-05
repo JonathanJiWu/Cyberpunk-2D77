@@ -2,9 +2,9 @@
   "id": "chrome",
   "name": "CHROME",
   "category": "characters",
-  "notes": "Replacement art for Chrome (BRIEF.txt). Two pose sheets (1200x896, flat green #00b140, facing right) and 5 portrait paintings (896x1200). Sheets at 1.5 source px per game px: her idle stands 156 px to the crest top (104 in game); her frames are 112x120, her landing frames 80x120. Anchors (hammer, head) are measured on the real art, then added to their cells.",
+  "notes": "v3.5 art kit (art/characters/ART-KIT.txt, BRIEF.txt): three pose sheets, 1200x896, flat #00b140, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. One scale: 1.5 source px = 1 game px (her idle stands 156 px here, 104 in game); ground lines at 94% of each row. Output frames 112x144 like Paine's (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells.",
   "background": "#00b140",
-  "baseline": 0.92,
+  "baseline": 0.94,
   "figureHeight": 0.696,
   "sources": {
     "movement": {
@@ -35,6 +35,25 @@
         { "label": "(unused)", "empty": [0, 1, 2, 3, 4] }
       ]
     },
+    "actions": {
+      "file": "actions.png",
+      "label": "actions sheet",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        {
+          "label": "crouch",
+          "poses": ["enter (half down)", "idle (low, hammer ready)", "wind-up (low)", "overhead (from the knee)", "SMASH (head on the street)", "recover"],
+          "strip": [4],
+          "anchorX": "cell"
+        },
+        { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "empty": [5] },
+        { "label": "victory", "poses": ["breathe", "hammer on the shoulder", "flex", "fist up", "stand"], "empty": [5] },
+        { "label": "special: Mirror Steel", "poses": ["brace (forearm up)", "catch", "reflect (push out)", "hold", "recover"], "empty": [5] }
+      ]
+    },
     "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (half-smile)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
     "portrait-attack": { "file": "portrait-attack.png", "label": "portrait: attack (the smash)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
     "portrait-special": { "file": "portrait-special.png", "label": "portrait: special (Mirror Steel)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
@@ -45,9 +64,9 @@
     {
       "file": "img/chrome3.png",
       "type": "sheet",
-      "size": [672, 720],
-      "frame": [112, 120],
-      "baseline": 115,
+      "size": [672, 1584],
+      "frame": [112, 144],
+      "baseline": 139,
       "drawScale": 1,
       "png": { "colors": 256, "dither": 0.5 },
       "rows": [
@@ -56,7 +75,12 @@
         { "row": 2, "label": "facing right", "from": "movement", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
         { "row": 3, "label": "back (col 0: looking up)", "from": "movement", "src": 1, "cols": [0, 1, 2, 3, 4, 5] },
         { "row": 4, "label": "swing, left: wind-up, overhead, SMASH, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3], "mirror": true },
-        { "row": 5, "label": "swing, right: wind-up, overhead, SMASH, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3] }
+        { "row": 5, "label": "swing, right: wind-up, overhead, SMASH, recover", "from": "combat", "src": 0, "cols": [0, 1, 2, 3] },
+        { "row": 6, "label": "crouch, left: enter, idle, wind-up, overhead, SMASH, recover", "from": "actions", "src": 0, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 7, "label": "crouch, right: enter, idle, wind-up, overhead, SMASH, recover", "from": "actions", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 8, "label": "hurt (faces right: the code mirrors it)", "from": "actions", "src": 1, "cols": [0, 1, 2, 3, 4] },
+        { "row": 9, "label": "victory (faces right: the code mirrors it)", "from": "actions", "src": 2, "cols": [0, 1, 2, 3, 4] },
+        { "row": 10, "label": "special: Mirror Steel (faces right: the code mirrors it)", "from": "actions", "src": 3, "cols": [0, 1, 2, 3, 4] }
       ]
     },
     {
@@ -70,12 +94,7 @@
         {
           "row": 3,
           "label": "Chrome's landing: leap, impact, hold, rise (80 wide: the hammer inside)",
-          "frames": [
-            { "from": "movement", "cell": [3, 0] },
-            { "from": "movement", "cell": [3, 1] },
-            { "from": "movement", "cell": [3, 2] },
-            { "from": "movement", "cell": [3, 3] }
-          ]
+          "frames": [{ "from": "movement", "cell": [3, 0] }, { "from": "movement", "cell": [3, 1] }, { "from": "movement", "cell": [3, 2] }, { "from": "movement", "cell": [3, 3] }]
         }
       ]
     },
@@ -101,11 +120,14 @@
       "region": [192, 0, 64, 64],
       "cells": [{ "from": "portrait-default", "crop": [0.519, 0.179, 0.38], "label": "cell 3 (fallback HUD face)", "at": [3, 0] }]
     },
-    { "file": "img/bust-chrome.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 }
+    { "file": "img/bust-chrome.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 },
+    { "file": "img/chrome-victory.webp", "type": "image", "size": [448, 600], "from": "portrait-victory", "fit": "cover", "focus": [0.5, 0], "quality": 0.82 }
   ],
   "code": {
     "CHARACTERS.chrome.art.fx.hammer": { "output": "img/chrome3.png", "anchor": "hammer", "frame": [5, 2] },
     "CHARACTERS.chrome.art.fx.heads": { "output": "img/chrome3.png", "anchor": "head", "frames": [[5, 0], [5, 1], [5, 2], [5, 3]] },
+    "CHARACTERS.chrome.art.crouch.fx.hammer": { "output": "img/chrome3.png", "anchor": "hammer", "frame": [7, 4] },
+    "CHARACTERS.chrome.art.crouch.fx.heads": { "output": "img/chrome3.png", "anchor": "head", "frames": [[7, 2], [7, 3], [7, 4], [7, 5]] },
     "CHARACTERS.chrome.bustFace": { "output": "img/bust-chrome.webp", "anchor": "face", "as": "square" }
   }
 }

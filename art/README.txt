@@ -17,6 +17,9 @@ FILES HERE
 - SPEC.txt: the spec.json format, the templates and the importer
   (how to run it). Where this file and SPEC.txt differ on the
   importer, SPEC.txt is right.
+- characters/ART-KIT.txt: the rules the new Tetsu, Sudo, Chrome and
+  Flyer sets share (v3.5): files, formats, layouts, the crouch, the
+  posters, timings, what happens after delivery.
 
 THE MAP
 art/<category>/<id>/ is one design directory:

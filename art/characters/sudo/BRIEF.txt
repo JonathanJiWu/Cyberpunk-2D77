@@ -1,5 +1,6 @@
 SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
-Cyberpunk 2D77 v3.4.0. With spec.json, templates/, art/STYLE.txt,
+Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
+all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/sudo.txt. Model: Paine's art.
 Key: plain = established. G: = guidance. OWNER: = the owner's call.
 
@@ -68,11 +69,13 @@ SOURCES TO MAKE (source/, .png or .webp)
   colour, no guides, as source/<name>.png.
 - Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
   importer mirrors), flat key #ff00ff (far from green, orange, copper;
-  check gloss for pink spill). ONE scale: 1 game px = 1.6 source px
-  (downscale only); idle 152 px. Each cell: a 128x192 frame window
-  (80x120) centred on the feet mark, baseline y 206 (92%), top y 22.
-  The template draws the cell, not the window: keep everything within
-  64 px of the feet mark either side, below y 22. AIR keeps its height.
+  check gloss for pink spill). ONE scale: 1 game px = 1.5 source px
+  (downscale only); idle 142 px. Each cell: a 168x216 frame window
+  (112x144, Paine's frame) round the feet mark, the ground line y 210
+  (94%), the window 208 px above it to 8 px below; landing cells
+  120x180 (80x120). Keep everything within 84 px of the feet mark
+  either side (landing: 60). AIR keeps its height. The template draws
+  each window.
 - movement.png, 6 cols of 200 px, in reading order:
   row 0 side: run 1-4 (leaning in, blaster at the hip aimed down-
     forward), idle (slouch, head turned, blaster low), AIR (knees up,
@@ -85,7 +88,22 @@ SOURCES TO MAKE (source/, .png or .webp)
   white-hot #d4ffdc), recoil (muzzle kicks up, he leans back), pump
   (fore-grip racked), recover, REF (idle: scale only, not used).
   Fire and recoil are "strip" cells: painted pellets or flashes that
-  float free of him are dropped. Rows 1-3 empty (OWNER: OUTPUTS).
+  float free of him are dropped. Rows 1-3 empty.
+- actions.png (v3.5), 6 cols of 200 px, the movement grid:
+  row 0 crouch: enter (half down), idle (low, blaster level), fire,
+    recoil, pump, recover: the muzzle 38-46 game px above the soles
+    (57-69 px here) in the fire frame; crown 70-80 game px up (105-120
+    px here), feet on the feet mark. Fire and recoil are "strip".
+  row 1 hurt: hit, knocked back, recover, kneel, stand; 1 empty.
+  row 2 victory: breathe, push up the glasses, spin the blaster,
+    blaster on the shoulder, stand; 1 empty.
+  row 3 special, Time Dilation: hand to the temple, hands up to the
+    keys, typing, hit Enter, settle; 1 empty (the holo keyboard and
+    the slowed code are the code's: his hands only).
+- aim.png (v3.5, OPTIONAL), 4 cols of 300 px: rows straight up (-90),
+  up (-45), down (+45), straight down (+90, airborne); each fire,
+  recoil, pump, recover (fire and recoil "strip"). Without it every
+  shot shows the level frames, as today.
 - Painted in: the emitter face and LEDs (bright on fire, recoil).
   Never painted (the code draws them): flash wedge, pellets,
   wavefront, the holo readout, the lens glint, aura, code rain, rings,
@@ -122,13 +140,19 @@ PROMPT SEEDS (G:)
   signs with invented glyphs, <expression>, no text".
 
 OUTPUTS
-- img/hackerman3.png 480x720, same layout, 1:1 (1 art px = 1 game
-  px): row 0 front (movement row 2); 1 = mirror of 2; 2 right
-  (movement row 0); 3 back (movement row 1); 4/5 attack left/right
-  (combat row 0, cols 0-3). Soles on row 113, outline 114.
+- img/hackerman3.png 672x3024 (v3.5: 21 rows x 6 of 112x144, Paine's
+  frame), 1:1 (1 art px = 1 game px): row 0 front (movement row 2);
+  1 = mirror of 2; 2 right (movement row 0); 3 back (movement row 1);
+  4/5 attack left/right (combat row 0, cols 0-3); 6/7 crouch left/
+  right (actions row 0); 8 hurt, 9 victory, 10 Time Dilation (actions
+  rows 1-3, facing right: the code mirrors them); 11-15 / 16-20 aim
+  -90, -45, 0, +45, +90 left / right (aim.png rows 0-1, combat row 0,
+  aim.png rows 2-3; empty without aim.png). Soles on row 139.
 - img/hero-landing3.png row 2 only (movement row 3, cols 0-3).
 - NEW img/bust-sudo.webp 576x720 (quality 0.86, ~85 KB): a cover crop
   of portrait-default centred on its face box (y 0-1120).
+- NEW img/sudo-victory.webp 448x600 (quality 0.82): portrait-victory
+  at half size, the win panel (as Paine's paine-victory.webp).
 - NEW img/sudo-portraits.png 320x64, opaque: default, attack,
   special, hurt, victory (each the 305 px face square at 64x64).
 - img/portraits3.png cell 2 only (region 128,0,64,64): the default face
@@ -141,7 +165,10 @@ OUTPUTS
   cells 0,0-0,3 and movement 0,4; "keys" (the status screen) in combat
   0,0; "glint" (the near lens) in movement 0,4. The import then prints
   CHARACTERS.sudo.art.fx.muzzle, muzzles[0-3] (the blast leaves
-  muzzles[0]), idleMuzzle, keys and glint, from the feet.
+  muzzles[0]), idleMuzzle, keys and glint, from the feet. The same
+  anchors in actions cells 0,1-0,5 print CHARACTERS.sudo.art.crouch.fx
+  (muzzle, muzzles, idleMuzzle, keys, glint); "muzzle" in aim.png's
+  fire cells prints CHARACTERS.sudo.art.aim.muzzle (5, -90 to +90).
 - Code: CHARACTERS.sudo.art keeps img "hackerman3", fw, fh, idle 4,
   air 5; fx as printed. CHARACTERS.sudo.bust "img/bust-sudo.webp",
   bustFallback "img/bust-sudo.png", bustOpaque: true (the select stage
@@ -153,28 +180,38 @@ OUTPUTS
   attack, default). His: attack p.fireAnim > 0, special p.dilation > 0,
   hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer sets hurtAnimT
   for Paine only: extend it).
-- OWNER: optional combat rows: hurt, victory, the Time Dilation cast
-  (heroFrame's reactions are Paine-only: code; the sheet grows and its
-  pinned size changes); up/down attack poses (the blast leaves
-  fx.muzzle at any angle, the frames aim level: an aim table, code).
-- OWNER: the win panel's victory image is Paine's only (index.html
-  #paine-victory, main.js, style.css): one per IC, or not.
-- Tests (tests/game.test.cjs): pinned sizes stay (hackerman3 480x720,
-  heroLanding3 320x600, portraits3 320x64, busts 576x720); the
+- Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [6, 7],
+  enter 0, idle 1, attack 2, fx: the printed crouch anchors } (player.js
+  crouches an IC only once its sheet has these rows); reactions {
+  hurtRow 8, victoryRow 9, frames 5, fps 8 }, special { row 10, frames
+  5, fps 15 }: heroFrame's reactions, special rows and hurtPlayer's
+  hurtAnimT are Paine-only today: generalize them to every IC with the
+  fields. With aim.png: aim { rows [11, 16], n 5, from -90, step 45 }
+  (Paine's aimStep), the blast from aim.muzzle.
+- Code, v3.5: the win panel shows each IC's own victory image
+  (index.html #paine-victory, main.js paineVictoryEl, style.css:
+  generalize to img/<id>-victory.webp).
+- Tests (tests/game.test.cjs): hackerman3's pinned size becomes
+  672x3024 (the rest stay: heroLanding3 320x600, portraits3 320x64,
+  busts 576x720); the
   DATABASE test pins "img/bust-sudo.png": now .webp; add the strip to
   "IC art: the 80x120 sheets..."; the EMP Blaster anchor test reads
   the new fx (muzzles[0] x must stay > 10); "Paine art states"
   follows the generalization.
 
 SPEC, TEMPLATES, CHECKS
-- spec.json is the recipe above; templates/ holds movement, combat and
-  the 5 portraits (the bust box, the HUD squares, the face box).
-- npm run art:check: ok. Sources missing until the art comes;
-  hackerman3, hero-landing3 and portraits3 exist; the strip and the
-  bust are new.
-- npm run art:roundtrip (today's art painted back into this layout):
-  every row ok (89-92% overlap, at most 4.5 px); portraits3 ok. The
-  strip and the bust are new files: not compared.
+- spec.json is the recipe above; templates/ holds movement, combat,
+  actions, aim and the 5 portraits (the bust and win-panel boxes, the
+  HUD squares, the face box).
+- npm run art:check: ok; sources missing until the art comes (aim.png
+  optional); a warning that hackerman3 is 480x720 until the import
+  makes it 672x3024.
+- npm run art:roundtrip can't compare today's hackerman3 as it is (its
+  frames grow to 112x144 and it gains rows). With today's frames
+  re-framed into the new layout (v3.5, the level rows copied to aim 0):
+  every row ok (91-92% overlap, at most 5 px), the landing row and
+  portraits3 ok. The crouch, hurt, victory, special and aim rows, the
+  strip, the bust and the win panel are new: not compared.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale
@@ -187,9 +224,12 @@ NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 ACCEPTANCE
 - Reads at 1x on all three city layers and at ~40%, mirrored, under
   the hit, slow and hijack washes: mop, pack, green disc first.
-- One scale: no size pop between run, idle, air, attack and landing;
-  soles on row 113-114 in grounded frames, one feet x; AIR frames
-  lifted, not dropped. No slivers, no cut barrel or antenna.
+- One scale: no size pop between run, idle, air, attack, landing,
+  crouch, hurt, victory, the special and the aims; soles on row 139 in
+  grounded frames, one feet x; AIR frames lifted, not dropped. No
+  slivers, no cut barrel or antenna.
+- The crouch: crown 70-80 game px, feet on the standing feet, the
+  level shot's muzzle 38-46 px up (it hits a 48 px crawler).
 - Nothing painted that the code draws; the blast leaves the emitter;
   the readout sits over the screen; the glint on the lens.
 - Portraits: one scene and light; the HUD square and the 4:5 crop

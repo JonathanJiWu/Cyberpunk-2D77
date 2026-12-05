@@ -2,10 +2,10 @@
   "id": "tetsu",
   "name": "TETSU",
   "category": "characters",
-  "notes": "Replacement art for Tetsu (BRIEF.txt). Two pose sheets (1200x896, flat green #00b140, facing right) and 5 portrait paintings (896x1200). Sheets at 1.6 source px per game px: his idle stands 173 px (108 in game). Anchors (gleam) are measured on the real art, then added to their cells.",
+  "notes": "v3.5 art kit (art/characters/ART-KIT.txt, BRIEF.txt): three pose sheets, 1200x896, flat #00b140, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. One scale: 1.5 source px = 1 game px (his idle stands 162 px here, 108 in game); ground lines at 94% of each row. Output frames 112x144 like Paine's (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells.",
   "background": "#00b140",
-  "baseline": 0.92,
-  "figureHeight": 0.772,
+  "baseline": 0.94,
+  "figureHeight": 0.723,
   "sources": {
     "movement": {
       "file": "movement.png",
@@ -13,7 +13,7 @@
       "size": [1200, 896],
       "grid": [6, 4],
       "facing": "right",
-      "scale": { "sourcePx": 1.6 },
+      "scale": { "sourcePx": 1.5 },
       "rows": [
         { "label": "side", "poses": ["run 1", "run 2", "run 3", "run 4", "idle (blades low)", "jump"], "air": [5], "anchorX": "body" },
         { "label": "back", "poses": ["look up", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
@@ -27,7 +27,7 @@
       "size": [1200, 896],
       "grid": [5, 4],
       "facing": "right",
-      "scale": { "sourcePx": 1.6 },
+      "scale": { "sourcePx": 1.5 },
       "rows": [
         { "label": "main blade (right hand)", "poses": ["wind-up", "cut (falling)", "follow-through", "recover", "Iaido Dash"] },
         { "label": "off-hand blade (left hand)", "poses": ["wind-up", "cut (rising)", "follow-through", "recover", "REF: idle (scale)"] },
@@ -35,6 +35,20 @@
         { "label": "(unused)", "empty": [0, 1, 2, 3, 4] }
       ],
       "cells": { "0,4": { "anchorX": "body" } }
+    },
+    "actions": {
+      "file": "actions.png",
+      "label": "actions sheet",
+      "size": [1200, 896],
+      "grid": [6, 4],
+      "facing": "right",
+      "scale": { "sourcePx": 1.5 },
+      "rows": [
+        { "label": "crouch", "poses": ["enter (half down)", "idle (low, blades ready)", "wind-up (low)", "cut (level, knee to hip)", "follow-through", "recover"] },
+        { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "empty": [5] },
+        { "label": "victory", "poses": ["breathe", "flick the blades", "sheathe the off-hand", "a slight bow", "stand"], "empty": [5] },
+        { "label": "special: Iaido Dash", "poses": ["hand on hilt (low)", "draw", "lunge (the dash)", "cut through", "sheathe"], "empty": [5] }
+      ]
     },
     "portrait-default": { "file": "portrait-default.png", "label": "portrait: default (calm)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
     "portrait-attack": { "file": "portrait-attack.png", "label": "portrait: attack (mid-swing)", "size": [896, 1200], "background": "none", "anchors": { "face": [355, 105, 575, 325] } },
@@ -46,9 +60,9 @@
     {
       "file": "img/tetsu3.png",
       "type": "sheet",
-      "size": [480, 1200],
-      "frame": [80, 120],
-      "baseline": 115,
+      "size": [672, 2160],
+      "frame": [112, 144],
+      "baseline": 139,
       "drawScale": 1,
       "png": { "colors": 256, "dither": 0.5 },
       "rows": [
@@ -61,7 +75,12 @@
         { "row": 6, "label": "off-hand blade, left", "from": "combat", "src": 1, "cols": [0, 1, 2, 3], "mirror": true },
         { "row": 7, "label": "off-hand blade, right", "from": "combat", "src": 1, "cols": [0, 1, 2, 3] },
         { "row": 8, "label": "finisher, left", "from": "combat", "src": 2, "cols": [0, 1, 2, 3], "mirror": true },
-        { "row": 9, "label": "finisher, right", "from": "combat", "src": 2, "cols": [0, 1, 2, 3] }
+        { "row": 9, "label": "finisher, right", "from": "combat", "src": 2, "cols": [0, 1, 2, 3] },
+        { "row": 10, "label": "crouch, left: enter, idle, wind-up, cut, follow-through, recover", "from": "actions", "src": 0, "cols": [0, 1, 2, 3, 4, 5], "mirror": true },
+        { "row": 11, "label": "crouch, right: enter, idle, wind-up, cut, follow-through, recover", "from": "actions", "src": 0, "cols": [0, 1, 2, 3, 4, 5] },
+        { "row": 12, "label": "hurt (faces right: the code mirrors it)", "from": "actions", "src": 1, "cols": [0, 1, 2, 3, 4] },
+        { "row": 13, "label": "victory (faces right: the code mirrors it)", "from": "actions", "src": 2, "cols": [0, 1, 2, 3, 4] },
+        { "row": 14, "label": "special: Iaido Dash (faces right: the code mirrors it)", "from": "actions", "src": 3, "cols": [0, 1, 2, 3, 4] }
       ]
     },
     {
@@ -75,12 +94,7 @@
         {
           "row": 1,
           "label": "Tetsu's landing: leap, impact, hold, rise",
-          "frames": [
-            { "from": "movement", "cell": [3, 0] },
-            { "from": "movement", "cell": [3, 1] },
-            { "from": "movement", "cell": [3, 2] },
-            { "from": "movement", "cell": [3, 3] }
-          ]
+          "frames": [{ "from": "movement", "cell": [3, 0] }, { "from": "movement", "cell": [3, 1] }, { "from": "movement", "cell": [3, 2] }, { "from": "movement", "cell": [3, 3] }]
         }
       ]
     },
@@ -106,10 +120,12 @@
       "region": [64, 0, 64, 64],
       "cells": [{ "from": "portrait-default", "crop": [0.519, 0.179, 0.38], "label": "cell 1 (fallback HUD face)", "at": [1, 0] }]
     },
-    { "file": "img/bust-tetsu.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 }
+    { "file": "img/bust-tetsu.webp", "type": "image", "size": [576, 720], "from": "portrait-default", "fit": "cover", "focus": "face", "quality": 0.86 },
+    { "file": "img/tetsu-victory.webp", "type": "image", "size": [448, 600], "from": "portrait-victory", "fit": "cover", "focus": [0.5, 0], "quality": 0.82 }
   ],
   "code": {
     "CHARACTERS.tetsu.art.fx.gleam": { "output": "img/tetsu3.png", "anchor": "gleam", "frame": [2, 4] },
+    "CHARACTERS.tetsu.art.crouch.fx.gleam": { "output": "img/tetsu3.png", "anchor": "gleam", "frame": [11, 1] },
     "CHARACTERS.tetsu.bustFace": { "output": "img/bust-tetsu.webp", "anchor": "face", "as": "square" }
   }
 }
