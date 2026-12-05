@@ -5379,12 +5379,16 @@ const fastForward = (page, seconds, bot) =>
     await page.waitForTimeout(500);
     return { context, page, problems };
   }
-  // Press and release a button in real time (the pad is read once a frame)
+  // Press and release a button in real time. The pad is read once a frame,
+  // and a frame can take longer than 50 ms (the level-up screen in headless
+  // Chromium: 20-120 ms), so each half lasts until the next frame too: the
+  // pad loop's callback runs before ours in it, so it has seen the change.
+  const nextFrame = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done())));
   async function padPress(page, button, pad = 0) {
     await page.evaluate(([i, b]) => __padButton(i, b, 1), [pad, button]);
-    await page.waitForTimeout(50);
+    await Promise.all([page.waitForTimeout(50), nextFrame(page)]);
     await page.evaluate(([i, b]) => __padButton(i, b, 0), [pad, button]);
-    await page.waitForTimeout(50);
+    await Promise.all([page.waitForTimeout(50), nextFrame(page)]);
   }
   const padFocus = (page) =>
     page.evaluate(() => {
