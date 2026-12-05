@@ -7638,6 +7638,42 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  await test("v3.5 Flyer's burner glow and drone dock follow her pose: icart.js's stand-in painter has its own flyerPaintPose, so flyer.js's flyerPose is the one in play (it was shadowed since v3.4); idle, run, airborne and each stomp frame read their own anchors", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "flyer", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.flyer3), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const p = player;
+      const fx = CHARACTERS.flyer.art.fx;
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const read = () => ({ kind: flyerPose(heroArt()).kind, burners: flyerAnchorList("burners"), dock: flyerAnchor("dock") });
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, facing: 1, onGround: true, moving: false });
+      const idle = read();
+      Object.assign(p, { moving: true, frameX: 1 });
+      const run = read();
+      Object.assign(p, { onGround: false, moving: false });
+      const air = read();
+      Object.assign(p, { onGround: true, stomp: null, slamT: STOMP.pose });
+      const slam = read();
+      p.slamT = 0;
+      return {
+        painter: typeof flyerPaintPose === "function" && flyerPose !== flyerPaintPose,
+        kinds: [idle.kind, run.kind, air.kind, slam.kind].join(),
+        idle: same(idle.burners, fx.burners),
+        run: same(run.burners, fx.burnersRun),
+        air: same(air.burners, fx.burnersAir),
+        slam: same(slam.burners, fx.burnersStomp[2]),
+        docks: [idle.dock, run.dock, air.dock].map((d) => d && Math.round(d.x) + "," + Math.round(d.y)),
+      };
+    });
+    assert(r.painter, "icart.js still defines its own global flyerPose");
+    assert(r.kinds === "idle,run,air,stomp", "flyerPose did not read her pose: " + r.kinds);
+    assert(r.idle && r.run && r.air && r.slam, "the burner glow did not follow the pose: " + JSON.stringify(r));
+    assert(new Set(r.docks).size === 3, "the drone dock did not move with the pose: " + JSON.stringify(r.docks));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives and slams, untouchable all the way (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd and rides out a laser", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "flyer", autoFire: false, autoFlame: false } });

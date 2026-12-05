@@ -322,7 +322,7 @@ const FLYER_POSES = {
   recover: { tilt: -0.08, lift: 1, struts: 1 },
 };
 
-function flyerPose(row, col) {
+function flyerPaintPose(row, col) {
   if (row === 6 || row === 7) return [FLYER_POSES.rise, FLYER_POSES.dive, FLYER_POSES.slam, FLYER_POSES.recover][col] || null;
   if (row === 4 || row === 5) return col < 4 ? Object.assign({}, FLYER_POSES.idle, { lift: 1, command: [0.4, 1, 1, 0.5][col], flash: col === 2 }) : null;
   if (col === 5) return FLYER_POSES.air;
@@ -331,7 +331,7 @@ function flyerPose(row, col) {
 }
 
 function paintFlyer(g, row, col) {
-  const pose = flyerPose(row, col);
+  const pose = flyerPaintPose(row, col);
   if (!pose) return false;
   g.save();
   g.scale(FLYER_SCALE, FLYER_SCALE); // (a human-sized craft)
