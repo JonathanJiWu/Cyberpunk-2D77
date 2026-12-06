@@ -42,21 +42,77 @@ function resetGame() {
   camera.x = 0;
   camera.y = 0;
   camera.shake = 0;
+  aimCamera();
+  hitStopState.t = hitStopState.cool = 0;
   clearInput();
+}
+
+// v3.5.1 Hit-stop: a few frames of freeze on a heavy impact: a real hit you
+// take, an elite or a boss going down, Chrome's smash, Tetsu's finisher or
+// Flyer's slam landing (TUNING.hitStop). It runs on the real clock in
+// frame(), so update() (and the tests and the balance bot that call it
+// straight) never sees it; the screen still shakes through it. After one,
+// another can't start for TUNING.hitStop.gap s, so a crowd never stutters.
+const hitStopState = { t: 0, cool: 0 };
+function hitStop(seconds) {
+  if (!(seconds > 0) || hitStopState.cool > 0 || game.state !== "playing") return;
+  hitStopState.t = Math.max(hitStopState.t, seconds);
+  hitStopState.cool = seconds + TUNING.hitStop.gap;
+}
+
+// v3.5.1 The camera. It looks ahead the way you're RUNNING (CAM.lead px),
+// not the way you face: auto-fire turns you to each target, about once a
+// second in a crowd, and a look-ahead that followed the facing swung the
+// view 280 px every time, even standing still. A new direction takes over
+// once you've run that way for CAM.runTurn s; standing, once you've faced
+// it for CAM.standTurn s. Up and down it holds the height of the floor
+// you're on while you jump (no bobbing), and follows when you land higher
+// or lower, rise more than CAM.rise px above it (a vent launch, a double
+// jump to a rooftop) or drop below it.
+const CAM = { lead: 140, runTurn: 0.25, standTurn: 1.2, leadRate: 2.5, rise: 240, drop: 40, followX: 5, followY: 4 };
+
+// The look-ahead and the floor height start from scratch (a new run, a drop in)
+function aimCamera() {
+  camera.leadDir = player.facing || 1;
+  camera.lead = camera.leadDir * CAM.lead;
+  camera.leadT = 0;
+  camera.floorY = null;
+}
+
+function cameraLead(dt) {
+  const p = player;
+  const running = p.moving && Math.abs(p.vx) > 120;
+  const want = running ? Math.sign(p.vx) : p.facing;
+  if (want !== camera.leadDir) {
+    camera.leadT += dt;
+    if (camera.leadT >= (running ? CAM.runTurn : CAM.standTurn)) {
+      camera.leadDir = want;
+      camera.leadT = 0;
+    }
+  } else {
+    camera.leadT = 0;
+  }
+  camera.lead += (camera.leadDir * CAM.lead - camera.lead) * (1 - Math.exp(-CAM.leadRate * dt));
+  return camera.lead;
 }
 
 function updateCamera(dt) {
   const pair = coopFrame(); // co-op: the midpoint of both players
   const fx = pair ? pair.x : player.x + player.w / 2;
-  let target = pair ? fx - W / 2 : fx - W / 2 + player.facing * 140;
+  const lead = cameraLead(dt);
+  let target = pair ? fx - W / 2 : fx - W / 2 + lead;
   // During a boss entrance, frame both of you
   const focus = game.cinematic && game.cinematic.focus;
   if (focus && !focus.dead) target = (fx + focus.x + focus.w / 2) / 2 - W / 2;
-  camera.x += (target - camera.x) * (1 - Math.exp(-5 * dt));
+  camera.x += (target - camera.x) * (1 - Math.exp(-CAM.followX * dt));
   camera.x = clamp(camera.x, 0, WORLD_W - W);
   // Follow climbs, keeping the player a bit below the middle of the screen
-  const targetY = clamp((pair ? pair.y : player.y + player.h - PLAYER_H / 2) - H * 0.58, WORLD_TOP, 0); // (from the feet: a crouch doesn't move the camera)
-  camera.y += (targetY - camera.y) * (1 - Math.exp(-4 * dt));
+  const fy = pair ? pair.y : player.y + player.h - PLAYER_H / 2; // (from the feet: a crouch doesn't move the camera)
+  if (pair || camera.floorY === null || player.onGround || intro.active) camera.floorY = fy;
+  else if (fy < camera.floorY - CAM.rise) camera.floorY = fy + CAM.rise;
+  else if (fy > camera.floorY + CAM.drop) camera.floorY = fy - CAM.drop;
+  const targetY = clamp(camera.floorY - H * 0.58, WORLD_TOP, 0);
+  camera.y += (targetY - camera.y) * (1 - Math.exp(-CAM.followY * dt));
 }
 
 // Per-player systems run once per player with the globals bound to them
@@ -426,6 +482,11 @@ function frame(now) {
   if (game.state === "playing") {
     const speed = gameSpeed();
     let left = dt * speed; // the game time this frame covers
+    hitStopState.cool = Math.max(0, hitStopState.cool - dt);
+    if (hitStopState.t > 0) {
+      hitStopState.t -= dt; // a hit-stop: the world holds still this frame
+      left = 0;
+    }
     while (left > 0 && game.state === "playing") {
       const step = Math.min(left, 1 / 60);
       update(step);

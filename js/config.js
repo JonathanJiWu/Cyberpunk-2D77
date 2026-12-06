@@ -36,6 +36,13 @@ const TUNING = {
     maxAlive: 40,
     hpGrowth: 1 / 100, // enemy HP multiplier grows by this much per second
   },
+  // v3.5.1 Hit-stop (main.js hitStop): the game holds still this many
+  // seconds (real time) on a heavy impact. Hits under minHurt damage don't
+  // stop it; after a stop, another can't start for `gap` s.
+  hitStop: { hurt: 0.06, bigHurt: 0.09, minHurt: 4, bigHurtAt: 20, elite: 0.045, boss: 0.14, smash: 0.04, finisher: 0.035, slam: 0.05, gap: 0.3 },
+  // v3.5.1 The hero's rim light (player.js heroRim): an outline `px` wide in
+  // the IC's colour at this alpha (0 turns it off)
+  heroRim: { alpha: 0.32, px: 2 },
   boss: {
     at: 150, // seconds into the run when the Overseer shows up (boss HP is in database.js)
     overseerDelay: 35, // NULL arrives this long after the Overseer falls...

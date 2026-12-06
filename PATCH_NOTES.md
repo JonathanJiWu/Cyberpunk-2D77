@@ -1,5 +1,19 @@
 # Patch Notes
 
+## v3.5.1: Polish (2026-12-06)
+
+- **A steadier camera:**
+  - it looks ahead the way you **run**, not the way you face. Auto-fire turns you toward each target, about once a second in a crowd, and the view used to swing 280 px with every turn, even while you stood still. Standing between two crowds, it now holds still.
+  - It holds its height while you jump around a floor and follows when you land higher or lower, drop, or launch well above it (a vent, a double jump to a rooftop). Jumping on a rooftop used to bob the view about 235 px a jump; now it's under 50.
+- **Hit-stop:** the big hits land with a split second of freeze, the screen still shaking through it:
+  - a hit you take (not chip damage);
+  - an elite going down, and a boss (a beat before its slow-mo);
+  - Chrome's smash, Tetsu's finisher and Flyer's Shock Stomp when they connect.
+
+  A stream of hits stops it at most once every 0.3 s, so a crowd never stutters.
+- **A rim light:** a faint outline in your IC's colour keeps you readable against the neon city and apart from look-alike enemies (Tetsu and the Cyber Ninjas). In co-op the P1 / P2 outlines stand in.
+- **Crouching by a data terminal no longer jacks you in.** Since v3.5 holding down crouches, and 0.8 s of it next to a terminal opened the hacking screen mid-fight; at the Ripperdoc it installed the Mantis Blades. Now the hold only counts while you're not firing (the fire button, a tap, auto-fire at a target, or a shot from the last 0.6 s). Meanwhile the prompt says CEASE FIRE.
+
 ## v3.5: The Crouch Update (2026-12-05)
 
 - **Crouch:** hold down on the ground (S, ↓, the left stick or the D-pad):

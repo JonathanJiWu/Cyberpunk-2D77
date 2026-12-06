@@ -23,7 +23,7 @@ You have **1 life** (3 with the LIVES setting), and the game runs at 60% speed u
 - **1 life by default** (3 lives is a setting), and **GAME SPEED** runs at 60% by default (80% and 100% are settings).
 - **A new score** from kills, damage, boss-kill speed, levels, bosses and the win, times your mode, with a breakdown at the end of each run. Old scores stay on a LEGACY board.
 
-v3.5 adds a **crouch**: hold down on the ground to duck and fire low and level, straight into a Glitch Crawler (Paine crouches now, the rest of the cast as their crouch art lands), plus art kits for the rest of the cast and a plan for Paine's bow at all 9 aim angles. v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.5.1 polishes how it plays: the camera holds still while you fight and looks ahead the way you run, the big hits land with a beat of hit-stop, a faint rim light keeps your IC readable in a crowd, and crouching by a data terminal no longer jacks you in mid-fight. v3.5 adds a **crouch**: hold down on the ground to duck and fire low and level, straight into a Glitch Crawler (Paine crouches now, the rest of the cast as their crouch art lands), plus art kits for the rest of the cast and a plan for Paine's bow at all 9 aim angles. v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
@@ -110,7 +110,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Leaderboard**: enter a display name at the end of a run. Scores, with time, kills, level, IC, mode and result, are saved in your browser and survive refreshes and restarts. The end of each run shows how its score adds up, and scores from before v3.4 stay on a separate LEGACY board.
 - **THE LEGEND**, a burned-out hologram rebel, narrates the menu, the run start and the loadout, level-up and respec screens: he sizes up every offer, explains each card (point at it, or hold it on a phone) and has an opinion about your pick. Every line has a stable id and a voice hook (`js/narrator.js`) for future voice acting.
 - **The DATABASE** screen lists every IC, enemy, boss and skill. Enemies and bosses stay encrypted until you meet them.
-- **Feel**: your IC faces the way they're firing. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles.
+- **Feel**: your IC faces the way they're firing. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles. The big hits (one you take, an elite or boss going down, a hammer smash, a finisher, a slam) land with a split second of hit-stop. The camera looks ahead the way you run and holds still while you fight, and it doesn't bob when you jump around a rooftop. A faint rim light in your IC's colour keeps you readable against the neon.
 - **Software-developer humor** throughout: tips, respawns, game over screens, bosses, ICs and the Legend.
 - **Music**: "Neon Inferno", an original darksynth soundtrack generated live in the browser, which gets nastier during boss fights. The original "Disconnected" track is still available.
 - **Audio**: it starts on your first click, tap or key press, recovers when the tab is hidden, and has music and SFX volume sliders.
@@ -118,7 +118,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Screens**: it scales to any screen size, portrait or landscape, with fullscreen where available and a resolution setting (lower runs faster).
 - **Desktop app** for Windows, macOS and Linux (see [Desktop app](#desktop-app)). The web version needs no internet once loaded either: the font is bundled.
 - **8 hidden easter eggs** (see below).
-- **150 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
+- **166 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
 
 ## Settings
 These are on the start and pause menus and remembered between visits.
@@ -270,17 +270,17 @@ Cyber City hides 8 secrets, little homages to the cyberpunk classics: *Blade Run
 
 - **Tears in Rain**: stand completely still in the acid rain for a few seconds.
 - **Interlinked**: stand still under the giant billboard hologram (or hold Up) to look up at her. Get close and she blows you kisses, which heal a little.
-- **Mantis Blades**: hold Down at the RIPPERDOC booth to install arm blades that auto-slash.
+- **Mantis Blades**: hold Down at the RIPPERDOC booth (not while you're firing) to install arm blades that auto-slash.
 - **Katana**: ride the highest moving platform in the arena. It parries enemy shots back.
 - **Sandevistan**: get 77 kills in a run. When you're badly hurt, time slows down.
 - **Ghost in the Shell**: dive from a rooftop all the way down to the street for thermoptic camo.
-- **Jack In**: hold Down at a data terminal and hack it before the ICE traces you, then pick your daemon.
+- **Jack In**: hold Down at a data terminal (not while you're firing: the prompt says CEASE FIRE) and hack it before the ICE traces you, then pick your daemon.
 - **To the Moon**: run to the far east end of the street.
 
 </details>
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 150 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 166 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
 - skill weighting, rare cards, rerolls and the half-second install pause;
@@ -302,6 +302,7 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - the five new enemies and their interactions, Hackerman's hijack (caps, immunities, expiry, co-op, a soak), THE LEGEND's lines (one for every card level, numbers checked against the stats, the voice hook, the bubble fitting every screen), the character select, the new art and its fallbacks, and the audit's regressions;
 - v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins;
 - the art pipeline: `tools/art_import.cjs --check` and `--roundtrip` on Paine's spec, the import reproducing the committed images (her landing row included), the arrow leaving the drawn arrowhead at all 9 aim angles, her Flame On, hurt and victory frames mirrored when she faces left, and her painted bust filling the select stage and the co-op card.
+- v3.5.1: the camera holding still between two crowds, turning when you run and not bobbing on a rooftop; crouch-firing by a data terminal or the Ripperdoc never jacking you in (CEASE FIRE) while a calm hold still does; hit-stop on the real clock only (never in update()), skipped for chip damage, once per gap in a stream of hits, and every heavy hit that calls it; the rim light in its own tint cache, off in co-op and at alpha 0.
 
 `ONLY="part of a test name" npm test` runs just the matching tests. `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
 
@@ -457,7 +458,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `js/select.js` | The character select stage (menu, pause hot-swap and player 2's join screen) |
 | `js/leaderboard.js` | What a run did (kills by value, damage, boss times), its score and breakdown, name entry and the leaderboard panel with the LEGACY board (saved in localStorage) |
 | `js/render.js` | Drawing the scene and the HUD |
-| `js/main.js` | Game state, menus, layout and the main loop (where GAME SPEED applies) |
+| `js/main.js` | Game state, menus, layout, the camera, hit-stop and the main loop (where GAME SPEED applies) |
 | `tests/game.test.cjs` | The automated browser tests |
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
 | `tools/art_import.cjs` | The art importer: `art/<category>/<id>/spec.json` and its source images into the game's images (`npm run art`, `art/SPEC.txt`) |

@@ -8621,6 +8621,307 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  // ---- v3.5.1 GAMEPLAY POLISH ----
+  // A seeded Math.random for the page, so a crowd behaves the same every run
+  const seedRandom = () => {
+    let s = 12345;
+    Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  };
+
+  await test("v3.5.1 camera: standing still between two crowds the view holds while auto-fire turns her to and fro (it used to swing 280 px each time); running turns the look-ahead; jumps on a rooftop don't bob the view, a launch high above the floor still pulls it up", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: true, autoFlame: false } });
+    const r = await page.evaluate(`(${seedRandom})()`).then(() =>
+      page.evaluate(() => {
+        const out = {};
+        const run = (n, each) => {
+          for (let i = 0; i < n; i++) {
+            if (game.state === "levelup") chooseUpgrade(0, true);
+            if (each) each(i);
+            update(1 / 60);
+          }
+        };
+        window.gainXp = () => {};
+        player.x = 3000;
+        player.hp = stats.maxHp = 1e6;
+        run(120);
+        // 1. standing still, a Glitch Crawler from each side in turn
+        let flips = 0;
+        let face = player.facing;
+        let travel = 0;
+        let last = camera.x;
+        run(60 * 12, (i) => {
+          player.x = 3000;
+          player.vx = 0;
+          if (i % 50 === 0) spawnEnemy("crawler", 3000 + ((i / 50) % 2 ? 1 : -1) * 600, GROUND_Y - ENEMY_TYPES.crawler.h, { elite: false });
+          if (player.facing !== face) {
+            flips++;
+            face = player.facing;
+          }
+          travel += Math.abs(camera.x - last);
+          last = camera.x;
+        });
+        out.still = { flips, travel: Math.round(travel) };
+        enemies.forEach((e) => (e.dead = true));
+        sweepDead();
+        settings.autoFire = false;
+        // 2. running turns the look-ahead (after CAM.runTurn s), and back
+        input.keys.add("KeyD");
+        run(60);
+        input.keys.delete("KeyD");
+        out.right = { dir: camera.leadDir, lead: Math.round(camera.lead) };
+        input.keys.add("KeyA");
+        run(90);
+        input.keys.delete("KeyA");
+        out.left = { dir: camera.leadDir, lead: Math.round(camera.lead) };
+        // 3. jumps on a rooftop halfway up the city
+        const roof = platforms.filter((p) => !p.ground && !p.moving && p.y > 150 && p.y < 500 && p.w > 200).sort((a, b) => a.y - b.y)[0];
+        Object.assign(player, { x: roof.x + roof.w / 2 - player.w / 2, y: roof.y - player.h, vx: 0, vy: 0 });
+        run(240);
+        out.onRoof = player.standingOn === roof;
+        let lo = 1e9;
+        let hi = -1e9;
+        for (let j = 0; j < 4; j++) {
+          input.jumpQueued = true;
+          input.keys.add("Space");
+          run(70, (i) => {
+            if (i === 30) input.keys.delete("Space");
+            lo = Math.min(lo, camera.y);
+            hi = Math.max(hi, camera.y);
+          });
+          run(20);
+        }
+        out.bob = Math.round(hi - lo);
+        out.jumpHeight = Math.round((stats.jump * stats.jump) / (2 * TUNING.player.gravity));
+        // 4. a launch from the street far above the floor (a vent's): the view follows it up
+        Object.assign(player, { x: 3000, y: GROUND_Y - player.h, vx: 0, vy: 0 });
+        run(240);
+        out.streetY = Math.round(camera.y);
+        player.vy = -2600;
+        player.jumpCut = true;
+        player.onGround = false;
+        let top = 0;
+        run(60, () => (top = Math.min(top, camera.y)));
+        out.launchY = Math.round(top);
+        return out;
+      })
+    );
+    assert(r.still.flips >= 6, "she should turn to and fro between the crowds: " + JSON.stringify(r.still));
+    assert(r.still.travel <= 300, "the view swayed while she stood still: " + JSON.stringify(r.still));
+    assert(r.right.dir === 1 && r.right.lead > 60, "running right should lead right: " + JSON.stringify(r.right));
+    assert(r.left.dir === -1 && r.left.lead < -60, "running left should turn the lead: " + JSON.stringify(r.left));
+    assert(r.onRoof, "she did not land on the rooftop");
+    assert(r.bob < 80 && r.jumpHeight > 200, "jumps on a rooftop bob the view: " + JSON.stringify({ bob: r.bob, jump: r.jumpHeight }));
+    assert(r.streetY === 0 && r.launchY < -250, "a big launch should pull the view up: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.1 crouch by a data terminal or the Ripperdoc: crouch-firing (auto-fire at a Glitch Crawler) never jacks you in or installs anything and the prompt says CEASE FIRE; once nothing is in range, the same hold of S does", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: true, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.paine3), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const labels = [];
+      const hud = hudText;
+      hudText = function (text) {
+        labels.push(String(text));
+        return hud.apply(this, arguments);
+      };
+      const hold = (x, frames, foe) => {
+        Object.assign(player, { x: x - player.w / 2, y: GROUND_Y - player.h, vx: 0, vy: 0, onGround: true, standingOn: GROUND });
+        let e = null;
+        if (foe) {
+          e = spawnEnemy("crawler", x + 420, GROUND_Y - ENEMY_TYPES.crawler.h, { elite: false });
+          e.hp = e.maxHp = 1e9;
+        }
+        input.keys.add("KeyS");
+        let crouched = 0;
+        let shots = 0;
+        for (let i = 0; i < frames && game.state === "playing"; i++) {
+          if (e) {
+            e.x = x + 420;
+            e.vx = 0;
+          }
+          update(1 / 60);
+          crouched += player.crouch ? 1 : 0;
+          shots = Math.max(shots, playerShots.length);
+        }
+        labels.length = 0;
+        if (game.state === "playing") render(game.time);
+        input.keys.clear();
+        if (e) {
+          e.dead = true;
+          sweepDead();
+        }
+        return { state: game.state, crouched, shots, prompt: labels.find((t) => /JACK IN|RIPPERDOC/.test(t)) || null };
+      };
+      out.ripperFight = hold(ripper.x, 150, true);
+      out.ripperFight.mantis = player.mantis;
+      out.ripperCalm = hold(ripper.x, 160, false); // (the fight's last draw and FIGHT_COOL, then 1.2 s)
+      out.ripperCalm.mantis = player.mantis;
+      const t = terminals[0];
+      out.termFight = hold(t.x, 240, true);
+      out.termCalm = hold(t.x, 120, false);
+      return out;
+    });
+    const f = r.ripperFight;
+    assert(f.crouched > 100 && f.shots > 0, "she should crouch and fire at the dog by the Ripperdoc: " + JSON.stringify(f));
+    assert(f.state === "playing" && !f.mantis, "crouch-firing by the Ripperdoc installed the blades: " + JSON.stringify(f));
+    assert(f.prompt === "CEASE FIRE: RIPPERDOC", "the Ripperdoc prompt while fighting: " + f.prompt);
+    assert(r.ripperCalm.mantis, "a calm hold at the Ripperdoc should install the blades: " + JSON.stringify(r.ripperCalm));
+    const tf = r.termFight;
+    assert(tf.crouched > 180 && tf.shots > 0 && tf.state === "playing", "crouch-firing by a terminal jacked in: " + JSON.stringify(tf));
+    assert(tf.prompt === "CEASE FIRE: JACK IN", "the terminal prompt while fighting: " + tf.prompt);
+    assert(r.termCalm.state === "breach", "a calm hold at the terminal should jack in: " + JSON.stringify(r.termCalm));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.1 hit-stop: a real hit freezes the frame clock for a few frames (update() itself never does: the tests and the bot see no change), chip damage doesn't, a stream of hits stops it once per gap; elite and boss kills, Chrome's smash, Tetsu's finisher and Flyer's slam call it", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false, gameSpeed: 100, lives: 3 } });
+    await page.waitForTimeout(300);
+    // real frames across a hit
+    const frames = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const samples = [];
+          let n = 0;
+          const tick = (now) => {
+            samples.push({ now, t: game.time });
+            if (n === 10) {
+              player.invuln = 0; // (the drop-in's)
+              hurtPlayer(12, player.x - 100, player.y);
+            }
+            if (n++ < 40) requestAnimationFrame(tick);
+            else resolve(samples);
+          };
+          requestAnimationFrame(tick);
+        })
+    );
+    let frozen = 0;
+    for (let i = 1; i < frames.length; i++) if (frames[i].t === frames[i - 1].t) frozen += frames[i].now - frames[i - 1].now;
+    const r = await page.evaluate(() => {
+      window.frame = () => {}; // (the test drives the clock from here on)
+      const out = {};
+      // update() never holds still
+      hitStopState.t = hitStopState.cool = 0;
+      player.invuln = 0;
+      hurtPlayer(12, player.x - 100, player.y);
+      out.stopAfterHit = hitStopState.t;
+      const t0 = game.time;
+      update(1 / 60);
+      out.updateStep = game.time - t0;
+      // chip damage: no stop
+      hitStopState.t = hitStopState.cool = 0;
+      player.invuln = 0;
+      hurtPlayer(3, player.x - 100, player.y);
+      out.chipStop = hitStopState.t;
+      // a hit every 0.05 s for 1 s of real time
+      hitStopState.t = hitStopState.cool = 0;
+      let stops = 0;
+      for (let i = 0; i < 20; i++) {
+        const before = hitStopState.t;
+        player.invuln = 0;
+        hurtPlayer(10, player.x - 100, player.y);
+        if (hitStopState.t > before) stops++;
+        hitStopState.t = 0;
+        hitStopState.cool = Math.max(0, hitStopState.cool - 0.05);
+      }
+      out.stops = stops;
+      return out;
+    });
+    // who calls it
+    const calls = {};
+    for (const [ic, act] of [
+      ["paine", "elite"],
+      ["paine", "boss"],
+      ["chrome", "smash"],
+      ["tetsu", "finisher"],
+      ["flyer", "slam"],
+    ]) {
+      await startRun(page, { settings: { character: ic, autoFire: false, autoFlame: false } });
+      calls[act] = await page.evaluate((act) => {
+        const got = [];
+        const real = hitStop;
+        hitStop = (s) => got.push(s);
+        const x = player.x + player.w / 2;
+        const foe = () => {
+          const e = spawnEnemy("crawler", x + 30, GROUND_Y - ENEMY_TYPES.crawler.h, { elite: act === "elite" });
+          e.hp = e.maxHp = act === "elite" ? 5 : 1e6;
+          return e;
+        };
+        const e = foe();
+        if (act === "elite") damageEnemy(e, 50, { source: "test" });
+        if (act === "boss") {
+          spawnOverseer();
+          game.cinematic = null;
+          damageEnemy(game.boss, 1e9, { source: "test" });
+        }
+        if (act === "smash") hammerSmash({ x: 1, y: 0 });
+        if (act === "finisher") {
+          player.combo = stats.blade.finisherEvery - 1; // the next swing is the finisher
+          bladeSwing(0);
+        }
+        if (act === "slam") stompSlam();
+        hitStop = real;
+        return { got, want: TUNING.hitStop[act] };
+      }, act);
+    }
+    assert(frozen >= 40 && frozen <= 160, "a hit should freeze the frame clock for a few frames: " + Math.round(frozen) + " ms");
+    assert(r.stopAfterHit > 0 && Math.abs(r.updateStep - 1 / 60) < 1e-9, "update() must not hold still: " + JSON.stringify(r));
+    assert(r.chipStop === 0, "chip damage should not stop the game: " + r.chipStop);
+    assert(r.stops >= 2 && r.stops <= 4, "a stream of hits should stop it once per gap: " + r.stops);
+    for (const [act, c] of Object.entries(calls)) assert(c.got.includes(c.want), `${act} should call hitStop(${c.want}): ` + JSON.stringify(c.got));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.1 rim light: solo, the hero gets a faint outline in the IC's colour (4 offset copies at TUNING.heroRim.alpha, tinted in their own cache, never the shared one); with 2 players co-op's P1 / P2 outlines stand in; alpha 0 turns it off", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "tetsu", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(heroFrame().sheet), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const seen = [];
+      const real = drawFrame;
+      drawFrame = function (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip, store) {
+        seen.push({ tint, rim: store === RIM_TINTS, alpha: ctx.globalAlpha });
+        return real.apply(this, arguments);
+      };
+      const drawn = () => {
+        seen.length = 0;
+        player.invuln = 0;
+        ctx.save();
+        drawPlayer(game.time);
+        ctx.restore();
+        return seen.filter((s) => s.rim);
+      };
+      const rims = drawn();
+      out.solo = { n: rims.length, tint: rims[0] && rims[0].tint, alpha: rims[0] && rims[0].alpha, color: CH().color };
+      out.shared = TINTS.map.has(CH().color);
+      out.cached = RIM_TINTS.pixels > 0;
+      coop.players.push({ fake: true });
+      out.coop = drawn().length;
+      coop.players.pop();
+      const a = TUNING.heroRim.alpha;
+      TUNING.heroRim.alpha = 0;
+      out.off = drawn().length;
+      TUNING.heroRim.alpha = a;
+      drawFrame = real;
+      return out;
+    });
+    assert(r.solo.n === 4 && r.solo.tint === r.solo.color, "solo: 4 rim copies in the IC's colour: " + JSON.stringify(r.solo));
+    assert(Math.abs(r.solo.alpha - 0.32) < 0.01, "the rim's alpha: " + JSON.stringify(r.solo));
+    assert(r.cached && !r.shared, "the rim should tint in its own cache, not the shared one: " + JSON.stringify(r));
+    assert(r.coop === 0, "co-op should draw its own outlines, not the rim: " + r.coop);
+    assert(r.off === 0, "alpha 0 should turn the rim off: " + r.off);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await browser.close();
   server.close();
   const failed = results.filter((r) => !r.ok);

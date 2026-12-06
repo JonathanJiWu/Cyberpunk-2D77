@@ -110,13 +110,24 @@ function resetChrome(p) {
     lookUp: false,
     trail: [],
     trailTimer: 0,
+    fightCool: 0, // (v3.5.1: holdingDown)
   });
 }
 
-const holdingDown = () => {
+// Hold down at the Ripperdoc or a data terminal to use it. v3.5.1: down also
+// crouches (v3.5), so the hold only counts while you're not fighting: a
+// crouch that fires (the fire button, a tap, auto-fire at a target, an
+// attack still playing, or one that ended under FIGHT_COOL s ago: the gap
+// between two auto-fire shots) no longer jacks you in mid-fight. The
+// prompt says CEASE FIRE meanwhile (drawSecretsFront).
+const FIGHT_COOL = 0.6;
+const downForUse = () => {
   const m = moveAxis();
   return m.y > 0.6 && Math.abs(m.x) < 0.45;
 };
+const firingNow = () => zapHeld() || input.shots.length > 0 || midAttack(player);
+const fighting = () => firingNow() || player.fightCool > 0;
+const holdingDown = () => downForUse() && !fighting();
 // Keyboard only: on touch the stick's "up" is jump
 const lookingUp = () => keyHeld("up") && !keyHeld("left") && !keyHeld("right");
 
@@ -124,6 +135,7 @@ const lookingUp = () => keyHeld("up") && !keyHeld("left") && !keyHeld("right");
 function updateSecrets(dt) {
   const pc = centerOf(player);
   const onStreet = player.onGround && player.standingOn === GROUND;
+  player.fightCool = firingNow() ? FIGHT_COOL : Math.max(0, (player.fightCool || 0) - dt); // (holdingDown)
 
   // Weather cycle
   weather.timer -= dt;
@@ -1623,7 +1635,7 @@ function drawSecretsFront(time) {
   });
 
   // "Hold down" prompts at the ripperdoc and terminals
-  const prompt = touchMode ? "HOLD STICK DOWN" : "HOLD S";
+  const prompt = downForUse() && fighting() ? "CEASE FIRE" : touchMode ? "HOLD STICK DOWN" : "HOLD S";
   const pc = centerOf(player);
   const showPrompt = (label, progress, max) => {
     hudText(label, pc.x, player.y - 64, 18, "#5aff7a", "center");

@@ -553,8 +553,10 @@ function stompSlam() {
   p.stomp = null;
   p.slamT = STOMP.pose;
   p.invuln = Math.max(p.invuln, STOMP.guard);
+  let landed = 0;
   for (const e of enemies) {
     if (e.dead || e.hijackT > 0 || !circleHitsBox(fx, fy - 20, R, e)) continue; // (your hijacked ones are spared)
+    landed++;
     const c = centerOf(e);
     const dir = Math.sign(c.x - fx) || p.facing;
     if (e.boss) damageEnemy(e, S.damage * STOMP.bossMul, { source: "stomp" });
@@ -570,6 +572,7 @@ function stompSlam() {
   dust(fx, fy, 18, 2.2);
   squash(1.35, 0.7);
   camera.shake = Math.max(camera.shake, 12);
+  if (landed) hitStop(TUNING.hitStop.slam); // (main.js)
   if (coop.active.id) gamepads.rumble(coop.active.slot, 0.8, 0.6, 200);
   synth.play("stompSlam");
 }

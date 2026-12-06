@@ -391,8 +391,13 @@ function setCrouch(p, on) {
 function canCrouch(p) {
   if (p.dash || p.stomp || p.hidden) return false;
   if (!crouchRows(heroArt(CHARACTERS[p.char]))) return false; // (no crouch frames yet)
-  const attacking = p.draw || p.releaseT > 0 || p.smash || p.fireAnim > 0;
-  return !(attacking && p.char !== "flyer" && Math.abs(aimPitch(p.fireAngle || 0, p.facing)) > CROUCH.band);
+  return !(midAttack(p) && p.char !== "flyer" && Math.abs(aimPitch(p.fireAngle || 0, p.facing)) > CROUCH.band);
+}
+
+// Mid-attack: an arrow drawn or just loosed, a swing or a shot still
+// playing, the hammer winding up (auto-fire's shots too)
+function midAttack(p) {
+  return !!(p.draw || p.releaseT > 0 || p.smash || p.fireAnim > 0);
 }
 
 // An angle as a pitch from level toward the facing: 0 level, + down, - up
@@ -660,6 +665,8 @@ function hurtPlayer(damage, fromX, fromY, src) {
   p.kbX = dir * TUNING.player.knockback;
   if (p.vy > -300) p.vy = -320;
   camera.shake = Math.max(camera.shake, 14);
+  const HS = TUNING.hitStop;
+  if (damage >= HS.minHurt) hitStop(damage >= HS.bigHurtAt ? HS.bigHurt : HS.hurt); // (main.js)
   if (coop.active.id) gamepads.rumble(coop.active.slot, 0.45, 0.9, 180); // co-op player 2: their own pad (the red flash rumbles player 1's)
   else game.hurtFlash = 0.35;
   burst(pc.x, pc.y, 12, "#ff2f6d", 360);
@@ -711,7 +718,10 @@ function drawPlayer(time) {
   let alpha = blink ? 0.3 : 1;
   if (p.camo > 0) alpha = 0.18 + 0.08 * Math.sin(time * 20); // thermoptic camo
   ctx.globalAlpha = alpha;
-  if (!(p.camo > 0)) coopOutline(cx, bottom, time); // co-op: P1 / P2 outline colours
+  if (!(p.camo > 0)) {
+    coopOutline(cx, bottom, time); // co-op: P1 / P2 outline colours
+    heroRim(cx, bottom, time); // (solo)
+  }
   if (!drawHeroSprite(cx, bottom, time)) {
     ctx.fillStyle = CH().color;
     ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -977,8 +987,22 @@ function bowTip(angle, frame = 1) {
   return k < 0 ? null : heroPoint((frame === 0 ? art.aim.draw : art.aim.tip)[k]);
 }
 
+// v3.5.1 Rim light: a faint outline in the IC's colour (TUNING.heroRim), so
+// the hero reads against the neon city and apart from the look-alike
+// enemies. Solo only: co-op draws its P1 / P2 outlines instead. Its tinted
+// frames have their own cache (core.js RIM_TINTS).
+function heroRim(cx, bottom, time) {
+  const R = TUNING.heroRim;
+  if (!R || !(R.alpha > 0) || coop.players.length > 1) return;
+  const a = ctx.globalAlpha;
+  ctx.globalAlpha = a * R.alpha;
+  const color = CH().color;
+  for (const [dx, dy] of [[-R.px, 0], [R.px, 0], [0, -R.px], [0, R.px]]) drawHeroSprite(cx + dx, bottom + dy, time, color, RIM_TINTS);
+  ctx.globalAlpha = a;
+}
+
 // The hero sprite with squash & stretch, an air tilt, idle breathing and recoil
-function drawHeroSprite(cx, bottom, time, tintOverride) {
+function drawHeroSprite(cx, bottom, time, tintOverride, tintStore) {
   const p = player;
   const f = heroFrame();
   const idle = p.onGround && !p.moving && p.fireAnim <= 0;
@@ -992,7 +1016,7 @@ function drawHeroSprite(cx, bottom, time, tintOverride) {
   const fw = f.fw || 32;
   const fh = f.fh || 48;
   const d = heroDrawSize(fw, fh); // (v3.4: a frame wider than 80 stays centred on the feet)
-  const ok = drawFrame(f.sheet, f.fx * fw, f.row * fh, fw, fh, -d.w / 2, 5 - d.h, d.w, d.h, tintOverride || f.tint, f.flip);
+  const ok = drawFrame(f.sheet, f.fx * fw, f.row * fh, fw, fh, -d.w / 2, 5 - d.h, d.w, d.h, tintOverride || f.tint, f.flip, tintStore);
   ctx.restore();
   return ok;
 }

@@ -187,11 +187,15 @@ function parseRgba(color) {
 // cached, so a tint costs one drawImage instead of repainting a scratch canvas
 // (and the browser re-uploading it) on every draw. Tints whose alpha animates
 // are bucketed to 1/40 steps, which looks the same.
-const tintCache = new Map(); // tint -> Map(image -> Map(frame -> canvas))
+// A store: tint -> Map(image -> Map(frame -> canvas)), emptied once it holds
+// more than `max` pixels. v3.5.1: the hero's rim light (player.js heroRim)
+// keeps its own, so a long run's worth of hero poses never pushes the
+// enemies' hit flashes out of the shared one.
+const tintStore = (max) => ({ map: new Map(), pixels: 0, max });
+const TINTS = tintStore(1 << 21); // ~8 MB of tinted frames, then start over
+const RIM_TINTS = tintStore(1 << 20);
 const tintNames = new Map(); // tint as given -> bucketed tint
-let tintPixels = 0;
-const TINT_CACHE_PIXELS = 1 << 21; // ~8 MB of tinted frames, then start over
-function tintedFrame(img, sx, sy, sw, sh, tint) {
+function tintedFrame(img, sx, sy, sw, sh, tint, store = TINTS) {
   let name = tintNames.get(tint);
   if (name === undefined) {
     const c = parseRgba(tint);
@@ -199,17 +203,17 @@ function tintedFrame(img, sx, sy, sw, sh, tint) {
     if (tintNames.size > 400) tintNames.clear(); // animated tints: don't grow forever
     tintNames.set(tint, name);
   }
-  let byImage = tintCache.get(name);
-  if (!byImage) tintCache.set(name, (byImage = new Map()));
+  let byImage = store.map.get(name);
+  if (!byImage) store.map.set(name, (byImage = new Map()));
   let frames = byImage.get(img);
   if (!frames) byImage.set(img, (frames = new Map()));
   const key = sx + 4096 * (sy + 4096 * (sw + 1024 * sh));
   let c = frames.get(key);
   if (!c) {
-    if (tintPixels + sw * sh > TINT_CACHE_PIXELS) {
-      tintCache.clear();
-      tintPixels = 0;
-      return tintedFrame(img, sx, sy, sw, sh, tint);
+    if (store.pixels + sw * sh > store.max) {
+      store.map.clear();
+      store.pixels = 0;
+      return tintedFrame(img, sx, sy, sw, sh, tint, store);
     }
     c = document.createElement("canvas");
     c.width = sw;
@@ -220,18 +224,19 @@ function tintedFrame(img, sx, sy, sw, sh, tint) {
     g.fillStyle = name;
     g.fillRect(0, 0, sw, sh);
     frames.set(key, c);
-    tintPixels += sw * sh;
+    store.pixels += sw * sh;
   }
   return c;
 }
 
-// Draw one frame of a sprite sheet, optionally mirrored and/or tinted.
-function drawFrame(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) {
+// Draw one frame of a sprite sheet, optionally mirrored and/or tinted (in
+// the shared tint cache, or `store`).
+function drawFrame(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip, store) {
   if (!isReady(img)) return false;
   ctx.imageSmoothingEnabled = false;
   let src = img;
   if (tint) {
-    src = tintedFrame(img, sx, sy, sw, sh, tint);
+    src = tintedFrame(img, sx, sy, sw, sh, tint, store);
     sx = sy = 0;
   }
   if (flip) {
@@ -359,7 +364,9 @@ function drawCell(name, cell, size, x, y, w, h, angle) {
 }
 
 // ----------------------------------------------------------------- Camera ---
-const camera = { x: 0, y: 0, shake: 0 }; // y goes negative when you climb
+// y goes negative when you climb. lead / leadDir / leadT: the look-ahead and
+// floorY the height it holds while you jump (main.js updateCamera)
+const camera = { x: 0, y: 0, shake: 0, lead: 140, leadDir: 1, leadT: 0, floorY: null };
 
 // ---------------------------------------------------------------- Effects ---
 const particles = [];

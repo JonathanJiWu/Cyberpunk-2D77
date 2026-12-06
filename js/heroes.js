@@ -108,10 +108,12 @@ function bladeSwing(a) {
     return d <= R && (finisher || Math.abs(angleDiff(Math.atan2(y - cy, x - pc.x), a)) <= arc / 2);
   };
   let verdicts = 0;
+  let cuts = 0;
   enemies.forEach((e) => {
     if (e.dead) return;
     const c = centerOf(e);
     if (!inArc(c.x, c.y, Math.min(e.w, e.h) * 0.45)) return;
+    if (e.hijackT <= 0) cuts++;
     const dir = c.x >= pc.x ? 1 : -1;
     // v3.4 VERDICT, his passive: a cut can land for double damage (kits.js verdictChance)
     const verdict = e.hijackT <= 0 && Math.random() < verdictChance();
@@ -139,6 +141,7 @@ function bladeSwing(a) {
   slashFx.push({ x: pc.x, y: cy, a, r: R, arc, life: show, max: show, heavy: finisher, blade: p.swing, dir: p.facing });
   p.vx += Math.cos(a) * (finisher ? 260 : 140); // a little step into the swing
   camera.shake = Math.max(camera.shake, finisher ? 7 : 2);
+  if (finisher && cuts) hitStop(TUNING.hitStop.finisher); // (main.js)
   sfx.zapHit.play({ rate: finisher ? 0.55 : 0.85 });
   synth.play(finisher ? "bladeHeavy" : "bladeSwing");
 }

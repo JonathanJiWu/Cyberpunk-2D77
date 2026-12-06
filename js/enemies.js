@@ -663,6 +663,7 @@ function killEnemy(e, source) {
     burst(c.x, c.y, 60, "#ff2457", 700);
     burst(c.x, c.y, 40, "#ffe14d", 500);
     camera.shake = 24;
+    hitStop(TUNING.hitStop.boss); // (main.js: a beat of freeze before the slow-mo)
     scoreBoss(e); // v3.4: how long it lasted, for the score (leaderboard.js)
     if (e.type === "overseer") overseerDefeated(e);
     else if (e.type === "nullptr") nullDefeated(e);
@@ -673,6 +674,7 @@ function killEnemy(e, source) {
   if (e.def.v2) killEnemy2(e); // forks, flying plates, a Hotfix's shields popping (enemies2.js)
   burst(c.x, c.y, 14, e.def.kind === "ranged" || e.def.kind === "sniper" ? "#19f5ff" : "#ff2fd6", 320);
   sfx.kill.play({ rate: 0.8 + Math.random() * 0.4 });
+  if (e.elite && source !== "hijack" && source !== "enemy") hitStop(TUNING.hitStop.elite); // (main.js)
   // XP: one big chip for tough enemies, small chips otherwise
   const xp = e.def.xp * (e.elite ? 3 : 1);
   if (xp >= 4) spawnGem(c.x, c.y, xp);

@@ -435,8 +435,10 @@ function hammerSmash(aim) {
   p.zapCd = S.recover * (p.overdrive > 0 ? 0.6 : 1);
   p.fireAngle = at.a;
   let stunned = 0;
+  let landed = 0;
   for (const e of enemies) {
     if (e.dead || e.hijackT > 0 || !circleHitsBox(at.x, at.y, R, e)) continue; // (your hijacked ones are spared)
+    landed++;
     const c = centerOf(e);
     const dir = Math.sign(c.x - at.x) || p.facing;
     let d = dmg * (e.stun > 0 ? S.crush : 1);
@@ -473,6 +475,7 @@ function hammerSmash(aim) {
   p.vx *= 0.25; // planted
   squash(1.2, 0.85);
   camera.shake = Math.max(camera.shake, charged ? 12 : 8);
+  if (landed) hitStop(TUNING.hitStop.smash); // (main.js: the hammer's weight)
   if (coop.active.id) gamepads.rumble(coop.active.slot, 0.5, 0.4, 120);
   synth.play("hammerSmash", { rate: charged ? 0.85 : 1 });
   if (stunned) synth.play("stun");
