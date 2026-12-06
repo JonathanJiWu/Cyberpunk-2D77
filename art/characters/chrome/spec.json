@@ -30,8 +30,8 @@
       "scale": { "sourcePx": 1.5 },
       "rows": [
         { "label": "Piledriver", "poses": ["wind-up (head low behind)", "overhead", "SMASH (ram on the street)", "recover", "REF: idle (scale)"], "strip": [2], "anchorX": "cell" },
-        { "label": "(unused; OWNER: her own left frames)", "empty": [0, 1, 2, 3, 4] },
-        { "label": "(unused; OWNER: her own left frames)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused: facing left, the game mirrors her)", "empty": [0, 1, 2, 3, 4] },
+        { "label": "(unused: facing left, the game mirrors her)", "empty": [0, 1, 2, 3, 4] },
         { "label": "(unused)", "empty": [0, 1, 2, 3, 4] }
       ]
     },

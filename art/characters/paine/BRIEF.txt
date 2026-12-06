@@ -134,6 +134,8 @@ air-aim.png    1200x1120  4x5, 300x224   airborne -90, -45, 0, +45,
   aims, both facings) take aim-up / aim-down, rows 27/28 actions.png
   row 0; a row whose file is missing keeps today's frame (its
   "else", art/SPEC.txt). air-aim.png becomes img/paine/paine3-air.png.
+- DECIDED BY THE OWNER (2026-12-06): no air-aim.png for now; nothing
+  reads paine3-air.png yet (it needs code first).
 
 SOURCES TO MAKE (source/; G: the layout of the other ICs' briefs)
 - Paint portrait-default first; make the sheets with it as the

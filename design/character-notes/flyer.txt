@@ -134,6 +134,10 @@ SPRITE SPEC
 - Fallback: a 144x144 stand-in by js/icart.js; then code draws flames.
 
 GAPS
+- The owner settled these for the v3.5 art (2026-12-06): the X: no
+  craft in the bust, goggles, jacket, skin, and patched vs clean; the
+  drones' look (their names stay ?:). Answers:
+  art/characters/flyer/BRIEF.txt, DECIDED BY THE OWNER.
 - X: no craft in the bust: a waist-up pilot with 2 drones; in every
   sprite she stands in the skiff, hips up.
 - X: goggles: pushed up, eyes showing (bust); down over the eyes, no

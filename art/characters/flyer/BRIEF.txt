@@ -2,7 +2,7 @@ FLYER - DESIGN BRIEF FOR THE REPLACEMENT ART (+ HORNET DRONES)
 Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
 all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/flyer.txt. Model: Paine's art.
-Key: plain = established. G: = guidance. OWNER: = the owner's call.
+Key: plain = established. G: = guidance.
 
 REPLACES
 - img/flyer3.png 480x960: 8 rows x 6 of 80x120, drawn 1:1 centred on
@@ -46,29 +46,25 @@ RESTYLE (STYLE.txt APPLIED)
 - Neon #ffb02e, 2 px+, pale core #fff0c8: the flank stripes as lit
   lines, burner bands, nozzle rings, the helmet stripe. Portraits
   bloom; sprites don't. Big IC-colour shapes: scarf and stripes.
-- Eye light: the amber goggles (sprites: a bright 1-2 px dot);
-  portraits per OWNER (lit lenses, or her amber-brown eyes).
+- Eye light: the amber goggles (sprites: a bright 1-2 px dot); in the
+  portraits (goggles up) her amber-brown eyes.
 - Key cool top left (#cfdcff), frontal; #ffd27a rim on the right, 1 px
   in sprites. At ~40%: the skiff's wedge and fin, scarf and stripes.
 - Drones at 32x24: banded body, amber eye, pale rotor disc; no more.
 
-OWNER DECIDES (THE NOTES' X: AND ?:)
-- The craft in the portraits: a) she stands in the skiff's cockpit
-  (rim and windscreen across the lower frame), as in every sprite; b)
-  a waist-up pilot with 2 drones, no craft (today's bust).
-- Goggles: up, eyes showing (bust) or down (sprites). a) down in
-  sprites, up in portraits (today); b) the same in both.
-- Jacket: a bomber with shearling collar, quilting, zip, hornet patch,
-  a diagonal strap and a mic boom (bust), or plain, 2 straps (sprites).
-- Skin: light peach (bust) or tan (sprite face): one tone.
-- Lore: a "patched-up" skiff, "salvaged" drones; the art is clean. a)
-  patched (mismatched plates, tape, rivets, scuffs); b) clean.
-- Flames are painted in today (the code adds a glow); soft painted
-  flames don't key. a) hard cel flames, 2-3 flat tones, no glow (no
-  code change); b) none painted: flyer.js drawBurners draws its own
-  flames for the real sheet too (a flag).
-- ?: the drones' names: one look for all 3 (today) or 3 markings
-  (code: a sheet row per drone).
+DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+- Portraits: she stands in the skiff's cockpit (its rim and windscreen
+  across the lower frame), as in every sprite (today's bust has no
+  craft).
+- Goggles: down in the sprites, up in the portraits (as today).
+- Jacket: the sprites' plain one with 2 straps; none of the bust's
+  shearling collar, quilting, zip, hornet patch, diagonal strap or
+  mic boom.
+- Skin: tan.
+- The skiff and the drones: clean, not patched.
+- Flames: painted, hard cel flames in 2-3 flat tones, no painted
+  glow; no code change (flyer.js drawBurners as today).
+- The drones: one look for all 3, as today (their names stay open).
 
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
@@ -114,7 +110,7 @@ SOURCES TO MAKE (source/, .png or .webp)
     1 empty.
   row 2 victory: breathe, goggles up, wave, salute, settle; 1 empty.
   row 3 empty (her special, Shock Stomp, is combat row 1).
-- Flames (OWNER a): #ff7a1a, #ffb02e, core #fff0c8, hard-edged,
+- Flames (painted): #ff7a1a, #ffb02e, core #fff0c8, hard-edged,
   inside the window. Never painted (the code draws them): nozzle
   glows, rings, floor shockwaves, the slam flare, dust, drone glows,
   rounds, HP bars, the dock ring, smoke, halos, motion blur.
@@ -189,7 +185,7 @@ OUTPUTS
   CHARACTERS.flyer.art.crouch.fx.burners and .dock.
 - Code: CHARACTERS.flyer.art keeps img "flyer3", fw, fh, idle 4, air
   5, stomp {rows [6, 7], height 8}; fx as printed; .drones stays;
-  flames per OWNER (drawBurners). CHARACTERS.flyer.bust
+  flyer.js drawBurners unchanged. CHARACTERS.flyer.bust
   "img/bust-flyer.webp", bustFallback "img/bust-flyer.png",
   bustOpaque: true (the select stage and co-op join fill their frame,
   as Paine's); bustFace as printed. LANDING_ROWS.flyer stays 4.

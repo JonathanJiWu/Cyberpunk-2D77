@@ -129,6 +129,10 @@ SPRITE SPEC
 - Fallback: a 192x144 stand-in painted by js/icart.js (see GAPS).
 
 GAPS
+- The owner settled these for the v3.5 art (2026-12-06): the X:
+  impact point, aim, pauldrons, bust-only details and the reflect's
+  red. Answers: art/characters/chrome/BRIEF.txt, DECIDED BY THE
+  OWNER.
 - X: impact point. The ram lands 27px ahead of her feet (fx.hammer);
   kits.js clamps the reach to 60-110px, so the hit and its crater sit
   60px ahead, past the frame's edge (56). Redraw or unclamp.

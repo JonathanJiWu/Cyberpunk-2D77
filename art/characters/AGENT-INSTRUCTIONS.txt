@@ -10,10 +10,10 @@ there: if the line moved, search for the code quoted next to it.
 Where this file and spec.json differ on a layout, spec.json is right
 (the importer reads it); on an IC's look, its BRIEF.txt is. Then fix
 this file.
-Key: plain = a rule. G: = guidance. DEFAULT: = an open call of the
-owner's (a BRIEF's OWNER DECIDES), settled here as the option that
-matches today's in-game sprites and needs no code change. The owner
-can overrule any DEFAULT; record the choice in the IC's BRIEF.
+Key: plain = a rule. G: = guidance. DECIDED = the owner's calls on
+the BRIEFs' open questions (2026-12-06), each the option nearest
+today's in-game art that needs no code change. Each IC's section
+repeats its BRIEF's DECIDED BY THE OWNER; 16. lists them all.
 
 CONTENTS
  1. THE JOB                     9. CODE, ONCE (BEFORE THE FIRST IC)
@@ -23,17 +23,17 @@ CONTENTS
  5. PORTRAIT GEOMETRY          13. FLYER (+ THE HORNET DRONES)
  6. MAKING THE IMAGES          14. PAINE: BOW AIMS
  7. CHECK BEFORE THE IMPORT    15. DONE: CHECKS, COMMIT, STATUS
- 8. THE IMPORT AND THE ANCHORS 16. THE DEFAULTS TAKEN
+ 8. THE IMPORT AND THE ANCHORS 16. THE OWNER'S DECISIONS
 
 1. THE JOB
 - Make these sources, in art/characters/<id>/source/, under these
   exact names (PNG):
   tetsu, chrome: movement.png combat.png actions.png + 5 portraits
-  sudo:          the same + aim.png (optional; DEFAULT: skip it)
+  sudo:          the same (not the optional aim.png: DECIDED)
   flyer:         the same + drones.png
   paine:         aim-up.png aim-down.png actions.png (BOW AIMS; her
-                 other 8 sources exist) + air-aim.png (optional;
-                 DEFAULT: skip it, it needs code first)
+                 other 8 sources exist; not the optional air-aim.png:
+                 DECIDED, it needs code first)
   The 5 portraits: portrait-default.png, portrait-attack.png,
   portrait-special.png, portrait-hurt.png, portrait-victory.png.
 - Then: import them (the importer writes img/), paste the code fields
@@ -502,7 +502,7 @@ Identity (keep; design/character-notes/tetsu.txt):
   neon #4da6ff on the kasa ring, obi, coat seam and sode edges; rim
   #8cc8ff. The blades are his big blue shape: a solid 2-3 game px
   stripe at 1x, no halo. At 40%: the kasa, the blades, the slit.
-DEFAULT (his BRIEF's OWNER DECIDES; today's sprites):
+DECIDED (his BRIEF's DECIDED BY THE OWNER):
 - Torso: the sprites' sleeveless indigo coat, chrome plastron, obi
   and sode on both shoulders, in the portraits too. Both arms chrome.
   Both blades always in hand. Mouth: a glowing blue grin line. Kasa:
@@ -657,7 +657,7 @@ Identity (keep; design/character-notes/sudo.txt):
   LEDs. The emitter's green disc (~10 game px) is his big green
   shape. Sneakers light grey, not white. Rim #a8ffba. At 40%: the mop,
   the pack, the disc.
-DEFAULT (his BRIEF's OWNER DECIDES; today's sprites):
+DECIDED (his BRIEF's DECIDED BY THE OWNER):
 - Glasses: glare-filled lenses (as his sprites read), in the portraits
   too. Skin: warm tan. Hands: bare. No headphones. The emitter green;
   the code's pellets and wavefront stay violet and cyan, its idle glint
@@ -687,7 +687,7 @@ actions.png (6 x 4)
   row 3 special, Time Dilation: hand to the temple | hands up to the
     keys | typing | hit Enter | settle | empty (his hands only: the
     holo keyboard and the slowed code are the code's)
-aim.png (optional; not made by DEFAULT; 4 x 4, cells 300 x 224)
+aim.png (optional; DECIDED: not made; 4 x 4, cells 300 x 224)
   rows -90 (straight up), -45, +45, +90 (straight down, airborne: AIR);
   each fire | recoil | pump | recover; cols 0-1 strip.
 Painted: the emitter face and LEDs, bright on fire and recoil. Never
@@ -800,7 +800,7 @@ Identity (keep; design/character-notes/chrome.txt):
   window (her big magenta shape). Spiky reads big: 3 bold spikes per
   pauldron, 6-7 crest locks. Key #d4c8ff; rim #ff9be8. At 40%: the
   crest, the spiked shoulders, the hammer head.
-DEFAULT (her BRIEF's OWNER DECIDES; today's sprites):
+DECIDED (her BRIEF's DECIDED BY THE OWNER):
 - The impact: keep today's gap (fx.hammer as printed; kits.js:415
   clamps the reach to 60-110 game px). One ground smash, no aimed
   smash rows. Mirrored left frames (her chrome arm switches sides
@@ -918,7 +918,7 @@ Identity (keep; design/character-notes/flyer.txt):
   burner bands, nozzle rings, the helmet stripe. Her big amber shapes:
   the scarf and the stripes. Key #cfdcff; rim #ffd27a. At 40%: the
   skiff's wedge and fin, the scarf, the stripes.
-DEFAULT (her BRIEF's OWNER DECIDES; today's sprites):
+DECIDED (her BRIEF's DECIDED BY THE OWNER):
 - Portraits: she stands in the skiff's cockpit (its rim and windscreen
   across the lower frame), as in every sprite. Goggles down in the
   sprites, up in the portraits. The plain jacket with 2 straps. Tan
@@ -1065,7 +1065,7 @@ the feet mark, 208 above, 8 below; cells 300 x 224 on the aim sheets):
   actions.png 1200x896, 6 x 4 (cells 200 x 224): row 0 the crouch,
     level: enter (halfway down) | idle (low, an arrow nocked) | draw |
     full draw | release | recover (cols 4-5 strip); rows 1-3 empty
-  air-aim.png (optional; not made by DEFAULT; it needs code first)
+  air-aim.png (optional; DECIDED: not made; it needs code first)
 - Each aim row's 4 columns: draw (the string halfway back, the arrow
   nocked along the aim) | full draw (the string at the corner of her
   chin, the arrowhead just past the grip: the game's arrow leaves from
@@ -1121,7 +1121,7 @@ so. Nothing else changes.
 Tests: 'Art pipeline: --check validates Paine's spec...' (line 6838)
 takes the new files as they come (present or planned); its roundtrip
 expects 33 lines, all ok, and the re-import test (line 6859) 5 files
-written (an air-aim.png, not made by DEFAULT, would change both
+written (an air-aim.png, which is not made, would change both
 counts). The bow tests read the pasted fields: run them all.
 Import with npm run art:paine (the same as npm run art --
 art/characters/paine). Commit exactly the files it writes: 'Art
@@ -1156,18 +1156,18 @@ An IC is done when all of these hold:
   bust with the face in view;
 - art/README.txt STATUS: the IC's row reads "new AI art" under ART IN
   THE GAME NOW and IN GAME under STATUS (Paine's stays 2ND PASS); its
-  BRIEF records the DEFAULT choices taken and its new roundtrip result;
+  BRIEF records its new roundtrip result;
 - one commit: source/, img/ outputs, spec.json, js/, index.html or
   style.css if touched, tests/, the docs. The message lists what was
-  made and the defaults taken.
-The owner then plays it, decides the DEFAULTs, and marks it DONE; the
-old files (img/tetsu.png, hackerman.png, sudo.png, the bust .png
-cut-outs) retire after that, with INVENTORY.txt and the fallback
-tests: not in this job.
+  made.
+The owner then plays it and marks it DONE; the old files
+(img/tetsu.png, hackerman.png, sudo.png, the bust .png cut-outs)
+retire after that, with INVENTORY.txt and the fallback tests: not in
+this job.
 
-16. THE DEFAULTS TAKEN (TELL THE OWNER WITH THE RESULT)
-The art ones match today's in-game sprites and need no code change;
-the last bullet is 9.'s own choices:
+16. THE OWNER'S DECISIONS (2026-12-06)
+The owner confirmed all of these. The art ones are the BRIEFs'
+DECIDED BY THE OWNER; the last bullet is 9.'s code choices:
 - Tetsu: the sprites' torso (sleeveless coat, plastron, obi, sode on
   both shoulders) in the portraits too; both arms chrome; both blades
   always in hand; a blue grin line; a flat kasa, the ring at the brim;

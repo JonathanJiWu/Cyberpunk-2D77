@@ -23,8 +23,7 @@ FILES HERE
 - characters/AGENT-INSTRUCTIONS.txt: the whole job for an AI agent
   making the five ICs' new art: generating and assembling the sources
   to spec, checking and importing them, and the code, field and test
-  changes that plug them in (the open owner calls settled as
-  DEFAULTs).
+  changes that plug them in, with the owner's decisions (2026-12-06).
 
 THE MAP
 art/<category>/<id>/ is one design directory:

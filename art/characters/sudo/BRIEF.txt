@@ -2,7 +2,7 @@ SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
 Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
 all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/sudo.txt. Model: Paine's art.
-Key: plain = established. G: = guidance. OWNER: = the owner's call.
+Key: plain = established. G: = guidance.
 
 REPLACES
 - img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1
@@ -46,20 +46,15 @@ RESTYLE (STYLE.txt APPLIED)
 - Key top left and frontal (mirrors flip it); #a8ffba rim on the
   right, 1 px in sprites. At ~40% the mop, pack and disc survive.
 
-OWNER DECIDES (THE NOTES' X: AND ?:)
-- Glasses. Lore, portrait, HUD: thin round frames, clear lenses, blue
-  eyes. Sprites: 4 px dark frames, read as shades. a) clear lenses,
-  eyes visible, a green glare on one; b) glare-filled lenses. (The
-  code's idle glint is cyan; G: green, to match.)
-- Skin: fair, pinkish (portrait) or warm tan (sprites): one tone.
-- Hands: gloved (the portrait's dark fist?) or bare (sprites).
-- Orange-cup headphones round his neck (portrait only): add them to
-  the sprites (small) or drop them.
-- Emitter green (sprites, portrait), cyan (card); the code's pellets
-  and wavefront are violet #b06cff and cyan. a) as today; b) the
-  blast recoloured green (green also marks the hijack and slow).
-- ?: the lore's "microwave": a visible part (a keypad status screen,
-  a door-glass panel on the receiver) or none.
+DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+- Glasses: glare-filled lenses, as his sprites read, in the portraits
+  too. The code's idle glint stays cyan.
+- Skin: warm tan. Hands: bare.
+- No headphones: today's portrait's orange cups are dropped.
+- The emitter stays green; the code's pellets and wavefront stay
+  violet #b06cff and cyan.
+- The lore's "microwave": no visible part.
+- aim.png: not made for now; every shot shows the level frames.
 
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the

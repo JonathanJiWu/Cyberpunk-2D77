@@ -2,7 +2,7 @@ TETSU - DESIGN BRIEF FOR THE REPLACEMENT ART
 Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
 all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/tetsu.txt. Model: Paine's art.
-Key: plain = established. G: = guidance. OWNER: = the owner's call.
+Key: plain = established. G: = guidance.
 
 REPLACES
 - img/tetsu3.png 480x1200: 10 rows x 6 of 80x120, drawn 1:1 centred
@@ -42,22 +42,18 @@ RESTYLE (STYLE.txt APPLIED)
 - Key top left and frontal (mirrors flip it); #8cc8ff rim on the
   right, 1 px in sprites. At ~40% the kasa, blades and slit survive.
 
-OWNER DECIDES (THE NOTES' X: AND ?:)
-- Torso. Sprites: sleeveless indigo coat, chrome plastron, obi, sode
-  both sides. Portrait: kimono, belly lames, navy scarf, chrome plates
-  on the right shoulder, a patched cloak. Lore: "a long coat". Pick
-  a) the sprites', b) the portrait's, c) a long coat over the plastron
-  plus the scarf: one look for sheets and portraits.
-- Arms: both chrome (sprites) or the right only (portrait).
-- Off-hand blade at rest: a) both in hand always (sprites today); b)
-  sheathed on his back in idle, run and the default portrait, drawn
-  for swings (a new scabbard). No code change either way.
-- Mouth: glowing blue grin line (sprites) or unlit chrome fangs
-  (portrait). Kasa: flat, ring at the brim (sprites) or steeper, band
-  halfway up (portrait).
-- His dash sparks, ring and GUARD hexagon are drawn in Paine's red
-  (heroes.js): the special portrait in blue and the code recoloured,
-  or red kept.
+DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+- Torso: the sprites' sleeveless indigo coat, chrome plastron, obi
+  and sode on both shoulders, in the portraits too; not today's
+  portrait's kimono, belly lames, scarf, plated right shoulder or
+  patched cloak.
+- Arms: both chrome.
+- Off-hand blade: both blades in hand always, at rest too (idle, run,
+  the default portrait), as in the sprites.
+- Mouth: a glowing blue grin line (not chrome fangs). Kasa: flat, the
+  ring at the brim.
+- His dash sparks, ring and GUARD hexagon stay Paine's red in code
+  (heroes.js); the special portrait paints none of them.
 
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
