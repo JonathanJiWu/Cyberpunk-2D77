@@ -21,6 +21,7 @@ const TUNING = {
     maxJumps: 2,
     coyoteTime: 0.1, // you can still jump this long after walking off a ledge
     jumpBuffer: 0.12, // a jump pressed this long before landing still counts
+    flickHold: 0.22, // v3.5.2: a touch stick's flick counts as held this long (letting go after cuts the jump short, as with the keys)
     hurtInvuln: 1.0,
     knockback: 520,
   },

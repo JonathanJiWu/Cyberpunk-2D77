@@ -145,16 +145,17 @@ function fingerAim() {
 }
 
 function clearInput() {
-  input.keys.clear();
-  input.buttons.flame = false;
-  input.specialQueued = false;
-  input.mouse.zap = input.mouse.flame = false;
-  input.fingers.clear();
-  input.aimFinger = null;
-  input.jumpQueued = false;
-  input.shots.length = 0;
-  Object.assign(input.pad, { x: 0, y: 0, zap: false, flame: false, jump: false }); // re-read next frame if still held
-  if (input !== mainInput) return; // co-op player 2 has no on-screen controls
+  const inp = input.real || input; // (a locked player's real input: main.js lockInputs)
+  inp.keys.clear();
+  inp.buttons.flame = false;
+  inp.specialQueued = false;
+  inp.mouse.zap = inp.mouse.flame = false;
+  inp.fingers.clear();
+  inp.aimFinger = null;
+  inp.jumpQueued = false;
+  inp.shots.length = 0;
+  Object.assign(inp.pad, { x: 0, y: 0, zap: false, flame: false, jump: false }); // re-read next frame if still held
+  if (inp !== mainInput) return; // co-op player 2 has no on-screen controls
   leftStick.release();
   rightStick.release();
   document.querySelectorAll(".action-btn.pressed").forEach((b) => b.classList.remove("pressed"));
@@ -189,8 +190,13 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => input.keys.delete(e.code));
 
-// Releasing keys while the window is in the background never fires keyup
-addEventListener("blur", () => clearInput());
+// Releasing keys while the window is in the background never fires keyup.
+// v3.5.2: and the run waits for you (clicking another window used to leave
+// it playing on with your keys let go)
+addEventListener("blur", () => {
+  clearInput();
+  if (typeof pauseGame === "function") pauseGame();
+});
 
 // ------------------------------------------------------------------ Mouse ---
 canvas.addEventListener("pointerdown", (e) => {
@@ -208,6 +214,13 @@ addEventListener("pointermove", (e) => {
   input.mouse.y = p.y;
   input.mouse.clientX = e.clientX;
   input.mouse.clientY = e.clientY;
+  // v3.5.2 Chords: a second button pressed (or one of two let go) while
+  // another is held comes as a move, not a down / up: take the buttons it
+  // reports (right-click Flame On while firing; fire no longer sticks on)
+  if (e.button >= 0 && game.state === "playing" && (input.mouse.zap || input.mouse.flame)) {
+    input.mouse.zap = !!(e.buttons & 1);
+    input.mouse.flame = !!(e.buttons & 2);
+  }
 });
 addEventListener("pointerup", (e) => {
   if (e.pointerType !== "mouse") return;
@@ -235,8 +248,12 @@ function setTouchMode(on) {
   document.body.classList.toggle("touch", on);
   if (typeof layout === "function") layout();
 }
-if (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches) setTouchMode(true);
+const fingerFirst = !!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches); // a phone or tablet
+if (fingerFirst) setTouchMode(true);
 addEventListener("touchstart", () => setTouchMode(true), { passive: true });
+// v3.5.2: on a touchscreen laptop the mouse (or trackpad) takes the controls
+// back after a touch, instead of the on-screen sticks catching its clicks
+addEventListener("pointerdown", (e) => e.pointerType === "mouse" && !fingerFirst && setTouchMode(false), true);
 
 // A floating thumb-stick: it appears wherever the thumb lands in its zone.
 function makeStick(zone, base, knob, state, onMove) {
@@ -282,7 +299,7 @@ function makeStick(zone, base, knob, state, onMove) {
     knob.style.transform = "";
   };
   zone.addEventListener("pointerdown", (e) => {
-    if (state.id !== null) return;
+    if (state.id !== null || (e.pointerType === "mouse" && !fingerFirst)) return; // (thumbs only)
     e.preventDefault();
     SoundSystem.unlock();
     state.id = e.pointerId;

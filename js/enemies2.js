@@ -930,6 +930,7 @@ function throttlePlayer2() {
   const p = player;
   const k = 0.5 * throttleDt; // half rate: cooldowns tick at half speed
   if (p.draw) p.draw.t -= k;
+  if (p.smash) p.smash.t -= k; // (v3.5.2: Chrome's wind-up too, like the bow's draw)
   if (p.zapCd > 0) p.zapCd += k;
   if (p.missileCd > 0) p.missileCd += k;
   if (p.chainCd > 0) p.chainCd += k;

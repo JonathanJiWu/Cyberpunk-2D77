@@ -118,7 +118,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Screens**: it scales to any screen size, portrait or landscape, with fullscreen where available and a resolution setting (lower runs faster).
 - **Desktop app** for Windows, macOS and Linux (see [Desktop app](#desktop-app)). The web version needs no internet once loaded either: the font is bundled.
 - **8 hidden easter eggs** (see below).
-- **166 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
+- **174 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
 
 ## Settings
 These are on the start and pause menus and remembered between visits.
@@ -150,8 +150,9 @@ These are on the start and pause menus and remembered between visits.
 | Jump | Space (again in the air to double jump; S + Space, or S twice quickly, drops through a platform) |
 | Crouch | Hold S or ↓ on the ground: a shorter hitbox, no running (A / D turn you round) and a level shot from low down that hits a Glitch Crawler head-on. A mouse shot aimed steeply stands you up to fire. Paine crouches now; until an IC's crouch art lands, S aims down as before. |
 | Primary attack | J (hold to keep attacking) or left click (aims at the cursor) |
-| Special | K or right click: Paine's Flame On, Tetsu's Iaido Dash, Sudo's Time Dilation, Flyer's Shock Stomp. Chrome's Mirror Steel is always on. |
+| Special | K or right click: Paine's Flame On, Tetsu's Iaido Dash (a right-click dash goes toward the cursor), Sudo's Time Dilation, Flyer's Shock Stomp. Chrome's Mirror Steel is always on. |
 | Level-up cards | 1 / 2 / 3, arrows + Enter, or click. **R** rerolls (3 per run). |
+| Menus | The arrow keys move between the buttons of the title, pause and game-over screens and the loadout; Enter or Space presses one. |
 | Pause | P or Esc. The pause menu has Respec and the IC hot-swap. |
 | Mute | M |
 | Show hitboxes | B (or open the page with `?debug`) |
@@ -280,7 +281,7 @@ Cyber City hides 8 secrets, little homages to the cyberpunk classics: *Blade Run
 </details>
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 166 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 174 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
 - skill weighting, rare cards, rerolls and the half-second install pause;
@@ -303,6 +304,7 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - v3.4: weapons out of the card pool, the weapon screen after each boss and the weapon crate (drops, pity timer, pickup, maxed weapons), GAME SPEED applied only to the frame clock, the new score and its breakdown, the LEGACY board, Chrome's Piledriver, Concussion and Mirror Steel, Tetsu's Verdict, Flyer's drones (formation, fire, taunt, every enemy attack path, docking and repair) and Shock Stomp, five ICs on every menu, and the new art with its painted stand-ins;
 - the art pipeline: `tools/art_import.cjs --check` and `--roundtrip` on Paine's spec, the import reproducing the committed images (her landing row included), the arrow leaving the drawn arrowhead at all 9 aim angles, her Flame On, hurt and victory frames mirrored when she faces left, and her painted bust filling the select stage and the co-op card.
 - v3.5.1: the camera holding still between two crowds, turning when you run and not bobbing on a rooftop; crouch-firing by a data terminal or the Ripperdoc never jacking you in (CEASE FIRE) while a calm hold still does; hit-stop on the real clock only (never in update()), skipped for chip damage, once per gap in a stream of hits, and every heavy hit that calls it; the rim light in its own tint cache, off in co-op and at alpha 0.
+- v3.5.2: controls kept through a boss's entrance and the landing (a thumb on the touch stick runs her the moment the lock ends, a tap isn't saved up), an analog stick's wobble or a tap of down before landing not dropping you through, a touch flick's jump height, the run cycle's pace and pausing on a click away; the arrow keys in menus, a pad's button prompts and a touchscreen laptop's mouse; the Overseer's laser telegraph, chain jumps and missiles staying on screen, the missile blast's push, orbit shards on glitched enemies and no shots let go off screen; a level-up waiting out a boss's entrance, the DATA CORE flying to you before the weapon screen, a reroll with no other cards, the pick delay and held-key repeats; a boss still taking your hits during its entrance (its HP counts on them), the squad timer waiting out a boss fight, spawns near the street's ends, a shot-down bomber sparing you and an EMP BLAST not stunning bosses; the game-over and Drop In guards, a pad direction held as a level-up opens, Tetsu's dash toward the cursor and a mouse chord; and the reduce-motion shake.
 
 `ONLY="part of a test name" npm test` runs just the matching tests. `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
 

@@ -79,10 +79,14 @@ function gainXp(amount) {
 }
 
 // A boss's DATA CORE (the Overseer and NULL drop one): a big chip worth the
-// rest of the current level, so beating a boss is always a level-up
+// rest of the current level, so beating a boss is always a level-up.
+// v3.5.2: it flies straight to you (wherever the boss fell), and the boss's
+// WEAPON UPGRADE waits for it (weaponUpgradeDue): its level-up comes first.
 function dropDataCore(x, y) {
   const need = Math.max(1, Math.ceil(xpForLevel(progress.level + progress.pending) - progress.xp));
-  spawnGem(x, y, need);
+  const g = spawnGem(x, y, need);
+  g.core = true;
+  g.pulled = true;
   popup("DATA CORE", x, y - 50, "#ffd166", 26, 1.6);
 }
 
@@ -350,6 +354,7 @@ function openLevelUp() {
   weaponScreen = null;
   levelUpEl.classList.remove("weapon-up");
   currentChoices = rollChoices();
+  rerollStuck = false;
   cardsEl.classList.remove("rerolled");
   rerollBtn.classList.remove("spin", "denied");
   renderCards();
@@ -401,12 +406,14 @@ function skillCard(c, key) {
 // and, with a controller, its button. (None on the weapon screen.)
 const rerollCount = document.getElementById("reroll-count");
 const rerollPad = document.getElementById("reroll-pad");
+// (v3.5.2: "NO OTHER CARDS" when no different offer can come up: rerollChoices)
+let rerollStuck = false;
 function updateRerollBtn() {
   rerollBtn.hidden = !!weaponScreen;
   const left = progress.rerolls;
-  rerollBtn.disabled = left <= 0;
-  rerollCount.textContent = left > 0 ? `${left} LEFT` : "NO REROLLS LEFT";
-  rerollBtn.setAttribute("aria-label", left > 0 ? `Reroll the cards: ${left} left` : "No rerolls left");
+  rerollBtn.disabled = left <= 0 || rerollStuck;
+  rerollCount.textContent = left <= 0 ? "NO REROLLS LEFT" : rerollStuck ? "NO OTHER CARDS" : `${left} LEFT`;
+  rerollBtn.setAttribute("aria-label", left <= 0 ? "No rerolls left" : rerollStuck ? "No other cards to reroll to" : `Reroll the cards: ${left} left`);
   const pad = typeof padPrompt === "function" && padPrompt("Y");
   rerollPad.hidden = !pad;
   rerollPad.textContent = pad ? String(pad) : "";
@@ -419,15 +426,38 @@ function replayClass(el, cls) {
   el.classList.add(cls);
 }
 
+// v3.5.2 A set of cards, order aside: the same skills at the same rarity
+const offerKey = (list) =>
+  list
+    .map((c) => c.id + (c.rare ? "*" : ""))
+    .sort()
+    .join();
+// A new offer that isn't the one on screen, or null when none can come up
+// (a milestone with only three skills left that can take it, everything
+// maxed): then a reroll isn't spent on the same three cards
+function rollDifferent(old) {
+  const key = offerKey(old);
+  for (let k = 0; k < 24; k++) {
+    const next = rollChoices();
+    if (offerKey(next) !== key) return next;
+  }
+  return null;
+}
+
 function rerollChoices() {
   if (game.state !== "levelup" || pickLock || weaponScreen) return;
-  if (progress.rerolls <= 0) {
+  const next = progress.rerolls > 0 ? rollDifferent(currentChoices) : null;
+  if (!next) {
     replayClass(rerollBtn, "denied");
-    narrator.reroll(true);
+    if (progress.rerolls <= 0) narrator.reroll(true);
+    else {
+      rerollStuck = true; // nothing else to offer: the button says so, the reroll stays
+      updateRerollBtn();
+    }
     return;
   }
   progress.rerolls--;
-  currentChoices = rollChoices();
+  currentChoices = next;
   renderCards();
   replayClass(cardsEl, "rerolled"); // the new cards flip in
   replayClass(rerollBtn, "spin"); // and the die spins
@@ -457,13 +487,18 @@ function applyChoice(c) {
   });
 }
 
+// v3.5.2: a pick (key, button, click or tap) counts once the cards are all
+// in (their entrance takes ~0.5 s): a jump or a shot still being mashed as
+// the screen opens no longer installs whatever card has the focus
+const PICK_GUARD_MS = 500;
+
 // Pick a card. The upgrade applies at once; the "install" animation then
 // holds the game paused for half a second. `instant` skips the animation
 // (bots and tests).
 function chooseUpgrade(i, instant) {
   if (game.state !== "levelup" || pickLock) return;
   // Ignore presses that were meant for the game a split-second earlier
-  if (!instant && performance.now() - levelUpShownAt < 350) return;
+  if (!instant && performance.now() - levelUpShownAt < PICK_GUARD_MS) return;
   const c = currentChoices[i];
   if (!c) return;
   applyChoice(c);
@@ -564,8 +599,9 @@ const weaponRoom = (id) => Math.max(0, weaponMax(id) - lv(id));
 function queueWeaponUpgrade(source, delay = 0) {
   weaponOffers.push({ source, at: game.time + delay });
 }
-// (update() in main.js opens it, after any level-up that's waiting)
-const weaponUpgradeDue = () => weaponOffers.length > 0 && game.time >= weaponOffers[0].at;
+// (update() in main.js opens it, after any level-up that's waiting, and
+// v3.5.2 once a boss's DATA CORE in flight has reached you: dropDataCore)
+const weaponUpgradeDue = () => weaponOffers.length > 0 && game.time >= weaponOffers[0].at && !gems.some((g) => g.core);
 
 // A boss: PRIMARY +2 / SPECIAL +2 / BOTH +1; a crate: PRIMARY +1 / SPECIAL +1.
 // A maxed weapon isn't offered: the SUPPLY CACHE takes its place (with both
@@ -716,12 +752,13 @@ function handleLevelUpKey(e) {
   }
   const cards = [...cardsEl.children];
   const idx = cards.indexOf(document.activeElement);
+  // (v3.5.2: a key held from the run, repeating, doesn't spin the focus round)
   if (["ArrowRight", "ArrowDown", "KeyD", "KeyS"].includes(e.code)) {
     e.preventDefault();
-    cards[(idx + 1) % cards.length].focus();
+    if (!e.repeat) cards[(idx + 1) % cards.length].focus();
   } else if (["ArrowLeft", "ArrowUp", "KeyA", "KeyW"].includes(e.code)) {
     e.preventDefault();
-    cards[(idx - 1 + cards.length) % cards.length].focus();
+    if (!e.repeat) cards[(idx - 1 + cards.length) % cards.length].focus();
   } else if (e.code === "Enter" || e.code === "Space") {
     e.preventDefault();
     if (document.activeElement === rerollBtn) rerollChoices();
@@ -742,7 +779,11 @@ const loadoutCount = document.getElementById("loadout-count");
 const dropBtn = document.getElementById("drop-btn");
 let loadoutICs = ""; // the IC(s) whose primary / special the wall shows
 
+// v3.5.2: straight after a game over, Drop In waits a moment too (the jump
+// mashed through a death, then through Try Again, doesn't start the next run)
+let loadoutGuardUntil = 0;
 function openLoadout() {
+  loadoutGuardUntil = game.state === "over" ? performance.now() + 400 : 0;
   settings.loadout = validLoadout();
   renderLoadout();
   loadoutEl.hidden = false;
@@ -812,7 +853,8 @@ function showLoadoutSpec(id) {
   const start = startLevel(u);
   loadoutSpec.querySelector(".spec-desc").textContent = descAt(u, 1) + (start > 1 ? ` LV ${start}: ${descAt(u, start)}` : "");
   fillGuide(loadoutSpec.querySelector(".spec-rows"), skillGuideRows(u));
-  loadoutSpec.querySelector(".spec-slot").textContent = slot >= 0 ? `IN SLOT ${slot + 1}` : touchMode ? "TAP TO ADD" : "CLICK TO ADD";
+  const pad = padPrompt("A");
+  loadoutSpec.querySelector(".spec-slot").textContent = slot >= 0 ? `IN SLOT ${slot + 1}` : pad ? `${pad} TO ADD` : touchMode ? "TAP TO ADD" : "CLICK TO ADD";
 }
 
 // The IC picked for the next run changed (the select, player 2's seat): a
@@ -845,7 +887,7 @@ function toggleLoadout(id) {
 }
 
 function dropIn() {
-  if (validLoadout().length < 2) return;
+  if (validLoadout().length < 2 || performance.now() < loadoutGuardUntil) return;
   loadoutEl.hidden = true;
   startGame();
 }
@@ -860,6 +902,7 @@ function handleLoadoutKey(e) {
   }
   const cards = [...loadoutGrid.children];
   const idx = cards.indexOf(document.activeElement);
+  if (idx < 0 && menuArrow(e)) return; // (v3.5.2: from Drop In and the other buttons too: main.js)
   if (idx >= 0 && ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.code)) {
     e.preventDefault();
     const cols = Math.max(1, cards.filter((c) => c.offsetTop === cards[0].offsetTop).length);

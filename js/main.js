@@ -115,9 +115,41 @@ function updateCamera(dt) {
   camera.y += (targetY - camera.y) * (1 - Math.exp(-CAM.followY * dt));
 }
 
+// v3.5.2: a boss's entrance, or your own landing, locks your controls. For
+// the frame you read a blank input while the real one (a thumb still on a
+// touch stick, a held key or mouse button) carries on underneath, so they
+// work the moment it ends. (Clearing the real one every frame let go of
+// the sticks under your thumb until you lifted it.) Taps made meanwhile
+// are dropped, not saved up.
+function lockInputs() {
+  let locked = null;
+  const all = bossLocked();
+  coop.players.forEach((ctx) => {
+    if (!inWorld(ctx) || (!all && !ctx.intro.active)) return;
+    const real = ctx.input;
+    real.jumpQueued = real.specialQueued = false;
+    real.shots.length = 0;
+    ctx.input = Object.assign(makeInputState(), { real }); // (clearInput reaches through to it)
+    (locked || (locked = [])).push([ctx, real]);
+  });
+  if (locked) input = coop.active.input;
+  return locked;
+}
+
 // Per-player systems run once per player with the globals bound to them
 // (coop.js); with one player that is simply player 1, as it always was.
 function update(dt) {
+  const locked = lockInputs();
+  if (!locked) return updateSim(dt);
+  try {
+    updateSim(dt);
+  } finally {
+    locked.forEach(([ctx, real]) => (ctx.input = real));
+    input = coop.active.input;
+  }
+}
+
+function updateSim(dt) {
   if (coopJoinHold(dt)) return; // co-op: the world holds still while player 2 picks an IC
   game.time += dt;
   updateWorld(dt, game.time);
@@ -125,10 +157,7 @@ function update(dt) {
   coopUpdate(dt); // co-op: the join panel, respawns, a lost pad
   forEachPlayer((pc) => {
     if (!inWorld(pc)) return; // co-op: still picking an IC, or out of lives
-    if (bossLocked()) {
-      clearInput(); // a boss is making its entrance
-      player.invuln = Math.max(player.invuln, 0.4);
-    }
+    if (bossLocked()) player.invuln = Math.max(player.invuln, 0.4); // a boss is making its entrance
     if (intro.active) updateIntro(dt);
     else updatePlayer(dt);
   });
@@ -166,8 +195,9 @@ function update(dt) {
     down = true;
     playerDown();
   });
-  if (!down && game.state === "playing" && progress.pending > 0) openLevelUp();
-  else if (!down && game.state === "playing" && weaponUpgradeDue()) openWeaponUpgrade(); // a boss's or a crate's WEAPON UPGRADE (upgrades.js)
+  // (v3.5.2: not over a boss's entrance: its minions' XP waits till it's done)
+  if (!down && game.state === "playing" && progress.pending > 0 && !bossLocked()) openLevelUp();
+  else if (!down && game.state === "playing" && weaponUpgradeDue() && !bossLocked()) openWeaponUpgrade(); // a boss's or a crate's WEAPON UPGRADE (upgrades.js)
 }
 
 // ------------------------------------------------------------ Game flow -----
@@ -317,17 +347,35 @@ function showGameOver() {
   }
 }
 
+// Ignore presses that were meant for the game a split-second earlier. v3.5.2:
+// a full second on the game-over screen, so jump still being mashed through
+// a death can't skip the score (and its Save button) and start a new run
+const OVERLAY_GUARD_MS = { over: 1000, other: 400 };
+const overlayGuarded = () => performance.now() - overlayShownAt < (game.state === "over" ? OVERLAY_GUARD_MS.over : OVERLAY_GUARD_MS.other);
 function overlayPrimary() {
-  // Ignore presses that were meant for the game a split-second earlier
-  if (performance.now() - overlayShownAt < 400) return;
+  if (overlayGuarded()) return;
   if (game.state === "paused") resumeGame();
   else if (game.state === "menu" || game.state === "over") openLoadout();
 }
 overlayBtn.addEventListener("click", overlayPrimary);
 document.getElementById("respec-btn").addEventListener("click", () => game.state === "paused" && openRespec());
 overlayBtn2.addEventListener("click", () => {
-  if (performance.now() - overlayShownAt >= 400) startGame();
+  if (!overlayGuarded()) startGame();
 });
+
+// v3.5.2: arrow keys move the focus between a menu's buttons the way a pad's
+// D-pad does (gamepad.js); they used to do nothing from the button a menu
+// opens on. Sliders and text fields keep their own arrows.
+function menuArrow(e) {
+  const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.code];
+  const el = document.activeElement;
+  if (!dir || (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable))) return false;
+  const screen = padScreen();
+  if (screen.name !== "overlay" && screen.name !== "loadout") return false;
+  e.preventDefault();
+  padMove(screen, dir, e.repeat);
+  return true;
+}
 
 // Called by the keyboard handler first; returns true if a menu used the key
 function handleMenuKey(e) {
@@ -360,6 +408,7 @@ function handleMenuKey(e) {
   }
   if (overlay.hidden) return false;
   if (charSelectKey(e)) return true; // arrows between the IC tiles (select.js)
+  if (menuArrow(e)) return true;
   if (e.code === "Enter" || e.code === "Space") {
     const el = document.activeElement;
     if (el && (el.dataset.setting || el.dataset.music || el.tagName === "SUMMARY" || el.classList.contains("secret") || el.classList.contains("char-card") || el.id === "codex-btn" || el.id === "respec-btn" || el.id === "overlay-btn-2" || el.id === "coop-join-btn" || el.id === "coop-leave-btn")) return true; // let it click

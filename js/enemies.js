@@ -73,7 +73,7 @@ function spawnEnemy(type, x, y, opts = {}) {
     bleedAcc: 0,
     downed: null,
     airFrom: 0,
-    orbitCd: 0,
+    orbitAt: 0, // (player.js: the orbit shards' next hit)
     hitCd: 0,
     shotCd: def.shot ? rand(def.shot.cooldown[0], def.shot.cooldown[1]) : 0,
     dashCd: rand(1, 2),
@@ -121,11 +121,20 @@ const countAlive = (type) => enemies.reduce((n, e) => n + (!e.dead && e.type ===
 // builds matter more than raw numbers.
 function spawnAt(type, side, offset = 0) {
   const def = ENEMY_TYPES[type];
+  // v3.5.2 Near either end of the street there's no room off screen on that
+  // side: come from the other one (as spawnAtEdge does), never pop in on
+  // screen, and a little further back (a PINCER's two halves don't stack)
+  const blocked = side < 0 ? camera.x - def.w - 60 - offset < 0 : camera.x + W + 60 + offset > WORLD_W - def.w;
+  if (blocked) {
+    side = -side;
+    offset += 200;
+  }
   if (def.walker && navSpawnSpot(type, side, offset)) return spawnEnemy(type, navSpot.x, navSpot.y);
   const x = clamp(side < 0 ? camera.x - def.w - 60 - offset : camera.x + W + 60 + offset, 0, WORLD_W - def.w);
   const y = def.walker ? surfaceBelow(x + def.w / 2, player.y - 180) - def.h : camera.y + rand(160, 520);
   return spawnEnemy(type, x, y);
 }
+const SQUAD_AFTER_BOSS = 15; // (updateDirector)
 const edgeSide = () => (camera.x < 200 ? 1 : camera.x > WORLD_W - W - 200 ? -1 : Math.random() < 0.5 ? -1 : 1);
 const SQUADS = [
   // ninjas from both sides at once: jump the crossing dashes
@@ -170,8 +179,13 @@ function updateDirector(dt) {
   if (director.stage === STAGE.start && t >= director.nextBossAt) spawnOverseer();
   if (director.stage === STAGE.interlude1 && t >= director.nextBossAt) spawnNull();
   if (director.stage === STAGE.interlude2 && t >= director.nextBossAt) spawnGoat();
-  // Boss fights are one-on-one: nothing else spawns
-  if (bossFight()) return;
+  // Boss fights are one-on-one: nothing else spawns. (v3.5.2: and the squad
+  // timer waits, so no squad lands on the boss's death and its banner; the
+  // next comes SQUAD_AFTER_BOSS s after the fight)
+  if (bossFight()) {
+    director.squadAt = Math.max(director.squadAt, t + SQUAD_AFTER_BOSS);
+    return;
+  }
   if (t < director.firstSpawn) return;
   updateSquads(t);
   let rate = Math.min(S.maxRate, S.startRate + t * S.ratePerSecond);
@@ -262,7 +276,6 @@ function updateEnemy(e, dtAll) {
       return;
     }
     e.hurt -= dt;
-    e.orbitCd -= dt;
     e.hitCd -= dt;
     e.stun -= dt;
     e.slowT -= dt;
@@ -350,11 +363,13 @@ function updateEnemy(e, dtAll) {
         if (!stunned && !calm && onScreen(e)) e.shotCd -= dt * sm;
         if (e.charge > 0) {
           e.charge -= dt;
-          if (e.charge <= 0 && !stunned) {
+          // v3.5.2: a shot is let go only where you can see it (one charged
+          // and then carried off screen charges again once it's back)
+          if (e.charge <= 0 && !stunned && onScreen(e)) {
             fireEnemyShot(ec.x + e.facing * 20, ec.y, def.shot, undefined, e.dmgMul, e);
             e.shotCd = rand(def.shot.cooldown[0], def.shot.cooldown[1]);
           }
-        } else if (e.shotCd <= 0 && !stunned && !calm) {
+        } else if (e.shotCd <= 0 && !stunned && !calm && onScreen(e)) {
           e.charge = 0.45;
         }
       }
@@ -485,7 +500,11 @@ function updateBomber(e, dt, dx, dy, d, busy, sm) {
   return false;
 }
 
-function explodeBomber(e) {
+// `shotDown`: it was killed (killEnemy), not set off by its own dive. v3.5.2:
+// then the blast spares the players and their drones: a kill in melee range
+// (Tetsu's blades, Chrome's hammer) no longer always costs HP. It still hits
+// the enemies around it.
+function explodeBomber(e, shotDown) {
   if (e.exploded) return;
   e.exploded = true;
   const B = e.def.blast;
@@ -498,8 +517,8 @@ function explodeBomber(e) {
   // a hijacked bomber's blast only hurts enemies; anyone else's hurts players,
   // other enemies and the hijacked ones
   const pawn = isHijacked(e);
-  if (!pawn) eachTarget(() => circleHitsBox(c.x, c.y, B.radius, player) && hurtPlayer(e.def.damage * e.dmgMul, c.x, c.y, e));
-  dronesHitCircle(c.x, c.y, B.radius, e.def.damage * e.dmgMul, e); // (and a Flyer's drones caught in it)
+  if (!pawn && !shotDown) eachTarget(() => circleHitsBox(c.x, c.y, B.radius, player) && hurtPlayer(e.def.damage * e.dmgMul, c.x, c.y, e));
+  if (!shotDown) dronesHitCircle(c.x, c.y, B.radius, e.def.damage * e.dmgMul, e); // (and a Flyer's drones caught in it)
   enemies.forEach((o) => {
     if (o === e || o.dead || !circleHitsBox(c.x, c.y, B.radius, o)) return;
     if (pawn) !o.boss && !isHijacked(o) && damageEnemy(o, 30 * e.dmgMul, { source: "hijack" });
@@ -670,7 +689,7 @@ function killEnemy(e, source) {
     else goatDefeated(e);
     return;
   }
-  if (e.type === "bomber") explodeBomber(e); // shooting a bomber sets it off
+  if (e.type === "bomber") explodeBomber(e, true); // shooting a bomber sets it off (away from you)
   if (e.def.v2) killEnemy2(e); // forks, flying plates, a Hotfix's shields popping (enemies2.js)
   burst(c.x, c.y, 14, e.def.kind === "ranged" || e.def.kind === "sniper" ? "#19f5ff" : "#ff2fd6", 320);
   sfx.kill.play({ rate: 0.8 + Math.random() * 0.4 });

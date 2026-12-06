@@ -3983,8 +3983,8 @@ body:is(.pad-xbox, .pad-ps, .pad-generic) .seg.pad-only {
   display: inline-flex;
 }
 
-/* How to play lists the pad's buttons instead of keys or touch */
-body:is(.pad-xbox, .pad-ps, .pad-generic) .controls :is(.kb-only, .touch-only) {
+/* How to play (and the hacking terminal's hints) list the pad's buttons instead of keys or touch */
+body:is(.pad-xbox, .pad-ps, .pad-generic) :is(.controls, .breach) :is(.kb-only, .touch-only) {
   display: none !important;
 }
 

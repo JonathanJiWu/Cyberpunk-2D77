@@ -439,11 +439,11 @@ const BREACH_WARNINGS = [
   [90, "is LOCKING ON. Hurry, or jack out", "err"],
 ];
 const BREACH_HINTS = {
-  auto: 'Running... <span class="kb-only">any key</span><span class="touch-only">tap</span> = <b>--fast</b>',
-  type: '<b class="kb-only">MASH ANY KEY</b><b class="touch-only">TAP THE SCREEN</b> to hack. <span class="kb-only">Clicks work too. </span>Hold to auto-type.',
-  "pick-exploit": '<b>Exploit the service the scan flagged with a CVE.</b> <span class="kb-only">&uarr; &darr; + ENTER, or click it</span><span class="touch-only">Tap it</span>',
-  crack: '<b>LOCK each char while it glows green:</b> <span class="kb-only">any key or click</span><span class="touch-only">tap anywhere</span>. Misses add trace.',
-  "pick-payload": '<b>Choose your daemon.</b> <span class="kb-only">&uarr; &darr; + ENTER, 1-3, or click</span><span class="touch-only">Tap one</span>',
+  auto: 'Running... <span class="kb-only">any key</span><span class="touch-only">tap</span><b class="pad-only" data-pad="A">A</b> = <b>--fast</b>',
+  type: '<b class="kb-only">MASH ANY KEY</b><b class="touch-only">TAP THE SCREEN</b><b class="pad-only">MASH <b data-pad="A">A</b></b> to hack. <span class="kb-only">Clicks work too. </span>Hold to auto-type.',
+  "pick-exploit": '<b>Exploit the service the scan flagged with a CVE.</b> <span class="kb-only">&uarr; &darr; + ENTER, or click it</span><span class="touch-only">Tap it</span><span class="pad-only">D-pad + <b data-pad="A">A</b></span>',
+  crack: '<b>LOCK each char while it glows green:</b> <span class="kb-only">any key or click</span><span class="touch-only">tap anywhere</span><b class="pad-only" data-pad="A">A</b>. Misses add trace.',
+  "pick-payload": '<b>Choose your daemon.</b> <span class="kb-only">&uarr; &darr; + ENTER, 1-3, or click</span><span class="touch-only">Tap one</span><span class="pad-only">D-pad + <b data-pad="A">A</b></span>',
 };
 const BREACH_STAGE_SR = {
   recon: "Stage 1 of 5, recon. Press any key or tap to type the scan.",
@@ -1055,6 +1055,7 @@ function breachSetMode(mode) {
   breach.mode = mode;
   ["auto", "type", "pick", "crack"].forEach((m) => breachScreenEl.classList.toggle("mode-" + m, m === mode));
   breachHintEl.innerHTML = BREACH_HINTS[mode === "pick" ? "pick-" + breach.stage : mode] || "";
+  breachHintEl.querySelectorAll("[data-pad]").forEach((el) => padLabel(el, padPrompt(el.dataset.pad) || el.dataset.pad)); // (v3.5.2: the pad's own A)
 }
 
 function breachSetStage(stage) {
@@ -1635,7 +1636,7 @@ function drawSecretsFront(time) {
   });
 
   // "Hold down" prompts at the ripperdoc and terminals
-  const prompt = downForUse() && fighting() ? "CEASE FIRE" : touchMode ? "HOLD STICK DOWN" : "HOLD S";
+  const prompt = downForUse() && fighting() ? "CEASE FIRE" : padPrompt("A") ? "HOLD DOWN" : touchMode ? "HOLD STICK DOWN" : "HOLD S"; // (v3.5.2: a pad's too)
   const pc = centerOf(player);
   const showPrompt = (label, progress, max) => {
     hudText(label, pc.x, player.y - 64, 18, "#5aff7a", "center");

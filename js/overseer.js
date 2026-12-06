@@ -241,13 +241,17 @@ function updateOverseer(e, dt) {
       const charge = rage ? 0.75 : 1.0;
       const sweep = rage ? 0.9 : 1.15;
       if (e.stateTime < charge) {
-        // track the player until the last moment
+        // track the player until the last moment. v3.5.2: the sweep's way is
+        // picked once, and the telegraph shows the arc it will cover from the
+        // edge the beam comes on at (it used to point at you, half a sweep
+        // from there, and flip its way every frame).
         if (e.stateTime < charge - 0.25 || !e.beam) {
           faceThePlayer(e);
           const aim = Math.atan2(pc.y - eye.y, pc.x - eye.x);
-          const dir = Math.random() < 0.5 ? -1 : 1;
-          e.beam = { from: aim - 0.5 * dir, to: aim + 0.5 * dir, angle: aim, on: false };
+          const dir = (e.beam && e.beam.dir) || (Math.random() < 0.5 ? -1 : 1);
+          e.beam = { from: aim - 0.5 * dir, to: aim + 0.5 * dir, angle: aim - 0.5 * dir, dir, on: false };
         }
+        e.beam.set = e.stateTime >= charge - 0.25; // (no longer tracking: the arc flashes)
       } else {
         if (!e.beam) e.beam = { from: 0, to: 0, angle: 0, on: false };
         if (!e.beam.on) {
@@ -344,6 +348,26 @@ function drawOverseer(e, time) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
+    // v3.5.2: the arc still to sweep, faint, so you can see where to get out of
+    const rest = e.beam.to - e.beam.angle;
+    if (Math.abs(rest) > 0.02) {
+      const flash = e.beam.on ? 0.07 : e.beam.set ? 0.2 + 0.08 * Math.sin(time * 40) : 0.13;
+      ctx.fillStyle = `rgba(255,40,70,${flash})`;
+      ctx.beginPath();
+      ctx.moveTo(eye.x, eye.y);
+      ctx.arc(eye.x, eye.y, 1500, e.beam.angle, e.beam.to, rest < 0);
+      ctx.closePath();
+      ctx.fill();
+      // and where it stops: a dashed line
+      ctx.strokeStyle = `rgba(255,40,70,${e.beam.on ? 0.3 : 0.55})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([18, 14]);
+      ctx.beginPath();
+      ctx.moveTo(eye.x, eye.y);
+      ctx.lineTo(eye.x + Math.cos(e.beam.to) * 1500, eye.y + Math.sin(e.beam.to) * 1500);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     const layers = e.beam.on
       ? [
           [OVERSEER.beamWidth * 2.6, "rgba(255,47,214,0.25)"],

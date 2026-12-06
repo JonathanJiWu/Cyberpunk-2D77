@@ -48,7 +48,7 @@ function makeBoss(type, w, h, x, y) {
     bleedAcc: 0,
     downed: null,
     airFrom: 0,
-    orbitCd: 0,
+    orbitAt: 0, // (player.js: the orbit shards' next hit)
     hitCd: 0,
     burnTime: 0,
     enraged: false,
@@ -91,7 +91,10 @@ function derezMinions() {
   });
 }
 
-// Bosses are busy being dramatic: no hits either way during the intro
+// Bosses are busy being dramatic: they can't hurt you during the intro. (Your
+// auto-fire, orbit, missiles and chain still land, about 5% of the Overseer's
+// HP: the bosses' HP was tuned with that opening volley in. A v3.5.2 try at
+// blocking it cost Paine about 20 points of win rate at 1 life in the bot.)
 const bossLocked = () => !!(game.cinematic && game.cinematic.lock);
 
 // ---------------------------------------------------------- Movement --------
@@ -133,7 +136,6 @@ function faceThePlayer(e) {
 function bossTimers(e, dt) {
   e.stateTime += dt;
   e.hurt -= dt;
-  e.orbitCd -= dt;
   e.hitCd -= dt;
   e.stun -= dt;
   e.contactCd -= dt;

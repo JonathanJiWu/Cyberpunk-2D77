@@ -177,7 +177,10 @@ function updateDash(dt) {
       if (pressed) popup(`NEED ${CH().resource.name}`, p.x + p.w / 2, p.y - 20, "#5aff7a", 20);
     } else {
       if (!dir) {
-        const aim = zapHeld() || input.mouse.flame ? holdAim() : null;
+        // (v3.5.2: a right-click dashes toward the cursor; holdAim only
+        // reads the mouse while its fire button is down)
+        const mc = centerOf(p);
+        const aim = input.mouse.flame ? { x: input.mouse.x - mc.x, y: input.mouse.y - mc.y } : zapHeld() ? holdAim() : null;
         dir = aim || { x: p.facing, y: moveAxis().analog ? 0 : moveAxis().y * 0.6 };
       }
       const len = Math.hypot(dir.x, dir.y) || 1;

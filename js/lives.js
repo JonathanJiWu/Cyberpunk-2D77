@@ -59,8 +59,7 @@ function skipIntro() {
 function updateIntro(dt) {
   const p = player;
   intro.t += dt;
-  p.invuln = Math.max(p.invuln, 0.6);
-  clearInput();
+  p.invuln = Math.max(p.invuln, 0.6); // (and your controls are locked: main.js lockInputs)
   switch (intro.phase) {
     case "perch": // a beat on the edge of the roof
       if (intro.t > 0.55) {

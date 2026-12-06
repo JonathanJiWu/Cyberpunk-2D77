@@ -5,10 +5,18 @@
 
 const FONT = '"Press Start 2P", ui-monospace, monospace';
 
+// v3.5.2: with the system's "reduce motion" on, the screen shakes a quarter as
+// much (the menus' CSS already calms down for it)
+const reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+const shakeScale = () => (reduceMotion.matches ? 0.25 : 1);
+
 function render(time) {
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   ctx.save();
-  if (camera.shake > 0) ctx.translate(rand(-1, 1) * camera.shake, rand(-1, 1) * camera.shake);
+  if (camera.shake > 0) {
+    const s = camera.shake * shakeScale();
+    ctx.translate(rand(-1, 1) * s, rand(-1, 1) * s);
+  }
   drawParallax(time);
 
   // World space. Snap the camera to whole device pixels so tiles don't shimmer.

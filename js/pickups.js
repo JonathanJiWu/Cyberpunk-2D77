@@ -31,14 +31,15 @@ const xpType = (value) => (value >= XP_TYPES[2].min ? 2 : value >= XP_TYPES[1].m
 // Collection feedback: combo pitch, sound throttle, "+XP" flash, sparkle pops
 const xpFx = { clock: 0, combo: 0, last: -9, lastSound: -9, lastType: -1, flash: null, pops: [] };
 
+// (returns the chip, or the one it merged into)
 function spawnGem(x, y, value) {
   if (gems.length >= MAX_GEMS) {
     // Too many lying around: merge into the oldest one
     gems[0].value += value;
     gems[0].type = xpType(gems[0].value);
-    return;
+    return gems[0];
   }
-  gems.push({
+  const g = {
     x: x - 12,
     y: y - 12,
     w: 24,
@@ -54,7 +55,9 @@ function spawnGem(x, y, value) {
     dy: 0,
     onGround: false,
     standingOn: null,
-  });
+  };
+  gems.push(g);
+  return g;
 }
 
 function spawnPowerup(x, y, type) {
@@ -206,7 +209,7 @@ function applyPowerup(type) {
       enemies.forEach((e) => {
         if (onScreen(e) && !(e.hijackT > 0)) {
           damageEnemy(e, e.boss ? 40 : 60, { source: "emp" });
-          e.stun = 1.2;
+          if (!e.boss) e.stun = 1.2; // (v3.5.2: bosses never stun, as everywhere else: kits.js HAMMER)
         }
       });
       enemyShots.length = 0;

@@ -27,6 +27,7 @@ const CROUCH = {
   shift: 0.08, // s the transition frame shows, going down and coming up
   band: 0.45, // rad: a pointer aim (mouse, finger, aim stick) this close to level fires from the crouch; steeper stands you up to shoot
   doubleTap: 0.3, // s: down pressed twice this quickly on a platform drops through it
+  give: 0.15, // v3.5.2: once down is held it lets go this much further up (and wider), so an analog stick's wobble isn't a second tap
 };
 
 function makePlayerBody() {
@@ -236,7 +237,7 @@ function updatePlayer(dt) {
   p.pierceFlash = Math.max(0, p.pierceFlash - dt);
 
   // v3.5 Crouch: hold down on the ground (see CROUCH)
-  const down = downHeld(move);
+  const down = downHeld(move, p.downWas);
   p.crouchShift = Math.max(0, p.crouchShift - dt);
   setCrouch(p, down && p.onGround && canCrouch(p));
 
@@ -257,14 +258,16 @@ function updatePlayer(dt) {
   if (input.jumpQueued) {
     input.jumpQueued = false;
     p.jumpBuffer = T.jumpBuffer;
+    p.flickT = input.stick.id !== null && input.stick.y < -0.4 ? T.flickHold : 0; // (the thumb springs back from a flick: not a short hop)
   }
+  p.flickT = (p.flickT || 0) - dt;
   // Drop through a platform: down + jump, or down twice quickly (on a phone:
   // flick the stick down twice; holding it down crouches)
   const onPlatform = p.onGround && p.standingOn && !p.standingOn.ground;
   p.downTapT -= dt;
   if (down && !p.downWas) {
     if (p.downTapT > 0 && onPlatform) dropThrough(p);
-    else p.downTapT = CROUCH.doubleTap;
+    else p.downTapT = onPlatform ? CROUCH.doubleTap : 0; // (v3.5.2: both taps on the platform)
   }
   p.downWas = down;
   if (p.jumpBuffer > 0) {
@@ -289,7 +292,7 @@ function updatePlayer(dt) {
     }
   }
   // Let go of jump early for a short hop
-  if (!jumpHeld() && !p.jumpCut && p.vy < -380) {
+  if (!jumpHeld() && p.flickT <= 0 && !p.jumpCut && p.vy < -380) {
     p.vy *= 0.5;
     p.jumpCut = true;
   }
@@ -328,7 +331,7 @@ function updatePlayer(dt) {
   p.frameY = p.facing > 0 ? 2 : 1;
   if (!p.onGround) p.frameX = 1;
   else if (p.moving) {
-    p.animTime += dt;
+    p.animTime += dt * clamp(Math.abs(p.vx) / CH().speed, 0.5, 1.6); // v3.5.2: the legs keep pace with the ground (a half-tilted stick, a slow, Legs Mk upgrades)
     p.frameX = Math.floor(p.animTime * 10) % 4;
   } else {
     p.animTime = 0;
@@ -367,8 +370,9 @@ function updatePlayer(dt) {
 // ------------------------------------------------------------- Crouch -------
 // Down held: the stick (or the keys) pointing down, within CROUCH.cone of
 // straight down, so a diagonal still runs on an analog stick
-function downHeld(move) {
-  return move.y > CROUCH.push && Math.abs(move.x) <= move.y * CROUCH.cone;
+function downHeld(move, was) {
+  const give = was ? CROUCH.give : 0;
+  return move.y > CROUCH.push - give && Math.abs(move.x) <= move.y * (CROUCH.cone + give);
 }
 
 // Crouch or stand, keeping the feet where they are
@@ -547,10 +551,13 @@ function updateAutoWeapons(dt) {
       const sx = pc.x + Math.cos(a) * stats.orbit.radius;
       const sy = pc.y + Math.sin(a) * stats.orbit.radius;
       for (const e of enemies) {
-        if (e.dead || e.orbitCd > 0 || !circleHitsBox(sx, sy, 28, e)) continue;
-        e.orbitCd = 0.35;
+        // (v3.5.2: by the game clock: a glitched or dilated enemy's own clock
+        // used to stretch it, so the shards hit those up to 3x less often)
+        if (e.dead || game.time < (e.orbitAt || 0) || !circleHitsBox(sx, sy, 28, e)) continue;
+        e.orbitAt = game.time + 0.35;
         damageEnemy(e, stats.orbit.damage, { source: "orbit", kbX: Math.cos(a) * 200 });
         burst(sx, sy, 4, "#ff2fd6", 200);
+        sfx.zapHit.play({ rate: 1.6, volume: 0.6 }); // (v3.5.2: they were silent)
       }
       crates.forEach((c) => c.alive && circleHitsBox(sx, sy, 28, c) && damageCrate(c, 30 * dt));
     }
@@ -588,7 +595,7 @@ function updateAutoWeapons(dt) {
           points.push(c);
           damageEnemy(cur, stats.chain.damage, { source: "chain" });
           burst(c.x, c.y, 5, "#9ffcff", 220);
-          cur = nearestEnemy(c.x, c.y, 330, (e) => !hit.has(e));
+          cur = nearestEnemy(c.x, c.y, 330, (e) => !hit.has(e) && onScreen(e)); // (v3.5.2: on screen, like its first)
           if (cur) hit.add(cur);
         }
         arc(points);
@@ -604,7 +611,7 @@ function updateAutoWeapons(dt) {
 function updateMissiles(dt) {
   for (let i = missiles.length - 1; i >= 0; i--) {
     const m = missiles[i];
-    if (!m.target || m.target.dead) m.target = nearestEnemy(m.x, m.y, 900);
+    if (!m.target || m.target.dead) m.target = nearestEnemy(m.x, m.y, 900, onScreen); // (v3.5.2: one you can see, like its first)
     const speed = 780;
     if (m.target) {
       const c = centerOf(m.target);
@@ -622,11 +629,14 @@ function updateMissiles(dt) {
     const hitEnemy = enemies.find((e) => !e.dead && !(e.hijackT > 0) && circleHitsBox(m.x, m.y, 14, e));
     if (hitEnemy || m.life <= 0 || m.y > GROUND_Y) {
       // Small explosion
+      // (v3.5.2: the blast pushes them back a little and makes a sound)
+      const kb = (e, k) => Math.sign(centerOf(e).x - m.x || m.vx) * k;
       enemies.forEach((e) => {
         if (e.dead) return;
-        if (e === hitEnemy) damageEnemy(e, m.damage, { source: "missile" });
-        else if (circleHitsBox(m.x, m.y, 70, e)) damageEnemy(e, m.damage * 0.5, { source: "missile" });
+        if (e === hitEnemy) damageEnemy(e, m.damage, { source: "missile", kbX: kb(e, 200) });
+        else if (circleHitsBox(m.x, m.y, 70, e)) damageEnemy(e, m.damage * 0.5, { source: "missile", kbX: kb(e, 120) });
       });
+      if (hitEnemy) sfx.stomp.play({ rate: 1.9, volume: 0.45 });
       burst(m.x, m.y, 12, "#ff9b21", 300);
       ring(m.x, m.y, 70, "#ff9b21");
       missiles.splice(i, 1);

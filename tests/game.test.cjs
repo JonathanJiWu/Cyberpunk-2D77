@@ -105,6 +105,7 @@ async function startRun(page, opts = {}) {
 // the landing animation so the test can act right away
 async function dropIn(page) {
   await page.waitForSelector("#loadout:not([hidden])", { timeout: 3000 });
+  await page.waitForFunction(() => performance.now() >= loadoutGuardUntil); // (v3.5.2: after a game over Drop In waits a moment)
   await page.click("#drop-btn");
   await page.waitForTimeout(50);
   await page.evaluate(() => skipIntro());
@@ -2494,7 +2495,7 @@ const fastForward = (page, seconds, bot) =>
     rms.levelup = await masterRms(page);
     await page.evaluate(() => endRun(false));
     rms.gameOver = await masterRms(page, 500); // the game-over sting
-    await page.waitForTimeout(1200); // the game-over menu opens after 0.9 s
+    await page.waitForTimeout(2000); // the game-over menu opens after 0.9 s and takes presses 1 s later (v3.5.2)
     await page.click("#overlay-btn"); // Try Again
     await dropIn(page);
     rms.restarted = await masterRms(page);
@@ -4870,17 +4871,25 @@ const fastForward = (page, seconds, bot) =>
       gems.length = 0;
       game.lives = 2;
       until(() => !n.parked && !bossLocked());
-      // (far from NULL: the core it drops stays where it fell until we pick it up)
+      // (far from NULL: v3.5.2: the core it drops flies to us all the same)
       Object.assign(player, { x: clamp(n.x + (n.x > WORLD_W / 2 ? -1000 : 1000), 100, WORLD_W - 200), y: GROUND_Y - player.h, vx: 0, vy: 0 });
       damageEnemy(n, n.hp + 1, { source: "test" });
       step(2);
       out.killed = { dead: n.dead, stage: director.stage, copies: figures().length, defeated: game.bossesDefeated };
-      step(60 * 3);
+      // its death plays out, then the rewards (step() would pick the core's level-up unseen)
+      const playOn = (done) => {
+        let i = 0;
+        while (game.state === "playing" && !done() && i++ < 300) {
+          player.hp = stats.maxHp;
+          update(1 / 60);
+        }
+        return i;
+      };
+      playOn(() => progress.rareCache);
       draw();
-      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time), core: gems.length, level: progress.level };
-      gems.forEach((g) => Object.assign(g, { x: player.x, y: player.y + 40, vx: 0, vy: 0 }));
-      update(1 / 60);
-      out.cache = { state: game.state, level: progress.level, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
+      out.reward = { lives: game.lives, cache: progress.rareCache, banner: game.banner ? game.banner.text : "", wait: Math.round(director.nextBossAt - game.time), core: gems.filter((g) => g.core).length, level: progress.level };
+      const flight = playOn(() => false); // (its level-up opens as it reaches us)
+      out.cache = { state: game.state, level: progress.level, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare), flight: Math.round((flight / 60) * 10) / 10, cores: gems.filter((g) => g.core).length };
       chooseUpgrade(0, true);
       out.cache.spent = !progress.rareCache;
 
@@ -4919,8 +4928,9 @@ const fastForward = (page, seconds, bot) =>
     const p2 = r.phase2;
     assert(p2.phase === 2 && p2.banner === "STACK OVERFLOW" && p2.state === "blink" && p2.chain === 2 && p2.coredump && p2.exposed, "STACK OVERFLOW: " + j(p2));
     assert(r.killed.dead && r.killed.stage === 4 && r.killed.copies === 0 && r.killed.defeated === 2, "NULL's defeat: " + j(r.killed));
-    assert(r.reward.lives === 3 && r.reward.cache && r.reward.core >= 1 && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
+    assert(r.reward.lives === 3 && r.reward.cache && r.reward.core === 1 && /RARE CACHE/.test(r.reward.banner) && r.reward.wait >= 25, "NULL's rewards: " + j(r.reward));
     assert(r.cache.state === "levelup" && r.cache.level === r.reward.level + 1 && r.cache.allRare && r.cache.spent, "the DATA CORE's level-up with the RARE CACHE: " + j(r.cache));
+    assert(r.cache.flight < 2 && !r.cache.cores, "the DATA CORE did not fly to us from 1000 px away: " + j(r.cache));
     assert(r.goatStage && r.won && r.bossesDefeated === 3, "no win after all three bosses: " + j(r));
     // With all 3 lives, the reward is a big heal instead
     const heal = await page.evaluate(() => {
@@ -5070,7 +5080,7 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page);
     await finishRun(page, { time: 50, kills: 10, level: 2, won: false });
     const prefill = await page.evaluate(() => document.getElementById("lb-name").value);
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(1050); // (the game-over screen's input guard: v3.5.2 main.js OVERLAY_GUARD_MS)
     await page.click("#overlay-btn");
     await dropIn(page);
     const r = await page.evaluate(() => ({ state: game.state, count: lbReadBoard().length, entryShown: !!document.getElementById("lb-entry").offsetParent }));
@@ -5085,7 +5095,7 @@ const fastForward = (page, seconds, bot) =>
     const { context, page, problems } = await open(browser, url, desktop);
     await startRun(page);
     await finishRun(page, { time: 30, kills: 5, level: 2, won: false });
-    await page.waitForTimeout(450); // past the overlay's own input guard, so a leaked Enter would restart
+    await page.waitForTimeout(1050); // past the game-over screen's own input guard, so a leaked Enter would restart
     const muted = await page.evaluate(() => SoundSystem.muted);
     await page.click("#lb-name");
     await page.fill("#lb-name", "");
@@ -8144,15 +8154,19 @@ const fastForward = (page, seconds, bot) =>
       const bow0 = stats.bow.damage;
       chooseUpgrade(0, true); // PRIMARY +2
       out.primary = { zap: lv("zap"), flame: lv("flame"), bow: [bow0, stats.bow.damage], state: game.state, coat: levelUpEl.classList.contains("weapon-up"), ups: progress.weaponUps };
-      // NULL: the reward, its data core (the RARE CACHE) and its stash
+      // NULL: the reward, its data core (the RARE CACHE) and its stash.
+      // v3.5.2: the core flies to you; its level-up (all rare: the cache) comes first
       nullFx.death = { x: player.x + 600, y: GROUND_Y - 200, w: 80, h: 120, facing: -1, t: 0, rewarded: false };
-      run(80, () => game.state !== "playing");
+      run(240, () => game.state !== "playing");
       out.nullQueued = weaponOffers.map((o) => o.source).join();
       out.cache = progress.rareCache;
+      out.nullCore = { state: game.state, weapon: weaponScreen, allRare: currentChoices.length > 0 && currentChoices.every((c) => c.rare) };
+      chooseUpgrade(0, true);
       run(Math.ceil(WEAPON_UP.bossDelay * 60) + 30, () => game.state !== "playing");
       out.nullScreen = { state: game.state, source: weaponScreen };
       const both = currentChoices.findIndex((c) => c.id === "_both");
       const before = [lv("zap"), lv("flame")];
+      progress.rareCache = true; // (as after a MILESTONE's level-up, which keeps it: a weapon pick doesn't spend it either)
       chooseUpgrade(both, true); // BOTH +1
       out.both = { before, after: [lv("zap"), lv("flame")], cacheKept: progress.rareCache };
       // the HUD: both weapons and their levels
@@ -8172,8 +8186,9 @@ const fastForward = (page, seconds, bot) =>
     assert(r.screen.state === "levelup" && r.screen.source === "overseer" && r.screen.cards === "zap+2,flame+2,_both+1" && r.screen.title === "WEAPON UPGRADE" && /Overseer/.test(r.screen.sub) && r.screen.reroll && r.screen.coat, "the Overseer's weapon screen: " + JSON.stringify(r.screen));
     assert(r.screen.names.join() === "Cyber Bow,Flame On,Cyber Bow + Flame On" && r.screen.rerolls, "weapon cards / rerolls: " + JSON.stringify(r.screen));
     assert(r.primary.zap === 3 && r.primary.flame === 1 && r.primary.bow[1] > r.primary.bow[0] && r.primary.state === "playing" && !r.primary.coat && r.primary.ups === 2, "PRIMARY +2: " + JSON.stringify(r.primary));
-    assert(r.nullQueued === "nullptr" && r.cache && r.nullScreen.source === "nullptr", "NULL's weapon screen: " + JSON.stringify(r));
-    assert(r.both.after[0] === r.both.before[0] + 1 && r.both.after[1] === r.both.before[1] + 1 && r.both.cacheKept, "BOTH +1 (and NULL's RARE CACHE kept for the level-up): " + JSON.stringify(r.both));
+    assert(r.nullQueued === "nullptr" && r.cache && r.nullCore.state === "levelup" && r.nullCore.weapon === null && r.nullCore.allRare, "NULL: its data core's level-up (all rare) first: " + JSON.stringify(r));
+    assert(r.nullScreen.state === "levelup" && r.nullScreen.source === "nullptr", "NULL's weapon screen: " + JSON.stringify(r));
+    assert(r.both.after[0] === r.both.before[0] + 1 && r.both.after[1] === r.both.before[1] + 1 && r.both.cacheKept, "BOTH +1 (and a RARE CACHE kept for the next level-up): " + JSON.stringify(r.both));
     assert(r.hud.includes("MAX") && r.hud.includes(String(r.both.after[1])), "the HUD should show the weapon levels (MAX when maxed): " + JSON.stringify(r.hud));
     assert(!problems.length, problems.join("; "));
     await context.close();
@@ -8185,6 +8200,7 @@ const fastForward = (page, seconds, bot) =>
     const r = await page.evaluate(() => {
       const out = {};
       const C = WEAPON_CRATE;
+      director.nextBossAt = 1e9; // (no boss walks in as the clock jumps: v3.5.2 its entrance holds the crate's screen)
       const rnd = Math.random;
       const x = player.x + 600;
       const y = GROUND_Y - 300;
@@ -8920,6 +8936,604 @@ const fastForward = (page, seconds, bot) =>
     assert(r.off === 0, "alpha 0 should turn the rim off: " + r.off);
     assert(!problems.length, problems.join("; "));
     await context.close();
+  });
+
+  await test("v3.5.2 a boss's entrance and the landing lock your controls without letting go of them: a thumb held on the touch stick runs her the moment the lock ends (it used to go dead till lifted); she stands still meanwhile and a jump tapped during it isn't saved up; a key and a mouse button held through the landing carry on", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    await startRun(page);
+    const r = await page.evaluate(() => {
+      const out = {};
+      const zone = document.getElementById("stick-zone");
+      const b = zone.getBoundingClientRect();
+      const at = (dx) => ({ pointerId: 7, pointerType: "touch", bubbles: true, cancelable: true, buttons: 1, clientX: b.x + b.width * 0.3 + dx, clientY: b.y + b.height * 0.6 });
+      zone.dispatchEvent(new PointerEvent("pointerdown", at(0)));
+      zone.dispatchEvent(new PointerEvent("pointermove", at(70)));
+      out.held = { id: input.stick.id, x: input.stick.x };
+      spawnOverseer();
+      out.locked = bossLocked();
+      const x0 = player.x;
+      for (let i = 0; i < 30; i++) {
+        if (i === 20) input.jumpQueued = true; // a jump tapped during it
+        update(1 / 60);
+      }
+      out.during = { dx: Math.abs(player.x - x0), stick: input.stick.id, ground: player.onGround };
+      for (let i = 0; i < 60 * 10 && bossLocked(); i++) update(1 / 60);
+      out.unlocked = !bossLocked();
+      const x1 = player.x;
+      let rose = false;
+      for (let i = 0; i < 20; i++) {
+        update(1 / 60);
+        if (player.vy < -100) rose = true;
+      }
+      out.after = { ran: player.x - x1, stick: input.stick.id, rose };
+      zone.dispatchEvent(new PointerEvent("pointerup", at(70)));
+      out.released = input.stick.id;
+      return out;
+    });
+    await context.close();
+    assert(r.held.id === 7 && r.held.x > 0.5 && r.locked, "setup: the thumb on the stick, a boss entrance: " + JSON.stringify(r));
+    assert(r.during.dx < 2 && r.during.ground, "she should stand still while locked: " + JSON.stringify(r.during));
+    assert(r.unlocked && r.after.stick === 7 && r.after.ran > 40, "the stick held through the entrance should run her the moment it ends: " + JSON.stringify(r.after));
+    assert(!r.after.rose, "a jump tapped during the lock shouldn't fire after it: " + JSON.stringify(r.after));
+    assert(r.released === null, "lifting the thumb lets go of the stick: " + r.released);
+    // desktop: a key and the mouse button held through the drop-in landing
+    const d = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(d.page, { intro: true });
+    await d.page.mouse.move(900, 300);
+    await d.page.mouse.down();
+    await d.page.keyboard.down("ArrowRight");
+    const k = await d.page.evaluate(() => {
+      const out = { intro: intro.active, zap: zapHeld() };
+      for (let i = 0; i < 60 * 8 && intro.active; i++) update(1 / 60);
+      out.landed = !intro.active;
+      const x = player.x;
+      for (let i = 0; i < 20; i++) update(1 / 60);
+      out.after = { ran: player.x - x, zap: zapHeld(), key: keyHeld("right") };
+      return out;
+    });
+    await d.page.mouse.up();
+    await d.page.keyboard.up("ArrowRight");
+    const released = await d.page.evaluate(() => ({ zap: zapHeld(), key: keyHeld("right") }));
+    assert(k.intro && k.zap && k.landed, "setup: dropping in with the key and the button down: " + JSON.stringify(k));
+    assert(k.after.key && k.after.ran > 40 && k.after.zap, "a key and a mouse button held through the landing should carry on: " + JSON.stringify(k.after));
+    assert(!released.zap && !released.key, "letting go still lets go: " + JSON.stringify(released));
+    assert(!problems.length && !d.problems.length, problems.concat(d.problems).join("; "));
+    await d.context.close();
+  });
+
+  await test("v3.5.2 controls: an analog stick wobbling at the edge of down doesn't drop you through a platform, nor does a tap of down just before landing on one; a touch flick jumps most of the way (a key's tap is still a short hop); the run cycle keeps pace with the speed; clicking away pauses", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const run = (n, each) => {
+        for (let i = 0; i < n; i++) {
+          if (each) each(i);
+          update(1 / 60);
+        }
+      };
+      const stick = (x, y) => Object.assign(input.stick, { id: x || y ? 99 : null, x, y });
+      const plat = platforms.find((p) => !p.ax && !p.ay && p.w > 200 && p.y > GROUND_Y - 700);
+      const onPlat = () => {
+        Object.assign(player, { x: plat.x + plat.w / 2 - player.w / 2, y: plat.y - player.h - 1, vx: 0, vy: 0 });
+        run(10);
+      };
+      // a thumb held down-forward, wobbling across the edge of "down" (and one rocking at its depth)
+      onPlat();
+      out.landed = player.standingOn === plat;
+      run(40, (i) => stick(i % 2 ? 0.74 : 0.7, 0.68));
+      out.wobbleSide = { on: player.standingOn === plat, crouch: player.crouch };
+      stick(0, 0);
+      run(30);
+      run(40, (i) => stick(0, i % 2 ? 0.47 : 0.53));
+      out.wobbleDepth = player.standingOn === plat;
+      stick(0, 0);
+      run(30);
+      // a tap of down in the air, then one as you land on the platform: no double tap
+      Object.assign(player, { x: plat.x + plat.w / 2 - player.w / 2, y: plat.y - player.h - 60, vx: 0, vy: 0, onGround: false, standingOn: null });
+      input.keys.add("KeyS");
+      run(3);
+      input.keys.delete("KeyS");
+      for (let i = 0; i < 30 && player.standingOn !== plat; i++) update(1 / 60);
+      input.keys.add("KeyS");
+      run(10);
+      input.keys.delete("KeyS");
+      out.airTap = player.standingOn === plat;
+      run(30);
+      // jump heights on open ground: held up, a quick flick, a key's tap
+      const jump = (press, release, frames) => {
+        Object.assign(player, { x: 300, y: GROUND_Y - player.h, vx: 0, vy: 0, jumps: 0 });
+        run(10);
+        const y0 = player.y;
+        let top = y0;
+        press();
+        for (let i = 0; i < 80; i++) {
+          if (i === frames) release();
+          update(1 / 60);
+          top = Math.min(top, player.y);
+        }
+        release();
+        run(60);
+        return Math.round(y0 - top);
+      };
+      const flickUp = () => {
+        stick(0, -0.9);
+        input.jumpQueued = true;
+      };
+      out.held = jump(flickUp, () => stick(0, 0), 999);
+      out.flick = jump(flickUp, () => stick(0, 0), 3);
+      out.key = jump(
+        () => {
+          input.keys.add("Space");
+          input.jumpQueued = true;
+        },
+        () => input.keys.delete("Space"),
+        3
+      );
+      // the run cycle at a half-tilted stick and at a full one
+      const cycle = (x) => {
+        Object.assign(player, { x: 2200, y: GROUND_Y - player.h, vx: 0, vy: 0 });
+        stick(x, 0);
+        run(20);
+        const t0 = player.animTime;
+        run(60);
+        stick(0, 0);
+        return player.animTime - t0;
+      };
+      out.half = cycle(0.5);
+      out.full = cycle(1);
+      run(30);
+      // another window takes the focus: the run pauses
+      dispatchEvent(new Event("blur"));
+      out.blur = game.state;
+      resumeGame();
+      return out;
+    });
+    assert(r.landed, "setup: on the platform: " + JSON.stringify(r));
+    assert(r.wobbleSide.on && r.wobbleSide.crouch, "a stick wobbling at the cone's edge dropped her through: " + JSON.stringify(r.wobbleSide));
+    assert(r.wobbleDepth, "a stick rocking at the depth of down dropped her through");
+    assert(r.airTap, "a tap in the air and one on landing shouldn't count as a double tap");
+    assert(r.flick >= r.held * 0.72 && r.flick < r.held, `a flick should jump most of the way: held ${r.held}, flick ${r.flick}`);
+    assert(r.key < r.held * 0.6, `a key's tap should still be a short hop: held ${r.held}, tap ${r.key}`);
+    const ratio = r.full / r.half;
+    assert(ratio > 1.7 && ratio < 2.4 && r.full > 0.9, `the run cycle should keep pace with the speed: half ${r.half}, full ${r.full}`);
+    assert(r.blur === "paused", "clicking another window should pause the run: " + r.blur);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 menus and prompts: the arrow keys move the focus from the button a menu opens on (sliders keep theirs); with a pad the prompts name its buttons (loadout, terminal, hacking hints, Jack out); a mouse click on a touchscreen laptop takes the controls back from the on-screen sticks", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(() => document.getElementById("overlay-btn").focus());
+    const start = await page.evaluate(() => document.activeElement.id);
+    await page.keyboard.press("ArrowDown");
+    const menu = await page.evaluate(() => ({ id: document.activeElement.id, cls: String(document.activeElement.className), inside: document.getElementById("overlay").contains(document.activeElement) }));
+    await page.evaluate(() => {
+      overlayShownAt = -1e9;
+      openLoadout();
+      document.getElementById("drop-btn").focus();
+    });
+    await page.keyboard.press("ArrowUp");
+    const loadout = await page.evaluate(() => ({ id: document.activeElement.id, inside: document.getElementById("loadout").contains(document.activeElement), shown: !document.getElementById("loadout").hidden }));
+    const r = await page.evaluate(() => {
+      const out = {};
+      // a pad in hand
+      padSetDevice("xbox");
+      const free = UPGRADES.filter(skillUseful).find((u) => !validLoadout().includes(u.id));
+      showLoadoutSpec(free.id);
+      out.spec = loadoutSpec.querySelector(".spec-slot").textContent;
+      breachSetMode("type");
+      const shown = (el) => el && getComputedStyle(el).display !== "none";
+      out.hint = { kb: shown(breachHintEl.querySelector(".kb-only")), pad: shown(breachHintEl.querySelector(".pad-only")), key: breachHintEl.querySelector(".pad-only [data-pad]").textContent };
+      out.exit = { kb: shown(document.querySelector("#breach-exit .kb-only")), pad: shown(document.querySelector("#breach-exit .pad-only")), key: document.querySelector("#breach-exit [data-pad]").textContent };
+      padSetDevice("ps");
+      out.psKey = breachHintEl.querySelector(".pad-only [data-pad]").textContent;
+      padSetDevice("none");
+      out.kbHint = { kb: shown(breachHintEl.querySelector(".kb-only")), pad: shown(breachHintEl.querySelector(".pad-only")) };
+      closeLoadout();
+      return out;
+    });
+    // the terminal prompt in the world
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const t = await page.evaluate(() => {
+      const labels = [];
+      const hud = hudText;
+      hudText = function (text) {
+        labels.push(String(text));
+        return hud.apply(this, arguments);
+      };
+      const term = terminals[0];
+      Object.assign(player, { x: term.x - player.w / 2, y: GROUND_Y - player.h, vx: 0, vy: 0, onGround: true, standingOn: GROUND });
+      const prompt = (device) => {
+        padSetDevice(device);
+        for (let i = 0; i < 3; i++) update(1 / 60);
+        labels.length = 0;
+        render(game.time);
+        return labels.find((l) => /JACK IN/.test(l)) || null;
+      };
+      const out = { pad: prompt("xbox"), keys: prompt("none") };
+      // a touchscreen laptop: a touch turns the touch controls on, the mouse takes them back
+      setTouchMode(true);
+      const at = { pointerType: "mouse", bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: 900, clientY: 300, pointerId: 1 };
+      document.getElementById("stick-zone").dispatchEvent(new PointerEvent("pointerdown", at));
+      out.laptop = { touch: touchMode, stick: input.stick.id };
+      dispatchEvent(new PointerEvent("pointerup", at));
+      hudText = hud;
+      return out;
+    });
+    assert(start === "overlay-btn" && menu.inside && menu.id !== "overlay-btn", "ArrowDown should move the focus off Start: " + JSON.stringify({ start, menu }));
+    assert(loadout.shown && loadout.inside && loadout.id !== "drop-btn", "ArrowUp should move the focus off Drop In: " + JSON.stringify(loadout));
+    assert(r.spec === "A TO ADD", "the loadout spec with a pad: " + r.spec);
+    assert(!r.hint.kb && r.hint.pad && r.hint.key === "A" && r.psKey === "✕", "the hacking hint with a pad: " + JSON.stringify(r));
+    assert(!r.exit.kb && r.exit.pad && r.exit.key === "B", "Jack out with a pad: " + JSON.stringify(r.exit));
+    assert(r.kbHint.kb && !r.kbHint.pad, "back on the keyboard the hint names its keys: " + JSON.stringify(r.kbHint));
+    assert(t.pad === "HOLD DOWN: JACK IN" && t.keys === "HOLD S: JACK IN", "the terminal prompt per device: " + JSON.stringify(t));
+    assert(!t.laptop.touch && t.laptop.stick === null, "a mouse click should take the controls back from the touch sticks: " + JSON.stringify(t.laptop));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 combat: the Overseer's laser telegraphs the arc it will sweep (its way picked once, the beam coming on where the line showed); chain jumps and missiles that lose their target stay on screen; a missile's blast is heard and pushes back; orbit shards hit a glitched enemy as often as any; a shot charged on screen isn't let go off it", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const run = (n, each) => {
+        for (let i = 0; i < n; i++) {
+          if (each) each(i);
+          update(1 / 60);
+        }
+      };
+      player.invuln = 999;
+      // the laser
+      spawnOverseer();
+      for (let i = 0; i < 60 * 10 && bossLocked(); i++) update(1 / 60);
+      const b = game.boss;
+      Object.assign(b, { x: player.x + 700, y: GROUND_Y - b.h, vx: 0 });
+      bossState(b, "laser");
+      const dirs = new Set();
+      let charging = true;
+      let telegraph = null;
+      let lit = null;
+      for (let i = 0; i < 120 && b.state === "laser"; i++) {
+        update(1 / 60);
+        if (!b.beam) continue;
+        if (!b.beam.on) {
+          dirs.add(b.beam.dir);
+          charging = charging && b.beam.angle === b.beam.from;
+          telegraph = { from: b.beam.from, to: b.beam.to };
+        } else if (!lit) lit = { angle: b.beam.angle, from: b.beam.from };
+      }
+      render(game.time);
+      out.laser = { dirs: dirs.size, charging, startsAtLine: !!lit && Math.abs(lit.from - telegraph.from) < 1e-9 && Math.abs(lit.angle - lit.from) < 0.12 };
+      b.dead = true;
+      game.boss = null;
+      enemies.length = 0;
+      sweepDead();
+      // chain lightning: the next jump is on screen even if one off it is nearer
+      applyChoice({ id: "chain", u: UPGRADES.find((u) => u.id === "chain"), rare: false });
+      // (up on a high rooftop, where the camera follows her: there's sky above the screen)
+      const roof = platforms.find((p) => !p.ax && !p.ay && p.w > 160 && p.y < GROUND_Y - 900 && p.y > GROUND_Y - 1300);
+      Object.assign(player, { x: roof.x + roof.w / 2 - player.w / 2, y: roof.y - player.h - 1, vx: 0, vy: 0 });
+      player.chainCd = 99;
+      run(120);
+      const big = (type, x, y) => Object.assign(spawnEnemy(type, x, y, { elite: false }), { hp: 1e6, maxHp: 1e6, shotCd: 99 });
+      // a: near the top of the screen; off: just above it (nearer to a); seen: beside a
+      const at = { a: [300, 160], off: [300, -110], seen: [600, 160] };
+      const put = (e, [dx, dy]) => Object.assign(e, { x: centerOf(player).x + dx - e.w / 2, y: camera.y + dy - e.h / 2, vx: 0, vy: 0 });
+      const a = big("drone", 0, 0);
+      const off = big("drone", 0, 0);
+      const seen = big("drone", 0, 0);
+      const pin = () => [put(a, at.a), put(off, at.off), put(seen, at.seen)];
+      pin();
+      const pc = centerOf(player);
+      const dist = (e) => Math.round(Math.hypot(centerOf(e).x - pc.x, centerOf(e).y - pc.y));
+      out.chainSetup = { a: onScreen(a), off: onScreen(off), seen: onScreen(seen), da: dist(a), dseen: dist(seen) };
+      player.chainCd = 0;
+      run(1, pin);
+      out.chain = { first: a.hp < 1e6, off: off.hp === 1e6, seen: seen.hp < 1e6 };
+      // a missile whose target is gone picks one you can see
+      pin();
+      const m = { x: off.x + off.w / 2, y: off.y + off.h + 30, vx: 0, vy: -10, target: null, life: 3, damage: 5 };
+      missiles.push(m);
+      updateMissiles(1 / 60);
+      out.missileTarget = m.target === a || m.target === seen ? "on screen" : m.target === off ? "off screen" : String(m.target);
+      missiles.length = 0;
+      [a, off, seen].forEach((e) => (e.dead = true));
+      sweepDead();
+      // a missile's blast: a sound and a push
+      let booms = 0;
+      sfx.stomp.play = () => booms++;
+      const t = big("drone", player.x + 400, camera.y + 300);
+      missiles.push({ x: t.x + t.w / 2 - 30, y: t.y + t.h / 2, vx: 780, vy: 0, target: t, life: 3, damage: 5 });
+      t.kbX = 0;
+      updateMissiles(1 / 60);
+      out.blast = { booms, kb: Math.round(t.kbX) };
+      t.dead = true;
+      sweepDead();
+      // orbit shards: hits on a glitched enemy and on a plain one over 3 s
+      applyChoice({ id: "orbit", u: UPGRADES.find((u) => u.id === "orbit"), rare: false });
+      const hits = (glitched) => {
+        const e = big("enforcer", 0, 0);
+        let n = 0;
+        const d = damageEnemy;
+        damageEnemy = function (x, amount, opts) {
+          if (x === e && opts && opts.source === "orbit") n++;
+          return d.apply(this, arguments);
+        };
+        run(180, () => {
+          const pc = centerOf(player);
+          Object.assign(e, { x: pc.x + stats.orbit.radius - e.w / 2, y: pc.y - e.h / 2, vx: 0, vy: 0, kbX: 0 });
+          if (glitched) e.glitchT = 1;
+        });
+        damageEnemy = d;
+        e.dead = true;
+        sweepDead();
+        return n;
+      };
+      out.orbit = { plain: hits(false), glitched: hits(true) };
+      // a drone that charged its shot on screen, then carried off it
+      enemyShots.length = 0;
+      const dr = Object.assign(spawnEnemy("drone", player.x + 300, camera.y + 250, { elite: false }), { hp: 1e6, maxHp: 1e6, shotCd: 0 });
+      run(2);
+      out.charging = dr.charge > 0;
+      run(90, () => Object.assign(dr, { x: camera.x + W + 500, y: camera.y + 250, vx: 0, vy: 0 }));
+      out.firedOff = enemyShots.some((s) => s.owner === dr);
+      let back = -1;
+      for (let i = 0; i < 120 && back < 0; i++) {
+        Object.assign(dr, { x: player.x + 300, y: camera.y + 250, vx: 0, vy: 0 });
+        update(1 / 60);
+        if (enemyShots.some((s) => s.owner === dr)) back = i;
+      }
+      out.firedBack = back;
+      return out;
+    });
+    assert(r.laser.dirs === 1 && r.laser.charging, "the laser's way should be picked once, its line on the edge it starts from: " + JSON.stringify(r.laser));
+    assert(r.laser.startsAtLine, "the beam should come on where the telegraph showed: " + JSON.stringify(r.laser));
+    assert(r.chainSetup.a && !r.chainSetup.off && r.chainSetup.seen && r.chainSetup.da < 650 && r.chainSetup.dseen > r.chainSetup.da, "setup: two drones on screen, one just above it: " + JSON.stringify(r.chainSetup));
+    assert(r.chain.first && r.chain.off && r.chain.seen, "the chain should jump to the enemy on screen, not the nearer one off it: " + JSON.stringify(r.chain));
+    assert(r.missileTarget === "on screen", "a missile should retarget one you can see: " + r.missileTarget);
+    assert(r.blast.booms === 1 && r.blast.kb > 100, "a missile's blast should be heard and push back: " + JSON.stringify(r.blast));
+    assert(r.orbit.plain >= 4 && r.orbit.glitched >= r.orbit.plain * 0.8, "orbit shards should hit a glitched enemy as often: " + JSON.stringify(r.orbit));
+    assert(r.charging && !r.firedOff && r.firedBack >= 0, "a shot charged on screen shouldn't be let go off it (and should come once it's back): " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 progression: a level-up waits out a boss's entrance; a boss's DATA CORE flies to you and its WEAPON UPGRADE waits for it (the level-up comes first); a reroll with no other cards to show isn't spent; a pick counts 0.5 s after the cards open; a held key's repeats don't spin the focus", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      player.invuln = 999;
+      // a level-up due as a boss lands
+      progress.pending = 1;
+      spawnOverseer();
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      out.entrance = { state: game.state, locked: bossLocked() };
+      for (let i = 0; i < 60 * 10 && game.state === "playing"; i++) update(1 / 60);
+      out.after = { state: game.state, locked: bossLocked() };
+      chooseUpgrade(0, true);
+      for (let i = 0; i < 60 && game.state !== "playing"; i++) update(1 / 60);
+      game.boss.dead = true;
+      game.boss = null;
+      enemies.length = 0;
+      sweepDead();
+      // the core, far away, and the boss's weapon upgrade
+      gems.length = 0;
+      queueWeaponUpgrade("overseer", 0);
+      dropDataCore(player.x + 1400, player.y - 300);
+      out.core = { pulled: gems.some((g) => g.core && g.pulled), due: weaponUpgradeDue() };
+      let order = [];
+      for (let i = 0; i < 60 * 6 && order.length < 2; i++) {
+        if (game.state === "levelup") {
+          order.push(weaponScreen ? "weapon" : "levelup");
+          chooseUpgrade(0, true);
+          continue;
+        }
+        update(1 / 60);
+      }
+      out.order = order;
+      // a reroll with nothing else to offer
+      progress.pending = 1;
+      openLevelUp();
+      progress.rerolls = 2;
+      const same = currentChoices.slice();
+      const roll = rollChoices;
+      rollChoices = () => same.slice().reverse();
+      rerollChoices();
+      out.stuck = { rerolls: progress.rerolls, text: rerollCount.textContent, disabled: rerollBtn.disabled };
+      rollChoices = roll;
+      // the pick guard
+      levelUpShownAt = performance.now() - 450;
+      chooseUpgrade(0);
+      out.early = pickLock;
+      // a held key's repeats
+      cardsEl.children[0].focus();
+      const key = (repeat) => dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowRight", key: "ArrowRight", repeat, bubbles: true }));
+      key(true);
+      out.repeat = [...cardsEl.children].indexOf(document.activeElement);
+      key(false);
+      out.press = [...cardsEl.children].indexOf(document.activeElement);
+      levelUpShownAt = performance.now() - 520;
+      chooseUpgrade(0);
+      out.late = pickLock; // (the install animation holds the screen a moment)
+      return out;
+    });
+    assert(r.entrance.state === "playing" && r.entrance.locked, "a level-up shouldn't open over a boss's entrance: " + JSON.stringify(r.entrance));
+    assert(r.after.state === "levelup" && !r.after.locked, "the level-up should open once the entrance is over: " + JSON.stringify(r.after));
+    assert(r.core.pulled && !r.core.due, "the DATA CORE should fly to you and hold the weapon upgrade: " + JSON.stringify(r.core));
+    assert(r.order.join() === "levelup,weapon", "the core's level-up first, then the weapon upgrade: " + JSON.stringify(r.order));
+    assert(r.stuck.rerolls === 2 && r.stuck.text === "NO OTHER CARDS" && r.stuck.disabled, "a reroll that can't change the cards shouldn't be spent: " + JSON.stringify(r.stuck));
+    assert(!r.early && r.late, "a pick should count from 0.5 s: " + JSON.stringify(r));
+    assert(r.repeat === 0 && r.press === 1, "a repeat shouldn't move the focus, a press should: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 bosses and the director: a boss still takes your hits during its entrance (its HP counts on them); the squad timer waits out a boss fight; near the end of the street enemies come from the other side, never on screen; a bomber you shoot down spares you; an EMP BLAST stuns minions, not bosses", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      spawnOverseer();
+      const b = game.boss;
+      update(1 / 60);
+      const hp = b.hp;
+      damageEnemy(b, 50, { source: "zap" });
+      out.entrance = { locked: bossLocked(), took: hp - b.hp, squad: director.squadAt - game.time };
+      for (let i = 0; i < 60 * 10 && bossLocked(); i++) update(1 / 60);
+      const hp2 = b.hp;
+      damageEnemy(b, 50, { source: "zap" });
+      out.fight = { took: hp2 - b.hp };
+      // an EMP BLAST with the boss and a minion on screen
+      Object.assign(b, { x: player.x + 500, y: GROUND_Y - b.h });
+      const m = spawnEnemy("drone", player.x - 300, camera.y + 300, { elite: false });
+      m.hp = m.maxHp = 1e6;
+      b.stun = 0;
+      applyPowerup("emp");
+      out.emp = { boss: b.stun, minion: m.stun };
+      b.dead = true;
+      game.boss = null;
+      m.dead = true;
+      sweepDead();
+      // the left end of the street: a drone sent from the left comes from the right
+      Object.assign(player, { x: 300, y: GROUND_Y - player.h, vx: 0, vy: 0 });
+      camera.x = 0;
+      const e = spawnAt("drone", -1);
+      out.spawn = { x: Math.round(e.x), right: e.x >= camera.x + W };
+      e.dead = true;
+      sweepDead();
+      // a bomber shot down next to you
+      Object.assign(player, { x: 2000, y: GROUND_Y - player.h, vx: 0, vy: 0, invuln: 0 });
+      player.hp = stats.maxHp;
+      const pc = centerOf(player);
+      const bomb = spawnEnemy("bomber", pc.x - 20, pc.y - 40, { elite: false });
+      const near = spawnEnemy("enforcer", pc.x + 40, GROUND_Y - ENEMY_TYPES.enforcer.h, { elite: false });
+      near.hp = near.maxHp = 1e6;
+      killEnemy(bomb, "zap");
+      out.bomber = { hp: player.hp, max: stats.maxHp, near: 1e6 - near.hp };
+      return out;
+    });
+    assert(r.entrance.locked && r.entrance.took > 0, "a boss should still take your hits during its entrance (the bosses' HP was tuned with them): " + JSON.stringify(r.entrance));
+    assert(r.fight.took > 0, "the boss should take hits once the fight starts: " + JSON.stringify(r.fight));
+    assert(r.entrance.squad > 14, "the squad timer should wait out the boss fight: " + JSON.stringify(r.entrance));
+    assert(r.emp.boss <= 0 && r.emp.minion > 1, "an EMP BLAST should stun the minion, not the boss: " + JSON.stringify(r.emp));
+    assert(r.spawn.right, "a drone sent from the left at the street's end should come from the right, off screen: " + JSON.stringify(r.spawn));
+    assert(r.bomber.hp === r.bomber.max && r.bomber.near > 0, "a bomber shot down should spare you and still hit the enemies by it: " + JSON.stringify(r.bomber));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 guards and the mouse: after a game over, the screen and then Drop In wait a moment (a jump mashed through a death doesn't start a new run); a direction held on the pad as a level-up opens doesn't move its focus; a right-click dashes Tetsu toward the cursor; a mouse chord (a second button while one is held) is read", async () => {
+    const { context, page, problems } = await openPad();
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    await page.evaluate(() => endRun(false));
+    await page.waitForFunction(() => game.state === "over" && !document.getElementById("overlay").hidden, null, { timeout: 5000 });
+    const g = await page.evaluate(() => {
+      const shown = overlayShownAt;
+      const at = (ms) => (overlayShownAt = performance.now() - ms);
+      at(600);
+      overlayPrimary();
+      const early = document.getElementById("loadout").hidden;
+      at(1050);
+      overlayPrimary();
+      const opened = !document.getElementById("loadout").hidden;
+      dropIn();
+      const dropEarly = game.state;
+      loadoutGuardUntil = performance.now() - 1;
+      dropIn();
+      overlayShownAt = shown;
+      return { early, opened, dropEarly, dropLate: game.state };
+    });
+    await page.evaluate(() => skipIntro());
+    // the pad: DOWN held through the opening of a level-up
+    await page.evaluate((spec) => __padPlug(0, spec), PAD_IDS.xbox);
+    await page.waitForTimeout(200);
+    const p = await page.evaluate(() => {
+      __padButton(0, "DOWN", 1);
+      for (let i = 0; i < 5; i++) gamepads.poll();
+      progress.pending = 1;
+      openLevelUp();
+      const t0 = performance.now();
+      gamepads.poll(t0 + 16);
+      const first = document.activeElement;
+      for (let i = 2; i < 40; i++) gamepads.poll(t0 + i * 16);
+      const held = document.activeElement === first;
+      __padButton(0, "DOWN", 0);
+      for (let i = 40; i < 43; i++) gamepads.poll(t0 + i * 16);
+      __padButton(0, "DOWN", 1);
+      for (let i = 43; i < 46; i++) gamepads.poll(t0 + i * 16);
+      const moved = document.activeElement !== first;
+      __padButton(0, "DOWN", 0);
+      gamepads.poll(t0 + 46 * 16);
+      chooseUpgrade(0, true);
+      return { held, moved };
+    });
+    await page.evaluate(() => __padUnplug(0));
+    // the mouse: Tetsu's right-click dash, and a chord
+    const m = await page.evaluate(() => {
+      for (let i = 0; i < 60 && game.state !== "playing"; i++) update(1 / 60);
+      resumeGame(); // (unplugging the pad in use paused the run)
+      padSetDevice("none");
+      delete input.mouse.clientX; // (refreshMouseWorld would put the cursor back where the page last saw it)
+      delete input.mouse.clientY;
+      switchCharacter("tetsu");
+      Object.assign(player, { x: 2000, y: GROUND_Y - player.h, vx: 0, vy: 0, facing: 1, heat: 100, specialCd: 0 });
+      update(1 / 60);
+      const pc = centerOf(player);
+      Object.assign(input.mouse, { x: pc.x - 400, y: pc.y - 200, flame: true });
+      update(1 / 60);
+      const dash = player.dash ? { vx: player.dash.vx, vy: player.dash.vy } : null;
+      input.mouse.flame = false;
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      const r = canvas.getBoundingClientRect();
+      const ev = (type, button, buttons) => ({ pointerType: "mouse", bubbles: true, cancelable: true, button, buttons, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1 });
+      canvas.dispatchEvent(new PointerEvent("pointerdown", ev("pointerdown", 0, 1)));
+      dispatchEvent(new PointerEvent("pointermove", ev("pointermove", 2, 3))); // right pressed while left is held
+      const chord = { zap: input.mouse.zap, flame: input.mouse.flame };
+      dispatchEvent(new PointerEvent("pointermove", ev("pointermove", 0, 2))); // left let go, right still held
+      const left = { zap: input.mouse.zap, flame: input.mouse.flame };
+      dispatchEvent(new PointerEvent("pointerup", ev("pointerup", 2, 0)));
+      return { dash, chord, left, done: { zap: input.mouse.zap, flame: input.mouse.flame } };
+    });
+    assert(g.early && g.opened, "the game-over screen should ignore a press for a second: " + JSON.stringify(g));
+    assert(g.dropEarly === "over" && g.dropLate === "playing", "Drop In right after a game over should wait a moment: " + JSON.stringify(g));
+    assert(p.held && p.moved, "a direction held as the level-up opened shouldn't move its focus (a new press should): " + JSON.stringify(p));
+    assert(m.dash && m.dash.vx < 0 && m.dash.vy < 0, "a right-click should dash Tetsu toward the cursor (up and behind her): " + JSON.stringify(m.dash));
+    assert(m.chord.zap && m.chord.flame && !m.left.zap && m.left.flame && !m.done.flame, "a mouse chord should be read: " + JSON.stringify(m));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.2 the system's reduce-motion setting calms the screen shake to a quarter", async () => {
+    const shake = async (reducedMotion) => {
+      const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 }, reducedMotion });
+      await startRun(page);
+      const max = await page.evaluate(() => {
+        let most = 0;
+        const t = ctx.translate;
+        for (let i = 0; i < 40; i++) {
+          let first = true;
+          ctx.translate = function (x, y) {
+            if (first) most = Math.max(most, Math.abs(x), Math.abs(y));
+            first = false;
+            return t.apply(this, arguments);
+          };
+          camera.shake = 20;
+          render(game.time);
+        }
+        ctx.translate = t;
+        camera.shake = 0;
+        return most;
+      });
+      await context.close();
+      return { max, problems };
+    };
+    const calm = await shake("reduce");
+    const full = await shake("no-preference");
+    assert(calm.max <= 5.01 && full.max > 8, `the shake: reduced ${calm.max}, full ${full.max}`);
+    assert(!calm.problems.length && !full.problems.length, calm.problems.concat(full.problems).join("; "));
   });
 
   await browser.close();

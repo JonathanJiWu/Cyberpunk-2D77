@@ -132,6 +132,8 @@ function padAdd(gp, index) {
     lastInput: -1e9,
     navDir: null,
     navT: 0,
+    navLock: null, // a direction held as a screen opened: ignored till let go (padMenus)
+    screenKey: "", // the screen it last steered: "" before its first, null in the run
     aT: 0,
   };
   gamepads.pads.set(index, p);
@@ -360,6 +362,7 @@ function padLoop(now) {
 
 // -------------------------------------------------------------- Gameplay ---
 function padGameplay(p) {
+  p.screenKey = null; // (back in the run: the next screen is a new one, padMenus)
   const held = (n) => p.held[n] && !p.swallow.has(n);
   const press = (n) => p.pressed[n] && !p.swallow.has(n);
   const g = input.pad;
@@ -468,7 +471,18 @@ function padMenus(p, screen, dt) {
   if (!screen.root) return;
   padFocusScreen(screen);
   const dir = padNavDir(p);
-  if (dir !== p.navDir) {
+  // v3.5.2: a direction still held from the run as a screen opens (a
+  // level-up mid-fight) waits to be let go before it moves the focus
+  // (not on the pad's first frame: the press that wakes a pad up steers)
+  const key = screen.name + ":" + game.state;
+  if (p.screenKey !== key) {
+    p.navLock = p.screenKey === "" ? null : dir;
+    p.screenKey = key;
+  }
+  if (p.navLock && dir === p.navLock) {
+    p.navDir = dir;
+  } else if (dir !== p.navDir) {
+    p.navLock = null;
     p.navDir = dir;
     p.navT = PAD.repeatDelay;
     if (dir) padMove(screen, dir, false);

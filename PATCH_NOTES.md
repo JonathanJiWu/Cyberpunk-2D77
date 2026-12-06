@@ -1,5 +1,48 @@
 # Patch Notes
 
+## v3.5.2: Polish, part 2 (2026-12-06)
+
+An audit of the controls, combat and progression, and fixes for what it found.
+
+### Controls
+- **Your controls stay with you through a boss's entrance and your landing.** Both lock your controls for a moment, and the lock used to let go of everything you held: on a phone the touch stick went dead under your thumb until you lifted it, and a held key or mouse button stopped counting. Now you stand still while it lasts and carry on the moment it ends. A jump or a shot tapped meanwhile is dropped, not saved up.
+- **No more accidental drops through platforms:**
+  - an analog stick wobbling at the edge of "down" (running diagonally down, say) used to count as tapping down twice. A held down now lets go a little further up than it takes hold;
+  - the double tap only counts when both taps are on the platform (a tap in the air, then one as you land, dropped you through).
+- **A flick of the touch stick jumps about 80% as high as holding it up.** The thumb springing back used to cut the jump short: a flick reached 40 to 67%, lower the quicker it was. Holding it up still jumps highest, and a quick tap of a key is still a short hop.
+- **Clicking another window pauses the run.** It used to play on, with your keys let go.
+- **Touchscreen laptops:** after a touch, the mouse or trackpad takes the controls back. The on-screen sticks no longer catch its clicks.
+- **The arrow keys move between a menu's buttons**, as the D-pad does. They used to do nothing from the button a menu opens on (Start, Drop In). Sliders and the name field keep their own arrows.
+- **With a controller, the prompts name its buttons:** HOLD DOWN at a terminal or the Ripperdoc (it said HOLD S), A TO ADD in the loadout, and the hacking screen's hints and Jack out button.
+- **The mouse:**
+  - Tetsu's right-click dash goes toward the cursor; it went the way he faced;
+  - right-clicking while firing works, and firing no longer sticks on after letting go of one of two buttons.
+- **Menus:**
+  - a direction still held on the pad as a screen opens (a level-up mid-fight) waits to be let go before it moves the focus, and a held key's repeats no longer spin the cards round;
+  - a pick counts once the cards are all in (0.5 s; it was 0.35 s), so a button still being mashed doesn't install a card;
+  - after a game over, the screen waits a second before a press counts, and Drop In waits a moment too, so a jump mashed through a death can't skip your score and start a new run.
+
+### Combat
+- **The Overseer's laser shows where it will sweep.** The red line used to point at you, half a sweep from where the beam came on, and flip its way every frame. Now it marks the edge the beam comes on at, a dashed line marks where it stops, and the arc between them is shaded. The arc flashes once it stops tracking you.
+- **Shooting down a Bomber Drone next to you no longer hurts you.** Its blast still hits the enemies around it. (Its own dive still does.)
+- **EMP BLAST no longer stuns bosses**, as no other stun does.
+- **Chain Lightning's jumps and Seeker Missiles that lose their target stay on screen.** The first target always had to be on screen; the jumps and retargets didn't.
+- **Seeker Missiles' blasts make a sound and push enemies back; Orbit Shards' hits make a sound.** Both were silent.
+- **Orbit Shards hit an enemy caught in Sudo's System Glitch or Time Dilation as often as any other.** They ran on the enemy's slowed clock: a third as often in a glitch, a quarter or less in Time Dilation.
+- **Enemies fire only from where you can see them.** A drone or a Mecha Wyrm that charged its shot on screen and then left it used to fire from off screen. (The Sniper Sentry still can: its laser sight shows on screen first.)
+- **A Rate Limiter's field slows Chrome's hammer wind-up too,** as it does Paine's bow draw.
+
+### Progression
+- **A level-up waits for a boss's entrance to finish** instead of opening over it.
+- **A boss's DATA CORE flies straight to you**, wherever the boss fell, and its WEAPON UPGRADE waits until it reaches you: the level-up comes first, then the weapon.
+- **A reroll isn't spent when no other cards can come up** (a milestone with only three skills left that can take it): the button says NO OTHER CARDS.
+- **No squad lands as a boss goes down.** The squad timer waits out the fight; the next squad comes 15 s after it.
+- **Near either end of the street, enemies come from the other side** instead of appearing on screen.
+
+### Feel
+- **The run cycle keeps pace with your speed:** slower on a half-tilted stick, quicker with Legs upgrades. The feet used to slide.
+- **With "reduce motion" on in your system settings, the screen shakes a quarter as much.**
+
 ## v3.5.1: Polish (2026-12-06)
 
 - **A steadier camera:**
