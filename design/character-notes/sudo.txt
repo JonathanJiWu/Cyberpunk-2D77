@@ -152,6 +152,8 @@ SPRITE SPEC
   Code adds flash, pellets, readout, glint, aura, code rain.
 - Must read at 1x on the dark neon city and at phone size (~40%).
 - Fallbacks: img/hackerman.png, then img/sudo.png (32x48 at 2.5x).
+- The v3.5 replacement art: a standalone kit, art/characters/sudo/
+  (start with its README.txt).
 
 GAPS
 - The owner settled these for the v3.5 art (2026-12-06): the X:

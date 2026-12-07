@@ -1,234 +1,497 @@
-SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
-Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
-all four ICs share. With spec.json, templates/, art/STYLE.txt,
-art/SPEC.txt and design/character-notes/sudo.txt. Model: Paine's art.
-Key: plain = established. G: = guidance.
+SUDO ("HACKERMAN") - DESIGN BRIEF
+Cyberpunk 2D77 v3.5.3 (2026-12-07). The complete design for his new
+art: who he is, his look, the style, the palette, every pose cell by
+cell, the portraits and the rules. This folder is self-contained:
+nothing outside it is needed. Start with README.txt.
+Key: plain = a rule. G: = guidance. DECIDED = the owner's call.
+"px" = pixels on the image you deliver. "game px" = pixels on the
+game's 1920x1080 screen. On a sprite sheet 1.5 px = 1 game px.
 
-REPLACES
-- img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1
-  centred on the feet at (-40, -115): his whole sprite in a run.
-- img/hero-landing3.png row 2 (y 240-359 of 320x600): 4 frames of
-  80x120, the run-start drop and every respawn.
-- img/bust-sudo.png 576x720 (cel cut-out): select stage and tiles,
-  co-op join, DATABASE. The new bust is bust-sudo.webp; this one stays
-  as its fallback (bustFallback), then RETIRE.
-- img/portraits3.png cell 2: the HUD face (64x64 shown 40x40), the
-  co-op panel. Becomes his own 5-face strip (OUTPUTS).
-- RETIRE when DONE: img/hackerman.png, img/sudo.png (32x48 fallbacks).
+CONTENTS
+ 1. THE GAME AND HOW IT USES THE ART   10. movement.png, CELL BY CELL
+ 2. WHO HE IS                          11. combat.png, CELL BY CELL
+ 3. HIS LOOK (KEEP)                    12. actions.png, CELL BY CELL
+ 4. DECIDED BY THE OWNER               13. aim.png (NOT NOW)
+ 5. HARD RULES                         14. TIMINGS
+ 6. THE STYLE                          15. THE PORTRAITS
+ 7. PALETTE                            16. MAKING THE IMAGES
+ 8. SPRITE SHEETS: GEOMETRY            17. COMMON MISTAKES
+ 9. PAINTED OR NOT                     18. ACCEPTANCE
 
-KEEP (IDENTITY)
-- His own original face; the black leather jacket is the one borrowed
-  cue; never the 80s-parody hacker (no mullet, no power glove).
-- Messy dark-blond mop (clumps falling down and out, a fringe, no
-  spikes), round thin-framed glasses with a green glare, a lopsided
-  nervous-cocky grin. Slight, ~95 game px, slouched, head forward.
-- Leather jacket open over a heather-grey terminal tee, indigo jeans,
-  sneakers with a green LED stripe; a big black battery pack (green
-  charge bars, an antenna with a green tip, a cable to the blaster).
-- EMP Blaster, a DIY shotgun: gunmetal, a tiny green status screen, 3
-  copper coils, pump, a flared muzzle with a round face of green
-  light. Right fist on the grip, left hand on the pump.
-- Green #5aff7a his only accent; orange headphones and copper small.
+1. THE GAME AND HOW IT USES THE ART
+- Cyberpunk 2D77 is a 2D side-scrolling action game in a neon city at
+  night: violet-black towers, rain, fog, signs in cyan, magenta and
+  amber. The screen is 1920x1080; phones show it at about 40%.
+- Sudo is one of its playable heroes. In play he stands 95 game px
+  tall, under a tenth of the screen's height
+  (reference/in-game-scale.png).
+- His sprites are frames of 112x144 game px, drawn 1:1 (one art pixel
+  per screen pixel) with smoothing off. You paint them 1.5x larger on
+  3 sprite sheets; the game's importer keys out the background, cuts
+  out each pose, scales it to 2/3 and lines up the feet.
+- Paint every pose facing right: the game mirrors them to face left.
+- Frames play with no in-betweens (14.): each must read on its own.
+- The game flashes his sprite white when he is hit and draws glows
+  over it: a clear value structure (a dark body, light accents) keeps
+  him readable under them.
+- His 5 portraits (paintings) give: the select-screen bust, the HUD
+  face that follows his state (shown at 40x40,
+  reference/in-game-hud.png), the win-screen painting and his entry in
+  the DATABASE (the game's character encyclopedia).
+- The game draws every effect itself: the blast, the pellets, the
+  glows, Time Dilation (9.; reference/in-game-blast.png and
+  in-game-time-dilation.png). The art is him, his gear and its lights.
 
-RESTYLE (STYLE.txt APPLIED)
-- Paine's painted look: ink tinted violet-black (G: #050508), 3-4 hard
-  value steps per material, soft blends only in portraits. Leather
-  glossy black #1f1f29, sharp gloss bands #d4d7ec; hair glossy
-  (#c99a5c, glints #f2d49c); tee, denim matte; gunmetal satin.
-- Not armoured: no panel lines on his clothes. Neon #5aff7a lives on
-  his gear (pack bars, antenna tip, the blaster's charge line, screen
-  and emitter, sneaker LEDs): 2 px+, pale core #d4ffdc. Portraits
-  bloom; sprites don't. The emitter's green disc (~10 px at 1x) is
-  his big IC-colour shape.
-- Eye light: the green lens glare (portraits #eafff0 to #7dffa0;
-  sprites a bright 1-2 px dot on the near lens). G: sneakers light
-  grey, not white (only gloss, neon and catchlights go near white).
-- Key top left and frontal (mirrors flip it); #a8ffba rim on the
-  right, 1 px in sprites. At ~40% the mop, pack and disc survive.
+2. WHO HE IS
+- SUDO, title "Hackerman": a playable hero for crowd control, the
+  glass cannon (light, quick, fragile).
+- Weapon: the EMP Blaster, a home-made shotgun of EM pellets that slow
+  what they hit. Special: Time Dilation, bullet time: the world slows,
+  he doesn't. Passive: System Glitch: his hits can glitch enemies and
+  hijack them into fighting for him.
+- Lore: "Never touched grass, never lost a CTF." He built his blaster
+  out of a microwave, a car battery and spite; jacked into the city's
+  security net on a dare and found it watches the people, not the
+  threats. Now he leaks. "His backpack is 90% battery."
+- Personality: wired, chatty and fearless online; nervous energy, a
+  cocky grin, always talking. "One bad joke away from a
+  breakthrough." Terminal jokes ("sudo make me a sandwich.", "This is
+  fine."); when he wins: "It's not a bug, it's a feature."
+- The game's narrator sums him up: "Leather jacket, battery pack, a
+  shotgun made of static."
+- DIY gear: coils, cables, tape, patches; never a polished corporate
+  weapon.
+- He reads as a young adult (G: early twenties). Not established: his
+  real name, heritage, voice. Don't add a name, a logo or text to him.
 
-DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+3. HIS LOOK (KEEP)
+Face and build
+- His own original face: no real person, no famous character.
+- Hair: a messy dark-blond mop: leaf-shaped clumps falling down and
+  out from the crown, a fringe; no spikes standing up.
+- Glasses: round, thin dark frames; the lenses filled with a green
+  screen glare (DECIDED).
+- Mouth: a lopsided, nervous-cocky grin, up at the far corner, teeth
+  showing; the far brow cocked up.
+- Skin: warm tan. Hands: bare (DECIDED).
+- Build: slight: narrow shoulders, short legs, about 6 heads tall; 95
+  game px soles to crown in the idle. Posture: a slouch, the head
+  pushed forward and down.
+Outfit
+- Jacket: glossy black leather, waist length, hanging open, the
+  collar turned up. In the portraits: wide lapels, a zip down the
+  open edge, a small green ">" pin on the lapel. The black leather
+  jacket is the one cue borrowed from the classic movie hacker;
+  everything else is his own.
+- Tee: heather grey, printed with a small terminal window (green dots
+  and a ">_" prompt).
+- Jeans: indigo. Sneakers: light grey (not white), grey soles, a thin
+  green LED stripe.
+- Battery pack: a big black box covering his back (in the sprites
+  about 9 x 24 x 15 game px), green charge bars on its sides, a thin
+  antenna with a glowing green tip on top (his left), straps over his
+  shoulders; a black power cable from the pack to the blaster.
+The EMP Blaster (a DIY shotgun)
+- In the sprites about 26 game px long: a gunmetal receiver with a
+  tiny dark-green status screen, a stubby stock (the cell port), a
+  pistol grip, 3 copper coils round the barrel, a pump fore-grip, a
+  flared muzzle whose round face glows green (about 10 game px
+  across), a green charge line along the top, the power cable.
+- His RIGHT fist on the pistol grip, his LEFT hand on the pump, in
+  every image.
+- In the portraits it rests on his right shoulder: a long gunmetal
+  tube, 3 thick copper coils, a flared dish (a dark face, a green neon
+  ring, a white-green core), a small meter, the cable back to the
+  pack.
+Silhouette keys (what reads first, even at 40%): the mop, the pack
+with its antenna, the green disc of the emitter; then the round
+glasses and the slouch.
+
+4. DECIDED BY THE OWNER (2026-12-06)
 - Glasses: glare-filled lenses, as his sprites read, in the portraits
-  too. The code's idle glint stays cyan.
-- Skin: warm tan. Hands: bare.
-- No headphones: today's portrait's orange cups are dropped.
-- The emitter stays green; the code's pellets and wavefront stay
-  violet #b06cff and cyan.
+  too. G: the eyes may show faintly through the glare where an
+  expression needs them (narrowed for the special, wide when hurt).
+- Skin: warm tan. Hands: bare (no gloves).
+- No headphones: the orange cups in today's portrait are dropped.
+- The emitter stays green. The game's pellets and wavefront stay
+  violet and cyan, and its idle glint on his glasses cyan: the game
+  draws those, not you.
 - The lore's "microwave": no visible part.
-- aim.png: not made for now; every shot shows the level frames.
+- aim.png: not made for now (13.).
+So, against today's art (reference/): keep the poses, the silhouette,
+the hair, the glasses' shape, the grin, the jacket, the tee, the pack
+and the blaster; change the style to painted (6.), drop the
+headphones, fill the lenses with glare, warm the skin, bare the hands.
 
-SOURCES TO MAKE (source/, .png or .webp)
-- G: paint portrait-default first; make the sheets with it as the
-  reference (same face, glasses, hair, the blaster in the same hands).
-- Paint on templates/<name>.png (same size and layout: cells, labels,
-  cyan ground lines, the red height bar, facing); deliver one flat key
-  colour, no guides, as source/<name>.png.
-- Sprite sources: 1200x896, 4 rows of 224 px, facing right (the
-  importer mirrors), flat key #ff00ff (far from green, orange, copper;
-  check gloss for pink spill). ONE scale: 1 game px = 1.5 source px
-  (downscale only); idle 142 px. Each cell: a 168x216 frame window
-  (112x144, Paine's frame) round the feet mark, the ground line y 210
-  (94%), the window 208 px above it to 8 px below; landing cells
-  120x180 (80x120). Keep everything within 84 px of the feet mark
-  either side (landing: 60). AIR keeps its height. The template draws
-  each window.
-- movement.png, 6 cols of 200 px, in reading order:
-  row 0 side: run 1-4 (leaning in, blaster at the hip aimed down-
-    forward), idle (slouch, head turned, blaster low), AIR (knees up,
-    blaster raised).
-  row 1 back (the pack): look-up (head tipped back), run 2-4, idle, AIR.
-  row 2 front (3/4): run 1-4, idle, AIR (G: unused today; true views).
-  row 3 landing: leap (AIR), impact (deep crouch, muzzle down), hold
-    (same, a small hard star on the near lens), rise; 2 cells empty.
-- combat.png, 5 cols of 240 px: row 0 attack: fire (level, emitter
-  white-hot #d4ffdc), recoil (muzzle kicks up, he leans back), pump
-  (fore-grip racked), recover, REF (idle: scale only, not used).
-  Fire and recoil are "strip" cells: painted pellets or flashes that
-  float free of him are dropped. Rows 1-3 empty.
-- actions.png (v3.5), 6 cols of 200 px, the movement grid:
-  row 0 crouch: enter (half down), idle (low, blaster level), fire,
-    recoil, pump, recover: the muzzle 38-46 game px above the soles
-    (57-69 px here) in the fire frame; crown 70-80 game px up (105-120
-    px here), feet on the feet mark. Fire and recoil are "strip".
-  row 1 hurt: hit, knocked back, recover, kneel, stand; 1 empty.
-  row 2 victory: breathe, push up the glasses, spin the blaster,
-    blaster on the shoulder, stand; 1 empty.
-  row 3 special, Time Dilation: hand to the temple, hands up to the
-    keys, typing, hit Enter, settle; 1 empty (the holo keyboard and
-    the slowed code are the code's: his hands only).
-- aim.png (v3.5, OPTIONAL), 4 cols of 300 px: rows straight up (-90),
-  up (-45), down (+45), straight down (+90, airborne); each fire,
-  recoil, pump, recover (fire and recoil "strip"). Without it every
-  shot shows the level frames, as today.
-- Painted in: the emitter face and LEDs (bright on fire, recoil).
-  Never painted (the code draws them): flash wedge, pellets,
-  wavefront, the holo readout, the lens glint, aura, code rain, rings,
-  tethers, smoke, halos.
-- portrait-default, -attack, -special, -hurt, -victory: 896x1200,
-  opaque, no key; one street, framing, outfit and light in all 5.
-  Waist-up 3/4 view, blaster on his right shoulder; crown ~y 110,
-  eyes ~260, chin ~320, face at x ~440-490; face, hands and emitter
-  out of the top and bottom 80 px; a 305 px square round the face
-  holds hair to chin. G: default: the lopsided grin. attack: firing,
-  gritted grin, emitter blazing. special: Time Dilation, calm, eyes
-  narrowed behind the glare, slowed green code round him. hurt: wide
-  eyes, a sweat drop, a cracked lens, a smoking pack (PG). victory:
-  a big open grin, blaster raised.
-- Background: rainy neon street at night, wet ground, low fog, green
-  and cyan signs in invented glyphs, darker and softer than him. G: a
-  market lane under tangled cables, not Paine's street.
+5. HARD RULES (THEY NEVER BEND)
+- Original: his own face; no likeness of a real person; no character,
+  costume or signature look from a game, film, anime or comic. Never
+  the 80s parody hacker: no mullet, no power glove.
+- No real brands, logos or landmarks; no text, letters, signatures or
+  watermarks. The tee's ">_" prompt and the portraits' sign glyphs
+  (invented, not a real alphabet) are the only marks.
+- PG: full-coverage clothing; no gore. Hurt means scuffs, a cracked
+  lens, sparks, smoke.
+- Green #5aff7a is his only accent. Never red #ff2457, blue #4da6ff,
+  magenta #ff4fd8 or amber #ffb02e as accents: other heroes own them.
+  Copper stays small.
+- Readable at 1x on the dark city and at ~40%: the silhouette first,
+  then the green, then the lens glare.
+- Exact sizes, names and layouts (8., 15.): nothing changes size.
 
-PROMPT SEEDS (G:)
-- Style: "anime-influenced painted game art, clean dark ink outline,
-  hard cel shading, glossy black leather, neon green lights".
-- Him: "slight young adult hacker, messy dark-blond hair, round thin
-  glasses with a green glare, black leather jacket over a grey
-  terminal-print tee, jeans, black battery backpack with green bars
-  and an antenna, homemade shotgun, copper coils, flared green
-  emitter".
-- Sheets: "<style>, sprite sheet, N columns x 4 rows, one full-body
-  figure per cell, <him>, slouched, facing right, <rows>, all the
-  same size, feet on each row's ground line, flat solid #ff00ff
-  background, no floor, shadow, muzzle flash, effects, text or
-  watermark, consistent scale".
-- Portraits: "<style>, waist-up illustration, 3/4 view, <him>, the
-  blaster on his right shoulder, rainy neon street at night, fog,
-  signs with invented glyphs, <expression>, no text".
+6. THE STYLE
+Portraits
+- Anime-influenced painted illustration: clean dark ink line art;
+  cel shading with hard shadow edges, soft blends only on skin and
+  glossy curves; glossy black leather with sharp light bands; the
+  gear's neon blooms softly; the green lens glare is his eye light.
+- Light: a cool key from the top left; a pale green rim from behind
+  on the right; the city's cool cyan bounce on the left; the emitter's
+  glow on his near jaw. The face is the lightest skin area.
+- The city behind is darker, cooler and softer than he is.
+Sprites
+- Painted sprites with a pixel-art finish. A dark ink outline: 1 game
+  px (1.5 px on the sheet), near-black tinted violet (#050508), never
+  flat grey; heavier outside, thinner inside.
+- 3-4 hard value steps per material; no soft blends, no bloom.
+- Big shapes first: a detail under 2 game px (3 px on the sheet)
+  merges into the jacket. Give the mop, the pack, the blaster and the
+  emitter clear shapes; then a few details that read at 1x.
+- The same key light on every frame: top left, frontal (the left
+  frames are mirrors: a frontal key hides the flip). A 1 game px rim
+  of #a8ffba on his right-hand edge. No cast shadow, no floor.
+Neon
+- He is not armoured: no panel lines or glowing seams on his clothes.
+  Neon #5aff7a lives on his gear only: the pack's charge bars, the
+  antenna tip, the blaster's charge line, status screen and emitter,
+  the sneaker LEDs.
+- Neon lines 2 game px wide or more (3+ px on the sheet), a pale hot
+  core #d4ffdc, dark edges. Sprites: the stripe only (the game adds
+  the glow). Portraits: a soft bloom.
+- His one big green shape: the emitter's glowing disc, about 10 game
+  px (15 px on the sheet).
+Eye light
+- The lens glare: in the portraits #eafff0 to #7dffa0 across the
+  lens; in the sprites a bright 1-2 game px dot on the near lens.
+Values
+- Night: values stay low. He reads by neon, rim light and highlights,
+  never by a bright body colour. Only gloss specular, neon cores and
+  catchlights go near white: the sneakers stay light grey.
+- Materials: glossy leather, matte cotton, matte denim, satin
+  gunmetal, copper.
+Readability
+- At ~40% only the silhouette, big colour shapes and the brightest
+  lights survive: the mop, the pack, the green disc. Check every frame
+  small.
 
-OUTPUTS
-- img/hackerman3.png 672x3024 (v3.5: 21 rows x 6 of 112x144, Paine's
-  frame), 1:1 (1 art px = 1 game px): row 0 front (movement row 2);
-  1 = mirror of 2; 2 right (movement row 0); 3 back (movement row 1);
-  4/5 attack left/right (combat row 0, cols 0-3); 6/7 crouch left/
-  right (actions row 0); 8 hurt, 9 victory, 10 Time Dilation (actions
-  rows 1-3, facing right: the code mirrors them); 11-15 / 16-20 aim
-  -90, -45, 0, +45, +90 left / right (aim.png rows 0-1, combat row 0,
-  aim.png rows 2-3; empty without aim.png). Soles on row 139.
-- img/hero-landing3.png row 2 only (movement row 3, cols 0-3).
-- NEW img/bust-sudo.webp 576x720 (quality 0.86, ~85 KB): a cover crop
-  of portrait-default centred on its face box (y 0-1120).
-- NEW img/sudo-victory.webp 448x600 (quality 0.82): portrait-victory
-  at half size, the win panel (as Paine's paine-victory.webp).
-- NEW img/sudo-portraits.png 320x64, opaque: default, attack,
-  special, hurt, victory (each the 305 px face square at 64x64).
-- img/portraits3.png cell 2 only (region 128,0,64,64): the default face
-  (a 0.38 square), so the HUD shows it before the code change below;
-  the other cells stay identical (the importer checks).
-- fps (code, unchanged): run 10; attack 4 frames in 0.26 s; landing:
-  impact 0.12 s, hold to 0.75 s, rise.
-- Anchors: once the art is in, add to spec.json (source px, read off
-  the --debug preview): "muzzle" (the emitter face's centre) in combat
-  cells 0,0-0,3 and movement 0,4; "keys" (the status screen) in combat
-  0,0; "glint" (the near lens) in movement 0,4. The import then prints
-  CHARACTERS.sudo.art.fx.muzzle, muzzles[0-3] (the blast leaves
-  muzzles[0]), idleMuzzle, keys and glint, from the feet. The same
-  anchors in actions cells 0,1-0,5 print CHARACTERS.sudo.art.crouch.fx
-  (muzzle, muzzles, idleMuzzle, keys, glint); "muzzle" in aim.png's
-  fire cells prints CHARACTERS.sudo.art.aim.muzzle (5, -90 to +90).
-- Code: CHARACTERS.sudo.art keeps img "hackerman3", fw, fh, idle 4,
-  air 5; fx as printed. CHARACTERS.sudo.bust "img/bust-sudo.webp",
-  bustFallback "img/bust-sudo.png", bustOpaque: true (the select stage
-  and co-op join fill their frame, as Paine's); bustFace as printed.
-  LANDING_ROWS.sudo (lives.js) stays 2.
-- Code, new: a CHARACTERS.sudo.faces field (the strip's file; core.js loads it as IMG.sudoPortraits).
-  render.js faceIndex picks the face (v3.5.3: every IC with a faces
-  field, in Paine's order: victory, special, hurt, attack, default;
-  FACE_SPECIAL / FACE_ATTACK hold each IC's tests, his or hers below). His: attack p.fireAnim > 0, special p.dilation > 0,
-  hurt p.hurtAnimT > 0 or HP <= 30% (v3.5.3: player.js hurtPlayer
-  sets hurtAnimT for every IC).
-- Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [6, 7],
-  enter 0, idle 1, attack 2, fx: the printed crouch anchors } (player.js
-  crouches an IC only once its sheet has these rows); reactions {
-  hurtRow 8, victoryRow 9, frames 5, fps 8 }, special { row 10, frames
-  5, fps 15 }: heroFrame plays the reactions rows for every IC with the field
-  (v3.5.3, as Flyer's); the special row is still Paine's alone:
-  generalize it to every IC with the field (AGENT-INSTRUCTIONS.txt
-  step 9 d-e). With aim.png: aim { rows [11, 16], n 5, from -90, step 45 }
-  (Paine's aimStep), the blast from aim.muzzle.
-- Code, v3.5: the win panel shows each IC's own victory image
-  (v3.5.3: CHARACTERS.<id>.victory, main.js victoryArtEl): set it to
-  img/<id>-victory.webp.
-- Tests (tests/game.test.cjs): hackerman3's pinned size becomes
-  672x3024 (the rest stay: heroLanding3 320x600, portraits3 320x64,
-  busts 576x720); the
-  DATABASE test pins "img/bust-sudo.png": now .webp; add the strip to
-  "IC art: the 80x120 sheets..."; the EMP Blaster anchor test reads
-  the new fx (muzzles[0] x must stay > 10); "Paine art states" uses
-  faceIndex already (v3.5.3).
+7. PALETTE (reference/palette.png shows every swatch)
+NEON (his only accent)  #5aff7a neon; #d4ffdc hot core (sprites);
+                        #e4ffe9 hot core (portraits); #a8ffba rim
+LENS GLARE              #eafff0 bright to #7dffa0 deep; frames #1c1d24
+STATUS SCREEN           #0b3b2c
+INK (outline)           #050508 (violet-black)
+LEATHER (glossy)        portraits: #0f0f15 shade, #1f1f29 base,
+                        #484859 light, #d4d7ec gloss bands;
+                        sprites: #050508 to #424260, sheen #9aa4d0;
+                        a cool bounce #1a2238
+HAIR (dark blond)       portraits: #3f2913 deep, #6c4824 shade,
+                        #9c6f3c base, #c99a5c light, #f2d49c glints;
+                        sprites: #1c120a to #c99a5c, sheen #f2d49c
+SKIN (warm tan)         #3b1f24 deep, #dc9d81 mid, #ffe6cf light;
+                        brows #4a2e16
+TEE (heather grey)      #2c2c3a shade, #535866 base, #b2b2c6 light
+JEANS (indigo)          #0b0e1e to #3e4f86
+SNEAKERS (light grey)   #4a4a66 shade; G: #9a9ab0 mid, #c8c8d6 light
+BATTERY PACK            #08080e to #36364c
+BLASTER (gunmetal)      #12141c shade, #4a4e5c base, #98a0be light
+COPPER (keep small)     #3a1606 shade, #c46f2e base, #ffd08a light
+RESERVED (never his)    #ff2457, #4da6ff, #ff4fd8, #ffb02e
+DRAWN BY THE GAME       pellets #f4ecff, their glow #b06cff (violet,
+                        also his RAM meter), cyan tails: never paint
+SHEET BACKGROUND (KEY)  #ff00ff: keep every colour on him 50+ away
+                        from it (RGB distance): no pink or purple
 
-SPEC, TEMPLATES, CHECKS
-- spec.json is the recipe above; templates/ holds movement, combat,
-  actions, aim and the 5 portraits (the bust and win-panel boxes, the
-  HUD squares, the face box).
-- npm run art:check: ok; sources missing until the art comes (aim.png
-  optional); a warning that hackerman3 is 480x720 until the import
-  makes it 672x3024.
-- npm run art:roundtrip: ok. The output's "today" lays today's 80x120
-  frames on the new 112x144 grid (baseline 115 on 139, centred): rows
-  0-5, the landing row and portraits3 ok (overlap 100%, moved up to
-  1px). Rows 6-20 (crouch, hurt, victory, special, the aim rows) are
-  planned, not compared until the art lands; the strip, the bust and
-  the win panel are new files.
+8. SPRITE SHEETS: GEOMETRY
+The templates (templates/movement.png, combat.png, actions.png) draw
+all of this: each cell's row,col, pose label and tags (AIR...), the
+ground lines, the feet marks, the yellow height bar (soles to crown),
+a facing arrow and the dashed frame window. Paint on that layout, or
+give the template to the image tool as the layout; deliver none of
+the guides.
+File
+- PNG, 8-bit sRGB, RGB or RGBA. Never JPEG: its blocks smear the key
+  colour into the outline.
+- Canvas exactly 1200x896. (A larger image of the same 4:3 shape is
+  scaled down; any other shape is refused.)
+- Background: one flat key colour, exactly #ff00ff, edge to edge,
+  empty cells included. No gradient, noise, floor, shadow, vignette,
+  grid lines or labels. (Or transparent, alpha 0: also accepted.)
+- Keying: a pixel within RGB distance 14 of #ff00ff is background,
+  wherever it is; 14-44 next to the background is a soft edge. So
+  every colour on him stays 50+ away from #ff00ff, and no magenta
+  spill on the glossy leather, the gunmetal or the lenses.
+Grid
+- 4 rows of 224 px. movement.png and actions.png: 6 columns of 200
+  px. combat.png: 5 columns of 240 px.
+- Ground line of row r: y = 210 + 224 r: y 210, 434, 658, 882.
+- Feet mark (the cell's centre column on its ground line): x 100 300
+  500 700 900 1100 (6 columns); x 120 360 600 840 1080 (5 columns).
+- Frame window, the dashed box (nothing outside it shows in the
+  game): 168x216 px round the feet mark: 84 px each side, 208 above
+  the ground line, 8 below. It becomes the game's 112x144 frame.
+    6 columns, x: 16-184 216-384 416-584 616-784 816-984 1016-1184
+    5 columns, x: 36-204 276-444 516-684 756-924 996-1164
+    rows, y:      2-218  226-442  450-666  674-890
+- The landing row (movement row 3) has a smaller window, the game's
+  80x120 landing frame: 120x180 px, 60 each side, 172 above the line,
+  8 below: x 40-160, 240-360, 440-560, 640-760; y 710-890.
+- G: keep 16 px clear of a cell's sides. Nothing crosses a cell line.
+Scale
+- ONE scale for every pose on every sheet: 1.5 px = 1 game px.
+- The standing idle (movement 0,4) is 142 px from soles to the top of
+  the hair (95 game px): the yellow height bar. The other standing
+  poses come out within about 5% of it.
+- Never resize a pose to fill or fit its cell: a crouch comes out
+  shorter, a raised blaster taller. A pose that breaks its window is
+  re-posed (the blaster turned up or down, the elbows in), never
+  shrunk on its own.
+Placement
+- Facing right in every cell. Generate each pose facing right; never
+  mirror a render to fix its facing (the blaster would switch hands).
+- Grounded poses: soles on the ground line, the stance's middle
+  (between the feet) on the feet mark. Run frames are lined up by the
+  body's middle (hips to chest), so the cycle doesn't slide.
+- AIR poses (the jumps, the landing's leap): drawn lifted, where the
+  pose puts them: a jump's soles about 30 px (20 game px) above the
+  line, the body centred over the feet mark. Never drop an airborne
+  body onto the line.
+- "Strip" cells (the fire and recoil frames): a painted bit that
+  floats free of him (a pellet, a flash) is dropped. Paint none.
+- REF cell (combat 0,4): his standing idle again, a scale check for
+  people; the game doesn't use it.
+- Empty cells ("(unused)"): the key colour only.
 
-NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
-- DONE: templates draw each output frame's box at the source's scale
-  (where the import cuts).
-- DONE: guide colours are picked against the key (on magenta the height
-  bar turns yellow).
-- DONE: labels of crops that share a square no longer overprint (the
-  0.38 workaround can stay or go).
+9. PAINTED OR NOT
+Painted on the sheets: him, the blaster, the pack and the lights that
+belong to the gear: the emitter's face (white-hot #d4ffdc in the fire
+and recoil frames), the status screen, the charge bars and charge
+line, the antenna tip, the sneaker LEDs; and the small hard star on
+his near lens in the landing's hold frame.
+Never painted on the sheets (the game draws them;
+reference/in-game-blast.png and in-game-time-dilation.png): the
+muzzle flash, the pellets, the wavefront arc, the holo readout over
+the gun, the glint on his glasses, glows, halos, auras, Time
+Dilation's rings, vignette and code rain, the holo keyboard, the
+hijack tethers, sparks, smoke, dust, motion blur, speed lines,
+ground shadows, UI and text.
+The portraits are paintings: there the effects are painted (bloom,
+the blazing emitter, the slowed code).
 
-ACCEPTANCE
-- Reads at 1x on all three city layers and at ~40%, mirrored, under
-  the hit, slow and hijack washes: mop, pack, green disc first.
-- One scale: no size pop between run, idle, air, attack, landing,
-  crouch, hurt, victory, the special and the aims; soles on row 139 in
-  grounded frames, one feet x; AIR frames lifted, not dropped. No
-  slivers, no cut barrel or antenna.
-- The crouch: crown 70-80 game px, feet on the standing feet, the
-  level shot's muzzle 38-46 px up (it hits a 48 px crawler).
-- Nothing painted that the code draws; the blast leaves the emitter;
-  the readout sits over the screen; the glint on the lens.
-- Portraits: one scene and light; the HUD square and the 4:5 crop
+10. movement.png (6 x 4, CELLS 200x224), CELL BY CELL
+row 0, side view (his main view in play):
+  0,0-0,3 run 1-4: leaning in, head forward, the blaster at the hip
+    aimed down and forward; a 4-frame cycle, each frame a clear pose.
+  0,4 idle: the slouch, head turned, the blaster low. Exactly 142 px.
+  0,5 jump (AIR): knees up, the blaster raised; drawn lifted.
+row 1, back view (the pack toward us):
+  1,0 look up: head tipped back (shown when he looks up at something
+    over the street).
+  1,1-1,3 run 2-4 from behind. 1,4 idle from behind. 1,5 jump (AIR).
+row 2, front 3/4 view: run 1-4, idle, jump (AIR). OPTIONAL: not
+  shown in play yet; it may stay the key colour. G: if painted, true
+  front views, not the side poses turned.
+row 3, the hero landing (the run's opening drop and every respawn;
+  the smaller 120x180 windows):
+  3,0 leap (AIR): falling, gathering for the landing.
+  3,1 impact: a deep crouch, the muzzle down to the street.
+  3,2 hold: the same, with a small hard star on the near lens
+    (painted: the one effect on the sheets).
+  3,3 rise.
+  3,4-3,5 empty.
+  Keep everything within 60 px of the feet mark either side: point
+  the blaster down, not forward.
+
+11. combat.png (5 x 4, CELLS 240x224), CELL BY CELL
+row 0, the EMP Blaster's attack (4 frames in 0.26 s):
+  0,0 fire: level, the emitter white-hot #d4ffdc. Strip. The
+    emitter's centre more than 15 px (10 game px) ahead of the feet
+    mark: the blast leaves from it.
+  0,1 recoil: the muzzle kicks up, he leans back. Strip.
+  0,2 pump: the fore-grip racked.
+  0,3 recover.
+  0,4 REF: his standing idle (scale only).
+rows 1-3: empty (the key colour).
+
+12. actions.png (6 x 4, CELLS 200x224), CELL BY CELL
+row 0, the crouch (down on the ground; he can shoot from it):
+  0,0 enter: halfway down, the blaster as in the idle.
+  0,1 idle: low, the blaster level.
+  0,2 fire (strip), 0,3 recoil (strip), 0,4 pump, 0,5 recover: the
+    standing attack's 4 phases, from the crouch, level.
+  - Height: the crown 105-120 px above the ground line (70-80 game
+    px), about two thirds of the idle's 142. A crouch as tall as the
+    idle is wrong: the game shrinks his hitbox when he crouches, and
+    the art must show it.
+  - Feet on the feet mark, as in the idle: crouching never slides him.
+  - In the fire frame the emitter's centre 57-69 px above the ground
+    line (38-46 game px): a level shot from the crouch must hit the
+    smallest enemy (48 game px tall) head-on.
+row 1, hurt (on a heavy hit): hit | knocked back | recover | kneel |
+  stand | empty. Grounded (the knock-back stays on his feet).
+row 2, victory (the win screen, looped): breathe | push up the
+  glasses | spin the blaster | the blaster on the shoulder | stand |
+  empty.
+row 3, special, Time Dilation: hand to the temple | hands up to the
+  keys | typing | hit Enter | settle | empty. His hands only: the holo
+  keyboard and the slowed code are the game's.
+
+13. aim.png (NOT NOW)
+- DECIDED: not made for now; every shot shows the level frames.
+- Its template stays in templates/ for later: 4 x 4 cells of 300x224;
+  rows straight up (-90), up (-45), down (+45) and straight down (+90,
+  airborne); each fire, recoil, pump, recover.
+
+14. TIMINGS (THE GAME'S)
+- Run: 4 frames at 10 a second, looping. Idle and jump: held.
+- Landing: the leap while falling; impact 0.12 s; hold to 0.75 s;
+  rise.
+- Attack: 4 frames in 0.26 s.
+- Crouch: enter 0.08 s going down and again coming up; idle held; the
+  attack as standing.
+- Hurt: 5 frames at 8 a second, once (0.625 s), on a hit of 25+.
+- Victory: 5 frames at 8 a second, looped.
+- Special: 5 frames at 15 a second, once (0.35 s).
+- Frames are cut with no in-betweens: each reads on its own (a clear
+  silhouette, the blaster visible, the feet planted).
+
+15. THE PORTRAITS (5 PAINTINGS)
+File
+- 896x1200 (3:4), opaque (no key colour, no transparency), PNG, under
+  the exact names. G: save exactly 896x1200 so the boxes below hold.
+Pose and scene
+- Waist-up (to mid-thigh), 3/4 view, facing right, the blaster on his
+  right shoulder, his right fist on the grip.
+- One street, camera, framing, outfit and light in all 5: only the
+  pose, the expression and his effects change.
+- Background: a rainy neon street at night (G: a market lane under
+  tangled cables), wet ground, low fog, green and cyan signs in
+  invented glyphs; darker, cooler and softer than him.
+The face box (drawn on templates/portrait-*.png)
+- The face inside x 355-575, y 105-325: the crown about y 110, the
+  eyes about y 260, the chin about y 320, the face centred at x
+  440-490. Hair may touch the top edge.
+What the game cuts from them (keep the whole head in each)
+- His HUD face: the 305 px square x 312-617, y 62-367 of each
+  painting, at 64x64, shown at 40x40: the expression must read there.
+- The fallback HUD face: a 340 px square x 295-635, y 45-385 of the
+  default.
+- The select-screen bust: the default's top 896x1120 (y 0-1120),
+  shown at 576x720.
+- The win-screen painting: the victory painting at half size.
+- So: the face, hands and emitter stay out of the top and bottom 80
+  px (y < 80, y > 1120); nothing important below y 1120.
+The five
+- portrait-default: the lopsided grin; the blaster at rest on his
+  shoulder. Make it first: it fixes his look for every other image.
+- portrait-attack: firing to the right from the shoulder: a gritted
+  grin, the emitter blazing.
+- portrait-special: Time Dilation: calm, eyes narrowed behind the
+  glare, slowed green code drifting round him.
+- portrait-hurt: wide eyes, a sweat drop, a cracked lens, a smoking
+  pack (PG: no blood).
+- portrait-victory: a big open grin, the blaster raised.
+
+16. MAKING THE IMAGES (A PIPELINE THAT HOLDS THE NUMBERS)
+Image models don't hold a grid, a scale or a key colour exactly.
+Generate freely, then build every sheet with a script that enforces
+8. (G: Python 3 + Pillow, or anything that writes 8-bit PNG.) Keep
+every image's prompt with it. PROMPTS.txt has the prompts.
+Identity
+- Generate portrait-default until it matches 3. and 4. Then a
+  full-body model sheet: side view facing right, 3/4 front, back, on
+  a plain background. These two are the references for every later
+  image: give them to the image tool (image-to-image or reference
+  images) and repeat the description block from PROMPTS.txt word for
+  word in every prompt. Check the blaster hand in both.
+Poses, one sheet row at a time
+- Generate each row as one wide image: the standing idle first (the
+  scale reference), then the row's poses left to right; the same
+  character at the same size, full body, facing right, all on one
+  ground line, wide gaps between the figures, a flat plain background
+  (#ff00ff if the tool can), no floor, shadow or effects. Poses in one
+  image share a scale; separate images don't.
+- A pose that fails: regenerate it with the idle beside it (two
+  figures), never alone.
+- Render big (figures 400-1000 px tall) and only ever scale down.
+- Reject an image with extra or missing limbs or fingers, the blaster
+  in the wrong hand, a changed face, outfit or colour, text, a logo,
+  a watermark, a floor or cast shadow, motion lines, glows or effects
+  the game draws, or a part cut by the image's edge.
+Build a sheet (the script), for each row image
+  a. Background to alpha: pixels within RGB distance ~40 of the
+     image's border colour become transparent (or use a matting tool);
+     then shrink the alpha by 1 px to remove halos.
+  b. Split the figures at the image columns with no opaque pixel.
+     Join small detached pieces (a strap, the antenna tip: under 2% of
+     a figure) to the nearest figure; delete effects.
+  c. Measure the idle: H = its lowest minus its top opaque row (alpha
+     >= 0.5). f = 142 / H. Scale every figure of the image by the same
+     f, with a downscaling filter (area or Lanczos).
+  d. Place each figure in its cell (row r, column c): grounded: its
+     lowest opaque row on y = 210 + 224 r, the stance's middle (a run:
+     the hips) on the feet mark; AIR: lifted by its gap above the
+     image's ground line times f, centred on the feet mark.
+  e. Composite onto a 1200x896 canvas of exactly #ff00ff: alpha >= 0.5
+     opaque, else the key (crisp edges, no fringe). Or keep the alpha
+     on a transparent canvas.
+  f. Save as 8-bit PNG under the exact name, in source/.
+Portraits
+- Generate at 3:4 with room round him, then crop and scale so the
+  face sits in the face box (15.) at exactly 896x1200.
+- The other 4 from portrait-default (image-to-image): the same
+  street, camera, light and outfit; only the pose, the expression and
+  the effects change. Re-check the face position in each: the HUD
+  crop is fixed.
+Check
+- python3 check_delivery.py (it checks the numbers), then
+  CHECKLIST.txt (what a script can't see). Redo until both pass.
+
+17. COMMON MISTAKES (EACH ONE SENDS THE IMAGE BACK)
+- A crouch as tall as the idle. The crouch idle's crown is 105-120 px
+  above the line; the idle's is 142.
+- A face outside the face box: the HUD crop is fixed (15.), so the
+  HUD shows a chin or a forehead.
+- A landing pose wider than its 120 px window: point the blaster down
+  and keep the elbows in.
+- Poses resized to fill their cells, or a different scale per sheet:
+  his size pops between run, attack and crouch.
+- A background that isn't exactly #ff00ff (a gradient, noise, a
+  floor, a JPEG), or magenta reflected in his glossy jacket.
+- Painted muzzle flashes, pellets, glows, smoke or motion lines.
+- A render mirrored to face right: the blaster switches hands.
+- The old look: headphones, clear blue lenses, gloves, white
+  sneakers; or the parody look: a mullet, a power glove.
+- The word "Hackerman" in an image prompt: it pulls in a famous film
+  parody character. Describe him instead (PROMPTS.txt).
+- A different face, hair or outfit from image to image: every image
+  copies the approved portrait-default.
+- An extra accent colour (red, blue, magenta, amber) or big copper.
+
+18. ACCEPTANCE
+- Reads at 1x on the dark city and at ~40%, mirrored, under a white
+  hit flash: the mop, the pack and the green disc first.
+- One scale: no size pop between run, idle, jump, attack, landing,
+  crouch, hurt, victory and the special; soles on the ground line in
+  grounded frames, at one feet x; airborne frames lifted, not
+  dropped. No slivers, no cut barrel or antenna.
+- The crouch: the crown 70-80 game px (105-120 px), the feet on the
+  standing feet, the level shot's emitter 38-46 game px (57-69 px) up.
+- Nothing painted that the game draws; the emitter where the blast
+  leaves; the status screen where the readout sits; the near lens
+  where the glint goes.
+- Portraits: one scene and light; the HUD square and the select crop
   keep hair to chin; the faces read at 40 px.
 - Green his only accent; his own face (no real person, no parody
   hacker); original; PG (cracks and smoke, no gore).
+- check_delivery.py: no FAIL; each WARN explained. CHECKLIST.txt: every
+  box ticked.

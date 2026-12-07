@@ -641,6 +641,11 @@ Tests (tests/game.test.cjs):
   win shows his painting.
 
 11. SUDO (art/characters/sudo; img/hackerman3.png; key #ff00ff)
+His directory is a standalone kit (v3.5.3; its README.txt): a
+self-contained BRIEF.txt, PROMPTS.txt, CHECKLIST.txt,
+check_delivery.py, reference/ and INTEGRATION.txt. For his code and
+tests INTEGRATION.txt is newer than this section (v3.5.3's hooks are
+in; the line numbers here have moved).
 Identity (keep; design/character-notes/sudo.txt):
 - His own original face. The black leather jacket is the one borrowed
   cue; never the 80s parody hacker (no mullet, no power glove).

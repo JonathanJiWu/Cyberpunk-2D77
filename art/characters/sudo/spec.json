@@ -2,7 +2,7 @@
   "id": "sudo",
   "name": "SUDO",
   "category": "characters",
-  "notes": "v3.5 art kit (art/characters/ART-KIT.txt, BRIEF.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. Sudo's aim.png (his blaster at 4 angles) is optional. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 like Paine's (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells.",
+  "notes": "v3.5 art kit, standalone (README.txt, BRIEF.txt; the import: INTEGRATION.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. aim.png (his blaster at 4 angles) is optional and not made for now. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells.",
   "background": "#ff00ff",
   "baseline": 0.94,
   "figureHeight": 0.636,

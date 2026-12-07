@@ -9,6 +9,10 @@ paint on. Paine's set (art/characters/paine) is the model: the same
 shot) are in her BRIEF's BOW AIMS. Where a BRIEF and this file
 differ, the BRIEF is right for its IC; for the importer, art/SPEC.txt
 is.
+Sudo's directory is a standalone kit (v3.5.3; its README.txt): his
+BRIEF needs no other file, and PROMPTS.txt, CHECKLIST.txt,
+check_delivery.py, reference/ and INTEGRATION.txt (his import, code
+and tests) sit with it, so it can go to an artist on its own.
 
 THE FILES (art/characters/<id>/source/, these exact names)
 FILE                   CANVAS    GRID, CELL     HOLDS
@@ -158,7 +162,7 @@ THE GAME FILES (the import writes them)
   Rows 0-3 front, left (the mirror), right, back; then the attacks
   left/right, the crouch left/right, then hurt, victory and the
   special facing right (the code mirrors them). Each BRIEF's OUTPUTS
-  list the rows.
+  list the rows (Sudo's: his INTEGRATION.txt).
 - hero-landing3.png: the IC's row, 80x120 frames.
 - The bust, the face strip, the portraits3 cell, the win panel.
 - Flyer's drones3.png 160x24 (5 frames of 32x24).

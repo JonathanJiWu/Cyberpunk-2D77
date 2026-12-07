@@ -1,0 +1,53 @@
+SUDO ("HACKERMAN") - REFERENCE IMAGES
+Cyberpunk 2D77 v3.5.3. What each image here shows. They show his art
+as it is in the game today (v3.4 pixel art and a cel cut-out): the
+identity to keep. The new art changes the style and a few details
+(BRIEF.txt 3.-4.).
+
+today-sprites.png
+  His in-game sprites today: 6 rows of 80x120 frames, shown 3x, rows
+  and columns labelled (the game's own layout: it mirrors the left
+  rows; you paint facing right only, on the new layout in templates/).
+  KEEP: the poses, the slouch, the silhouette (mop, pack, antenna,
+  blaster), the green disc of the emitter, the glare on the glasses.
+  CHANGE: the style to painted (BRIEF.txt 6.), the frame to 112x144
+  (the scale in BRIEF.txt 8.), the white sneakers to light grey.
+
+today-landing.png
+  His hero landing today (the run's opening drop, every respawn): leap,
+  impact, hold (the star on the lens), rise; 80x120 frames, 3x.
+
+today-bust.png
+  His select-screen bust today (a cel cut-out, 576x720).
+  KEEP: the mop, the round glasses, the lopsided grin, the open black
+  leather jacket, the terminal-print tee, the pack with its antenna,
+  the blaster's coils and flared green emitter, on his right shoulder.
+  CHANGE (the owner's decisions): no headphones; the lenses filled
+  with green glare (not clear lenses with blue eyes); warm tan skin
+  (not fair pink); bare hands (not a dark fist); the painted style;
+  the new portraits are opaque paintings with a street behind him.
+
+today-hud-face.png
+  His HUD face today (64x64), shown 4x. The new one is cut from each
+  portrait (BRIEF.txt 15.).
+
+palette.png
+  Every colour of BRIEF.txt 7., as swatches with their hex values.
+
+in-game-scale.png
+  A quarter of the game's 1920x1080 screen at 1x, him on the street:
+  how small he is in play (95 game px). Big shapes first.
+
+in-game-blast.png (2x)
+  His blast as the game draws it: the pale flash wedge, the pellets,
+  the violet wavefront, the green readout box over the blaster. The
+  game draws all of it: never paint it on the sheets.
+
+in-game-time-dilation.png (2x)
+  Time Dilation as the game draws it: the green aura, the code rain,
+  the rings. The game's: never paint it on the sheets. (The special
+  portrait paints its own slowed code.)
+
+in-game-hud.png (2x)
+  The HUD corner: his face shows at 40x40 next to his name. The
+  portraits' faces must read that small.

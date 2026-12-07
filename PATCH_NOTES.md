@@ -27,6 +27,12 @@ Flyer is redrawn with the owner's painted art, and every animation it brings is 
   - `tools/art_ics.py` skips her sheet;
   - `tools/art_props.py` draws the old drones only into a preview folder;
   - a full `tools/art_portraits.cjs` run keeps her face cell in `portraits3.png`.
+- **Hackerman's art kit is one standalone folder** (`art/characters/sudo/`), ready to hand to an artist on its own. It holds:
+  - a start-here `README.txt` and a brief that needs no other file;
+  - ready prompts and a checklist;
+  - `check_delivery.py`, which checks a delivery's sizes, background, frame windows, ground lines, idle and crouch heights and the emitter;
+  - reference images of his art today, his palette and the effects the game draws round him;
+  - the developer's import, code and test steps (`INTEGRATION.txt`).
 
 ## v3.5.2: Polish, part 2 (2026-12-06)
 

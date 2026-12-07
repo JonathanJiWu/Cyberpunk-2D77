@@ -316,6 +316,13 @@ The art is being replaced, piece by piece, by new painted art in the style of Pa
 - `templates/`: layout guides for each source image (cells, poses, ground lines, the character's height, facing, the background colour), made from the spec;
 - `source/`: the new source images.
 
+Sudo's directory, `art/characters/sudo/`, is a standalone kit that can be handed to an artist on its own. Besides those four, it holds:
+- `README.txt` (start here); its `BRIEF.txt` needs no other file;
+- `PROMPTS.txt` and `CHECKLIST.txt`;
+- `check_delivery.py`, which checks a delivery's numbers (Python 3 and Pillow);
+- `reference/`: his art today, his palette and the game's effects round him;
+- `INTEGRATION.txt`: the import, the code and the tests.
+
 `tools/art_import.cjs` turns a directory's sources into the game's images: it keys out the flat background, finds each pose (whole, even if it crosses a grid line, without its neighbours' slivers), scales each sheet by one factor, puts the feet on the baseline (jumps stay lifted), mirrors the left-facing rows, fills a row from a stand-in (`"else"`) until its new source image is painted, can rewrite one region of a shared sheet and nothing else, crops portraits and busts, and writes small PNGs (or WebP for opaque paintings). It prints the code fields to update, such as Paine's arrow anchors.
 
 | Command | What it does |

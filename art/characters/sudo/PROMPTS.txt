@@ -1,0 +1,209 @@
+SUDO ("HACKERMAN") - PROMPTS FOR AN IMAGE TOOL
+Cyberpunk 2D77 v3.5.3. One prompt per image, built from the blocks
+below. BRIEF.txt 16. has the pipeline round them (generate, then
+build each sheet with a script to the exact numbers).
+Key: <NAME> = paste that block here, word for word.
+
+HOW TO USE THEM
+- Paste <DESCRIPTION> into every prompt, unchanged: one character.
+- Make portrait-default first. Once it's approved, give it (and the
+  model sheet, prompt 2) to the tool as reference images for every
+  later prompt (image-to-image, or "reference image" / "character
+  reference", whatever the tool calls it).
+- Never write "Hackerman" in a prompt: the word pulls in a famous film
+  parody character. Describe him instead (that's what the blocks do).
+- Never ask for a real person's look, a film's or game's character,
+  or "an 80s hacker".
+- If the tool takes a negative prompt, paste the <AVOID...> block.
+- Sheets: ask for the figures big (each 400-1000 px tall) and scale
+  down when you build the sheet; never scale up.
+- Each row prompt starts with the standing idle: the scale reference
+  for that image. When you build the sheet, each figure goes to its
+  cell in the order BRIEF.txt 10.-12. lists (an idle that isn't one
+  of the row's cells is only the reference).
+
+BLOCKS
+<DESCRIPTION>
+SUDO, an original character: a slight young man in his early twenties
+with a lopsided, nervous-cocky grin; messy dark-blond hair in loose
+leaf-shaped clumps falling down and out, with a fringe, no spikes;
+round thin dark-framed glasses whose lenses are filled with a bright
+green screen glare; warm tan skin; bare hands; a glossy black leather
+jacket, waist length, hanging open, collar turned up; a heather-grey
+t-shirt printed with a small terminal window (green dots and a ">_"
+prompt); indigo jeans; light-grey sneakers with grey soles and a thin
+green LED stripe; a big black battery backpack with green charge bars
+on its sides and a thin antenna with a glowing green tip, a black
+cable from the pack to his gun; his gun is a home-made pump shotgun: a
+gunmetal body with a tiny green status screen, three copper coils
+round the barrel, a pump fore-grip, a flared muzzle whose round face
+glows green; his right hand on the pistol grip, his left hand on the
+pump; slouched, his head pushed forward; neon green is his only
+accent colour
+
+<PORTRAIT STYLE>
+anime-influenced painted game illustration, clean dark ink line art,
+cel shading with hard shadow edges and soft blends only on skin and
+glossy surfaces, glossy black leather with sharp light bands, the
+green lights on his gear softly blooming, the green glare on his
+lenses as his eye light, a cool key light from the top left, a pale
+green rim light from behind on the right, night
+
+<SPRITE STYLE>
+painted game sprite with a pixel-art finish, clean dark ink outline,
+hard cel shading with 3 to 4 value steps per material, crisp edges,
+no soft glow, a cool key light from the top left, a thin pale green
+rim light on the right edge, night colours
+
+<STREET>
+a rainy neon market lane at night under tangled overhead cables, wet
+reflective ground, low fog, green and cyan neon signs with invented
+glyphs (no real letters), the background darker, cooler and softer
+than him
+
+<SHEET ROW>
+a row of full-body figures of the same character, all the same size
+and scale, every figure facing right in side view, all standing on
+one ground line, wide gaps between the figures, nothing overlapping,
+a flat solid #ff00ff background
+
+<AVOID SPRITES>
+text, letters, numbers, logo, watermark, signature, frame, border,
+floor, ground plane, cast shadow, muzzle flash, projectiles, sparks,
+smoke, glow, motion lines, speed lines, blur, gradient background,
+second character, extra fingers, extra limbs, headphones, gloves,
+mullet, power glove, white sneakers, pink or purple on the character
+
+<AVOID PORTRAITS>
+text, letters, numbers, logo, watermark, signature, frame, border,
+headphones, gloves, mullet, power glove, blood, extra fingers, extra
+limbs, second character, cropped head
+
+1. portrait-default.png (MAKE FIRST)
+<PORTRAIT STYLE>. Waist-up portrait, 3/4 view, facing right.
+<DESCRIPTION>. The gun rests on his right shoulder, his right fist on
+the grip; a lopsided grin. Background: <STREET>. Vertical 3:4
+picture, his face in the upper third, a little right of the centre,
+some room above his hair.
+Then: crop and scale to exactly 896x1200 with the face in the face box
+(BRIEF.txt 15.: eyes about y 260, chin about y 320, the face centred
+at x 440-490).
+
+2. MODEL SHEET (A REFERENCE FOR YOU; NOT DELIVERED)
+<SPRITE STYLE>. A character model sheet: the same character three
+times, full body, standing: a side view facing right, a 3/4 front
+view, a back view with the backpack toward us. <DESCRIPTION>. All
+three the same size, feet on one line, wide gaps, a flat solid
+#ff00ff background. Avoid: <AVOID SPRITES>.
+
+3. movement.png ROW 0: SIDE VIEW
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle: slouched, head turned, the gun held low;
+(2)-(5) a four-frame run cycle: leaning in, head forward, the gun at
+the hip aimed down and forward;
+(6) a jump: knees up, the gun raised, drawn higher than the others
+with his feet well above the ground line.
+Avoid: <AVOID SPRITES>.
+
+4. movement.png ROW 1: BACK VIEW
+<SPRITE STYLE>. <SHEET ROW>, but seen from behind, the backpack toward
+us. <DESCRIPTION>. Left to right:
+(1) standing idle from behind (the scale reference);
+(2) looking up: head tipped back;
+(3)-(5) three frames of a run, from behind;
+(6) a jump from behind, feet well above the ground line.
+Avoid: <AVOID SPRITES>.
+
+5. movement.png ROW 2: FRONT 3/4 VIEW (OPTIONAL)
+<SPRITE STYLE>. <SHEET ROW>, but in a 3/4 front view, turned toward us
+and to the right. <DESCRIPTION>. Left to right: (1)-(4) a four-frame
+run cycle; (5) standing idle; (6) a jump, feet well above the ground
+line. Avoid: <AVOID SPRITES>.
+
+6. movement.png ROW 3: THE HERO LANDING
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) falling feet first, gathering for the landing, high above the
+ground line;
+(3) the landing impact: a deep crouch, the gun's muzzle pointing
+straight down at the street, elbows in;
+(4) the same crouch held, a small hard white-green star of light on
+the near lens of his glasses;
+(5) rising from the crouch.
+Keep every figure narrow: the gun points down, not forward.
+Avoid: <AVOID SPRITES>.
+
+7. combat.png ROW 0: THE ATTACK
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) firing: the gun level at hip height, pointing right, the round
+face of its muzzle white-hot (no flash beyond it);
+(3) recoil: the muzzle kicked up, leaning back;
+(4) pumping: the fore-grip racked back;
+(5) recovering toward the idle.
+Avoid: <AVOID SPRITES>.
+
+8. actions.png ROW 0: THE CROUCH
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) halfway down into a crouch, the gun held as in the idle;
+(3) crouching low, the gun level;
+(4) firing from the crouch: the gun level, its muzzle face white-hot;
+(5) recoil from the crouch: the muzzle kicked up;
+(6) pumping from the crouch;
+(7) recovering, still crouched.
+The crouching figures (3)-(7) are clearly lower than the standing one:
+the tops of their heads at about two thirds of its height, their feet
+where its feet are. The gun's muzzle at about the height of the
+standing figure's hips.
+Avoid: <AVOID SPRITES>.
+
+9. actions.png ROW 1: HURT
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) hit: flinching back, eyes shut behind the glare;
+(3) knocked back a step, off balance, feet still on the ground;
+(4) recovering;
+(5) down on one knee;
+(6) standing up again.
+Avoid: <AVOID SPRITES>.
+
+10. actions.png ROW 2: VICTORY
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) a relieved breath, shoulders dropping;
+(3) pushing his glasses up with one finger, grinning;
+(4) spinning the gun in one hand;
+(5) the gun resting on his shoulder;
+(6) standing tall, grinning.
+Avoid: <AVOID SPRITES>.
+
+11. actions.png ROW 3: TIME DILATION (HIS SPECIAL)
+<SPRITE STYLE>. <SHEET ROW>. <DESCRIPTION>. Left to right:
+(1) standing idle (the scale reference);
+(2) one hand to his temple;
+(3) both hands raised in front of him as if over a keyboard;
+(4) typing fast on the empty air;
+(5) one finger striking down, hitting Enter;
+(6) settling back, calm.
+No keyboard, screen or code drawn: the game adds them; his hands only.
+G: the gun tucked under his arm or hanging from its cable.
+Avoid: <AVOID SPRITES>.
+
+12-15. THE OTHER PORTRAITS (FROM portrait-default, IMAGE-TO-IMAGE)
+Give the tool the approved portrait-default and say: "The same
+picture: the same street, camera, framing, light and outfit; his face
+in the same place. Change only:" and then:
+12. portrait-attack.png: he fires the gun to the right from his
+    shoulder; a gritted grin; the muzzle's round face blazing
+    white-green with a soft bloom.
+13. portrait-special.png: Time Dilation: calm, eyes narrowed behind
+    the green glare; slowed green code (invented glyphs) drifting
+    round him; a faint green glow.
+14. portrait-hurt.png: wide eyes, a sweat drop, one lens cracked, a
+    thin trail of smoke from the battery pack, a scuffed jacket; no
+    blood.
+15. portrait-victory.png: a big open grin, the gun raised high in his
+    right hand.
+Then crop and scale each to exactly 896x1200 with the face in the
+same place as the default's. Avoid: <AVOID PORTRAITS>.
