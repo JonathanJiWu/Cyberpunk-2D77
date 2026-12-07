@@ -1,0 +1,298 @@
+{
+  "id": "flyer",
+  "name": "FLYER",
+  "version": "3.4.0",
+  "style": "1990s Japanese arcade 2D pixel art (edgy cyberpunk)",
+  "accent_color": "#ffb02e",
+  "key_color": "#00b140",
+  "source_scale_px_per_game_px": 1.5,
+  "standing_height_source_px": 138,
+  "standing_height_game_px": 92,
+  "output_frame_game_px": [
+    112,
+    144
+  ],
+  "palette_hex": {
+    "key_green": "#00b140",
+    "accent_amber": "#ffb02e",
+    "flame_orange": "#ff7a1a",
+    "flame_core": "#fff0c8",
+    "drone_damaged_eye": "#ff5a2e",
+    "suit_orange_base": "#f08519",
+    "suit_orange_shade": "#a84b0d",
+    "steel_light": "#c8d2d9",
+    "steel_mid": "#85939e",
+    "steel_dark": "#424c55",
+    "ink_outline": "#14181f"
+  },
+  "design_calls": {
+    "helmet": "Open-face weathered silver-steel mechanical pilot helmet with domed brow optic lens, small side optic, rear stub antenna, amber top stripe, and ribbed jaw/chin-guard cage",
+    "suit": "Full-coverage PG vivid orange segmented cyberpunk flight suit with dark charcoal flex joints, matte black chest harness, fingerless tactical gloves, and streaming amber-orange scarf",
+    "mobility_detail": "Seated lower-body disability subtly integrated into craft engineering: hinged weathered silver-steel knee-and-shin leg braces with dark retention straps on fixed pedal-less footrests, slim side transfer grab-bar, and strictly hand-operated airplane-style U-bar flight control yoke",
+    "craft_finish": "Weathered light silver-steel metallic finish matching helmet, bold amber flank stripes, twin swiveling side turbine pods, smoked windscreen, and three downward-facing vertical VTOL underside thrusters",
+    "drones": "Quad-rotor (4 sets of beveled octagonal ducted propellers), boxy flat-sided black-and-amber hazard-striped rear body, articulated mechanical insect legs tucked under thorax, and curled boxy tail with forward-pointing stinger blaster cannon",
+    "burner_flames": "Hard-edged flat 3-tone cel pixel flames (#ff7a1a, #ffb02e, #fff0c8)"
+  },
+  "portraits": {
+    "canvas": [
+      896,
+      1200
+    ],
+    "highres_master_canvas": [
+      1752,
+      2336
+    ],
+    "measured_face_center_896x1200": [
+      458,
+      357
+    ],
+    "measured_hud_crop_box_896x1200": {
+      "center": [
+        458,
+        308
+      ],
+      "size": 305,
+      "note": "Centered slightly above nose to capture full mechanical helmet brow optic through chin-guard cage across all 5 states."
+    },
+    "files": {
+      "default": "source/portrait-default.png",
+      "attack": "source/portrait-attack.png",
+      "special": "source/portrait-special.png",
+      "hurt": "source/portrait-hurt.png",
+      "victory": "source/portrait-victory.png"
+    },
+    "derived": {
+      "bust": "img/bust-flyer.webp",
+      "hud_strip": "img/flyer-portraits.png",
+      "victory_panel": "img/flyer-victory.webp"
+    }
+  },
+  "sheets": {
+    "movement": {
+      "file": "source/movement.png",
+      "canvas": [
+        1200,
+        896
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cell": [
+        200,
+        224
+      ],
+      "ground_y_offset": 210,
+      "rows": {
+        "0_side": {
+          "frames": [
+            "side_run_0",
+            "side_run_1",
+            "side_run_2",
+            "side_run_3",
+            "side_idle",
+            "side_jump"
+          ],
+          "fps_run": 10
+        },
+        "1_back": {
+          "frames": [
+            "back_lookup",
+            "back_run_1",
+            "back_run_2",
+            "back_run_3",
+            "back_idle",
+            "back_jump"
+          ],
+          "fps_run": 10
+        },
+        "2_front_34": {
+          "frames": [
+            "front34_run_0",
+            "front34_run_1",
+            "front34_run_2",
+            "front34_run_3",
+            "front34_idle",
+            "front34_jump"
+          ],
+          "fps_run": 10
+        },
+        "3_landing": {
+          "frames": [
+            "landing_fall",
+            "landing_impact",
+            "landing_hold",
+            "landing_rise"
+          ],
+          "empty_cols": [
+            4,
+            5
+          ],
+          "timing_note": "fall airborne, impact 0.12s, hold to 0.75s, rise; extended cyberpunk skiff width ~156px"
+        }
+      }
+    },
+    "combat": {
+      "file": "source/combat.png",
+      "canvas": [
+        1200,
+        896
+      ],
+      "grid": [
+        5,
+        4
+      ],
+      "cell": [
+        240,
+        224
+      ],
+      "ground_y_offset": 210,
+      "rows": {
+        "0_command": {
+          "frames": [
+            "command_0_optic",
+            "command_1_point",
+            "command_2_hold",
+            "command_3_yoke",
+            "command_4_idle_ref"
+          ],
+          "note": "col 4 is landed idle scale reference; no drones painted"
+        },
+        "1_shock_stomp": {
+          "frames": [
+            "shock_stomp_0_rise",
+            "shock_stomp_1_dive",
+            "shock_stomp_2_slam",
+            "shock_stomp_3_recover"
+          ],
+          "empty_cols": [
+            4
+          ],
+          "fps": 15
+        },
+        "2_empty": [],
+        "3_empty": []
+      }
+    },
+    "actions": {
+      "file": "source/actions.png",
+      "canvas": [
+        1200,
+        896
+      ],
+      "grid": [
+        6,
+        4
+      ],
+      "cell": [
+        200,
+        224
+      ],
+      "ground_y_offset": 210,
+      "rows": {
+        "0_crouch": {
+          "frames": [
+            "crouch_0_enter",
+            "crouch_1_idle",
+            "crouch_2_optic",
+            "crouch_3_point",
+            "crouch_4_hold",
+            "crouch_5_yoke"
+          ],
+          "enter_sec": 0.08
+        },
+        "1_hurt": {
+          "frames": [
+            "hurt_0_hit",
+            "hurt_1_knockback",
+            "hurt_2_recover",
+            "hurt_3_slump",
+            "hurt_4_steady"
+          ],
+          "empty_cols": [
+            5
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "2_victory": {
+          "frames": [
+            "victory_0_breathe",
+            "victory_1_visor_up",
+            "victory_2_wave",
+            "victory_3_salute",
+            "victory_4_settle"
+          ],
+          "empty_cols": [
+            5
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "3_special_empty": {
+          "frames": [],
+          "note": "Empty per spec: Flyer's Shock Stomp lives on combat.png row 1"
+        }
+      }
+    },
+    "drones": {
+      "file": "source/drones.png",
+      "canvas": [
+        1200,
+        896
+      ],
+      "grid": [
+        3,
+        2
+      ],
+      "cell": [
+        400,
+        448
+      ],
+      "source_scale_px_per_game_px": 8.0,
+      "belly_y_offset": 269,
+      "frames": [
+        {
+          "row": 0,
+          "col": 0,
+          "name": "hover",
+          "eye": "#ffb02e",
+          "muzzle": "unlit"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "name": "blink",
+          "eye": "dim",
+          "muzzle": "unlit"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "name": "firing",
+          "eye": "#ffb02e",
+          "muzzle": "hot_dot_fff0c8"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "name": "damaged",
+          "eye": "#ff5a2e",
+          "note": "cracked plate, tilted"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "name": "docked",
+          "eye": "off",
+          "note": "rotors stopped, legs folded"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "name": "empty"
+        }
+      ]
+    }
+  }
+}
