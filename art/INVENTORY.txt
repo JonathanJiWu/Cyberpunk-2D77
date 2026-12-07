@@ -62,12 +62,13 @@ art/characters/paine/ (updated after the art importer landed)
   25 hurt; 26 victory. IN USE (CHARACTERS.paine.art). 2ND PASS.
 - paine/paine-portraits.png 320x64, 16 KB: 5 HUD faces of 64x64:
   default, aim, Flame On, hurt, victory. IN USE (render.js
-  painePortraitIndex). 2ND PASS.
+  faceIndex: CHARACTERS.paine.faces). 2ND PASS.
 - paine/paine-bust.webp 576x720, 85 KB, opaque: a cover crop of the
   default portrait (no stretch). IN USE (select stage, co-op join,
   DATABASE face; bustOpaque). 2ND PASS.
 - paine/paine-victory.webp 448x600, 48 KB: the victory portrait sized
-  for the win panel (#paine-victory). IN USE. 2ND PASS.
+  for the win panel (#victory-art: CHARACTERS.paine.victory). IN USE.
+  2ND PASS.
 - The 8 .webp sources now live in art/characters/paine/ with readable
   names (movement, combat, reactions, portrait-default/aim/flame/
   hurt/victory); tools/art_import.cjs builds all of the above from
@@ -121,16 +122,27 @@ art/characters/chrome/
 - Also hers: hero-landing3.png row 3, portraits3.png cell 3, cards
   17-18.
 
-art/characters/flyer/
-- flyer3.png 480x960, 79 KB: 8 rows x 6 of 80x120, 1:1. Rows 0-3
-  run, idle, air in her skiff; 4-5 command; 6-7 Shock Stomp (cols
-  0-3). IN USE (icart.js stand-in until it loads). REPLACE.
-- bust-flyer.png 576x720, 299 KB: cel bust, transparent. IN USE.
-  REPLACE.
-- drones3.png 160x24, 2 KB: 5 frames of 32x24, 1:1: hover x2,
-  firing, damaged, docked: the 3 Hornet Drones. IN USE. REPLACE.
-- Also hers: hero-landing3.png row 4, portraits3.png cell 4, cards
-  19-20.
+art/characters/flyer/ (v3.5.3: the owner's painted art, imported by
+tools/art_import.cjs from its source/; the old files are fallbacks)
+- flyer3.png 816x1872, 357 KB: 13 rows x 6 of 136x144, 1:1, centred
+  on the feet. Rows 0-3 skim (cols 0-3), idle, air; 4-5 command;
+  6-7 Shock Stomp; 8-9 crouch; 10 hurt; 11 victory; 12 her landing
+  (10-12 face right, mirrored in code). IN USE (CHARACTERS.flyer.art;
+  icart.js stand-in until it loads). NEW ART.
+- drones3.png 240x36, 15 KB: 5 frames of 48x36, 1:1 (docked drawn
+  at 0.75): hover x2, firing, damaged, docked. IN USE. NEW ART.
+- flyer-portraits.png 320x64, 16 KB: 5 HUD faces of 64x64: default,
+  the command, Shock Stomp, hurt, victory. IN USE (render.js
+  faceIndex: CHARACTERS.flyer.faces). NEW ART.
+- bust-flyer.webp 576x720, 107 KB, opaque: a cover crop of the
+  default portrait. IN USE (select stage, co-op join, DATABASE face;
+  bustOpaque). NEW ART.
+- flyer-victory.webp 448x600, 66 KB: the win panel (#victory-art:
+  CHARACTERS.flyer.victory). IN USE. NEW ART.
+- bust-flyer.png 576x720, 299 KB: the old cel bust. FALLBACK.
+- Also hers: portraits3.png cell 4 (the delivery's framed HUD face,
+  NEW ART), hero-landing3.png row 4 (the old landing: the stand-in's
+  only, her own sheet has row 12), cards 19-20.
 
 SHARED BY THE 5 ICS (each IC's directory owns its row or cell)
 - hero-landing3.png 320x600, 49 KB: 5 rows (paine, tetsu, sudo,
@@ -142,9 +154,11 @@ SHARED BY THE 5 ICS (each IC's directory owns its row or cell)
   x 4 of 32x48. FALLBACK, the second. RETIRE.
 - portraits3.png 320x64, 42 KB, opaque: 5 HUD faces of 64x64 (cell =
   CHARACTERS[id].portrait), frame and backdrop baked in. IN USE for
-  Tetsu, Sudo, Chrome and Flyer (HUD, co-op panels, DATABASE when a
-  bust is missing); Paine's fallback. REPLACE by a 5-expression
-  strip per IC, like paine-portraits.png; then RETIRE.
+  Tetsu, Sudo and Chrome (HUD, co-op panels, DATABASE when a bust is
+  missing); Paine's and Flyer's fallback (cell 4 is Flyer's new art,
+  imported: a full tools/art_portraits.cjs run keeps it). REPLACE by a
+  5-expression strip per IC (CHARACTERS[id].faces), like Paine's and
+  Flyer's; then RETIRE.
 - portraits2.png 144x48, 3 KB: 3 cells of 48x48 (v3.1). FALLBACK:
   HUD; the select cut-out when a bust fails (a test checks it).
   RETIRE.
@@ -392,7 +406,7 @@ FINDINGS (for the lead; none fixed here)
   widow3.png size. Retiring one means changing its test.
 - Sizes the tests pin: every IC bust 576x720; paine3, paine-
   portraits, widow3, tetsu3, hackerman3, chrome3, flyer3, drones3,
-  hero-landing3, portraits3; legend2, legend-bust, null2, billboard2,
+  flyer-portraits, hero-landing3, portraits3; legend2, legend-bust, null2, billboard2,
   ninja2; cards.png (21 cells of 112x56). A new size updates them.
 
 SOURCES

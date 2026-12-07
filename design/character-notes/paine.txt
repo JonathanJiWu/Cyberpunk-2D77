@@ -184,7 +184,7 @@ GAPS
 SOURCES
 - art/characters/paine/ (spec.json, the 8 source images, BRIEF.txt),
   js/database.js (CHARACTERS.paine, its profile), js/kits.js,
-  js/player.js (heroFrame), js/render.js (painePortraitIndex),
+  js/player.js (heroFrame), js/render.js (faceIndex),
   js/main.js (the win panel), js/narrator.js, PATCH_NOTES.md.
 - Owner, Dec 2026 (d8eb835): 8 AI-made images replace her art (3
   sprite sheets, 5 portraits); hurt, victory and Flame On frames and

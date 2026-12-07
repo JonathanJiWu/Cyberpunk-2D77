@@ -4969,7 +4969,7 @@ const fastForward = (page, seconds, bot) =>
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.png" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
+    assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.webp" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6620,7 +6620,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: the 80x120 sheets, landings, 64px portraits and select busts load; every IC (and co-op player 2) draws from them, the old sheets are the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
         CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
@@ -6632,14 +6632,14 @@ const fastForward = (page, seconds, bot) =>
               img.src = CHARACTERS[id].bust;
             })
         )
-      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
+      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings;
     // the owner's Paine art: 29 rows of 112x144 frames, wide enough for her bow; v3.5: + 2 crouch rows)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 480, 960], ["drones3", 160, 24], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 816, 1872], ["drones3", 240, 36], ["flyerPortraits", 320, 64], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -6785,7 +6785,7 @@ const fastForward = (page, seconds, bot) =>
     const r = await page.evaluate(() => {
       const p = player;
       const max = stats.maxHp;
-      const state = (hp, patch = {}, won = false) => painePortraitIndex(Object.assign({ char: "paine", hp, draw: null, releaseT: 0, hurtAnimT: 0, flamePortraitT: 0 }, patch), max, won);
+      const state = (hp, patch = {}, won = false) => faceIndex(Object.assign({ char: "paine", hp, draw: null, releaseT: 0, hurtAnimT: 0, flamePortraitT: 0 }, patch), max, won);
       const out = {
         default: state(max),
         aiming: state(max, { draw: { t: 0.2 } }),
@@ -6800,7 +6800,7 @@ const fastForward = (page, seconds, bot) =>
       p.draw = { t: 0.2, aim: { x: 1, y: 0 } };
       input.shots.push({ x: p.x + 300, y: p.y });
       out.heavyAccepted = hurtPlayer(40, p.x - 100, p.y, null);
-      out.heavy = { draw: p.draw, queuedShots: input.shots.length, timer: p.hurtAnimT, portrait: painePortraitIndex(p, max) };
+      out.heavy = { draw: p.draw, queuedShots: input.shots.length, timer: p.hurtAnimT, portrait: faceIndex(p, max) };
       p.invuln = 0;
       p.hurtAnimT = 0;
       hurtPlayer(32, p.x - 100, p.y, null);
@@ -6826,13 +6826,13 @@ const fastForward = (page, seconds, bot) =>
       game.overTime = 1;
       showGameOver();
     });
-    const winArt = await page.evaluate(() => ({ hidden: paineVictoryEl.hidden, src: paineVictoryEl.getAttribute("src"), loaded: paineVictoryEl.complete && paineVictoryEl.naturalWidth > 0 }));
+    const winArt = await page.evaluate(() => ({ hidden: victoryArtEl.hidden, src: victoryArtEl.getAttribute("src"), loaded: victoryArtEl.complete && victoryArtEl.naturalWidth > 0 }));
     assert(!winArt.hidden && winArt.src === "img/paine/paine-victory.webp" && winArt.loaded, "Paine win art: " + JSON.stringify(winArt));
     await page.evaluate(() => {
       coop.players.forEach((ctx) => (ctx.player.char = "tetsu"));
       showGameOver();
     });
-    assert(await page.evaluate(() => paineVictoryEl.hidden), "Paine's victory art appeared for a non-Paine win");
+    assert(await page.evaluate(() => victoryArtEl.hidden), "Paine's victory art appeared for a non-Paine win");
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -7783,6 +7783,135 @@ const fastForward = (page, seconds, bot) =>
     assert(r.kinds === "idle,run,air,stomp", "flyerPose did not read her pose: " + r.kinds);
     assert(r.idle && r.run && r.air && r.slam, "the burner glow did not follow the pose: " + JSON.stringify(r));
     assert(new Set(r.docks).size === 3, "the drone dock did not move with the pose: " + JSON.stringify(r.docks));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.3 Flyer's painted art in play: the HUD faces (the command while her drones fire, Shock Stomp, hurt, victory) from her strip; her own sheet's hurt, victory and landing rows, mirrored facing left (a stomp plays over a hurt); she crouches on her crouch rows with the glow and dock; 48x36 drones, smaller docked; her win painting", async () => {
+    const { context, page, problems } = await open(browser, url, desktop);
+    await startRun(page, { settings: { character: "flyer", autoFire: true, autoFlame: false } });
+    await page.waitForFunction(() => ["flyer3", "drones3", "flyerPortraits"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const max = stats.maxHp;
+      const art = CHARACTERS.flyer.art;
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const out = { art: heroArt() === art && sheetRows(IMG.flyer3, art.fh) === 13 };
+      // the HUD's faces: default, attack (her drones firing), special (Shock
+      // Stomp), hurt (a heavy hit, low HP), victory; drawn from her strip
+      const face = (patch = {}, won = false) => faceIndex(Object.assign({ char: "flyer", hp: max, firingT: 0, stomp: null, slamT: 0, hurtAnimT: 0, fireAnim: 0 }, patch), max, won);
+      out.faces = [face(), face({ firingT: 0.3 }), face({ stomp: { phase: "dive" } }), face({ slamT: 0.1 }), face({ hurtAnimT: 0.2 }), face({ hp: max * 0.3 }), face({ firingT: 0.3, stomp: { phase: "hop" } }), face({}, true)].join();
+      const strips = [];
+      const di = ctx.drawImage;
+      ctx.drawImage = function (img, sx) {
+        if (img === IMG.flyerPortraits) strips.push(sx);
+        return di.apply(this, arguments);
+      };
+      try {
+        drawPortrait(4, 0, 0, 40, Object.assign({}, p, { hp: max, firingT: 0.3, stomp: null, slamT: 0, hurtAnimT: 0 }), max);
+      } finally {
+        ctx.drawImage = di;
+      }
+      out.strip = strips.join();
+      // her drones firing at a target: the command face, held between rounds
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, facing: 1, hp: max, invuln: 99 });
+      resetFlyerKit();
+      for (let i = 0; i < 60; i++) update(1 / 60);
+      const target = __dummy("crawler", centerOf(p).x + 420, { stun: 99 });
+      let firing = 0;
+      for (let i = 0; i < 90 && !firing; i++) {
+        update(1 / 60);
+        firing = p.firingT;
+      }
+      out.firing = { t: firing, face: faceIndex(p, max) };
+      target.dead = true;
+      // her drones: the real sheet's 48x36 frames, 1:1 flying, smaller docked
+      const calls = [];
+      const df = drawFrame;
+      drawFrame = (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) => {
+        calls.push({ sheet: img === IMG.flyer3 ? "flyer3" : img === IMG.drones3 ? "drones3" : "other", row: sy / sh, fx: sx / sw, sw, sh, dw, dh, flip: !!flip });
+        return df(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip);
+      };
+      try {
+        p.drones.forEach((d) => Object.assign(d, { state: "fly", hp: d.maxHp, flash: 0, hurt: 0, invuln: 0 }));
+        calls.length = 0;
+        drawDrones(1);
+        out.flying = calls.filter((c) => c.sheet === "drones3").map((c) => `${c.sw}x${c.sh}>${c.dw}x${c.dh}`).join();
+        p.drones.forEach((d) => Object.assign(d, { state: "dock", t: 99, wreck: false }));
+        updateDrones(0);
+        calls.length = 0;
+        drawDrones(1);
+        out.docked = calls.filter((c) => c.sheet === "drones3").map((c) => `${c.fx}:${c.dw}x${c.dh}`).join();
+        // the hurt, victory and landing rows face right: mirrored facing left
+        const reset = () => {
+          Object.assign(p, { hurtAnimT: 0, stomp: null, slamT: 0, fireAnim: 0, firingT: 0, crouchShift: 0, onGround: true, y: GROUND_Y - p.h });
+          Object.assign(game, { state: "playing", won: false });
+          intro.active = false;
+        };
+        const states = {
+          hurt: () => (p.hurtAnimT = 0.625 - 2 / 8 - 0.01), // (its third frame)
+          victory: () => Object.assign(game, { state: "over", won: true, overTime: 3 / 8 + 0.01 }),
+          landing: () => Object.assign(intro, { active: true, phase: "land", t: 0.3 }),
+        };
+        for (const [name, set] of Object.entries(states)) {
+          for (const facing of [1, -1]) {
+            reset();
+            p.facing = facing;
+            set();
+            calls.length = 0;
+            const f = heroFrame();
+            drawHeroSprite(p.x + p.w / 2, p.y + p.h, 0);
+            const drawn = calls.find((c) => c.sheet === "flyer3");
+            out[name + facing] = { own: f.sheet === IMG.flyer3 && f.fw === 136 && f.fh === 144, row: f.row, fx: f.fx, flip: !!f.flip, drawn: drawn && { row: drawn.row, flip: drawn.flip } };
+          }
+        }
+        // Shock Stomp started inside a heavy hit's reaction shows over it
+        reset();
+        Object.assign(p, { facing: 1, hurtAnimT: 0.4, slamT: STOMP.pose });
+        const st = heroFrame();
+        out.stompOverHurt = st.row + ":" + st.fx;
+        // the crouch: her rows (8 left / 9 right), the crouched hitbox, the
+        // glow and dock from the crouch's own anchors
+        reset();
+        p.facing = 1;
+        const dockStanding = flyerAnchor("dock");
+        out.canCrouch = canCrouch(p);
+        setCrouch(p, true);
+        p.crouchShift = 0;
+        const cr = heroFrame();
+        const dockLow = flyerAnchor("dock");
+        out.crouch = { h: p.h, row: cr.row, fx: cr.fx, pose: flyerPose(art).kind, burners: same(flyerAnchorList("burners"), art.crouch.fx.burners), lower: dockLow.y > dockStanding.y };
+        p.facing = -1;
+        out.crouch.left = heroFrame().row;
+        setCrouch(p, false);
+        reset();
+      } finally {
+        drawFrame = df;
+      }
+      // the win panel: her painting
+      p.facing = 1;
+      Object.assign(game, { state: "playing", won: false });
+      win();
+      game.overTime = 1;
+      showGameOver();
+      out.win = { hidden: victoryArtEl.hidden, src: victoryArtEl.getAttribute("src") };
+      return out;
+    });
+    assert(r.art, "her own 13-row sheet is not the one in play");
+    assert(r.faces === "0,1,2,2,3,3,2,4" && r.strip === "64", "HUD faces: " + JSON.stringify([r.faces, r.strip]));
+    assert(r.firing.t > 0 && r.firing.face === 1, "her drones firing did not show the command face: " + JSON.stringify(r.firing));
+    assert(r.flying === "48x36>48x36,48x36>48x36,48x36>48x36", "flying drones: " + r.flying);
+    assert(r.docked === "4:36x27,4:36x27,4:36x27", "docked drones: " + r.docked);
+    for (const [name, row] of [["hurt", 10], ["victory", 11], ["landing", 12]]) {
+      const right = r[name + "1"];
+      const left = r[name + "-1"];
+      assert(right.own && left.own && right.row === row && left.row === row && !right.flip && left.flip && right.drawn && right.drawn.row === row && !right.drawn.flip && left.drawn && left.drawn.flip, `${name}: ` + JSON.stringify([right, left]));
+    }
+    assert(r.hurt1.fx === 2 && r.victory1.fx === 3 && r.landing1.fx === 2, "frames: " + JSON.stringify([r.hurt1.fx, r.victory1.fx, r.landing1.fx]));
+    assert(r.stompOverHurt === "7:2", "her slam did not show over the hurt row: " + r.stompOverHurt);
+    assert(r.canCrouch && r.crouch.h === 72 && r.crouch.row === 9 && r.crouch.fx === 1 && r.crouch.left === 8 && r.crouch.pose === "crouch" && r.crouch.burners && r.crouch.lower, "crouch: " + JSON.stringify([r.canCrouch, r.crouch]));
+    assert(!r.win.hidden && r.win.src === "img/flyer-victory.webp", "win painting: " + JSON.stringify(r.win));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

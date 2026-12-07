@@ -164,27 +164,30 @@ OUTPUTS
   "img/bust-tetsu.png", bustOpaque: true (the select stage and co-op
   join fill their frame, as Paine's); bustFace as printed (the face
   square's top-left and size). LANDING_ROWS.tetsu stays 1.
-- Code, new: loadImage the strip (core.js) + a CHARACTERS.tetsu field.
-  render.js switches HUD faces for Paine only (painePortraitIndex):
-  generalize it to every IC's strip, her order (victory, special, hurt,
-  attack, default). His: attack p.fireAnim > 0, special p.dash or
-  p.guard > 0, hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer
-  sets hurtAnimT for Paine only: extend it).
+- Code, new: a CHARACTERS.tetsu.faces field (the strip's file; core.js loads it as IMG.tetsuPortraits).
+  render.js faceIndex picks the face (v3.5.3: every IC with a faces
+  field, in Paine's order: victory, special, hurt, attack, default;
+  FACE_SPECIAL / FACE_ATTACK hold each IC's tests, his or hers below). His: attack p.fireAnim > 0, special p.dash or
+  p.guard > 0, hurt p.hurtAnimT > 0 or HP <= 30% (v3.5.3: player.js hurtPlayer
+  sets hurtAnimT for every IC).
 - Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [10,
   11], enter 0, idle 1, attack 2, fx: { gleam } } (player.js crouches
   an IC only once its sheet has these rows); reactions { hurtRow 12,
   victoryRow 13, frames 5, fps 8 }, special { row 14, frames 5, fps
-  15 }: heroFrame's reactions, special rows and hurtPlayer's hurtAnimT
-  are Paine-only today: generalize them to every IC with the fields.
+  15 }: heroFrame plays the reactions rows for every IC with the field
+  (v3.5.3, as Flyer's); the special row is still Paine's alone:
+  generalize it to every IC with the field (AGENT-INSTRUCTIONS.txt
+  step 9 d-e).
 - Code, v3.5: the win panel shows each IC's own victory image
-  (index.html #paine-victory, main.js paineVictoryEl, style.css:
-  generalize to img/<id>-victory.webp).
+  (v3.5.3: CHARACTERS.<id>.victory, main.js victoryArtEl): set it to
+  img/<id>-victory.webp.
 - Tests (tests/game.test.cjs): tetsu3's pinned size becomes 672x2160
   (the rest stay: heroLanding3 320x600, portraits3 320x64, busts
   576x720); the
   DATABASE test pins "img/bust-tetsu.png": now .webp; add the strip
   to "IC art: the 80x120 sheets..."; "Paine art states"
-  (painePortraitIndex, the non-Paine win) follows the generalization.
+  checks that a Tetsu win hides the win painting: with his victory
+  field it shows his (update that check).
 
 SPEC, TEMPLATES, CHECKS
 - spec.json is the recipe above; templates/ holds movement, combat,

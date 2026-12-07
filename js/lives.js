@@ -16,7 +16,7 @@ const LIVES_OPTIONS = [1, 3];
 const livesSetting = () => (LIVES_OPTIONS.includes(Number(settings.lives)) ? Number(settings.lives) : LIVES_OPTIONS[0]);
 let MAX_LIVES = livesSetting(); // this run's (resetLives); in co-op, the team's shared pool
 let intro = { active: false, phase: "", t: 0, vx: 0, vy: 0, kind: "drop" }; // per player in co-op (coop.js)
-const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // (v3.4: rows 3-4 once the art appends them)
+const LANDING_ROWS = { paine: 0, tetsu: 1, sudo: 2, chrome: 3, flyer: 4 }; // hero-landing3.png's rows (v3.5.3: Flyer lands in her own sheet's art.landing row; row 4 is her stand-in's)
 
 // --------------------------------------------------------------- The drop ---
 function startIntro(kind = "drop") {
@@ -137,18 +137,26 @@ function heroLanding() {
   });
 }
 
-// What the hero sheet should show during the drop (or null)
+// What the hero sheet should show during the drop (or null): drop, impact,
+// hold, settle. v3.5.3: an IC whose own sheet has a landing row (art.landing:
+// Flyer's skiff is too long for the shared 80x120 frames) lands in it; the
+// others in the shared sheet's row (LANDING_ROWS).
 function introFrame() {
-  const big = isReady(IMG.heroLanding3); // v3.2: 80x120 frames
-  const sheet = big ? IMG.heroLanding3 : isReady(IMG.heroLanding2) ? IMG.heroLanding2 : IMG.heroLanding;
-  if (!intro.active || !isReady(sheet)) return null;
+  if (!intro.active) return null;
   let fx;
   if (intro.phase === "leap") fx = 0;
   else if (intro.phase === "land") fx = intro.t < 0.12 ? 1 : intro.t < 0.75 ? 2 : 3;
   else return null;
+  const flip = player.facing < 0; // (the landing rows face right)
+  const art = heroArt();
+  const own = art && art.landing;
+  if (own && sheetRows(IMG[art.img], art.fh) > own.row) return { sheet: IMG[art.img], row: own.row, fx, tint: null, flip, fw: art.fw, fh: art.fh };
+  const big = isReady(IMG.heroLanding3); // v3.2: 80x120 frames
+  const sheet = big ? IMG.heroLanding3 : isReady(IMG.heroLanding2) ? IMG.heroLanding2 : IMG.heroLanding;
+  if (!isReady(sheet)) return null;
   const row = LANDING_ROWS[player.char] || 0;
   if (sheetRows(sheet, big ? 120 : 48) <= row) return null; // (an IC without a landing row yet lands in its own frames)
-  return { sheet, row, fx, tint: null, flip: player.facing < 0, fw: big ? 80 : 32, fh: big ? 120 : 48 };
+  return { sheet, row, fx, tint: null, flip, fw: big ? 80 : 32, fh: big ? 120 : 48 };
 }
 
 // ------------------------------------------------------------------ Lives ---

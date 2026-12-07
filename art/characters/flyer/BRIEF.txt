@@ -4,6 +4,23 @@ all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/flyer.txt. Model: Paine's art.
 Key: plain = established. G: = guidance.
 
+STATUS (v3.5.3, 2026-12-07): DELIVERED AND IN GAME. The owner's kit is
+in source/ (DELIVERY-README.md, delivery-spec.json; the extra folders
+are its masters and pre-cut files). spec.json imports it (npm run art
+-- art/characters/flyer); the roundtrip passes. Where the delivery
+differs from this brief, the game follows the delivery:
+- flyer3.png is 816x1872, 13 rows of 136x144 (not 12 of 112x144):
+  the skiff is ~104 px long, so her landing is her own row 12
+  (art.landing) and hero-landing3.png row 4 stays the stand-in's.
+- drones3.png is 240x36, frames of 48x36 (at 32x24 the rotors and
+  legs blur away), from the delivery's RGBA sheet.
+- The crouch frames stand 92 px, as tall as idle (asked: 70-80):
+  crouched, her helmet shows above the 72 px hitbox. A lower re-export
+  of actions.png row 0 would fix it; nothing else would change.
+- Her look follows the delivery's design calls (an open-face helmet,
+  a flight suit, seated, with leg braces on the craft): see
+  design/character-notes/flyer.txt.
+
 REPLACES
 - img/flyer3.png 480x960: 8 rows x 6 of 80x120, drawn 1:1 centred on
   the feet (the skids) at (-40, -115): pilot and skiff in a run.
@@ -189,26 +206,21 @@ OUTPUTS
   "img/bust-flyer.webp", bustFallback "img/bust-flyer.png",
   bustOpaque: true (the select stage and co-op join fill their frame,
   as Paine's); bustFace as printed. LANDING_ROWS.flyer stays 4.
-- Code, new: loadImage the strip (core.js) + a CHARACTERS.flyer field.
-  render.js switches HUD faces for Paine only (painePortraitIndex):
-  generalize it to every IC's strip, her order (victory, special, hurt,
-  attack, default). Hers: attack p.fireAnim > 0 (the command), special
-  p.stomp or p.slamT > 0, hurt p.hurtAnimT > 0 or HP <= 30% (player.js
-  hurtPlayer sets it for Paine only: extend it).
-- Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [8, 9],
-  enter 0, idle 1, attack 2, fx: the printed crouch anchors } (player.js
-  crouches an IC only once its sheet has these rows; flyer.js flyerPose
-  knows the crouch rows); reactions { hurtRow 10, victoryRow 11, frames
-  5, fps 8 }: heroFrame's reactions and hurtPlayer's hurtAnimT are
-  Paine-only today: generalize them to every IC with the fields.
-- Code, v3.5: the win panel shows each IC's own victory image
-  (index.html #paine-victory, main.js paineVictoryEl, style.css:
-  generalize to img/<id>-victory.webp).
-- Tests (tests/game.test.cjs): flyer3's pinned size becomes 672x1728
-  (the rest stay: drones3 160x24, heroLanding3 320x600, portraits3
-  320x64, busts 576x720); the DATABASE test pins "img/bust-flyer.png":
-  now .webp; the stomp test reads art.stomp.rows; add the strip to "IC
-  art: the 80x120 sheets..."; "Paine art states" follows.
+- Code, new (DONE, v3.5.3): CHARACTERS.flyer.faces
+  "img/flyer-portraits.png" (core.js loads it as IMG.flyerPortraits);
+  render.js faceIndex, every IC's: hers attack p.firingT > 0 (her
+  drones firing, held between rounds), special p.stomp or p.slamT > 0,
+  hurt p.hurtAnimT > 0 (every IC's heavy hit) or HP <= 30%.
+- Code, v3.5, with the art (DONE, v3.5.3): art fw 136, fh 144;
+  crouch { rows [8, 9], enter 0, idle 1, attack 2, fx: the printed
+  crouch anchors }; reactions { hurtRow 10, victoryRow 11, frames 5,
+  fps 8 } (heroFrame: every IC with the field); landing { row 12 }
+  (lives.js introFrame); drones { fw 48, fh 36 }.
+- Code (DONE, v3.5.3): the win panel shows CHARACTERS.flyer.victory,
+  "img/flyer-victory.webp" (main.js victoryArtEl).
+- Tests (DONE, v3.5.3): flyer3 816x1872, drones3 240x36 and
+  flyerPortraits 320x64 pinned; the DATABASE test's .webp bust; "v3.5.3
+  Flyer's painted art in play" (faces, rows, crouch, drones, win).
 
 SPEC, TEMPLATES, CHECKS
 - spec.json is the recipe above; templates/ holds movement, combat,

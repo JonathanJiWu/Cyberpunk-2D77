@@ -105,6 +105,7 @@ function resetFlyerKit() {
   p.drones = null;
   p.stomp = null;
   p.slamT = 0;
+  p.firingT = 0;
 }
 
 // Every frame, per player (kits.js updateKits): formation, repairs, fire
@@ -118,6 +119,7 @@ function updateDrones(dt) {
   if (!p.drones) p.drones = Array.from({ length: DRONE.count }, (_, i) => makeDrone(p, i));
   const away = p.hidden || intro.active || !inWorld(coop.active) || game.state !== "playing";
   p.commandT = Math.max(0, (p.commandT || 0) - dt);
+  p.firingT = Math.max(0, (p.firingT || 0) - dt); // v3.5.3: the HUD's attack face (render.js) holds through a volley's gaps
   const aim = away ? null : droneAim();
   let fired = false;
   for (const d of p.drones) {
@@ -147,6 +149,7 @@ function updateDrones(dt) {
     }
   }
   if (fired) {
+    p.firingT = 0.5;
     if (aim.tap) input.shots.shift(); // (a tap fires one volley)
     if (p.commandT <= 0) {
       p.commandT = DRONE.command;
@@ -692,29 +695,33 @@ function updateGroundWaves(dt) {
 
 // ============================================================= Drawing =====
 // The drones (drawPlayer, after the hero): the sheet's frames (img/drones3.png:
-// hover x2, firing, damaged, docked, facing right) or the stand-in from
+// hover, blink, firing, damaged, docked, facing right) or the stand-in from
 // icart.js; a docked one shows its repair as a ring
+const DRONE_STAND_IN = { fw: 32, fh: 24 }; // (icart.js fallbackDroneSheet's frames)
+const DRONE_DOCKED = 0.75; // v3.5.3: the real sheet's docked drones are drawn this big (three share the rear deck)
 function drawDrones(time) {
   const p = player;
   if (!p.drones || p.hidden) return;
   const spec = CHARACTERS.flyer.drones;
-  // the real sheet is pixel art at the heroes' scale (1:1, like their 30x22
-  // hitbox); the painted stand-in is drawn at 2x
+  // the real sheet is drawn 1:1 (v3.5.3: 48x36, bigger than the 30x22 hitbox:
+  // the four rotors); the painted stand-in at 2x
   const real = isReady(IMG[spec.img]);
   const sheet = real ? IMG[spec.img] : fallbackDroneSheet();
+  const cells = real ? spec : DRONE_STAND_IN;
   const k = real ? 1 : 2;
   for (const d of p.drones) {
     if (!d.alive) continue;
     const c = centerOf(d);
     if (d.state === "dock") {
       if (intro.active) continue;
-      const k = d.wreck ? 1 - d.t / DRONE.rebuild : d.hp / d.maxHp;
-      drawDroneFrame(sheet, spec, 4, c.x, c.y, d.face, k * (real ? 1 : 0.8), null);
-      if (k >= 1) continue;
+      const fix = d.wreck ? 1 - d.t / DRONE.rebuild : d.hp / d.maxHp; // (it grows back as it's repaired)
+      const s = fix * (real ? DRONE_DOCKED : 0.8);
+      drawDroneFrame(sheet, cells, 4, c.x, c.y, d.face, s, null);
+      if (fix >= 1) continue;
       ctx.strokeStyle = d.wreck ? "rgba(255,90,60,0.7)" : "rgba(255,176,46,0.85)";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(k, 0, 1));
+      ctx.arc(c.x, c.y, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(fix, 0, 1));
       ctx.stroke();
       continue;
     }
@@ -723,18 +730,20 @@ function drawDrones(time) {
     glow(c.x, c.y, 26, d.flash > 0 ? "rgba(255,220,140,0.8)" : "rgba(255,176,46,0.35)");
     const blink = d.invuln > 0 && d.state === "fly" && Math.floor(d.invuln * 20) % 2 === 0;
     ctx.globalAlpha = blink ? 0.45 : 1;
-    drawDroneFrame(sheet, spec, frame, c.x, c.y + Math.sin(time * 9 + d.bob) * 1.5, d.face, k, d.hurt > 0 ? "rgba(255,255,255,0.85)" : null);
+    drawDroneFrame(sheet, cells, frame, c.x, c.y + Math.sin(time * 9 + d.bob) * 1.5, d.face, k, d.hurt > 0 ? "rgba(255,255,255,0.85)" : null);
     ctx.globalAlpha = 1;
     if (d.hp < d.maxHp) {
+      const top = Math.min(d.y - 9, c.y - (cells.fh * k) / 2 - 3); // (over the rotors)
       ctx.fillStyle = "rgba(0,0,0,0.6)";
-      ctx.fillRect(c.x - 16, d.y - 9, 32, 4);
+      ctx.fillRect(c.x - 16, top, 32, 4);
       ctx.fillStyle = low ? FLYER_RED : "#ffb02e";
-      ctx.fillRect(c.x - 16, d.y - 9, 32 * Math.max(0, d.hp / d.maxHp), 4);
+      ctx.fillRect(c.x - 16, top, 32 * Math.max(0, d.hp / d.maxHp), 4);
     }
   }
 }
 
-// One frame of the drone sheet, centred, flipped for facing left, `scale`x
+// One frame of a drone sheet (`spec`: its frame size), centred, flipped for
+// facing left, `scale`x
 function drawDroneFrame(sheet, spec, frame, x, y, face, scale, tint) {
   const w = spec.fw * scale;
   const h = spec.fh * scale;

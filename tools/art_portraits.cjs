@@ -2242,6 +2242,25 @@ function optimizePNGs(files) {
   else files.forEach((f) => console.log(`optimized img/${path.basename(f)} (${Math.round(fs.statSync(f).size / 1024)} KB)`));
 }
 
+// portraits3.png cells that are the owner's painted art now (imported by
+// tools/art_import.cjs from art/characters/<id>): a full run keeps today's
+// pixels there
+const IMPORTED_CELLS = { flyer: 4 };
+function keepImportedCells(png) {
+  const file = path.join(ROOT, "img", "portraits3.png");
+  if (!fs.existsSync(file)) return png;
+  const { decodePNG, encodePNG } = require("./art_import.cjs");
+  const today = decodePNG(fs.readFileSync(file));
+  const next = decodePNG(png);
+  for (const [id, cell] of Object.entries(IMPORTED_CELLS)) {
+    const x = cell * 64;
+    if (today.w < x + 64 || next.w < x + 64 || today.h < 64 || next.h < 64) continue;
+    for (let y = 0; y < 64; y++) next.data.set(today.data.subarray((y * today.w + x) * 4, (y * today.w + x + 64) * 4), (y * next.w + x) * 4);
+    console.log(`kept img/portraits3.png cell ${cell}: ${id}'s imported face`);
+  }
+  return encodePNG(next);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (name) => {
@@ -2279,8 +2298,9 @@ async function main() {
     }
   }
   // the HUD portraits come from all three, so only a full run writes them
+  // (v3.5.3: keeping the cells that are imported art: IMPORTED_CELLS)
   if (only.length === Object.keys(CAST).length) {
-    const png = await portraitSheetPNG(page, Object.keys(CAST));
+    const png = keepImportedCells(await portraitSheetPNG(page, Object.keys(CAST)));
     fs.writeFileSync(path.join(ROOT, "img", "portraits3.png"), png);
     written.push(path.join(ROOT, "img", "portraits3.png"));
     console.log(`wrote img/portraits3.png ${64 * only.length}x64`);

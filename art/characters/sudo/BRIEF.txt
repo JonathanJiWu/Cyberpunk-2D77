@@ -169,30 +169,31 @@ OUTPUTS
   bustFallback "img/bust-sudo.png", bustOpaque: true (the select stage
   and co-op join fill their frame, as Paine's); bustFace as printed.
   LANDING_ROWS.sudo (lives.js) stays 2.
-- Code, new: loadImage the strip (core.js) + a CHARACTERS.sudo field.
-  render.js switches HUD faces for Paine only (painePortraitIndex):
-  generalize it to every IC's strip, her order (victory, special, hurt,
-  attack, default). His: attack p.fireAnim > 0, special p.dilation > 0,
-  hurt p.hurtAnimT > 0 or HP <= 30% (player.js hurtPlayer sets hurtAnimT
-  for Paine only: extend it).
+- Code, new: a CHARACTERS.sudo.faces field (the strip's file; core.js loads it as IMG.sudoPortraits).
+  render.js faceIndex picks the face (v3.5.3: every IC with a faces
+  field, in Paine's order: victory, special, hurt, attack, default;
+  FACE_SPECIAL / FACE_ATTACK hold each IC's tests, his or hers below). His: attack p.fireAnim > 0, special p.dilation > 0,
+  hurt p.hurtAnimT > 0 or HP <= 30% (v3.5.3: player.js hurtPlayer
+  sets hurtAnimT for every IC).
 - Code, v3.5, with the art: art fw 112, fh 144; crouch { rows [6, 7],
   enter 0, idle 1, attack 2, fx: the printed crouch anchors } (player.js
   crouches an IC only once its sheet has these rows); reactions {
   hurtRow 8, victoryRow 9, frames 5, fps 8 }, special { row 10, frames
-  5, fps 15 }: heroFrame's reactions, special rows and hurtPlayer's
-  hurtAnimT are Paine-only today: generalize them to every IC with the
-  fields. With aim.png: aim { rows [11, 16], n 5, from -90, step 45 }
+  5, fps 15 }: heroFrame plays the reactions rows for every IC with the field
+  (v3.5.3, as Flyer's); the special row is still Paine's alone:
+  generalize it to every IC with the field (AGENT-INSTRUCTIONS.txt
+  step 9 d-e). With aim.png: aim { rows [11, 16], n 5, from -90, step 45 }
   (Paine's aimStep), the blast from aim.muzzle.
 - Code, v3.5: the win panel shows each IC's own victory image
-  (index.html #paine-victory, main.js paineVictoryEl, style.css:
-  generalize to img/<id>-victory.webp).
+  (v3.5.3: CHARACTERS.<id>.victory, main.js victoryArtEl): set it to
+  img/<id>-victory.webp.
 - Tests (tests/game.test.cjs): hackerman3's pinned size becomes
   672x3024 (the rest stay: heroLanding3 320x600, portraits3 320x64,
   busts 576x720); the
   DATABASE test pins "img/bust-sudo.png": now .webp; add the strip to
   "IC art: the 80x120 sheets..."; the EMP Blaster anchor test reads
-  the new fx (muzzles[0] x must stay > 10); "Paine art states"
-  follows the generalization.
+  the new fx (muzzles[0] x must stay > 10); "Paine art states" uses
+  faceIndex already (v3.5.3).
 
 SPEC, TEMPLATES, CHECKS
 - spec.json is the recipe above; templates/ holds movement, combat,

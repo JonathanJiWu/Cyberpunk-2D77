@@ -2315,13 +2315,17 @@ function paintFakes(spec, outputs, current, which, dir, suffix, scaleFor) {
         }
       }
     }
-    // crisp, on the flat background (an illustration without one: dark grey)
+    // crisp, on the flat background (an illustration without one: dark grey;
+    // a sheet without one, "background": "none", stays clear: its own alpha
+    // is what the import keys)
+    const clear = !!src.grid && !src.bg;
     const bg = Array.isArray(src.bg) ? src.bg : src.bg === "auto" ? hex(spec.spec.background) || [62, 77, 93] : [40, 40, 48];
     const img = { w: W, h: H, data: new Uint8Array(W * H * 4) };
     for (let p = 0; p < W * H; p++) {
       const a = canvas[p * 4 + 3];
-      for (let c = 0; c < 3; c++) img.data[p * 4 + c] = a >= 0.5 ? Math.round(Math.min(255, canvas[p * 4 + c] / a)) : bg[c];
-      img.data[p * 4 + 3] = 255;
+      const solid = a >= 0.5;
+      for (let c = 0; c < 3; c++) img.data[p * 4 + c] = solid ? Math.round(Math.min(255, canvas[p * 4 + c] / a)) : clear ? 0 : bg[c];
+      img.data[p * 4 + 3] = solid || !clear ? 255 : 0;
     }
     const file = path.join(dir, src.name + suffix + ".png");
     fs.writeFileSync(file, encodePNG(img));

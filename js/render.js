@@ -215,23 +215,41 @@ function drawIcon(sheet, size, cell, x, y, s) {
   }
 }
 
-// An IC's HUD portrait. The 64px v3.2 portraits are shown smaller than that,
-// so they're smoothed rather than having whole pixel rows dropped.
-function painePortraitIndex(p, maxHp, won = false) {
-  if (p.char !== "paine") return null;
+// An IC's HUD face: the cell of its 5-face strip (CHARACTERS[id].faces:
+// default, attack, special, hurt, victory) for its state, or null (no strip:
+// its cell of the shared portraits sheet). Attack and special are each IC's
+// own; hurt is a heavy hit or low HP.
+const FACE_SPECIAL = {
+  paine: (p) => p.flamePortraitT > 0,
+  tetsu: (p) => !!p.dash || p.guard > 0,
+  sudo: (p) => p.dilation > 0,
+  chrome: (p) => p.mirrorFlash > 0 || p.mirrorSurge > 0,
+  flyer: (p) => !!p.stomp || p.slamT > 0,
+};
+const FACE_ATTACK = {
+  paine: (p) => !!p.draw || p.releaseT > 0,
+  chrome: (p) => !!p.smash || p.smashT > 0,
+  flyer: (p) => p.firingT > 0, // her drones firing (flyer.js: it holds through a volley's gaps)
+};
+function faceIndex(p, maxHp, won = false) {
+  const ch = CHARACTERS[p.char];
+  if (!ch || !ch.faces) return null;
   if (won) return 4;
-  if (p.flamePortraitT > 0) return 2;
+  if (FACE_SPECIAL[p.char] && FACE_SPECIAL[p.char](p)) return 2;
   if (p.hurtAnimT > 0 || p.hp / maxHp <= 0.3) return 3;
-  if (p.draw || p.releaseT > 0) return 1;
+  if (FACE_ATTACK[p.char] ? FACE_ATTACK[p.char](p) : p.fireAnim > 0) return 1;
   return 0;
 }
 
+// An IC's HUD portrait. The 64px v3.2 portraits are shown smaller than that,
+// so they're smoothed rather than having whole pixel rows dropped.
 function drawPortrait(cell, x, y, s, p = player, maxHp = stats.maxHp, won = false) {
-  const paineCell = painePortraitIndex(p, maxHp, won);
-  if (paineCell !== null && isReady(IMG.painePortraits)) {
+  const face = faceIndex(p, maxHp, won);
+  const strip = IMG[p.char + "Portraits"];
+  if (face !== null && strip && isReady(strip)) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(IMG.painePortraits, paineCell * 64, 0, 64, 64, x, y, s, s);
+    ctx.drawImage(strip, face * 64, 0, 64, 64, x, y, s, s);
     ctx.imageSmoothingEnabled = false;
     return;
   }

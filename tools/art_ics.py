@@ -49,7 +49,11 @@ Writes:
                                recover. Drawn centred on the feet (-56, -115).
     flyer3.png        480x960  FLYER   8 rows of 80x120; attack cols 0-3: the
                                "drones, fire!" command; rows 6/7 (left/right):
-                               the Shock Stomp: rise, dive, SLAM, recover
+                               the Shock Stomp: rise, dive, SLAM, recover.
+                               v3.5.3: no longer written: img/flyer3.png is
+                               her painted art (art/characters/flyer,
+                               tools/art_import.cjs). Her builders stay for
+                               the model reference and her landing stand-in.
     hero-landing3.png 320x600  rows Paine / Tetsu / Sudo / Chrome / Flyer x 4
                                frames of 80x120: leap, impact, hold, rise
                                (facing right; Chrome's hammer stays inside 80)
@@ -3241,8 +3245,17 @@ def make_sheet(who):
     return sheet
 
 
+# v3.5.3: ICs whose sheet is the owner's painted art now (imported by
+# tools/art_import.cjs from art/characters/<id>): never overwritten here
+PAINTED = {"flyer"}
+
+
 def make_sheets(whos=None):
-    return {SHEETS[w]: make_sheet(w) for w in (whos or SHEETS)}
+    whos = list(whos or SHEETS)
+    for w in whos:
+        if w in PAINTED:
+            print("img/%s is %s's painted art (art/characters/%s): not overwritten" % (SHEETS[w], w, w))
+    return {SHEETS[w]: make_sheet(w) for w in whos if w not in PAINTED}
 
 
 def make_landing():
@@ -3411,6 +3424,9 @@ def main():
     JOBS = max(1, args.jobs)
     if args.anchors:
         for k, v in anchors().items():
+            if k in PAINTED:  # (its anchors come from its spec: npm run art:check)
+                print("%s: painted art, its anchors are printed by the importer" % k)
+                continue
             print("%s.art = %s" % (k, js_value(v)))
         return
     out = build_all(set(args.only.split(",")))

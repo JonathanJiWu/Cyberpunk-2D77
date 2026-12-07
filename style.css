@@ -2654,12 +2654,12 @@ body.touch.portrait .breach {
   flex-shrink: 0;
 }
 
-#overlay .panel > :not(.paine-victory) {
+#overlay .panel > :not(.victory-art) {
   position: relative;
   z-index: 1;
 }
 
-.paine-victory {
+.victory-art {
   position: absolute;
   z-index: 0;
   top: 1em;
@@ -2672,7 +2672,7 @@ body.touch.portrait .breach {
 }
 
 @media (max-width: 600px) {
-  .paine-victory {
+  .victory-art {
     width: 5.5em;
     opacity: 0.48;
   }

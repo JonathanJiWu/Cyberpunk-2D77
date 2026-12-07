@@ -22,6 +22,8 @@ const CHARACTERS = {
     bustFallback: "img/bust-paine.png",
     bustOpaque: true,
     bustFace: [0.435, 0.089, 0.268], // its face: left, top, size (fractions of its width / height / width)
+    faces: "img/paine/paine-portraits.png", // HUD: default, attack, special, hurt, victory (64x64; render.js faceIndex)
+    victory: "img/paine/paine-victory.webp", // the win panel (448x600; main.js)
     // 112x144 frames drawn 1:1 (centred on the feet, soles 5 px above the
     // bottom: wide enough for the drawn bow), idle/air in cols 4/5.
     // aim: the bow follows the shot. Rows rows[0].. (facing left) and rows[1]..
@@ -252,8 +254,8 @@ const CHARACTERS = {
 
   // ------------------------------------------------------------ v3.4 ------
   // CHROME and FLYER. Their sheets follow the v3.4 art contract (img/chrome3.png,
-  // img/flyer3.png: 80x120 frames unless art.fw says wider, drawn centred on the
-  // feet). Until a sheet is loaded with loadImage(art.img, ...) in core.js,
+  // img/flyer3.png: 80x120 frames unless art.fw / fh say bigger, drawn centred on
+  // the feet). Until a sheet is loaded with loadImage(art.img, ...) in core.js,
   // js/icart.js paints a stand-in in the same layout (artFallback), and a
   // portrait / bust for the menus; `sprite` is the last resort.
   chrome: {
@@ -334,25 +336,44 @@ const CHARACTERS = {
 
   flyer: {
     name: "FLYER",
-    bust: "img/bust-flyer.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
-    bustFace: [0.295, 0.1, 0.465], // its face (see paine)
-    // v3.4 sheet (tools/art_ics.py): attack rows 4/5: the "drones, fire"
-    // command; rows 6/7 (left / right): Shock Stomp: rise, dive, SLAM,
-    // recover. The burner flames are painted in the frames (flyer.js adds only
-    // their glow). fx.burners: the two nozzles in the idle frame (burnersRun:
-    // the run cycle, burnersAir: airborne, burnersStomp[f]: stomp frame f: the
-    // pods swivel); fx.dock: where a drone docks (docks: [run, air])
+    // v3.5.3: the owner's painted art (art/characters/flyer, imported by
+    // tools/art_import.cjs). The bust is an opaque painting with its city,
+    // like Paine's; the old cut-out is the fallback.
+    bust: "img/bust-flyer.webp",
+    bustFallback: "img/bust-flyer.png",
+    bustOpaque: true,
+    bustFace: [0.379, 0.152, 0.268], // its face (see paine)
+    // 136x144 frames drawn 1:1, centred on the feet (the skids, 5 px above the
+    // bottom): wider than Paine's, the skiff is long. Rows 0-3: front, left,
+    // right, back (col 0: looking up), cols 0-3 the run (she skims), 4 idle
+    // (landed), 5 airborne. Attack rows 4/5: the "drones, fire" command; 6/7
+    // (left / right): Shock Stomp: rise, dive, SLAM, recover; 8/9 the crouch
+    // (enter, idle, then the command from low); 10 hurt, 11 victory, 12 the
+    // landing (these three face right: the code mirrors them). The burner
+    // flames are painted in the frames (flyer.js adds only their glow).
+    // fx.burners: the two glows' centres over the painted flames in the idle
+    // frame (burnersRun: the run cycle, burnersAir: airborne, burnersStomp[f]:
+    // stomp frame f: the craft pitches); fx.dock: where a docked drone sits,
+    // the rear deck behind the seat (docks: [run, air]). All measured on the art
+    // (the spec's "code" section).
     art: {
-      img: "flyer3", fw: 80, fh: 120, idle: 4, air: 5,
+      img: "flyer3", fw: 136, fh: 144, idle: 4, air: 5,
       fx: {
-        burners: [[-9.9, -14.3], [6.5, -14.3]], dock: [-18.1, -54],
-        burnersRun: [[-14.1, -16.9], [2.3, -16.9]], burnersAir: [[-10, -18.8], [6.4, -18.8]],
-        burnersStomp: [[[-9.5, -25.8], [6.9, -25.8]], [[-11.9, -48.1], [4.5, -48.1]], [[-10.8, -8.9], [5.6, -8.9]], [[-10, -14.4], [6.4, -14.4]]],
-        docks: [[-13.8, -56.6], [-22.8, -55.4]],
+        burners: [[-48.5, -25], [-0.5, -17]], dock: [-36.5, -71],
+        burnersRun: [[-42.3, -33.7], [9, -14.3]], burnersAir: [[-29, -39.7], [25, -33.7]],
+        burnersStomp: [[[-27, -47.7], [23.7, -39.7]], [[-37, -53], [-14.3, -87.7]], [[-27.5, -10.3], [39.2, -6.3]], [[-38.1, -18.3], [3.2, -12.3]]],
+        docks: [[-33, -76.3], [-35, -89.7]],
       },
       stomp: { rows: [6, 7], height: 8 },
+      crouch: { rows: [8, 9], enter: 0, idle: 1, attack: 2, fx: { burners: [[-45.7, -28.3], [-0.4, -13]], dock: [-37, -66.3] } },
+      reactions: { hurtRow: 10, victoryRow: 11, frames: 5, fps: 8 },
+      landing: { row: 12 }, // drop, impact, hold, settle (lives.js introFrame)
     },
-    drones: { img: "drones3", fw: 32, fh: 24 }, // hover x2, firing, damaged, docked (facing right)
+    // hover, blink, firing, damaged, docked (facing right), drawn 1:1 centred on
+    // each drone: 48x36, bigger than the 30x22 hitbox so the 4 rotors read
+    drones: { img: "drones3", fw: 48, fh: 36 },
+    faces: "img/flyer-portraits.png", // HUD: default, the command, Shock Stomp, hurt, victory (see paine)
+    victory: "img/flyer-victory.webp", // the win panel (see paine)
     title: "Burner Ace",
     color: "#ffb02e",
     portrait: 4,

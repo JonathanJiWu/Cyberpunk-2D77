@@ -1,5 +1,5 @@
 FLYER - CHARACTER DESIGN NOTES
-Cyberpunk 2D77 v3.4.0. Facts from the game files and the owner's
+Cyberpunk 2D77 v3.5.3. Facts from the game files and the owner's
 direction (see SOURCES).
 Key: plain line = established. G: = guidance, not established.
 GAPS: X: = sources contradict, ?: = not established yet.
@@ -16,12 +16,25 @@ IDENTITY
   mech, arm cannons, gamer styling); not Titanfall, Gundam, Iron Man.
 - Silhouette keys: a chunky open skiff with 2 burner pods and a raked
   fin, a small helmeted pilot standing in it, the amber scarf, 3 drones.
+  v3.5.3, the owner's painted art (art/characters/flyer): a weathered
+  silver skiff with amber flank stripes, twin side turbine pods, a
+  smoked windscreen and 3 VTOL thrusters underneath; a small helmeted
+  pilot seated in it; the amber scarf; 3 quad-rotor drones.
 
 BODY & FACE
 - Petite: ~84px standing, the smallest of the cast (PROPS shoulders
   7.6, Paine 9.0); adult proportions: Paine's head-to-height ratio.
 - In game only her hips up show, in the skiff: pilot and craft stand
   ~92px, ~52px nose to fin.
+- v3.5.3 art: she flies seated, and the craft is built around her:
+  hinged knee-and-shin leg braces with straps on fixed footrests (no
+  pedals), a side transfer grab-bar and a hand-operated U-bar yoke (a
+  lower-body disability, part of the craft's engineering: the
+  delivery's design calls, source/delivery-spec.json). Pilot and
+  craft ~92px idle, the skiff ~104px long. An open-face silver-steel
+  helmet (a brow optic lens, a side optic, a stub antenna, a ribbed
+  chin guard), her eyes showing; a vivid orange flight suit with a
+  black harness and fingerless gloves.
 - Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
   Sudo ~95, Flyer ~84 (px).
 - Bust: light warm skin, freckles, blush; big amber-brown eyes, one
@@ -109,29 +122,45 @@ PALETTE / MATERIALS / LIGHT
 - Materials: satin gunmetal, matte nylon, flat glowing amber, layered
   flames. Light: cool key top left (#cfdcff), amber rim behind right.
 
-SPRITE SPEC
-- img/flyer3.png, 480x960: 8 rows x 6 cols of 80x120, drawn 1:1 at
-  (-40, -115) from the feet. Skids on row 113; hitbox 44x104.
+SPRITE SPEC (v3.5.3: the owner's painted art, imported from
+art/characters/flyer by tools/art_import.cjs; its spec.json has the
+layout and the measurements)
+- img/flyer3.png, 816x1872: 13 rows x 6 cols of 136x144, drawn 1:1
+  centred on the feet (-68, -139 from the frame). Skids on row 139;
+  hitbox 44x104, crouched 44x72. One scale: 92px skids to helmet
+  idle, 95-99 skimming, 117 airborne (the flames).
 - Rows 0 front, 1 left, 2 right, 3 back (col 0 looks up): cols 0-3
-  run, 4 idle, 5 air. Rows 4/5: the command, left/right; 6/7: Shock
-  Stomp (rise, dive, SLAM, recover). Rows 4-7: cols 4-5 empty.
-- Landing: img/hero-landing3.png row 4 (80x120, facing right). Bust:
-  img/bust-flyer.png 576x720, bustFace [0.295, 0.1, 0.465]. HUD:
-  img/portraits3.png cell 4, 64x64.
-- Anchors (from the feet, facing right), burners [near, far]: idle
-  (-9.9, -14.3), (6.5, -14.3); run (-14.1, -16.9), (2.3, -16.9); air
-  (-10, -18.8), (6.4, -18.8); per stomp frame: fx.burnersStomp. Dock
-  (fin top): idle (-18.1, -54), run (-13.8, -56.6), air (-22.8,
-  -55.4). Re-measure after any redraw (tools/art_ics.py --anchors).
-- Drones: img/drones3.png 160x24, 5 frames of 32x24 facing right
-  (flip for left), body at (16, 12), hitbox 30x22: hover, blink,
-  firing, damaged (tilted, red eye, smoke), docked (rotors off). Drawn
-  1:1, the stand-in 2x; docked, 3 sit 15px apart on the dock.
+  skim, 4 idle (landed), 5 air. Rows 4/5: the command, left/right;
+  6/7: Shock Stomp (rise, dive, SLAM, recover); 8/9: the crouch,
+  left/right (enter, idle, then the command from low); 10: hurt (5
+  frames at 8 fps); 11: victory (5, looped); 12: her landing (drop,
+  impact, hold, settle; lives.js introFrame). Rows 10-12 face right:
+  the code mirrors them facing left.
+- The crouch frames stand as tall as idle (92px; the brief asked
+  70-80): crouched, her helmet shows above the 72px hitbox.
+- Bust: img/bust-flyer.webp 576x720, opaque, bustFace [0.379, 0.152,
+  0.268] (the old cel bust-flyer.png is the fallback). HUD:
+  img/flyer-portraits.png, 5 faces of 64x64 (default, the command
+  while her drones fire, Shock Stomp, hurt, victory: render.js
+  faceIndex); portraits3.png cell 4 is the delivery's framed default
+  face. Win panel: img/flyer-victory.webp 448x600.
+- Anchors (game px from the feet, facing right), burners [near, far]:
+  idle (-48.5, -25), (-0.5, -17); run (-42.3, -33.7), (9, -14.3); air
+  (-29, -39.7), (25, -33.7); per stomp frame fx.burnersStomp; crouch
+  (-45.7, -28.3), (-0.4, -13). Dock (the seat back, behind her): idle
+  (-36.5, -71), run (-33, -76.3), air (-35, -89.7), crouch (-37,
+  -66.3). Measured on the art: the cells' anchors in spec.json, which
+  npm run art prints as code fields.
+- Drones: img/drones3.png 240x36, 5 frames of 48x36 facing right
+  (flip for left), hitbox 30x22: hover, blink, firing, damaged,
+  docked (rotors stopped, legs folded). Drawn 1:1 (the stand-in's
+  32x24 at 2x); docked, 3 sit 15px apart on the dock at 0.75.
 - Flames are painted in (longer in air, rise and dive; a splash on
   SLAM and landing); code adds only a nozzle glow. Idle: no flame.
 - Left frames mirror the right ones, re-shaded so the light stays
   top-left. Must read at 1x and at phone size (~40%).
-- Fallback: a 144x144 stand-in by js/icart.js; then code draws flames.
+- Fallback: a 144x144 stand-in by js/icart.js (the old 80x120 layout,
+  no crouch, hurt, victory or landing rows); then code draws flames.
 
 GAPS
 - The owner settled these for the v3.5 art (2026-12-06): the X: no
@@ -147,7 +176,14 @@ GAPS
 - X: skin: bust light peach #ecb890; the sprite face reads tan.
 - X: stand-in (icart.js): amber helmet, cyan goggles, brown jacket,
   a flat sled ~110px long (real: ~52) with pods under it; plain drones.
-- X: lore's "patched-up" skiff and "salvaged" drones; the art is clean.
+- X: lore's "patched-up" skiff and "salvaged" drones; the art is clean
+  (v3.5.3: weathered silver, still no patches).
+- X: the delivered v3.5.3 art follows its own design calls where the
+  answers above differ: an open-face helmet with a brow optic, eyes
+  showing (not goggles), an orange flight suit (not a jacket), seated
+  (not standing). The game shows the delivered art.
+- X: the delivered crouch is 92px tall, the brief's 70-80 and the
+  72px crouched hitbox lower: crouched, shots can cross her helmet.
 - X: flyer.js says a downed drone "tumbles out of the sky"; it bursts
   and regrows in the dock. Its "ricochet streak" is never drawn.
 - X: icons: Hornet Drones use Orbit Shards' (icons.png 2, cyan and
@@ -160,7 +196,12 @@ GAPS
 SOURCES
 - js/database.js (CHARACTERS.flyer, profile, CARD_ART), js/flyer.js,
   js/kits.js, js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md.
-- tools/art_ics.py (FLYER), tools/art_portraits.cjs, tools/art_props.py,
-  tools/art_cards.py; img/flyer3.png, drones3.png, bust-flyer.png,
-  hero-landing3.png, portraits3.png, cards.png, icons.png, fx.png.
+- art/characters/flyer (BRIEF.txt, spec.json, source/: the owner's
+  delivery, 2026-12-07, with DELIVERY-README.md and delivery-spec.json);
+  img/flyer3.png, drones3.png, flyer-portraits.png, bust-flyer.webp,
+  flyer-victory.webp, portraits3.png cell 4.
+- The old art's tools: tools/art_ics.py (FLYER: the model reference and
+  her landing stand-in, hero-landing3.png row 4), tools/art_portraits.cjs
+  (bust-flyer.png), tools/art_props.py (the old drones, previews only),
+  tools/art_cards.py; cards.png, icons.png, fx.png.
 - Owner, v3.4 (no reference images): her brief, in IDENTITY.

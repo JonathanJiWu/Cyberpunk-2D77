@@ -2,7 +2,10 @@
 """
 v3.4 props for Cyberpunk 2D77:
 
-  drones3.png       160x24  FLYER's Hornet Drones: one row of 32x24 frames,
+  drones3.png       160x24  FLYER's Hornet Drones (v3.5.3: no longer written
+                            into img/: img/drones3.png is her painted
+                            drones, art/characters/flyer; --only drones
+                            --preview DIR still draws these): one row of 32x24 frames,
                             facing right (flip for left): 0-1 hover (the eye
                             blinks, the rotors flicker), 2 firing (a muzzle
                             flash on the stinger), 3 damaged (sparks, smoke,
@@ -24,8 +27,8 @@ gold hazard case, unmistakable next to the cyan breakable crates.
 No randomness: re-running writes byte-identical PNGs. Needs numpy + Pillow.
 
 Usage:
-    python3 tools/art_props.py                  # writes both into img/
-    python3 tools/art_props.py --only drones    # or: crate
+    python3 tools/art_props.py                  # writes the crate into img/
+    python3 tools/art_props.py --only drones    # the old drones (previews only)
     python3 tools/art_props.py --preview DIR    # also 6x previews
 """
 import argparse
@@ -192,9 +195,13 @@ def make_crate():
     return {"weapon-crate.png": sheet}
 
 
+# v3.5.3: files that are the owner's painted art now (tools/art_import.cjs)
+PAINTED = {"drones3.png"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--only", default="drones,crate", help="comma list: drones,crate")
+    ap.add_argument("--only", default="crate", help="comma list: drones,crate (drones: previews only, img/drones3.png is painted art)")
     ap.add_argument("--preview", default=None, help="also write 6x previews into this folder")
     args = ap.parse_args()
     only = set(args.only.split(","))
@@ -204,8 +211,11 @@ def main():
     if "crate" in only:
         out.update(make_crate())
     for fn, im in out.items():
-        im.save(os.path.join(IMG_DIR, fn), optimize=True)
-        print("wrote img/%s %dx%d" % (fn, im.width, im.height))
+        if fn in PAINTED:
+            print("img/%s is Flyer's painted art (art/characters/flyer): not overwritten" % fn)
+        else:
+            im.save(os.path.join(IMG_DIR, fn), optimize=True)
+            print("wrote img/%s %dx%d" % (fn, im.width, im.height))
         if args.preview:
             os.makedirs(args.preview, exist_ok=True)
             bg = Image.new("RGBA", im.size, (30, 18, 48, 255))

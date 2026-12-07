@@ -354,6 +354,13 @@ if Playwright is missing). art/SPEC.txt has the details.
   dry-run the copy (--out, --debug).
 
 9. CODE, ONCE (BEFORE THE FIRST IC; NO ART NEEDED; ITS OWN COMMIT)
+STATUS (v3.5.3, with Flyer's art): a, b, c and f are DONE as written
+(FACE_ATTACK also has flyer: p.firingT > 0, her drones firing), and
+so is d's heavy-hit clock (every IC; heroFrame plays art.reactions
+for every IC with it: player.js reactionRows). Still to do, with the
+first IC that has a special row: d's specialPoseT and specialClock,
+the special row in heroFrame, and e. The line numbers below are from
+before these changes.
 Today the hurt, victory and special rows, the HUD's 5 faces and the
 win-panel painting are Paine's alone. These changes make them every
 IC's, driven by fields, so each IC's art plugs in with database.js
@@ -892,6 +899,12 @@ Tests:
 - Line 6885: add 3 to painted (10.).
 
 13. FLYER (art/characters/flyer; img/flyer3.png, img/drones3.png; key #00b140)
+STATUS (v3.5.3): DONE, from the owner's delivery. Where it differs
+from the plan below: img/flyer3.png is 816x1872, 13 rows x 6 of
+136x144 (row 12 is her landing, art.landing: the skiff is too long
+for hero-landing3.png, whose row 4 stays the stand-in's); drones3.png
+is 240x36, frames of 48x36, from the delivery's RGBA sheet; the dock
+is the seat back. js/database.js has the fields as imported.
 Identity (keep; design/character-notes/flyer.txt):
 - The owner: a small pilot, a human-sized craft that lands on burners,
   3 mini drones, fast, jumps high. Petite but clearly adult. Not D.Va

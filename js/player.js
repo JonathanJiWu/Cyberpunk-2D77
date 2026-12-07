@@ -658,16 +658,14 @@ function hurtPlayer(damage, fromX, fromY, src) {
   damage *= stats.armorMul;
   if (p.guard > 0) damage *= 0.5; // Tetsu's guard stance
   if (CH().special.passive) mirrorSteel(src, incoming); // v3.4 Chrome's Mirror Steel (kits.js)
-  if (p.char === "paine") {
-    if (p.draw || p.releaseT > 0 || p.fireAnim > 0) {
-      p.draw = null;
-      p.releaseT = 0;
-      p.fireAnim = 0;
-      p.pierceFlash = 0;
-      input.shots.length = 0;
-    }
-    if (damage >= 25) p.hurtAnimT = 0.625;
+  if (p.char === "paine" && (p.draw || p.releaseT > 0 || p.fireAnim > 0)) {
+    p.draw = null;
+    p.releaseT = 0;
+    p.fireAnim = 0;
+    p.pierceFlash = 0;
+    input.shots.length = 0;
   }
+  if (damage >= 25) p.hurtAnimT = 0.625; // every IC: its hurt row and HUD face, where its art has them (Paine, v3.5.3 Flyer)
   p.hp = Math.max(0, p.hp - damage);
   p.invuln = TUNING.player.hurtInvuln;
   gainHeat(damage * TUNING.heat.perDamageTaken);
@@ -822,6 +820,14 @@ function crouchRows(art) {
   return !!C && sheetRows(IMG[art.img], art.fh) > Math.max(C.rows[0], C.rows[1]);
 }
 
+// The art's heavy-hit and victory rows (art.reactions) when the loaded sheet
+// has them, else null: Paine's, v3.5.3 Flyer's (both face right: mirrored
+// for the facing)
+function reactionRows(art) {
+  const R = art && art.reactions;
+  return R && sheetRows(IMG[art.img], art.fh) > Math.max(R.hurtRow, R.victoryRow) ? R : null;
+}
+
 // Where the current attack is, as one of the 4 attack phases its art has
 // (the bow: draw, full draw, release, recover; the pierce flash holds the
 // release), or -1 between attacks
@@ -865,18 +871,20 @@ function heroFrame() {
   const ch = CH();
   const art = heroArt(ch);
   if (art) {
-    // Paine's victory, Flame On and heavy-hit rows face right: mirrored when she faces left
+    // The victory, Flame On and heavy-hit rows face right: mirrored when facing left
     const flip = p.facing < 0;
-    if (p.char === "paine" && game.state === "over" && game.won && art.reactions) {
-      return { sheet: IMG[art.img], row: art.reactions.victoryRow, fx: Math.floor((game.overTime || 0) * art.reactions.fps) % art.reactions.frames, tint: null, flip, fw: art.fw, fh: art.fh };
+    const R = reactionRows(art); // (Paine's; v3.5.3 Flyer's too)
+    if (R && game.state === "over" && game.won) {
+      return { sheet: IMG[art.img], row: R.victoryRow, fx: Math.floor((game.overTime || 0) * R.fps) % R.frames, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     if (p.char === "paine" && art.special && p.flamePortraitT > 0) {
       const fx = Math.min(art.special.frames - 1, Math.floor((0.35 - p.flamePortraitT) * art.special.fps));
       return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, flip, fw: art.fw, fh: art.fh };
     }
-    if (p.char === "paine" && art.reactions && p.hurtAnimT > 0) {
-      const fx = Math.min(art.reactions.frames - 1, Math.floor((0.625 - p.hurtAnimT) * art.reactions.fps));
-      return { sheet: IMG[art.img], row: art.reactions.hurtRow, fx, tint: null, flip, fw: art.fw, fh: art.fh };
+    // (a Shock Stomp or Chrome's smash started inside the reaction plays out over it)
+    if (R && p.hurtAnimT > 0 && !p.smash && !(art.stomp && (p.stomp || p.slamT > 0))) {
+      const fx = Math.min(R.frames - 1, Math.floor((0.625 - p.hurtAnimT) * R.fps));
+      return { sheet: IMG[art.img], row: R.hurtRow, fx, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     const bow = p.char === "paine" && (p.draw || p.releaseT > 0);
     const sheet = IMG[art.img];

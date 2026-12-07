@@ -91,10 +91,9 @@ loadImage("hackerman3", "img/hackerman3.png"); // same layout
 // Shock Stomp), her Hornet Drones (tools/art_ics.py, tools/art_props.py);
 // js/icart.js paints stand-ins in the same layouts until these load
 loadImage("chrome3", "img/chrome3.png"); // 6 rows x 6 frames of 112x120
-loadImage("flyer3", "img/flyer3.png"); // 8 rows x 6 frames of 80x120
-loadImage("drones3", "img/drones3.png"); // 5 frames of 32x24: hover x2, firing, damaged, docked
+loadImage("flyer3", "img/flyer3.png"); // v3.5.3: 13 rows x 6 frames of 136x144: movement, command, Shock Stomp, crouch, hurt, victory, landing (art/characters/flyer)
+loadImage("drones3", "img/drones3.png"); // 5 frames of 48x36: hover, blink, firing, damaged, docked
 loadImage("paine3", "img/paine/paine3.png"); // 29 rows x 6 frames of 112x144: movement, aim, Flame On, hurt, victory, crouch (art/characters/paine)
-loadImage("painePortraits", "img/paine/paine-portraits.png"); // default, aim, Flame On, hurt and victory
 loadImage("weaponCrate", "img/weapon-crate.png"); // v3.4 WEAPON CRATE: 4 frames of 48x48, an idle glow loop (~8 fps); the case's floor is row 45 (pickups.js)
 loadImage("heroLanding3", "img/hero-landing3.png"); // rows paine, tetsu, sudo, chrome, flyer x 4 frames of 80x120
 loadImage("portraits3", "img/portraits3.png"); // 5 portraits of 64x64 (cells: CHARACTERS[id].portrait)
@@ -140,6 +139,7 @@ CHARACTER_ORDER.forEach((id) => {
   const ch = CHARACTERS[id];
   if (ch.bust) loadImage("bust_" + id, ch.bust);
   if (ch.bustFallback) loadImage("bustFallback_" + id, ch.bustFallback);
+  if (ch.faces) loadImage(id + "Portraits", ch.faces); // v3.5.3: the HUD's 5 faces (IMG.painePortraits, IMG.flyerPortraits)
 });
 
 // fire.png and blue-flame.png are ~900px wide but drawn tiny; shrink them once

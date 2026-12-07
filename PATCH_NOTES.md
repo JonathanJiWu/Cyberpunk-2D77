@@ -1,5 +1,33 @@
 # Patch Notes
 
+## v3.5.3: Flyer's new art (2026-12-07)
+
+Flyer is redrawn with the owner's painted art, and every animation it brings is in play.
+
+### Flyer
+- **Every pose is new:** skimming, idle, the jump, the "drones, fire" command, and Shock Stomp's rise, dive, SLAM and recover.
+- **She can crouch now.** Her old art had no crouch frames, so she couldn't. It works as it does for the others: a 72 px hitbox on the same feet. Docked drones ride on the lowered craft, and the flying ones keep firing.
+- **Heavy hits play her hurt animation and a win plays her victory loop.** Both turn with her facing. A Shock Stomp started mid-flinch shows over the flinch.
+- **Her own superhero landing**, at the start of a run and on every respawn.
+- **Her HUD face changes with what she's doing:** calm by default, shouting while her drones fire, gritted teeth in a Shock Stomp, a grimace after a heavy hit or below 30% HP, and a grin when she wins.
+- **Her painted bust** is on the select screen, the tiles, the co-op join card and the DATABASE.
+- **The win screen shows her victory painting.**
+- **Her Hornet Drones are redrawn and bigger** (48x36, from 32x24), so all four rotors read. Docked on the craft they're drawn a little smaller.
+- **The burner glows and the drone dock follow the new art in every pose**, crouched included.
+
+### Under the hood
+- **Every character's art plugs in the same way now:**
+  - the HUD faces come from a `faces` field;
+  - the win painting comes from a `victory` field;
+  - a heavy hit plays the hurt row of any character whose sheet has one.
+
+  Before, all three were Paine's alone.
+- **The art importer's round-trip check handles a sheet with its own transparency** (Flyer's drones). It used to see the whole sheet as one shape.
+- **The old art generators no longer overwrite Flyer's painted files:**
+  - `tools/art_ics.py` skips her sheet;
+  - `tools/art_props.py` draws the old drones only into a preview folder;
+  - a full `tools/art_portraits.cjs` run keeps her face cell in `portraits3.png`.
+
 ## v3.5.2: Polish, part 2 (2026-12-06)
 
 An audit of the controls, combat and progression, and fixes for what it found.

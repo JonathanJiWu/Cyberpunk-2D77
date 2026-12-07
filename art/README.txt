@@ -80,8 +80,8 @@ characters/paine          new AI art, re-imported          2ND PASS
 characters/tetsu          art_ics.py, art_portraits.cjs    BRIEF
 characters/sudo           art_ics.py, art_portraits.cjs    BRIEF
 characters/chrome         art_ics.py, art_portraits.cjs    BRIEF
-characters/flyer          art_ics.py, art_portraits.cjs,   BRIEF
-                          art_props.py (drones)
+characters/flyer          the owner's art, imported        IN GAME
+                          (v3.5.3; old files fallbacks)
 bosses/overseer           make_sprites.py                  BRIEF
 bosses/null               art_npcs.py                      BRIEF
 bosses/demon-goat         make_sprites.py                  BRIEF
