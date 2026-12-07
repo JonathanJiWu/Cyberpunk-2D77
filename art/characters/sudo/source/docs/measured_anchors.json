@@ -1,0 +1,106 @@
+{
+  "notes": "Auto-detected absolute source-canvas [x, y] anchor candidates (1200x896). Verify visually against previews/ before pasting into spec.json.",
+  "combat": {
+    "0,0": {
+      "muzzle": [
+        179.5,
+        158.6
+      ],
+      "green_px": 249
+    },
+    "0,1": {
+      "muzzle": [
+        404.8,
+        135.9
+      ],
+      "green_px": 133
+    },
+    "0,2": {
+      "muzzle": [
+        654.1,
+        150.4
+      ],
+      "green_px": 120
+    },
+    "0,3": {
+      "muzzle": [
+        877.2,
+        174.2
+      ],
+      "green_px": 127
+    }
+  },
+  "movement": {
+    "0,4": {
+      "muzzle": [
+        938.4,
+        170.6
+      ],
+      "glint": [
+        906.3,
+        92.7
+      ]
+    }
+  },
+  "actions": {
+    "0,1": {
+      "muzzle": [
+        341.2,
+        169.2
+      ],
+      "glint": [
+        313.8,
+        109.4
+      ]
+    },
+    "0,2": {
+      "muzzle": [
+        538.3,
+        167.9
+      ]
+    },
+    "0,3": {
+      "muzzle": [
+        744.8,
+        152.6
+      ]
+    },
+    "0,4": {
+      "muzzle": [
+        940.4,
+        173.6
+      ]
+    },
+    "0,5": {
+      "muzzle": [
+        1141.5,
+        158.2
+      ]
+    }
+  },
+  "portraits_896x1200": {
+    "face_box_spec": [
+      355,
+      105,
+      575,
+      325
+    ],
+    "hud_crop_spec_305x305": [
+      312,
+      62,
+      617,
+      367
+    ],
+    "measured_hair_top_y": 76,
+    "measured_glasses_center": [
+      488,
+      250
+    ],
+    "measured_chin_y": 358,
+    "measured_face_skin_center": [
+      446,
+      295
+    ],
+    "alignment_drift_across_all_5_px": "+/- 2 px"
+  }
+}

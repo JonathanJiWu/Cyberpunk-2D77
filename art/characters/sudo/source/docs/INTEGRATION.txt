@@ -1,0 +1,189 @@
+SUDO ("HACKERMAN") - INTEGRATION (FOR THE GAME'S DEVELOPER)
+Cyberpunk 2D77 v3.5.3 (2026-12-07). How a delivery in source/ goes
+into the game: the checks, the import, the anchors, the code and the
+tests. The artist needs none of this (README.txt, BRIEF.txt). Paths
+are from the repository root, where this folder is
+art/characters/sudo/. Line numbers drift: search for the quoted text.
+
+THE FILES TODAY (WHAT THE IMPORT REPLACES)
+- img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1 centred
+  on the feet at (-40, -115).
+- img/hero-landing3.png row 2 (y 240-359 of 320x600): his 4 landing
+  frames of 80x120, the run's opening drop and every respawn.
+- img/bust-sudo.png 576x720 (a cel cut-out): the select stage and
+  tiles, co-op join, the DATABASE. It stays as the new bust's fallback
+  (bustFallback), then retires.
+- img/portraits3.png cell 2 (x 128-191): his HUD face today; his own
+  5-face strip replaces it.
+- Retire once the owner marks him DONE (not part of the import):
+  img/hackerman.png, img/sudo.png (32x48 fallbacks), bust-sudo.png.
+
+1. CHECK THE DELIVERY
+  python3 art/characters/sudo/check_delivery.py      no FAIL
+  npm run art:check -- art/characters/sudo           no ERROR
+  (art:check lists the sources found and the outputs they make; until
+  the import it warns that hackerman3 is 480x720.)
+
+2. DRY RUN WITH PREVIEWS (WRITES NOTHING TO img/)
+  npm run art -- art/characters/sudo --out /tmp/sudo-try --debug /tmp/sudo-debug
+- Not acceptable in the notes: "cut off" (a pose crosses its frame
+  window), "cut apart" (poses touching across a cell line). "dropped"
+  is fine in strip cells and for specks; a "sliver" means a pose
+  reaches into its neighbour's cell. "is empty" is expected only for
+  the front 3/4 row (movement row 2 -> hackerman3 row 0) when it
+  wasn't painted, and for the aim rows without aim.png.
+- Look at the previews (each sheet at 2x: cells yellow, ground lines
+  and feet cyan, anchors magenta, dropped bits red) and at
+  /tmp/sudo-try/img/: no size pops, the feet on one line.
+- A partial delivery: the import refuses while a required source is
+  missing. Copy this folder (spec.json, source/) to /tmp, set
+  "optional": true on the missing sources in the copy's spec.json, and
+  dry-run the copy.
+
+3. ANCHORS (THE POINTS THE CODE READS; MEASURED ON THE REAL ART)
+Measure each in source px, absolute on the source canvas (not within
+its cell), and add it to spec.json under that source's "cells":
+    "combat": { ...as now..., "cells": { "0,0": { "anchors": { "muzzle": [x, y], "keys": [x, y] } } } }
+- "muzzle", the emitter face's centre: combat 0,0-0,3; movement 0,4;
+  actions 0,1-0,5.
+- "keys", the status screen: combat 0,0; actions 0,2.
+- "glint", the near lens: movement 0,4; actions 0,1.
+- (Only with aim.png: "muzzle" in aim cells 0,0, 1,0, 2,0 and 3,0.)
+G: find them with code (the centre of the emitter's bright disc, the
+screen's dark-green block), then dry-run again: each magenta cross
+must sit on its feature.
+
+4. THE IMPORT (WRITES img/)
+  npm run art -- art/characters/sudo
+It prints each file's size before -> after, the scale per source, the
+notes, then the code fields. It writes:
+- img/hackerman3.png 672x3024: 21 rows x 6 of 112x144, 1:1, soles on
+  row 139, at most 256 colours:
+    0 front (movement row 2)        1 left (row 2 mirrored)
+    2 right (movement row 0)        3 back (movement row 1; col 0
+                                      looks up)
+    4/5 attack left/right (combat row 0, cols 0-3)
+    6/7 crouch left/right (actions row 0)
+    8 hurt, 9 victory, 10 Time Dilation (actions rows 1-3, facing
+      right: the code mirrors them)
+    11-15 / 16-20 aim -90, -45, 0, +45, +90 left / right (13 and 18
+      are combat row 0; the others stay empty without aim.png)
+- img/hero-landing3.png row 2 only (movement row 3, cols 0-3): 80x120,
+  soles on row 115.
+- img/sudo-portraits.png 320x64 (new, opaque): default, attack,
+  special, hurt, victory, each the 305 px face square at 64x64.
+- img/portraits3.png cell 2 only (region 128,0,64,64): the default's
+  face as a 0.38 square; the other cells stay byte-identical (the
+  importer checks).
+- img/bust-sudo.webp 576x720 (new, quality 0.86): portrait-default's
+  top 896x1120.
+- img/sudo-victory.webp 448x600 (new, quality 0.82): portrait-victory
+  at half size.
+The code fields print as:
+    code fields (paste where the spec's code section says):
+      CHARACTERS.sudo.art.fx.muzzle: [dx,dy]
+A sheet anchor is [dx, dy] in game px from the frame's feet (dx
+forward, dy up is negative), as in a right-facing frame; bustFace is
+[left, top, size], fractions of the bust. Without aim.png,
+CHARACTERS.sudo.art.aim.muzzle prints nulls with 4 warnings: expected;
+don't paste it.
+Then: delete the "today" entry of the hackerman3 output in spec.json,
+and run npm run art:roundtrip -- art/characters/sudo (every line ok).
+
+5. THE CODE
+js/database.js, CHARACTERS.sudo: these replace bust, bustFace and art;
+the other fields are new:
+    bust: "img/bust-sudo.webp",
+    bustFallback: "img/bust-sudo.png",
+    bustOpaque: true,
+    bustFace: [printed],
+    faces: "img/sudo-portraits.png",
+    victory: "img/sudo-victory.webp",
+    art: {
+      img: "hackerman3", fw: 112, fh: 144, idle: 4, air: 5,
+      fx: { muzzle, muzzles (4), idleMuzzle, keys, glint: as printed },
+      crouch: { rows: [6, 7], enter: 0, idle: 1, attack: 2,
+                fx: { muzzle, muzzles, idleMuzzle, keys, glint: as printed } },
+      reactions: { hurtRow: 8, victoryRow: 9, frames: 5, fps: 8 },
+      special: { row: 10, frames: 5, fps: 15 },
+    },
+The rest stays: sprite { img: "hackerman", fallback: "sudo",
+fallbackSameLayout: true, attackRows: [4, 5] }; LANDING_ROWS.sudo 2
+(js/lives.js).
+What those fields switch on (already in the code, v3.5.3):
+- faces: js/core.js loads the strip as IMG.sudoPortraits; js/render.js
+  faceIndex picks the face: victory when he wins; special while
+  p.dilation > 0 (FACE_SPECIAL.sudo); hurt while p.hurtAnimT > 0 or at
+  30% HP or less; attack while p.fireAnim > 0; else default.
+- victory: js/main.js shows it on the win panel (#victory-art).
+- crouch: js/player.js canCrouch crouches him once his loaded sheet
+  has crouch rows (crouchRows(art)); his crouch fx feed heroAnchor.
+- reactions: heroFrame plays the hurt row on a heavy hit (25+ damage;
+  hurtPlayer sets hurtAnimT) and the victory row on the win screen,
+  mirrored when he faces left.
+Still to write with his art:
+- The special row: heroFrame plays art.special for one hero only
+  today (search "art.special" in js/player.js). Generalize it: play
+  his row 10 from Time Dilation's start for 0.35 s (G: a specialPoseT
+  clock set where Time Dilation starts, counted down in updatePlayer;
+  heroFrame plays art.special.row while it runs, before the hurt row,
+  mirrored when he faces left).
+- tools/art_ics.py: add "sudo" to PAINTED, so a regeneration doesn't
+  overwrite hackerman3.png. Its landing job (make_landing) rewrites
+  every row of hero-landing3.png, his imported row 2 included: keep
+  the imported rows there, or re-import after running it.
+- tools/art_portraits.cjs: add sudo: 2 to IMPORTED_CELLS, so a full run
+  keeps his portraits3 cell.
+- Only if aim.png is made: art.aim = { rows: [11, 16], n: 5, from: -90,
+  step: 45, muzzle: [printed x5] }; heroFrame aims his attack row by
+  the shot's angle (aimStep), heroAnchor's "muzzle" reads
+  art.aim.muzzle[k] while he attacks standing, and the EMP Blaster
+  anchor test aims level (fireAngle 0).
+
+6. THE TESTS (tests/game.test.cjs; search for the quoted text)
+- '["hackerman3", 480, 720]' (the pinned sheet sizes): -> 672, 3024;
+  add "sudoPortraits" to the two image lists next to it and
+  ["sudoPortraits", 320, 64] to the sizes.
+- 'sudo: [80, 120]' (the frame sizes per hero): -> [112, 144].
+- '"img/bust-sudo.png"' in the DATABASE faces list: -> .webp.
+- "crouch: an IC whose loaded sheet has no crouch rows yet (Sudo)": he
+  crouches now. Keep the case with a short sheet: before pressing S,
+  keep IMG.hackerman3 and set
+    IMG.hackerman3 = Object.assign(document.createElement("canvas"), { width: 672, height: 864 });
+  (6 rows: no crouch rows), then restore it.
+- 'CHARACTERS.sudo.bust = "data:image/png;base64,AAAA"' (the select
+  screen's broken-bust case): with a bustFallback the broken bust now
+  falls back to img/bust-sudo.png; add
+    delete CHARACTERS.sudo.bustFallback;
+  after that line.
+- '"landing rows (colours)"' (the art pipeline's re-import test): the
+  landing rows of heroes still on pixel art must have under 400
+  colours; his row 2 is painted now: leave it out of that check.
+- "IC art: Sudo's EMP Blaster: muzzle anchors per attack frame" and
+  "Hackerman's EMP Blaster: a shotgun from the art's muzzle":
+  unchanged; they read the new fx (the fire frame's muzzle must be
+  more than 10 game px ahead of his feet: BRIEF.txt 11.).
+- Add a test for his art in play (as the existing "painted art in
+  play" test does for another hero): the HUD faces from his strip in
+  each state, the hurt and victory rows (mirrored facing left), the
+  crouch rows and their fx, the special row from Time Dilation, the
+  win painting.
+
+7. DONE
+- check_delivery.py: no FAIL. art:check ok; the dry run's notes
+  clean; the anchors in spec.json; the import written; the code
+  fields pasted; database.js as in 5.; "today" gone; art:roundtrip ok
+  (every directory); npm test: every test passes.
+- In the game (serve the repo over http): screenshots at 1280x720 and
+  on a phone viewport of idle, run, jump, the attack, the crouch and
+  its attack, hurt (player.hurtAnimT = 0.6), Time Dilation, victory
+  (game over, won), the landing (a run with the intro), facing both
+  ways, on the city. No size pops, no foot slide, nothing cut off;
+  the blast leaves the emitter; the readout over the status screen;
+  the HUD face follows his state; the select screen and the DATABASE
+  show the new bust with the face in view.
+- art/README.txt STATUS: his row IN GAME; art/INVENTORY.txt; the
+  patch notes; one commit with source/, the img/ outputs, spec.json,
+  js/, tests/ and the docs.
+- The owner plays it and marks it DONE; the old files retire after
+  that (THE FILES TODAY).
