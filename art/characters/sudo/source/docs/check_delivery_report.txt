@@ -1,0 +1,28 @@
+SUDO art delivery check: /tmp/sudo_art_kit_build/art/characters/sudo/source
+
+PASS  movement.png                       1200x896, PNG
+PASS  movement.png                       background: flat #ff00ff (or transparent)
+PASS  movement 0,4 idle                  idle 142 px tall (142 +-3: 95 game px)
+PASS  movement.png                       22 poses: inside their windows, clear of the cell lines, soles on the line, jumps lifted
+PASS  combat.png                         1200x896, PNG
+PASS  combat.png                         background: flat #ff00ff (or transparent)
+PASS  combat 0,0 fire                    emitter 59 px ahead of the feet mark (must be > 15: the blast leaves from it; measured on the largest bright-green shape)
+PASS  combat.png                         5 poses: inside their windows, clear of the cell lines, soles on the line, jumps lifted
+PASS  actions.png                        1200x896, PNG
+PASS  actions.png                        background: flat #ff00ff (or transparent)
+WARN  actions 0,0 crouch enter           crouch enter 139 px tall: halfway between the idle (142) and the crouch (105-120)
+FAIL  actions 0,1 crouch idle            crouch crown 133 px above the line: must be 105-120 (about 2/3 of the idle's 142)
+WARN  actions 0,2 crouch fire            132 px above the line: is this still a crouch? (105-120; a raised muzzle may reach higher)
+WARN  actions 0,2 crouch fire            emitter 42 px above the line (57-69: a level shot hits the smallest enemy)
+WARN  actions 0,3 crouch recoil          132 px above the line: is this still a crouch? (105-120; a raised muzzle may reach higher)
+WARN  actions 0,4 crouch pump            134 px above the line: is this still a crouch? (105-120; a raised muzzle may reach higher)
+WARN  actions 0,5 crouch recover         133 px above the line: is this still a crouch? (105-120; a raised muzzle may reach higher)
+PASS  portrait-default.png               896x1200
+PASS  portrait-attack.png                896x1200
+PASS  portrait-special.png               896x1200
+PASS  portrait-hurt.png                  896x1200
+PASS  portrait-victory.png               896x1200
+
+1 FAIL, 6 WARN, 15 PASS.
+Then the checks a script can't make: CHECKLIST.txt (facing right, his right hand on the grip,
+the face in the face box, one look in every image, nothing painted that the game draws).
