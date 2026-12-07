@@ -79,7 +79,8 @@ DIRECTORY                 ART IN THE GAME NOW              STATUS
 characters/paine          new AI art, re-imported          2ND PASS
 characters/tetsu          art_ics.py, art_portraits.cjs    BRIEF
 characters/sudo           the owner's art, imported        IN GAME
-                          (v3.5.4; old files fallbacks; a
+                          (v3.5.4; the crouch row redone
+                          in v3.5.5; old files fallbacks; a
                           standalone kit: its README.txt)
 characters/chrome         art_ics.py, art_portraits.cjs    BRIEF
 characters/flyer          the owner's art, imported        IN GAME

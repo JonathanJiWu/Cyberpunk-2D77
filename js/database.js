@@ -206,7 +206,9 @@ const CHARACTERS = {
       fx: { muzzle: [36.7, -34.7], muzzles: [[36.7, -34.7], [37.5, -49.3], [31.2, -39.7], [26.1, -24.7]], idleMuzzle: [25.9, -27], keys: [6.1, -33.4], glint: [7.9, -78.5] },
       crouch: {
         rows: [6, 7], enter: 0, idle: 1, attack: 2,
-        fx: { muzzle: [25.6, -28.3], muzzles: [[25.6, -28.3], [28.1, -38.3], [24.5, -25], [25.1, -35]], idleMuzzle: [25.8, -27.7], keys: [-1.7, -30.1], glint: [10, -67.7] },
+        // v3.5.5: redelivered lower, his landing's deep crouch (hair 72 game px,
+        // the emitter resting low: the blast leaves 13 px off the street)
+        fx: { muzzle: [20.9, -12.7], muzzles: [[20.9, -12.7], [20.9, -12.7], [20.9, -12.7], [20.9, -12.7]], idleMuzzle: [20.9, -12.7], keys: [-7.1, -17.3], glint: [5.6, -58.3] },
       },
       reactions: { hurtRow: 8, victoryRow: 9, frames: 5, fps: 8 },
       special: { row: 10, frames: 5, fps: 15 }, // Time Dilation's start (player.js specialPoseLeft)
@@ -270,7 +272,7 @@ const CHARACTERS = {
       win: "It's not a bug, it's a feature.",
       lose: "Segmentation fault (core dumped)",
     },
-    lore: "Never touched grass, never lost a CTF. Sudo built his EMP Blaster out of a microwave, a car battery and spite, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks, in a black leather jacket and round glasses. His backpack is 90% battery.",
+    lore: "Never touched grass, never lost a CTF. Sudo built his EMP Blaster out of a microwave, a car battery and spite, jacked into the city's security net on a dare and found out it watches the people, not the threats. Now he leaks, in a black leather jacket and big glare-green glasses. His backpack is 90% battery.",
   },
 
   // ------------------------------------------------------------ v3.4 ------

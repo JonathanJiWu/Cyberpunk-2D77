@@ -13,7 +13,8 @@ Sudo's directory is a standalone kit (v3.5.3; its README.txt): his
 BRIEF needs no other file, and PROMPTS.txt, CHECKLIST.txt,
 check_delivery.py, reference/ and INTEGRATION.txt (his import, code
 and tests) sit with it, so it can go to an artist on its own. His art
-is in the game (v3.5.4), as is Flyer's (v3.5.3).
+is in the game (v3.5.4; the crouch row redone lower in v3.5.5; the
+owner: follow the art), as is Flyer's (v3.5.3).
 
 THE FILES (art/characters/<id>/source/, these exact names)
 FILE                   CANVAS    GRID, CELL     HOLDS

@@ -1,5 +1,26 @@
 # Patch Notes
 
+## v3.5.5: Hackerman's lower crouch (2026-12-07)
+
+Hackerman's crouch is redone lower, and the look of his new art is now his official design.
+
+### Hackerman
+- **His crouch is lower.** The crouch frames are rebuilt from his own superhero-landing crouch, down on one knee: about 72 px to his hair (82 to the backpack's antenna tip), the height of the crouched hitbox. Before, his head stood above it (83 px to his hair). Going down and coming up passes through the old crouch pose.
+- **A blast from the crouch leaves the emitter resting low**, about 13 px off the street, and still hits a Glitch Crawler head-on. The lens flashes white-hot and cools as he fires; the game's recoil kick does the rest.
+- **His look follows the new art:** black swept-back hair, big rounded-square glasses full of green glare, the winged-skull band tee, white running shoes and the round EMP emitter carried at the hip, with the blast leaving it at hip height. His DATABASE lore now says "big glare-green glasses" instead of "round glasses".
+
+### Under the hood
+- **The new crouch row** replaces row 0 of `art/characters/sudo/source/actions.png`; the row as delivered is kept in `source/extras/actions-as-delivered.png`. Its anchors were measured again and the sheet re-imported (`img/hackerman3.png`, 242 KB, from 271).
+- **His art kit describes the delivered design:**
+  - the brief, prompts, checklist, agent instructions and design notes describe the delivered look, style and palette (sampled from the art);
+  - the crouch shot's emitter may sit 15-69 px above the ground line (it was 57-69), so `check_delivery.py` passes the delivery with no FAIL and no WARN;
+  - the reference folder has a new palette, fresh in-game shots (one of them the crouch blast) and the old look's images, renamed `old-*.png`;
+  - the layout templates show the delivered poses' names and the measured anchors.
+- **Tests:**
+  - a new test checks the crouch's height, its enter frame, the crouch blast's emitter and that the delivered sheet is kept;
+  - the art-in-play test now checks that the standing and the crouched blasts both hit;
+  - the test that keeps old looks out of the game's text also catches "round glasses" and "blond".
+
 ## v3.5.4: Hackerman's new art (2026-12-07)
 
 Hackerman is redrawn with the owner's painted art, and every animation it brings is in play.

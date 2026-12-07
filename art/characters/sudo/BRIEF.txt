@@ -1,34 +1,33 @@
 SUDO ("HACKERMAN") - DESIGN BRIEF
-Cyberpunk 2D77 v3.5.4 (2026-12-07). The complete design for his new
-art: who he is, his look, the style, the palette, every pose cell by
-cell, the portraits and the rules. This folder is self-contained:
+Cyberpunk 2D77 v3.5.5 (2026-12-07). The complete design for his art:
+who he is, his look, the style, the palette, every pose cell by cell,
+the portraits and the rules. This folder is self-contained:
 nothing outside it is needed. Start with README.txt.
 Key: plain = a rule. G: = guidance. DECIDED = the owner's call.
 "px" = pixels on the image you deliver. "game px" = pixels on the
 game's 1920x1080 screen. On a sprite sheet 1.5 px = 1 game px.
 
-STATUS (v3.5.4, 2026-12-07): DELIVERED AND IN GAME. The owner's 8
-images are in source/ (DELIVERY-README.txt; the extras are its
-masters and pre-cut files) and imported (npm run art --
-art/characters/sudo); the roundtrip passes. Where the delivery
-differs from this brief, the game follows the delivery:
-- His look: jet-black swept-back hair (not the dark-blond mop),
-  oversized rounded-square frames (not round), a winged-skull band
-  tee (no text; not the terminal tee), white running shoes.
-- The weapon: a big circular EMP emitter carried at the hip, wired
-  to the pack, a keyboard bolted on: the blast leaves the ring's
-  centre, ~35 game px up (the level shot), not chest high.
-- The crouch (actions row 0): the hair 124 px above the ground line,
-  133 with the antenna (asked: 105-120); the crouch shot's emitter 42
-  px up (asked: 57-69; it still hits a 48 game px enemy head-on).
-  check_delivery.py: 1 FAIL and 6 WARN, all on this row.
-The rest of this brief stands for a redelivered crouch row or a later
-redraw.
+STATUS (v3.5.5, 2026-12-07): DELIVERED, IN GAME, AND THE DESIGN. The
+owner's 8 images are in source/ (DELIVERY-README.txt; the extras are
+its masters and pre-cut files) and imported (npm run art --
+art/characters/sudo); the roundtrip passes.
+- DECIDED (2026-12-07): follow the art. The delivered look is his look
+  and this brief describes it (3.): jet-black swept-back hair,
+  oversized rounded-square glasses, the winged-skull band tee, white
+  running shoes, a big circular EMP emitter carried level at the hip.
+  The blast leaves the emitter's ring at hip height, ~35 game px up
+  (the level shot). The look before it is retired (17.).
+- The crouch (actions row 0) was redelivered in v3.5.5, built from the
+  delivery's own deep crouch (movement 3,1, the landing's impact):
+  the hair 108 px above the ground line, 120 with the antenna (12.).
+  The row as delivered: source/extras/actions-as-delivered.png.
+- check_delivery.py: no FAIL, no WARN.
+Any later image or redraw follows this brief.
 
 CONTENTS
  1. THE GAME AND HOW IT USES THE ART   10. movement.png, CELL BY CELL
  2. WHO HE IS                          11. combat.png, CELL BY CELL
- 3. HIS LOOK (KEEP)                    12. actions.png, CELL BY CELL
+ 3. HIS LOOK (AS DELIVERED)            12. actions.png, CELL BY CELL
  4. DECIDED BY THE OWNER               13. aim.png (NOT NOW)
  5. HARD RULES                         14. TIMINGS
  6. THE STYLE                          15. THE PORTRAITS
@@ -64,9 +63,10 @@ CONTENTS
 - SUDO, title "Hackerman": a playable hero for crowd control, the
   glass cannon (light, quick, fragile).
 - Weapon: the EMP Blaster, a home-made shotgun of EM pellets that slow
-  what they hit. Special: Time Dilation, bullet time: the world slows,
-  he doesn't. Passive: System Glitch: his hits can glitch enemies and
-  hijack them into fighting for him.
+  what they hit (it looks like a big circular emitter: 3.). Special:
+  Time Dilation, bullet time: the world slows, he doesn't. Passive:
+  System Glitch: his hits can glitch enemies and hijack them into
+  fighting for him.
 - Lore: "Never touched grass, never lost a CTF." He built his blaster
   out of a microwave, a car battery and spite; jacked into the city's
   security net on a dare and found it watches the people, not the
@@ -77,153 +77,185 @@ CONTENTS
   fine."); when he wins: "It's not a bug, it's a feature."
 - The game's narrator sums him up: "Leather jacket, battery pack, a
   shotgun made of static."
-- DIY gear: coils, cables, tape, patches; never a polished corporate
-  weapon.
+- DIY gear: bolts, coils, cables, salvaged panels, dials and circuit
+  boards; never a polished corporate weapon.
 - He reads as a young adult (G: early twenties). Not established: his
   real name, heritage, voice. Don't add a name, a logo or text to him.
 
-3. HIS LOOK (KEEP)
+3. HIS LOOK (AS DELIVERED)
+The delivered images show it; they are the references for any new
+image: source/portrait-default.png first, then movement.png's idle
+(cell 0,4).
 Face and build
 - His own original face: no real person, no famous character.
-- Hair: a messy dark-blond mop: leaf-shaped clumps falling down and
-  out from the crown, a fringe; no spikes standing up.
-- Glasses: round, thin dark frames; the lenses filled with a green
-  screen glare (DECIDED).
-- Mouth: a lopsided, nervous-cocky grin, up at the far corner, teeth
-  showing; the far brow cocked up.
-- Skin: warm tan. Hands: bare (DECIDED).
-- Build: slight: narrow shoulders, short legs, about 6 heads tall; 95
-  game px soles to crown in the idle. Posture: a slouch, the head
-  pushed forward and down.
+- Hair: jet black, longer and layered, swept back from the brow, a
+  clean tapered fade on the sides, long front bangs sweeping down
+  toward the brows; loose strands, no spikes standing up.
+- Glasses: oversized dark rounded-square frames, the lenses filled
+  with a bright neon-green screen glare (DECIDED).
+- Mouth: a lopsided, cocky grin, teeth showing.
+- Skin: warm tan. Hands: bare (DECIDED). Small piercings in his right
+  ear.
+- Build: slight, narrow shoulders, about 6 heads tall; 95 game px
+  soles to crown in the idle (142 px on the sheet). Stance: loose,
+  knees soft, the emitter's weight at his hips.
 Outfit
-- Jacket: glossy black leather, waist length, hanging open, the
-  collar turned up. In the portraits: wide lapels, a zip down the
-  open edge, a small green ">" pin on the lapel. The black leather
-  jacket is the one cue borrowed from the classic movie hacker;
-  everything else is his own.
-- Tee: heather grey, printed with a small terminal window (green dots
-  and a ">_" prompt).
-- Jeans: indigo. Sneakers: light grey (not white), grey soles, a thin
-  green LED stripe.
-- Battery pack: a big black box covering his back (in the sprites
-  about 9 x 24 x 15 game px), green charge bars on its sides, a thin
-  antenna with a glowing green tip on top (his left), straps over his
-  shoulders; a black power cable from the pack to the blaster.
-The EMP Blaster (a DIY shotgun)
-- In the sprites about 26 game px long: a gunmetal receiver with a
-  tiny dark-green status screen, a stubby stock (the cell port), a
-  pistol grip, 3 copper coils round the barrel, a pump fore-grip, a
-  flared muzzle whose round face glows green (about 10 game px
-  across), a green charge line along the top, the power cable.
-- His RIGHT fist on the pistol grip, his LEFT hand on the pump, in
-  every image.
-- In the portraits it rests on his right shoulder: a long gunmetal
-  tube, 3 thick copper coils, a flared dish (a dark face, a green neon
-  ring, a white-green core), a small meter, the cable back to the
-  pack.
-Silhouette keys (what reads first, even at 40%): the mop, the pack
-with its antenna, the green disc of the emitter; then the round
-glasses and the slouch.
+- Jacket: glossy black leather, waist length, hanging open, wide
+  lapels and zips, a small green chevron pin on the lapel. The black
+  leather jacket is the one cue borrowed from the classic movie
+  hacker; everything else is his own.
+- Tee: faded charcoal, a band-style print of a grey winged skull with
+  two small green bolts; no text.
+- A dark belt; indigo jeans.
+- Shoes: white retro running shoes, light-grey tread, a thin
+  neon-green stripe.
+- Watch: a black digital watch with a green screen, on his left
+  wrist.
+- Battery pack: an oversized DIY lab pack on his back (in the sprites
+  about 23 game px across and 37 tall): bolted instrument panels,
+  needle dials, knobs, toggle switches, a beige ribbon cable, green
+  charge bars, blank charcoal battery blocks (no text, no +/- signs),
+  a tall thin antenna with a glowing green tip (his left), straps over
+  his shoulders, a thick ribbed black power cable down to the emitter.
+The EMP Blaster (its name in the game: it fires a shotgun spread of
+EM pellets, 2.)
+- A big hacked-together circular EMP emitter, carried level at the
+  hip and pointing forward. At the front a bolted silver-steel gantry
+  ring round a recessed core and a dark-green lens, radial struts, a
+  glowing green LED inner wall; behind it a copper coil round the
+  barrel, an exposed green circuit board (where the game's readout
+  floats), an analog gauge, and a blank grey keyboard bolted below.
+  In the sprites about 55 game px long, the ring about 25 game px
+  tall.
+- His LEFT hand on the U-bar handle over the ring, his RIGHT on the
+  rear grip over the gauge, in every image; one hand may let go to
+  push up the glasses or pump a fist.
+- The portraits show it the same way: carried low across his hips,
+  the ring to the right.
+Silhouette keys (what reads first, even at 40%): the black hair, the
+pack with its antenna, the emitter's ring and its green lens; then
+the glare on the glasses and the white shoes.
 
-4. DECIDED BY THE OWNER (2026-12-06)
-- Glasses: glare-filled lenses, as his sprites read, in the portraits
-  too. G: the eyes may show faintly through the glare where an
-  expression needs them (narrowed for the special, wide when hurt).
+4. DECIDED BY THE OWNER
+2026-12-07, after the delivery:
+- Follow the art: the delivered look is his look (3.), and its hip
+  carry stays: the blast leaves the emitter's ring at hip height (~35
+  game px up standing, ~13 from the crouch).
+- The crouch row redelivered lower (v3.5.5): his landing's deep
+  crouch (12.).
+2026-12-06, before it (all kept):
+- Glasses: glare-filled lenses, in the sprites and the portraits. G:
+  the eyes may show faintly through the glare where an expression
+  needs them (narrowed for the special, wide when hurt).
 - Skin: warm tan. Hands: bare (no gloves).
-- No headphones: the orange cups in today's portrait are dropped.
+- No headphones.
 - The emitter stays green. The game's pellets and wavefront stay
   violet and cyan, and its idle glint on his glasses cyan: the game
   draws those, not you.
 - The lore's "microwave": no visible part.
 - aim.png: not made for now (13.).
-So, against today's art (reference/): keep the poses, the silhouette,
-the hair, the glasses' shape, the grin, the jacket, the tee, the pack
-and the blaster; change the style to painted (6.), drop the
-headphones, fill the lenses with glare, warm the skin, bare the hands.
+The look before the delivery (reference/old-*.png) is retired (17.).
 
 5. HARD RULES (THEY NEVER BEND)
 - Original: his own face; no likeness of a real person; no character,
   costume or signature look from a game, film, anime or comic. Never
   the 80s parody hacker: no mullet, no power glove.
 - No real brands, logos or landmarks; no text, letters, signatures or
-  watermarks. The tee's ">_" prompt and the portraits' sign glyphs
-  (invented, not a real alphabet) are the only marks.
+  watermarks. The tee's winged skull, the chevron pin and the
+  portraits' sign glyphs (invented, not a real alphabet) are the only
+  marks.
 - PG: full-coverage clothing; no gore. Hurt means scuffs, a cracked
   lens, sparks, smoke.
 - Green #5aff7a is his only accent. Never red #ff2457, blue #4da6ff,
   magenta #ff4fd8 or amber #ffb02e as accents: other heroes own them.
-  Copper stays small.
+  Copper: the emitter's one coil.
 - Readable at 1x on the dark city and at ~40%: the silhouette first,
   then the green, then the lens glare.
 - Exact sizes, names and layouts (8., 15.): nothing changes size.
 
-6. THE STYLE
+6. THE STYLE (AS DELIVERED: 90s ARCADE PIXEL ART)
+Portraits and sprites
+- Gritty 1990s Japanese arcade pixel art: heavy stepped dark ink
+  outlines (near black), hard cel shading in 3-4 value steps per
+  material, ordered (Bayer) dithering in the transitions; no soft
+  airbrush blends.
+- Light: a cool key from the top left; a pale green rim (#a8ffba) on
+  his right-hand edge. The face is the lightest skin area.
 Portraits
-- Anime-influenced painted illustration: clean dark ink line art;
-  cel shading with hard shadow edges, soft blends only on skin and
-  glossy curves; glossy black leather with sharp light bands; the
-  gear's neon blooms softly; the green lens glare is his eye light.
-- Light: a cool key from the top left; a pale green rim from behind
-  on the right; the city's cool cyan bounce on the left; the emitter's
-  glow on his near jaw. The face is the lightest skin area.
-- The city behind is darker, cooler and softer than he is.
+- The same pixel style at 896x1200, a rainy neon alley behind him,
+  darker, cooler and softer than he is. The effects are painted
+  there (15.).
 Sprites
-- Painted sprites with a pixel-art finish. A dark ink outline: 1 game
-  px (1.5 px on the sheet), near-black tinted violet (#050508), never
-  flat grey; heavier outside, thinner inside.
-- 3-4 hard value steps per material; no soft blends, no bloom.
+- Painted at 1.5 px per game px (the importer scales them to 2/3): a
+  dark outline about 1 game px (1.5 px on the sheet), heavier outside,
+  thinner inside.
 - Big shapes first: a detail under 2 game px (3 px on the sheet)
-  merges into the jacket. Give the mop, the pack, the blaster and the
-  emitter clear shapes; then a few details that read at 1x.
+  merges into the jacket. Give the hair, the pack, the emitter's ring
+  and lens clear shapes; then a few details that read at 1x (the
+  glare, the skull, the white shoes).
 - The same key light on every frame: top left, frontal (the left
-  frames are mirrors: a frontal key hides the flip). A 1 game px rim
-  of #a8ffba on his right-hand edge. No cast shadow, no floor.
+  frames are mirrors: a frontal key hides the flip). No cast shadow,
+  no floor.
 Neon
-- He is not armoured: no panel lines or glowing seams on his clothes.
-  Neon #5aff7a lives on his gear only: the pack's charge bars, the
-  antenna tip, the blaster's charge line, status screen and emitter,
-  the sneaker LEDs.
+- He is not armoured: no glowing seams on his clothes. Neon #5aff7a
+  lives on his gear: the pack's charge bars, the antenna tip, the
+  emitter's lens and LED wall, its circuit board, the shoe stripes,
+  the watch screen, the chevron pin; and the glare on his glasses.
 - Neon lines 2 game px wide or more (3+ px on the sheet), a pale hot
-  core #d4ffdc, dark edges. Sprites: the stripe only (the game adds
-  the glow). Portraits: a soft bloom.
-- His one big green shape: the emitter's glowing disc, about 10 game
-  px (15 px on the sheet).
+  core, dark edges. Sprites: the light itself only (the game adds the
+  glow). Portraits: a soft bloom.
+- His one big green shape: the emitter's lens in its ring, about 10x19
+  game px seen from the side (white-hot in the fire frame, about
+  19x25).
 Eye light
-- The lens glare: in the portraits #eafff0 to #7dffa0 across the
-  lens; in the sprites a bright 1-2 game px dot on the near lens.
+- The glasses' glare: #eafff0 to #7dffa0 across the lenses, in the
+  portraits and the sprites.
 Values
-- Night: values stay low. He reads by neon, rim light and highlights,
-  never by a bright body colour. Only gloss specular, neon cores and
-  catchlights go near white: the sneakers stay light grey.
-- Materials: glossy leather, matte cotton, matte denim, satin
-  gunmetal, copper.
+- Night: values stay low. He reads by neon, rim light and highlights.
+  Near white: gloss specular, neon cores, the glare, the keycaps and
+  his white shoes (the one light colour of his clothes, small at the
+  bottom of the silhouette).
+- Materials: glossy leather, matte cotton, matte denim, bolted steel,
+  copper, a circuit board, plastic keys.
 Readability
 - At ~40% only the silhouette, big colour shapes and the brightest
-  lights survive: the mop, the pack, the green disc. Check every frame
-  small.
+  lights survive: the black hair, the pack and antenna, the ring with
+  its green lens. Check every frame small.
 
-7. PALETTE (reference/palette.png shows every swatch)
-NEON (his only accent)  #5aff7a neon; #d4ffdc hot core (sprites);
-                        #e4ffe9 hot core (portraits); #a8ffba rim
-LENS GLARE              #eafff0 bright to #7dffa0 deep; frames #1c1d24
-STATUS SCREEN           #0b3b2c
-INK (outline)           #050508 (violet-black)
-LEATHER (glossy)        portraits: #0f0f15 shade, #1f1f29 base,
-                        #484859 light, #d4d7ec gloss bands;
-                        sprites: #050508 to #424260, sheen #9aa4d0;
-                        a cool bounce #1a2238
-HAIR (dark blond)       portraits: #3f2913 deep, #6c4824 shade,
-                        #9c6f3c base, #c99a5c light, #f2d49c glints;
-                        sprites: #1c120a to #c99a5c, sheen #f2d49c
-SKIN (warm tan)         #3b1f24 deep, #dc9d81 mid, #ffe6cf light;
-                        brows #4a2e16
-TEE (heather grey)      #2c2c3a shade, #535866 base, #b2b2c6 light
-JEANS (indigo)          #0b0e1e to #3e4f86
-SNEAKERS (light grey)   #4a4a66 shade; G: #9a9ab0 mid, #c8c8d6 light
-BATTERY PACK            #08080e to #36364c
-BLASTER (gunmetal)      #12141c shade, #4a4e5c base, #98a0be light
-COPPER (keep small)     #3a1606 shade, #c46f2e base, #ffd08a light
-RESERVED (never his)    #ff2457, #4da6ff, #ff4fd8, #ffb02e
+7. PALETTE (sampled from the delivered art; reference/palette.png
+shows every swatch)
+NEON (his only accent)  #5aff7a neon; #ecfdea hot core; #9df89e
+                        charge bars; #a8ffba rim
+GLASSES                 glare #eafff0 bright to #7dffa0 deep; frames
+                        #060403
+EMITTER LENS            #172f20 deep, #3b5f47 dark, #68cd7c glow,
+                        #96dca3 light, #d1fbd7 core; firing: #abf9be
+                        hot, #f7fdf8 white-hot
+INK (outline)           #050508 (near black)
+HAIR (jet black)        #020201 deep, #101112 shade, #242529 base,
+                        #31373e light, #4d575f cool sheen
+SKIN (warm tan)         #41211a deep, #b16c4f shade, #d28660 mid,
+                        #ebac79 light
+LEATHER (glossy black)  #020202 shade, #222225 base, #36363a light,
+                        #747577 gloss bands
+TEE (faded charcoal)    #1d1e1e shade, #2d2e2a base, #373933 light;
+                        the skull #92918a, light #a6a49d
+JEANS (indigo)          #0f1924 deep, #1a2b3b shade, #334656 base,
+                        #4d5f6e light
+SHOES (white)           #646a6e shade, #a6a7a9 mid, #e0dfdd light,
+                        #f0eeea highlight; the stripe neon
+BATTERY PACK            #090b0d shade, #363c43 dark, #47555c base,
+                        #6a7272 light; ribbon cable #b59d82
+EMITTER (bolted steel)  #292b30 shade, #494a4d dark, #7a7b7a base,
+                        #999f9d light, #bdc3c4 highlight
+COPPER (the one coil)   #764e36 shade, #bc7d53 base, #dfccb4 light
+KEYBOARD (blank grey)   #40403e shade, #5f605a base, #bfbdac light,
+                        #cecdbd keycaps
+CIRCUIT BOARD           #0f281b deep, #235b3c base, #658962 traces,
+                        #89c38d light
+RESERVED (never his)    #ff2457, #4da6ff, #ff4fd8, #ffb02e (the dial
+                        needles' small warm-red tips are paint, not
+                        an accent: allowed)
 DRAWN BY THE GAME       pellets #f4ecff, their glow #b06cff (violet,
                         also his RAM meter), cyan tails: never paint
 SHEET BACKGROUND (KEY)  #ff00ff: keep every colour on him 50+ away
@@ -247,7 +279,7 @@ File
 - Keying: a pixel within RGB distance 14 of #ff00ff is background,
   wherever it is; 14-44 next to the background is a soft edge. So
   every colour on him stays 50+ away from #ff00ff, and no magenta
-  spill on the glossy leather, the gunmetal or the lenses.
+  spill on the glossy leather, the steel or the lenses.
 Grid
 - 4 rows of 224 px. movement.png and actions.png: 6 columns of 200
   px. combat.png: 5 columns of 240 px.
@@ -270,12 +302,12 @@ Scale
   the hair (95 game px): the yellow height bar. The other standing
   poses come out within about 5% of it.
 - Never resize a pose to fill or fit its cell: a crouch comes out
-  shorter, a raised blaster taller. A pose that breaks its window is
-  re-posed (the blaster turned up or down, the elbows in), never
+  shorter, a raised emitter taller. A pose that breaks its window is
+  re-posed (the emitter turned up or down, the elbows in), never
   shrunk on its own.
 Placement
 - Facing right in every cell. Generate each pose facing right; never
-  mirror a render to fix its facing (the blaster would switch hands).
+  mirror a render to fix its facing (the emitter would switch hands).
 - Grounded poses: soles on the ground line, the stance's middle
   (between the feet) on the feet mark. Run frames are lined up by the
   body's middle (hips to chest), so the cycle doesn't slide.
@@ -290,81 +322,92 @@ Placement
 - Empty cells ("(unused)"): the key colour only.
 
 9. PAINTED OR NOT
-Painted on the sheets: him, the blaster, the pack and the lights that
-belong to the gear: the emitter's face (white-hot #d4ffdc in the fire
-and recoil frames), the status screen, the charge bars and charge
-line, the antenna tip, the sneaker LEDs; and the small hard star on
-his near lens in the landing's hold frame.
+Painted on the sheets: him, the emitter, the pack and the lights that
+belong to the gear: the emitter's lens and LED wall (white-hot in the
+fire frame), the circuit board, the charge bars, the antenna tip, the
+shoe stripes, the watch screen, the glare on his glasses; and the
+small hard star on his near lens in the landing's hold frame.
 Never painted on the sheets (the game draws them;
-reference/in-game-blast.png and in-game-time-dilation.png): the
-muzzle flash, the pellets, the wavefront arc, the holo readout over
-the gun, the glint on his glasses, glows, halos, auras, Time
-Dilation's rings, vignette and code rain, the holo keyboard, the
-hijack tethers, sparks, smoke, dust, motion blur, speed lines,
-ground shadows, UI and text.
-The portraits are paintings: there the effects are painted (bloom,
-the blazing emitter, the slowed code).
+reference/in-game-blast.png, in-game-crouch-blast.png and
+in-game-time-dilation.png): the muzzle flash, a beam, the pellets,
+the wavefront arc, the holo readout over the emitter, the glint on
+his glasses, glows, halos, auras, Time Dilation's rings, vignette and
+code rain, the holo keyboard, the hijack tethers, sparks, smoke,
+dust, motion blur, speed lines, ground shadows, UI and text.
+The portraits are paintings: there the effects are painted (the beam
+and its arcs, the time rings, the smoke).
 
 10. movement.png (6 x 4, CELLS 200x224), CELL BY CELL
 row 0, side view (his main view in play):
-  0,0-0,3 run 1-4: leaning in, head forward, the blaster at the hip
-    aimed down and forward; a 4-frame cycle, each frame a clear pose.
-  0,4 idle: the slouch, head turned, the blaster low. Exactly 142 px.
-  0,5 jump (AIR): knees up, the blaster raised; drawn lifted.
+  0,0-0,3 run 1-4: leaning in, the emitter carried level at the hip
+    in both hands; a 4-frame cycle, each frame a clear pose.
+  0,4 idle: knees soft, the emitter level at the hip, the grin.
+    Exactly 142 px.
+  0,5 jump (AIR): knees tucked, the emitter held level; drawn lifted.
 row 1, back view (the pack toward us):
   1,0 look up: head tipped back (shown when he looks up at something
     over the street).
   1,1-1,3 run 2-4 from behind. 1,4 idle from behind. 1,5 jump (AIR).
 row 2, front 3/4 view: run 1-4, idle, jump (AIR). OPTIONAL: not
-  shown in play yet; it may stay the key colour. G: if painted, true
-  front views, not the side poses turned.
+  shown in play yet. G: true front views, not the side poses turned.
 row 3, the hero landing (the run's opening drop and every respawn;
   the smaller 120x180 windows):
   3,0 leap (AIR): falling, gathering for the landing.
-  3,1 impact: a deep crouch, the muzzle down to the street.
+  3,1 impact: a deep crouch, one knee down, the emitter resting level
+    and low (since v3.5.5 also his crouch: 12.).
   3,2 hold: the same, with a small hard star on the near lens
     (painted: the one effect on the sheets).
   3,3 rise.
   3,4-3,5 empty.
-  Keep everything within 60 px of the feet mark either side: point
-  the blaster down, not forward.
+  Keep everything within 60 px of the feet mark either side: the
+  emitter tucked in, the elbows in.
 
 11. combat.png (5 x 4, CELLS 240x224), CELL BY CELL
 row 0, the EMP Blaster's attack (4 frames in 0.26 s):
-  0,0 fire: level, the emitter white-hot #d4ffdc. Strip. The
-    emitter's centre more than 15 px (10 game px) ahead of the feet
-    mark: the blast leaves from it.
-  0,1 recoil: the muzzle kicks up, he leans back. Strip.
-  0,2 pump: the fore-grip racked.
-  0,3 recover.
+  0,0 fire: level at the hip, legs braced, the lens white-hot. Strip.
+    The emitter's centre more than 15 px (10 game px) ahead of the
+    feet mark: the blast leaves from it (as delivered: 55 px ahead of
+    his feet and 52 px up, ~35 game px: the level shot).
+  0,1 recoil: the ring kicks up, he rocks back a step. Strip.
+  0,2 pump: the emitter back at the hip, recharging.
+  0,3 recover: settling to the idle.
   0,4 REF: his standing idle (scale only).
 rows 1-3: empty (the key colour).
 
 12. actions.png (6 x 4, CELLS 200x224), CELL BY CELL
 row 0, the crouch (down on the ground; he can shoot from it):
-  0,0 enter: halfway down, the blaster as in the idle.
-  0,1 idle: low, the blaster level.
+  0,0 enter: halfway down, the emitter as in the idle.
+  0,1 idle: low, one knee down (the landing's impact), the emitter
+    level and low.
   0,2 fire (strip), 0,3 recoil (strip), 0,4 pump, 0,5 recover: the
     standing attack's 4 phases, from the crouch, level.
   - Height: the crown 105-120 px above the ground line (70-80 game
     px), about two thirds of the idle's 142. A crouch as tall as the
-    idle is wrong: the game shrinks his hitbox when he crouches, and
-    the art must show it.
+    idle is wrong: the game shrinks his hitbox to 72 game px when he
+    crouches, and the art must show it.
   - Feet on the feet mark, as in the idle: crouching never slides him.
-  - In the fire frame the emitter's centre 57-69 px above the ground
-    line (38-46 game px): a level shot from the crouch must hit the
+  - In the fire frame the emitter's centre 15-69 px above the ground
+    line (10-46 game px): low suits his hip carry, but clear of the
+    street, and no higher than a level shot that still hits the
     smallest enemy (48 game px tall) head-on.
-  - DELIVERED (v3.5.4): the hair 124 px up, 133 with the antenna; the
-    fire frame's emitter 42 px up. In the game as delivered: crouched,
-    his head shows above the 72 game px hitbox (STATUS, at the top).
+  - v3.5.5, in the game: this row is rebuilt from the delivery's own
+    deep crouch (movement 3,1): the hair 108 px above the line, 120
+    with the antenna; the emitter's centre 18 px up (the blast leaves
+    ~13 game px off the street). 0,0 enter is the delivered crouch
+    idle (the hair 122 px up). The attack frames differ by the lens
+    only (white-hot, cooling, then as the idle). G: a hand-drawn
+    crouch row with a real recoil and pump can replace it at any time
+    (the same cells and rules). The row as delivered:
+    source/extras/actions-as-delivered.png.
 row 1, hurt (on a heavy hit): hit | knocked back | recover | kneel |
   stand | empty. Grounded (the knock-back stays on his feet).
 row 2, victory (the win screen, looped): breathe | push up the
-  glasses | spin the blaster | the blaster on the shoulder | stand |
-  empty.
-row 3, special, Time Dilation: hand to the temple | hands up to the
-  keys | typing | hit Enter | settle | empty. His hands only: the holo
-  keyboard and the slowed code are the game's.
+  glasses | hoist the emitter | the emitter up at the shoulder |
+  stand, a fist pump | empty.
+row 3, special, Time Dilation: a hand to the glasses | hands up to
+  the keys | typing | hit Enter | settle | empty. His hands on the
+  emitter's own keyboard: the holo keyboard and the slowed code are
+  the game's.
 
 13. aim.png (NOT NOW)
 - DECIDED: not made for now; every shot shows the level frames.
@@ -383,24 +426,28 @@ row 3, special, Time Dilation: hand to the temple | hands up to the
 - Victory: 5 frames at 8 a second, looped.
 - Special: 5 frames at 15 a second, once (0.35 s).
 - Frames are cut with no in-betweens: each reads on its own (a clear
-  silhouette, the blaster visible, the feet planted).
+  silhouette, the emitter visible, the feet planted).
 
 15. THE PORTRAITS (5 PAINTINGS)
 File
 - 896x1200 (3:4), opaque (no key colour, no transparency), PNG, under
-  the exact names. G: save exactly 896x1200 so the boxes below hold.
-Pose and scene
-- Waist-up (to mid-thigh), 3/4 view, facing right, the blaster on his
-  right shoulder, his right fist on the grip.
-- One street, camera, framing, outfit and light in all 5: only the
+  the exact names.
+Pose and scene (as delivered)
+- Waist-up (to mid-thigh), the body toward us, the emitter carried
+  low across his hips pointing right, its ring near the right edge:
+  his left hand on the U-bar over the ring, his right on the rear grip
+  over the gauge; the pack's antenna up on the left.
+- One alley, camera, framing, outfit and light in all 5: only the
   pose, the expression and his effects change.
-- Background: a rainy neon street at night (G: a market lane under
-  tangled cables), wet ground, low fog, green and cyan signs in
-  invented glyphs; darker, cooler and softer than him.
-The face box (drawn on templates/portrait-*.png)
-- The face inside x 355-575, y 105-325: the crown about y 110, the
-  eyes about y 260, the chin about y 320, the face centred at x
-  440-490. Hair may touch the top edge.
+- Background: a rainy neon alley at night under tangled cables, wet
+  ground, low fog, green and cyan signs in invented glyphs; darker,
+  cooler and softer than him.
+The face
+- The whole head inside the HUD square (below). As delivered: the
+  hair's top about y 76, the glasses about y 250, the chin about y
+  358, within 2 px in all five. (The templates' face box, x 355-575,
+  y 105-325, was the first target; the delivered head is bigger and
+  fills the HUD square: keep it as delivered.)
 What the game cuts from them (keep the whole head in each)
 - His HUD face: the 305 px square x 312-617, y 62-367 of each
   painting, at 64x64, shown at 40x40: the expression must read there.
@@ -410,17 +457,20 @@ What the game cuts from them (keep the whole head in each)
   shown at 576x720.
 - The win-screen painting: the victory painting at half size.
 - So: the face, hands and emitter stay out of the top and bottom 80
-  px (y < 80, y > 1120); nothing important below y 1120.
-The five
-- portrait-default: the lopsided grin; the blaster at rest on his
-  shoulder. Make it first: it fixes his look for every other image.
-- portrait-attack: firing to the right from the shoulder: a gritted
-  grin, the emitter blazing.
-- portrait-special: Time Dilation: calm, eyes narrowed behind the
-  glare, slowed green code drifting round him.
-- portrait-hurt: wide eyes, a sweat drop, a cracked lens, a smoking
-  pack (PG: no blood).
-- portrait-victory: a big open grin, the blaster raised.
+  px (y < 80, y > 1120; the hair may touch the top); nothing
+  important below y 1120.
+The five (as delivered)
+- portrait-default: the lopsided grin, the emitter at rest at his
+  hips. It fixes his look for every other image.
+- portrait-attack: firing to the right from the hip: gritted teeth,
+  the lens blazing, a beam and green arcs.
+- portrait-special: Time Dilation: a calm smirk, his left hand pushing
+  up his glasses, green time rings and drifting glyphs round him.
+- portrait-hurt: gritted teeth, a sweat drop, a spiderweb crack in his
+  right lens, a scuffed jacket, the pack smoking with small green
+  sparks (PG: no blood).
+- portrait-victory: a big open grin, a lens glint, his left fist
+  pumped, the emitter in his right hand.
 
 16. MAKING THE IMAGES (A PIPELINE THAT HOLDS THE NUMBERS)
 Image models don't hold a grid, a scale or a key colour exactly.
@@ -428,12 +478,12 @@ Generate freely, then build every sheet with a script that enforces
 8. (G: Python 3 + Pillow, or anything that writes 8-bit PNG.) Keep
 every image's prompt with it. PROMPTS.txt has the prompts.
 Identity
-- Generate portrait-default until it matches 3. and 4. Then a
-  full-body model sheet: side view facing right, 3/4 front, back, on
-  a plain background. These two are the references for every later
-  image: give them to the image tool (image-to-image or reference
-  images) and repeat the description block from PROMPTS.txt word for
-  word in every prompt. Check the blaster hand in both.
+- The references are the delivered images: source/portrait-default.png
+  and the full-body idle (movement.png 0,4; its master
+  source/extras/sudo_standalone_idle_1752x2336_rgba.png). Give them to
+  the image tool (image-to-image or reference images) and repeat the
+  description block from PROMPTS.txt word for word in every prompt.
+  Check the emitter's hands in every image.
 Poses, one sheet row at a time
 - Generate each row as one wide image: the standing idle first (the
   scale reference), then the row's poses left to right; the same
@@ -444,8 +494,8 @@ Poses, one sheet row at a time
 - A pose that fails: regenerate it with the idle beside it (two
   figures), never alone.
 - Render big (figures 400-1000 px tall) and only ever scale down.
-- Reject an image with extra or missing limbs or fingers, the blaster
-  in the wrong hand, a changed face, outfit or colour, text, a logo,
+- Reject an image with extra or missing limbs or fingers, the emitter
+  in the wrong hands, a changed face, outfit or colour, text, a logo,
   a watermark, a floor or cast shadow, motion lines, glows or effects
   the game draws, or a part cut by the image's edge.
 Build a sheet (the script), for each row image
@@ -468,10 +518,10 @@ Build a sheet (the script), for each row image
   f. Save as 8-bit PNG under the exact name, in source/.
 Portraits
 - Generate at 3:4 with room round him, then crop and scale so the
-  face sits in the face box (15.) at exactly 896x1200.
-- The other 4 from portrait-default (image-to-image): the same
-  street, camera, light and outfit; only the pose, the expression and
-  the effects change. Re-check the face position in each: the HUD
+  head sits where the delivered head sits (15.) at exactly 896x1200.
+- The others from portrait-default (image-to-image): the same alley,
+  camera, light and outfit; only the pose, the expression and the
+  effects change. Re-check the face position in each: the HUD
   crop is fixed.
 Check
 - python3 check_delivery.py (it checks the numbers), then
@@ -480,36 +530,40 @@ Check
 17. COMMON MISTAKES (EACH ONE SENDS THE IMAGE BACK)
 - A crouch as tall as the idle. The crouch idle's crown is 105-120 px
   above the line; the idle's is 142.
-- A face outside the face box: the HUD crop is fixed (15.), so the
-  HUD shows a chin or a forehead.
-- A landing pose wider than its 120 px window: point the blaster down
-  and keep the elbows in.
+- A head outside the HUD square (15.): the HUD shows a chin or a
+  forehead.
+- A landing pose wider than its 120 px window: keep the emitter
+  tucked in and the elbows in.
 - Poses resized to fill their cells, or a different scale per sheet:
   his size pops between run, attack and crouch.
 - A background that isn't exactly #ff00ff (a gradient, noise, a
   floor, a JPEG), or magenta reflected in his glossy jacket.
 - Painted muzzle flashes, pellets, glows, smoke or motion lines.
-- A render mirrored to face right: the blaster switches hands.
-- The old look: headphones, clear blue lenses, gloves, white
-  sneakers; or the parody look: a mullet, a power glove.
+- A render mirrored to face right: the emitter switches hands.
+- The retired looks: a dark-blond mop, thin round glasses, the
+  terminal tee, light-grey sneakers, a shotgun-shaped blaster on the
+  shoulder (reference/old-*.png); headphones, clear blue lenses,
+  gloves; or the parody look: a mullet, a power glove.
 - The word "Hackerman" in an image prompt: it pulls in a famous film
   parody character. Describe him instead (PROMPTS.txt).
 - A different face, hair or outfit from image to image: every image
-  copies the approved portrait-default.
-- An extra accent colour (red, blue, magenta, amber) or big copper.
+  copies the delivered portrait-default.
+- An extra accent colour (red, blue, magenta, amber) or more copper
+  than the emitter's one coil.
 
 18. ACCEPTANCE
 - Reads at 1x on the dark city and at ~40%, mirrored, under a white
-  hit flash: the mop, the pack and the green disc first.
+  hit flash: the black hair, the pack and the emitter's ring first.
 - One scale: no size pop between run, idle, jump, attack, landing,
   crouch, hurt, victory and the special; soles on the ground line in
   grounded frames, at one feet x; airborne frames lifted, not
-  dropped. No slivers, no cut barrel or antenna.
+  dropped. No slivers, no cut emitter or antenna.
 - The crouch: the crown 70-80 game px (105-120 px), the feet on the
-  standing feet, the level shot's emitter 38-46 game px (57-69 px) up.
-- Nothing painted that the game draws; the emitter where the blast
-  leaves; the status screen where the readout sits; the near lens
-  where the glint goes.
+  standing feet, the crouch shot's emitter 10-46 game px (15-69 px)
+  up.
+- Nothing painted that the game draws; the emitter's ring where the
+  blast leaves; the circuit board where the readout sits; the near
+  lens where the glint goes.
 - Portraits: one scene and light; the HUD square and the select crop
   keep hair to chin; the faces read at 40 px.
 - Green his only accent; his own face (no real person, no parody

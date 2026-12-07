@@ -1,5 +1,5 @@
 SUDO (HACKERMAN) - CHARACTER DESIGN NOTES
-Cyberpunk 2D77 v3.5.4. Facts from the game files and the owner's
+Cyberpunk 2D77 v3.5.5. Facts from the game files and the owner's
 direction (see SOURCES).
 Key: plain line = established. G: = guidance, not established.
 GAPS: X: = sources contradict, ?: = not established yet.
@@ -11,74 +11,74 @@ IDENTITY
   jump 900 (5th). The glass cannon.
 - Primary weapon EMP Blaster; special weapon Time Dilation; passive
   System Glitch, whose bursts can HIJACK enemies.
-- Right fist on the blaster's pistol grip, left hand on the pump.
-- Silhouette keys: messy blond mop, round glasses, a forward slouch, a
-  big battery pack with an antenna, a flared blaster, leather jacket.
+- His look is the owner's delivered art (v3.5.4; the owner, 2026-12-07:
+  "follow the art"): art/characters/sudo/source, described in its
+  BRIEF.txt 3.
+- Left hand on the emitter's U-bar handle over the ring, right hand on
+  the rear grip; one hand lets go to push up the glasses or pump a
+  fist.
+- Silhouette keys: the jet-black swept-back hair, the big battery pack
+  and its antenna, the emitter's ring with its green lens; then the
+  green glare of the glasses and the white shoes.
 - Owner: his own original face, hair and glasses, no real-person
   likeness; the black leather jacket is the one borrowed cue. Never
   the 80s-parody Hackerman (no mullet, no power glove).
-- v3.5.4, the owner's painted art (art/characters/sudo; its design
-  calls: source/DELIVERY-README.txt): jet-black hair swept back, a
-  tapered side fade, long front bangs; oversized dark rounded-square
-  glasses full of green glare; warm tan skin, bare hands, ear
-  piercings; the open black leather jacket (a green chevron pin) over
-  a charcoal band tee (a winged skull, no text); a black digital
-  watch; white running shoes with a green stripe. A big DIY battery
-  backpack (dials, knobs, switches, green charge bars, a tall antenna
-  with a glowing green tip), cabled to a big circular EMP emitter
-  carried at the hip: a bolted steel ring round a dark-green lens,
-  green LEDs inside, a copper coil, a circuit board, a grey keyboard
-  bolted on. Silhouette keys now: the black hair, the backpack and
-  its antenna, the emitter's ring.
 
 BODY & FACE
-- "A young hacker" (portrait tool). Slight: narrow shoulders (17px
-  apart; Tetsu 27), short legs (hips at 44px). Sprite ~91px from soles
-  to hair top in idle (slouched), ~30px wide from the front; ~6 heads.
+- A young hacker, early twenties. Slight: narrow shoulders, about 6
+  heads tall. Sprite ~94px from soles to hair in the idle.
 - Cast heights: Tetsu ~108, Paine ~100, Chrome ~98 plus mohawk,
   Sudo ~95, Flyer ~84 (px).
-- Posture (sprites): a slouch, head pushed forward and down.
-- Skin: portrait fair, pinkish, a soft blush; sprites warmer tan-peach.
-- Eyes (portrait): blue; dark brown brows, the far one cocked up.
-- Mouth: a lopsided open grin, up at the far corner, teeth showing
-  ("nervous-cocky"); sprites: a 1px tooth grin.
-- Hair: messy dark blond, leaf-shaped clumps falling down and out from
-  the crown (no spikes up), a fringe; the sprites read sandier.
-- Glasses: round, thin dark frames; the lenses catch a screen's green
-  glare. Sprites: 4px dark frames with a green and a white glare pixel.
+- Stance: loose, knees soft, the emitter's weight at his hips; he
+  leans in to run.
+- Skin: warm tan, in the sprites and the portraits. Bare hands.
+- Eyes: hidden by the glare of his glasses.
+- Mouth: a lopsided, cocky grin, teeth showing.
+- Hair: jet black, longer and layered, swept back from the brow, a
+  clean tapered fade on the sides, long front bangs sweeping down
+  toward the brows; a cool blue-grey sheen; no spikes standing up.
+- Glasses: oversized dark rounded-square frames, the lenses filled
+  with a bright neon-green screen glare.
+- Small piercings in his right ear.
 
 OUTFIT & GEAR
-- Jacket: glossy black leather, hanging open over a heather-grey tee.
-  Portrait: wide 80s lapels, a zip down the open edge, a green ">" pin
-  on the lapel. Sprites: waist length, collar turned up.
-- Tee print (portrait): a terminal window, green dots, a ">_" prompt.
-- Battery pack: a black box covering his back (sprite ~9x24x15px),
-  green charge bars on its sides, a thin antenna with a glowing green
-  tip (top, his left), straps over his shoulders.
-- Portrait only: 80s headphones round his neck, orange foam cups.
-- Sprites only: indigo jeans; white sneakers with grey soles and a
-  green LED stripe; bare hands. Portrait: a dark fist on the grip.
-- EMP Blaster (sprites, ~26px long): gunmetal receiver with a tiny
-  dark-green status screen, a stubby stock (the cell port), pistol
-  grip, 3 copper coils round the barrel, a pump fore-grip, a flared
-  muzzle with a round face of green light (~10px across); a green
-  charge line on top; a black power cable from the pack.
-- EMP Blaster (portrait): a long gunmetal tube on his shoulder, 3 thick
-  copper coils, a flared dish (dark face, green neon ring, white-green
-  core, green haze); a small meter; a black cable back to the pack.
+- Jacket: glossy black leather, waist length, hanging open, wide
+  lapels and zips, a small green chevron pin on the lapel.
+- Tee: faded charcoal, a band-style print of a grey winged skull with
+  two small green bolts; no text.
+- A dark belt; indigo jeans; white retro running shoes, light-grey
+  tread, a thin neon-green stripe; a black digital watch with a green
+  screen on his left wrist.
+- Battery pack: an oversized DIY lab pack (sprites ~23x37px): bolted
+  instrument panels, needle dials, knobs, toggle switches, a beige
+  ribbon cable, green charge bars, blank charcoal battery blocks (no
+  text, no +/- signs), a tall thin antenna with a glowing green tip
+  (his left), straps over his shoulders; a thick ribbed black power
+  cable down to the emitter.
+- EMP Blaster: a big hacked-together circular EMP emitter carried
+  level at the hip (sprites ~55px long, the ring ~25px tall): a bolted
+  silver-steel gantry ring round a recessed core and a dark-green lens,
+  radial struts, a glowing green LED inner wall; a copper coil round
+  the barrel; an exposed green circuit board (where the readout
+  floats); an analog gauge; a blank grey keyboard bolted below. The
+  dial needles have small warm-red tips (painted, not lit).
+- Portraits: the same gear, the emitter carried low across his hips,
+  its ring to the right.
 
 STORY & PERSONALITY
 - Lore: "Never touched grass, never lost a CTF." Built his blaster out
   of a microwave, a car battery and spite; jacked into the city's
   security net on a dare, found it watches the people, not the
-  threats. Now he leaks. "His backpack is 90% battery."
+  threats. Now he leaks, "in a black leather jacket and big glare-green
+  glasses". "His backpack is 90% battery."
 - Dossier: "Wired, chatty and fearless online. One bad joke away from a
   breakthrough." He fries whatever they send after him.
 - Terminal jokes ("sudo make me a sandwich.", "This is fine. This is
   fine."). Win: "It's not a bug, it's a feature."
 - THE LEGEND: "Leather jacket, battery pack, a shotgun made of static."
-- G: nervous energy, cocky grin, always talking; DIY gear (coils,
-  cables, patches), never a polished corporate weapon.
+- G: nervous energy, cocky grin, always talking; DIY gear (bolts,
+  coils, cables, salvaged panels and boards), never a polished
+  corporate weapon.
 
 ABILITIES & VFX
 - EMP Blaster: a shotgun: 5 pellets (7 from L3, 9 from L6) in a cone
@@ -86,9 +86,12 @@ ABILITIES & VFX
   640px (800 from L5); 5 damage a pellet (6 from L2, 9 from L7), 60% at
   full range: point-blank 25 to 81. Each passes 1 enemy, slows to 60%
   for 1s (45% at L8). A blast every 0.7s (0.6 from L6), with a kick.
+  It leaves the emitter's ring at hip height (~35px up; ~13 from the
+  crouch).
 - Blast VFX: a pale-violet flash wedge; white streak pellets (#f4ecff)
   with cyan tails in a violet glow (#b06cff); a violet wavefront arc;
-  a ring when 5 land on one target; a green holo readout over the gun.
+  a ring when 5 land on one target; a green holo readout over the
+  emitter's circuit board.
 - System Glitch: each pellet that hits: 6% (+1% per level, max 18%) to
   glitch all within 150px+ for 0.55s+: they move every third frame. A
   dashed violet ring, glitch blocks, code glyphs, red/cyan RGB ghosts.
@@ -108,44 +111,62 @@ ABILITIES & VFX
   capacitor bank; a CPU whose die is a clock with slowed hands.
 
 ANIMATION & EXPRESSION
-- Run (4f, 10fps): leaning in, head forward, blaster at the hip aimed
-  down-forward. Idle: the slouch, head turned, blaster low; now and
-  then a glint on his glasses. Air: knees up, blaster raised.
-- Attack (4f in 0.26s): fire (level, emitter white-hot), recoil (muzzle
-  kicks up, he leans back), pump (fore-grip racked), recover.
-- Hero landing (4f): leap, impact (deep crouch, muzzle to the street),
-  hold (a pale green star on the near lens), rise. At drop and respawn.
+- Run (4f, 10fps): leaning in, the emitter level at the hip in both
+  hands. Idle: knees soft, the emitter at the hip, the grin; now and
+  then a glint on his glasses (code). Air: knees tucked, the emitter
+  level.
+- Attack (4f in 0.26s): fire (level at the hip, legs braced, the lens
+  white-hot), recoil (the ring kicks up, he rocks back a step), pump
+  (the emitter back at the hip, recharging), recover.
+- Crouch (v3.5.5): one knee down, the emitter level and low (the
+  landing's impact pose); going down and up through the delivered
+  crouch idle (half down); its attack frames differ by the lens
+  (white-hot, cooling).
+- Hurt (5f): hit, knocked back, recover, kneel, stand. Victory (5f,
+  looped): breathe, push up the glasses, hoist the emitter, the emitter
+  up at the shoulder, stand with a fist pump. Time Dilation (5f, as it
+  starts): a hand to the glasses, hands up to the emitter's keyboard,
+  typing, Enter, settle.
+- Hero landing (4f): leap, impact (a deep crouch, one knee down, the
+  emitter low), hold (a pale green star on the near lens), rise. At
+  drop and respawn.
 - Always faces his shot; recoil, squash and stretch, speech bubbles.
-- Portrait pose: waist-up 3/4 view, the blaster on his right shoulder.
-- G: expressions (none drawn): firing = gritted grin; Time Dilation =
-  calm, eyes narrowed behind the glare; low HP = wide eyes, a sweat
-  drop ("This is fine."); win = big open grin; defeat = glasses askew.
+- Portraits (5), waist-up, the body toward us, the emitter low across
+  his hips, a rainy neon alley: default (a lopsided grin); attack
+  (gritted teeth, the lens blazing, a beam and green arcs); special (a
+  calm smirk, pushing up his glasses, green time rings and glyphs);
+  hurt (gritted teeth, a sweat drop, a spiderweb crack in his right
+  lens, a scuffed jacket, the pack smoking with green sparks); victory
+  (a big open grin, a lens glint, a fist pump).
+- G: defeat: glasses askew (not drawn).
 
-PALETTE / MATERIALS / LIGHT
-- Neon #5aff7a, hot #d4ffdc (portrait #e4ffe9), portrait rim light
-  #a8ffba, lens glare #eafff0 to #7dffa0, status screen #0b3b2c.
-- Hair: portrait #9c6f3c (shade #6c4824, deep #3f2913, light #c99a5c,
-  glints #f2d49c); sprite ramp #1c120a to #c99a5c, sheen #f2d49c.
-- Skin: portrait #f1cbb5 (shade #d39e9c, deep #a86a6e); sprite ramp
-  #3b1f24 to #ffe6cf (mid #dc9d81).
-- Iris (portrait) #1e2f55 to #a9c6f2; brows #4a2e16; frames #1c1d24.
-- Leather: portrait #1f1f29 (shade #0f0f15, light #484859, gloss
-  #d4d7ec); sprite ramp #050508 to #424260, sheen #9aa4d0.
-- Tee: portrait #535866, sprite #2c2c3a to #b2b2c6. Jeans #0b0e1e to
-  #3e4f86. Sneakers #4a4a66 to #ffffff. Pack #08080e to #36364c.
-- Blaster: sprite #12141c to #98a0be, copper #3a1606 to #ffd08a;
-  portrait #4a4e5c, copper #c46f2e. Headphones #ff8a2e (shade #c45a14).
-- Materials: glossy leather, cotton, denim, satin gunmetal, copper.
-- Light: sprites: top-left key, green rim from behind on the right,
-  light AO, a cool bounce on the jacket (#1a2238). Portrait: top-left
-  key, green rim and bloom, the blaster's glow on his near jaw.
+PALETTE / MATERIALS / LIGHT (sampled from the delivered art:
+art/characters/sudo/BRIEF.txt 7., reference/palette.png)
+- Neon #5aff7a, hot core #ecfdea, charge bars #9df89e, rim light
+  #a8ffba. Glasses: glare #eafff0 to #7dffa0, frames #060403.
+- Emitter lens #172f20 to #d1fbd7 (glow #68cd7c); firing #abf9be to
+  #f7fdf8.
+- Hair #020201 to #31373e, sheen #4d575f. Skin #41211a deep, #b16c4f
+  shade, #d28660 mid, #ebac79 light.
+- Leather #020202 to #36363a, gloss #747577. Tee #1d1e1e to #373933,
+  the skull #92918a and #a6a49d. Jeans #0f1924 to #4d5f6e. Shoes
+  #646a6e to #f0eeea.
+- Pack #090b0d to #6a7272, ribbon cable #b59d82. Emitter steel #292b30
+  to #bdc3c4; copper #764e36, #bc7d53, #dfccb4; keyboard #40403e to
+  #cecdbd; circuit board #0f281b to #89c38d.
+- Materials: glossy leather, cotton, denim, bolted steel, copper, a
+  circuit board, plastic keys.
+- Style: 1990s arcade pixel art: heavy stepped dark ink outlines, hard
+  cel shading in 3-4 value steps, ordered dithering. Light: a cool key
+  from the top left, a pale green rim on his right edge.
 - G: accents stay green. The other ICs own red (Paine #ff2457), blue
   (Tetsu #4da6ff), magenta (Chrome #ff4fd8), amber (Flyer #ffb02e):
-  keep the orange headphones and the copper small.
+  the copper stays the one coil; the dial needles' small red tips are
+  paint.
 
-SPRITE SPEC (v3.5.4: the owner's painted art, imported from
-art/characters/sudo by tools/art_import.cjs; its spec.json has the
-layout and the measurements)
+SPRITE SPEC (the owner's painted art, imported from art/characters/sudo
+by tools/art_import.cjs; its spec.json has the layout and the
+measurements)
 - img/hackerman3.png, 672x3024: 21 rows x 6 cols of 112x144, drawn
   1:1 centred on the feet (-56, -139 from the frame). Soles on row
   139; hitbox 44x104, crouched 44x72. One scale: 94px soles to hair
@@ -154,13 +175,14 @@ layout and the measurements)
   run, 4 idle, 5 air. Rows 4/5: the EMP Blaster, left/right: fire,
   recoil, pump, recover; 6/7: the crouch, left/right (enter, idle,
   then the 4 attack frames from low); 8: hurt (5 frames at 8 fps); 9:
-  victory (5, looped); 10: Time Dilation as it starts (5 at 15 fps:
-  temple, hands up, typing, Enter, settle). Rows 8-10 face right: the
-  code mirrors them facing left. Rows 11-20 are kept for aim rows (13
-  and 18 repeat the level attack; the rest stay empty: no aim.png for
-  now).
-- The crouch frames stand 83px to his hair, 89 to the antenna tip (the
-  brief asked 70-80): crouched, his head shows above the 72px hitbox.
+  victory (5, looped); 10: Time Dilation as it starts (5 at 15 fps).
+  Rows 8-10 face right: the code mirrors them facing left. Rows 11-20
+  are kept for aim rows (13 and 18 repeat the level attack; the rest
+  stay empty: no aim.png for now).
+- The crouch (v3.5.5, rebuilt from the delivery's landing crouch):
+  ~72px to his hair, ~82 to the antenna tip, about the 72px crouched
+  hitbox; the enter frame ~90. (The delivered row, 83 and 89, is kept
+  as source/extras/actions-as-delivered.png.)
 - Landing: img/hero-landing3.png row 2, 4f of 80x120 (leap, impact,
   hold, rise), from his movement sheet's landing row.
 - Bust: img/bust-sudo.webp 576x720, opaque, bustFace [0.396, 0.094,
@@ -173,11 +195,10 @@ layout and the measurements)
   frame, the emitter ring's centre, (36.7, -34.7) (the blast leaves
   here), (37.5, -49.3), (31.2, -39.7), (26.1, -24.7); idle muzzle
   (25.9, -27); keys (6.1, -33.4), the barrel's circuit board, where
-  the readout floats; glint (7.9, -78.5) on the near lens. Crouched:
-  muzzles (25.6, -28.3), (28.1, -38.3), (24.5, -25), (25.1, -35);
-  idle (25.8, -27.7); keys (-1.7, -30.1); glint (10, -67.7). Measured
-  on the art: the cells' anchors in spec.json, which npm run art
-  prints as code fields.
+  the readout floats; glint (7.9, -78.5) on the near lens. Crouched
+  (v3.5.5): muzzle (20.9, -12.7) in every frame and the idle; keys
+  (-7.1, -17.3); glint (5.6, -58.3). Measured on the art: the cells'
+  anchors in spec.json, which npm run art prints as code fields.
 - Painted in: the emitter's glow (white-hot on fire). Code adds flash,
   pellets, readout, glint, aura, code rain.
 - Left frames are the right ones mirrored by the importer (the light
@@ -192,54 +213,49 @@ GAPS
   glasses, EM color, skin and hands, headphones and glint, and the ?:
   microwave. Answers: art/characters/sudo/BRIEF.txt, DECIDED BY THE
   OWNER.
-- X: the delivered v3.5.4 art follows its own design calls where the
-  brief differs: jet-black swept-back hair (brief: a messy dark-blond
-  mop), rounded-square frames (round), a band tee (a terminal tee),
-  white shoes (light grey), and a circular emitter carried at the hip
-  (a shotgun-like blaster at the hip, on the shoulder in the
-  portraits). The game shows the delivered art; the facts above the
-  v3.5.4 lines describe the old art.
-- X: the delivered crouch is 83px to the hair (89 with the antenna);
-  the brief's 70-80 and the 72px crouched hitbox are lower:
-  crouched, shots can cross his head. The crouch shot leaves at 28px
-  (the brief asked 38-46); it still hits a 48px crawler head-on.
-- X: the dial needles on the pack and emitter are a warm red (painted,
-  not glowing); green stays his only glowing accent.
-- X: glasses. Lore, portrait, HUD: round, thin frames, clear lenses,
-  blue eyes. Sprites: 4px dark frames that read as dark shades at 1x.
+- Settled 2026-12-07 (the owner: "follow the art"): the delivered look
+  and its hip-height blast are his design (above); the brief, the kit
+  and these notes follow it. The look before is under Retired looks.
+- Fixed in v3.5.5: the delivered crouch stood 83px to the hair; the
+  row is rebuilt from his landing crouch (SPRITE SPEC). G: its attack
+  frames differ by the lens only; a hand-drawn row could add a real
+  recoil and pump.
 - X: EM color. Pellets, wavefront, sparks, glitch ring and "SYSTEM
   GLITCH" are violet #b06cff and cyan; the emitter glows green in the
-  sprites and portrait, cyan on the card. (RAM is violet.)
-- X: skin: fair pink (portrait) vs warm tan (sprites); lore: "never
-  touched grass". Hands: a dark fist (gloved?) vs bare (sprites).
-- X: headphones only in the portrait. The idle glasses glint is cyan;
-  the art's lens glare is green.
+  sprites and portraits, cyan on the card. (RAM is violet.)
+- X: the idle glasses glint (code) is cyan; the art's lens glare is
+  green (the owner kept the cyan glint, 2026-12-06).
 - X: stale texts: tools/art_ics.py labels his materials "purple hoodie,
   jeans, white sneakers" (an unused purple ramp); player.js names a
   "hologram keyboard"; a "laptop" sound plays on 25% of blasts.
 - X: card blaster: a PSU, capacitors, a cyan emitter (game: green).
-- ?: age (reads as a young adult), height, heritage, real name, voice;
-  the "microwave" in the blaster (no part reads as one).
-- ?: frames for defeat, jump vs fall, turning (v3.5.4 brought hurt,
-  victory, the Time Dilation cast and 5 HUD expressions). Tattoos,
-  scars: none so far.
+- ?: height, heritage, real name, voice; the "microwave" in the
+  blaster (no part reads as one).
+- ?: frames for defeat, jump vs fall, turning. Tattoos, scars: none so
+  far.
 
 SOURCES
 - js/database.js (CHARACTERS.sudo, its profile, CARD_ART, tips),
   js/kits.js, js/hijack.js, js/enemies.js, js/player.js,
   js/narrator.js, PATCH_NOTES.md, README.md.
 - art/characters/sudo (BRIEF.txt, spec.json, source/: the owner's
-  delivery, 2026-12-07, with DELIVERY-README.txt); img/hackerman3.png,
-  sudo-portraits.png, bust-sudo.webp, sudo-victory.webp,
-  hero-landing3.png row 2, portraits3.png cell 2.
+  delivery, 2026-12-07, with DELIVERY-README.txt; reference/);
+  img/hackerman3.png, sudo-portraits.png, bust-sudo.webp,
+  sudo-victory.webp, hero-landing3.png row 2, portraits3.png cell 2.
 - The old art's tools: tools/art_portraits.cjs (bust-sudo.png),
   tools/art_ics.py (the old hackerman3 and landing), tools/art_cards.py,
   img/fx2.png.
 - Owner, v3.3: "hackerman, leather jacket" + 80s hacker reference
-  images; the art took a device carried on the shoulder, screen glare
-  on round glasses, messy dark-blond hair, a print tee, CRT green. EMP
-  Blaster became a shotgun. v3.3.1: portrait; sprite hair to dark
-  blond. v3.4: 95 HP; Time Dilation 2.5s from level 1.
+  images. v3.4: 95 HP; Time Dilation 2.5s from level 1. 2026-12-06:
+  the v3.5 art's decisions (glare-filled lenses, warm tan, bare hands,
+  no headphones). 2026-12-07: his delivered art; "follow the art";
+  the crouch row redelivered lower (v3.5.5).
 - Retired looks: v2.0 sudo.png (orange spiky hair, round cyan glasses,
   headset, purple hoodie, jeans); v3.1 hackerman.png (+ battery pack,
-  laptop, EM wave projector); v3.2 80x120, slouched under the pack.
+  laptop, EM wave projector); v3.2 80x120, slouched under the pack;
+  v3.3-v3.5.3 (art/characters/sudo/reference/old-*.png): a messy
+  dark-blond mop, round thin glasses (clear lenses and blue eyes in
+  the portrait), a heather-grey terminal-print tee, light-grey
+  sneakers, a shotgun-like EMP Blaster (gunmetal, 3 copper coils, a
+  pump, a flared green dish) on his right shoulder in the portrait,
+  80s orange headphones, fair skin and a dark fist (the portrait).

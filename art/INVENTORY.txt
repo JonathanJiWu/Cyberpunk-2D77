@@ -102,9 +102,10 @@ art/characters/tetsu/
 
 art/characters/sudo/ (v3.5.4: the owner's painted art, imported by
 tools/art_import.cjs from its source/; the old files are fallbacks)
-- hackerman3.png 672x3024, 271 KB: 21 rows x 6 of 112x144, 1:1,
+- hackerman3.png 672x3024, 242 KB: 21 rows x 6 of 112x144, 1:1,
   centred on the feet. Rows 0-3 run (cols 0-3), idle, air; 4-5 the
-  blast (fire, recoil, pump, recover); 6-7 crouch; 8 hurt; 9 victory;
+  blast (fire, recoil, pump, recover); 6-7 crouch (v3.5.5: rebuilt
+  lower from his landing crouch); 8 hurt; 9 victory;
   10 Time Dilation (8-10 face right, mirrored in code); 11-20 kept for
   aim rows (13 and 18 repeat the level attack, the rest are empty
   until an aim.png). IN USE (CHARACTERS.sudo.art). NEW ART.

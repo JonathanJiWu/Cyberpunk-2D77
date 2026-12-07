@@ -9,7 +9,8 @@ Needs Python 3 and Pillow (pip install Pillow). Prints one line per check:
 PASS, WARN (look at it; explain it if it stays) or FAIL (fix it), then a
 summary. Exit code 1 if anything FAILs. The numbers are BRIEF.txt's
 sections 8, 10-12 and 15. What a script can't see (facing right, the
-blaster hand, the face in the face box, the look) is in CHECKLIST.txt.
+emitter's hands, the head in the HUD square, the look) is in
+CHECKLIST.txt.
 """
 import argparse
 import os
@@ -32,7 +33,7 @@ WIN = (84, 208, 8)           # frame window: each side, above the line, below it
 WIN_LAND = (60, 172, 8)      # the landing row's
 IDLE_H, IDLE_TOL = 142, 3    # the standing idle, soles to crown
 CROUCH_H = (105, 120)        # the crouch idle's crown above the line
-CROUCH_MUZZLE = (57, 69)     # the crouch fire frame's emitter above the line
+CROUCH_MUZZLE = (15, 69)     # the crouch fire frame's emitter above the line (low: his hip carry)
 FIRE_AHEAD = 15              # the standing fire frame's emitter ahead of the feet mark (10 game px)
 SPECK = 0.02                 # a loose piece under 2% of the figure is a speck
 
@@ -152,7 +153,7 @@ def bbox(points):
 
 
 def bright_green(im, points):
-    """His neon: the emitter, charge bars, LEDs (#5aff7a, core #d4ffdc)."""
+    """His neon: the emitter's lens, charge bars, LEDs (#5aff7a, hot cores near white)."""
     px = im.load()
     out = []
     for x, y in points:
@@ -164,7 +165,7 @@ def bright_green(im, points):
 
 def emitter(im, points):
     """The emitter's centre: the largest cluster of bright green (the emitter's
-    disc is his biggest green shape; the pack's bars, the antenna tip and the
+    lens is his biggest green shape; the pack's bars, the antenna tip and the
     LEDs are small). None when there is no cluster of 40 px or more."""
     green = set(bright_green(im, points))
     if not green:
@@ -313,15 +314,15 @@ def check_sheet(path, name, layout, preview):
                 if c == 2:
                     e = emitter(im, body)
                     if e is None:
-                        report("WARN", cell, "couldn't find the emitter's green disc: check by eye that it sits 57-69 px above the line")
+                        report("WARN", cell, "couldn't find the emitter's green lens: check by eye that it sits 15-69 px above the line")
                     else:
                         up = line - e[1]
                         lvl = "PASS" if CROUCH_MUZZLE[0] <= up <= CROUCH_MUZZLE[1] else "WARN"
-                        report(lvl, cell, "emitter %.0f px above the line (57-69: a level shot hits the smallest enemy)" % up)
+                        report(lvl, cell, "emitter %.0f px above the line (15-69: clear of the street, and a level shot hits the smallest enemy)" % up)
             if name == "combat.png" and (r, c) == (0, 0):
                 e = emitter(im, body)
                 if e is None:
-                    report("WARN", cell, "couldn't find the emitter's green disc: check by eye that it is white-hot and ahead of him")
+                    report("WARN", cell, "couldn't find the emitter's green lens: check by eye that it is white-hot and ahead of him")
                 else:
                     ahead = e[0] - mark
                     lvl = "PASS" if ahead > FIRE_AHEAD else "FAIL"
@@ -350,7 +351,7 @@ def check_portrait(path, name):
     if rgba.size == PORTRAIT:
         report("PASS", name, "896x1200")
     elif rgba.width * 4 == rgba.height * 3 and rgba.width > PORTRAIT[0]:
-        report("WARN", name, "%dx%d: the same 3:4 shape, scaled to 896x1200 on import (save 896x1200 so the face box holds)" % rgba.size)
+        report("WARN", name, "%dx%d: the same 3:4 shape, scaled to 896x1200 on import (save 896x1200 so the HUD square holds)" % rgba.size)
         rgba = rgba.resize(PORTRAIT, Image.LANCZOS)
     else:
         report("FAIL", name, "%dx%d: must be 896x1200 (3:4)" % rgba.size)
@@ -362,7 +363,7 @@ def check_portrait(path, name):
     keyish = sum(1 for i in range(0, len(buf), 4) if dist2(buf[i], buf[i + 1], buf[i + 2]) < KEY_NEAR * KEY_NEAR)
     if keyish > 0.05 * n:
         report("WARN", name, "%.0f%% of it is near #ff00ff: portraits have a painted street, not the key" % (100.0 * keyish / n))
-    # the face box and the crops can't be checked by script: CHECKLIST.txt
+    # the head in the HUD square and the crops can't be checked by script: CHECKLIST.txt
 
 
 def main():
@@ -395,8 +396,8 @@ def main():
             check_portrait(os.path.join(folder, n), n)
     fails, warns = results.count("FAIL"), results.count("WARN")
     print("\n%d FAIL, %d WARN, %d PASS." % (fails, warns, results.count("PASS")))
-    print("Then the checks a script can't make: CHECKLIST.txt (facing right, his right hand on the grip,")
-    print("the face in the face box, one look in every image, nothing painted that the game draws).")
+    print("Then the checks a script can't make: CHECKLIST.txt (facing right, his hands on the emitter,")
+    print("the head in the HUD square, one look in every image, nothing painted that the game draws).")
     sys.exit(1 if fails else 0)
 
 

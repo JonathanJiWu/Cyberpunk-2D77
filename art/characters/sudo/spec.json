@@ -2,7 +2,7 @@
   "id": "sudo",
   "name": "SUDO",
   "category": "characters",
-  "notes": "v3.5 art kit, standalone (README.txt, BRIEF.txt; the import: INTEGRATION.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. aim.png (his blaster at 4 angles) is optional and not made for now. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells. v3.5.4: the owner's delivery is in source/ and imported (the muzzle on each emitter ring's centre, keys on the barrel's green circuit board, glint on the near lens); its extras sit in source/ (extras/, game_ready_derived/, previews/, docs/).",
+  "notes": "v3.5 art kit, standalone (README.txt, BRIEF.txt; the import: INTEGRATION.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. aim.png (his blaster at 4 angles) is optional and not made for now. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells. v3.5.4: the owner's delivery is in source/ and imported (the muzzle on each emitter ring's centre, keys on the barrel's green circuit board, glint on the near lens); its extras sit in source/ (extras/, game_ready_derived/, previews/, docs/). v3.5.5: the crouch row (actions.png row 0) redelivered lower, from the delivery's own deep crouch, the landing's impact pose (hair 108 px, antenna 120); its enter frame is the delivered crouch idle. The sheet as delivered: source/extras/actions-as-delivered.png.",
   "background": "#ff00ff",
   "baseline": 0.94,
   "figureHeight": 0.636,
@@ -15,7 +15,7 @@
       "facing": "right",
       "scale": { "sourcePx": 1.5 },
       "rows": [
-        { "label": "side", "poses": ["run 1", "run 2", "run 3", "run 4", "idle (slouch)", "jump"], "air": [5], "anchorX": "body" },
+        { "label": "side", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "back (the pack)", "poses": ["look up", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "front (3/4)", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "landing", "poses": ["leap (falling)", "impact", "hold (star on lens)", "rise"], "air": [0], "empty": [4, 5] }
@@ -52,17 +52,17 @@
       "facing": "right",
       "scale": { "sourcePx": 1.5 },
       "rows": [
-        { "label": "crouch", "poses": ["enter (half down)", "idle (low, blaster level)", "fire (emitter white-hot)", "recoil", "pump", "recover"], "strip": [2, 3] },
+        { "label": "crouch", "poses": ["enter (half down)", "idle (low, one knee)", "fire (emitter white-hot)", "recoil (the lens cooling)", "pump", "recover"], "strip": [2, 3] },
         { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "empty": [5] },
-        { "label": "victory", "poses": ["breathe", "push up the glasses", "blaster spin", "blaster on the shoulder", "stand"], "empty": [5] },
-        { "label": "special: Time Dilation", "poses": ["hand to temple", "hands up to the keys", "typing", "Enter", "settle"], "empty": [5] }
+        { "label": "victory", "poses": ["breathe", "push up the glasses", "hoist the emitter", "the emitter at the shoulder", "stand, a fist pump"], "empty": [5] },
+        { "label": "special: Time Dilation", "poses": ["hand to the glasses", "hands up to the keys", "typing", "Enter", "settle"], "empty": [5] }
       ],
       "cells": {
-        "0,1": { "anchors": { "muzzle": [334, 169], "glint": [310.3, 109] } },
-        "0,2": { "anchors": { "muzzle": [534.5, 168], "keys": [493.6, 165.4] } },
-        "0,3": { "anchors": { "muzzle": [738, 153] } },
-        "0,4": { "anchors": { "muzzle": [934, 173] } },
-        "0,5": { "anchors": { "muzzle": [1135, 158] } }
+        "0,1": { "anchors": { "muzzle": [336, 191.5], "glint": [313, 123] } },
+        "0,2": { "anchors": { "muzzle": [536, 191.5], "keys": [494, 184.5] } },
+        "0,3": { "anchors": { "muzzle": [736, 191.5] } },
+        "0,4": { "anchors": { "muzzle": [936, 191.5] } },
+        "0,5": { "anchors": { "muzzle": [1136, 191.5] } }
       }
     },
     "aim": {

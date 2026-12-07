@@ -1,16 +1,18 @@
 SUDO ("HACKERMAN") - CHECKLIST BEFORE DELIVERING
-Cyberpunk 2D77 v3.5.3. Tick every box. First run
+Cyberpunk 2D77 v3.5.5. Tick every box. First run
   python3 check_delivery.py
 (it checks the numbers it can: sizes, the background, the windows,
 the ground lines, the idle and crouch heights, the emitter); then
-check by eye what a script can't see. Numbers: BRIEF.txt 8.-15.
+check by eye what a script can't see. Numbers: BRIEF.txt 8.-15. The
+look: BRIEF.txt 3. (as delivered; the references are
+source/portrait-default.png and movement.png's idle).
 
 SPRITE SHEETS (movement.png, combat.png, actions.png)
 [ ] 1200x896, PNG, the exact name.
 [ ] The background exactly #ff00ff, flat, edge to edge; no guide
     lines, labels, bars or arrows left from the template.
-[ ] Every pose faces right: his right hand on the grip, his left on
-    the pump (not a mirrored render).
+[ ] Every pose faces right: his left hand on the U-bar over the ring,
+    his right on the rear grip (not a mirrored render).
 [ ] Every pose inside its cell's dashed box, clear of the cell lines;
     the landing poses inside the narrower 120x180 box.
 [ ] One scale: the idle 142 px, soles to the top of the hair; the
@@ -18,45 +20,53 @@ SPRITE SHEETS (movement.png, combat.png, actions.png)
 [ ] Grounded soles on the ground line, the stance's middle on the
     feet mark; the jumps and the landing's leap drawn lifted.
 [ ] The crouch: the top of his head 105-120 px above the line, his
-    feet on the standing feet mark, the fire frame's emitter 57-69 px
-    up.
-[ ] The standing fire frame: the emitter white-hot and well ahead of
-    him (more than 15 px past the feet mark).
-[ ] Nothing painted that the game draws: no flash, pellets, glows,
-    rings, smoke, motion lines or shadows. The one painted effect is
-    the small star on his lens in the landing's hold frame.
+    feet on the standing feet mark, the fire frame's emitter 15-69 px
+    up (low is fine: clear of the street).
+[ ] The standing fire frame: the lens white-hot and well ahead of
+    him (more than 15 px past the feet mark), level at the hip.
+[ ] Nothing painted that the game draws: no flash, beam, pellets,
+    glows, rings, smoke, motion lines or shadows. The one painted
+    effect is the small star on his lens in the landing's hold frame.
 [ ] Empty cells empty (the key colour only).
 [ ] No pink or purple on him; no magenta reflected in the leather,
-    the gunmetal or the lenses.
-[ ] Shrunk to about 40%: the mop, the pack and the green disc read.
+    the steel or the lenses.
+[ ] Shrunk to about 40%: the black hair, the pack and the emitter's
+    ring with its green lens read.
 
 PORTRAITS (portrait-default, -attack, -special, -hurt, -victory)
-[ ] 896x1200, PNG, opaque (a painted street, not the key colour), the
+[ ] 896x1200, PNG, opaque (a painted alley, not the key colour), the
     exact name.
-[ ] The face inside the face box (x 355-575, y 105-325): eyes about y
-    260, chin about y 320. The square x 312-617, y 62-367 holds his
-    whole head, hair to chin.
+[ ] The square x 312-617, y 62-367 holds his whole head, hair to chin
+    (as delivered: the hair's top about y 76, the glasses about y 250,
+    the chin about y 358).
 [ ] Face, hands and the emitter out of the top and bottom 80 px.
-[ ] The same street, camera, framing, outfit and light in all 5; only
+[ ] The same alley, camera, framing, outfit and light in all 5; only
     the pose, the expression and the effects change.
-[ ] default: the lopsided grin. attack: firing, a gritted grin.
-    special: calm, eyes narrowed, slowed green code. hurt: wide eyes,
-    a sweat drop, a cracked lens, a smoking pack. victory: a big open
-    grin, the blaster raised.
+[ ] default: the lopsided grin, the emitter at his hips. attack:
+    firing from the hip, gritted teeth, the lens blazing. special: a
+    calm smirk, pushing up his glasses, green time rings. hurt:
+    gritted teeth, a sweat drop, a cracked lens, a smoking pack.
+    victory: a big open grin, a fist pumped.
 [ ] Each face still reads shrunk to 40x40 (the HUD).
 
 EVERY IMAGE
-[ ] The same face, hair, glasses, outfit, colours and blaster as the
-    approved portrait-default.
-[ ] Glasses: round, thin frames, the lenses filled with green glare.
-[ ] Warm tan skin, bare hands, no headphones, light-grey sneakers.
+[ ] The same face, hair, glasses, outfit, colours and emitter as the
+    delivered portrait-default.
+[ ] Hair: jet black, swept back, a faded side, long front bangs.
+[ ] Glasses: oversized dark rounded-square frames, the lenses filled
+    with green glare.
+[ ] The leather jacket (the chevron pin), the charcoal winged-skull
+    tee, indigo jeans, white running shoes with a green stripe, the
+    watch on his left wrist.
+[ ] Warm tan skin, bare hands, no headphones.
 [ ] Green #5aff7a his only accent; no red, blue, magenta or amber
-    accents; the copper small.
+    accents (the dial needles' small red tips are fine); copper only
+    on the emitter's one coil.
 [ ] His own face: no real person, no film or game character, not the
     80s parody hacker (no mullet, no power glove).
 [ ] PG: no gore (cracks, sparks and smoke only).
-[ ] No text, letters, logos, signatures or watermarks (the tee's ">_"
-    and invented sign glyphs only).
+[ ] No text, letters, logos, signatures or watermarks (the tee's
+    skull, the pin and invented sign glyphs only).
 [ ] Five fingers on each hand; no extra or missing limbs.
 
 THEN

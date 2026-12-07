@@ -1,20 +1,24 @@
 SUDO ("HACKERMAN") - INTEGRATION (FOR THE GAME'S DEVELOPER)
-Cyberpunk 2D77 v3.5.4 (2026-12-07). How a delivery in source/ goes
+Cyberpunk 2D77 v3.5.5 (2026-12-07). How a delivery in source/ goes
 into the game: the checks, the import, the anchors, the code and the
 tests. The artist needs none of this (README.txt, BRIEF.txt). Paths
 are from the repository root, where this folder is
 art/characters/sudo/. Line numbers drift: search for the quoted text.
 
-STATUS: DONE FOR THE v3.5.4 DELIVERY (2026-12-07)
+STATUS: DONE (THE v3.5.4 DELIVERY; THE v3.5.5 CROUCH), 2026-12-07
 Every step below was done for the owner's delivery: the anchors are
 in spec.json, the import is in img/, the code fields, the code ("Still
 to write" in 5., now written) and the tests are in, and his art is in
-play. check_delivery.py reports 1 FAIL and 6 WARN, all on the crouch
-row (it stands taller than 105-120 px): taken as delivered, like
-Flyer's. For a redelivered crouch row or a later aim.png: steps 1-4
-again, then the tests' crouch heights; the code needs nothing new
-(aim.png: the last item of 5.). "THE FILES TODAY" below lists the
-files from before the import (now fallbacks).
+play. v3.5.5: the crouch row (actions row 0) was rebuilt lower from
+the delivery's landing crouch (BRIEF.txt 12.; the row as delivered:
+source/extras/actions-as-delivered.png), its anchors measured again
+and re-imported; the owner decided to follow the art (the delivered
+look and its hip-height blast: BRIEF.txt 4.). check_delivery.py: no
+FAIL, no WARN. For a hand-drawn crouch row or a later aim.png: steps
+1-4 again, then the tests' crouch heights (the "v3.5.5 Sudo's crouch"
+test); the code needs nothing new (aim.png: the last item of 5.).
+"THE FILES TODAY" below lists the files from before the import (now
+fallbacks).
 
 THE FILES TODAY (WHAT THE IMPORT REPLACES)
 - img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1 centred
@@ -55,13 +59,14 @@ THE FILES TODAY (WHAT THE IMPORT REPLACES)
 Measure each in source px, absolute on the source canvas (not within
 its cell), and add it to spec.json under that source's "cells":
     "combat": { ...as now..., "cells": { "0,0": { "anchors": { "muzzle": [x, y], "keys": [x, y] } } } }
-- "muzzle", the emitter face's centre: combat 0,0-0,3; movement 0,4;
-  actions 0,1-0,5.
-- "keys", the status screen: combat 0,0; actions 0,2.
+- "muzzle", the centre of the emitter's lens (the ring's centre):
+  combat 0,0-0,3; movement 0,4; actions 0,1-0,5.
+- "keys", the circuit board (where the readout floats): combat 0,0;
+  actions 0,2.
 - "glint", the near lens: movement 0,4; actions 0,1.
 - (Only with aim.png: "muzzle" in aim cells 0,0, 1,0, 2,0 and 3,0.)
-G: find them with code (the centre of the emitter's bright disc, the
-screen's dark-green block), then dry-run again: each magenta cross
+G: find them with code (the centre of the emitter's bright lens, the
+circuit board's green block), then dry-run again: each magenta cross
 must sit on its feature.
 
 4. THE IMPORT (WRITES img/)
@@ -192,7 +197,7 @@ Still to write with his art (WRITTEN in v3.5.4):
   its attack, hurt (player.hurtAnimT = 0.6), Time Dilation, victory
   (game over, won), the landing (a run with the intro), facing both
   ways, on the city. No size pops, no foot slide, nothing cut off;
-  the blast leaves the emitter; the readout over the status screen;
+  the blast leaves the emitter; the readout over the circuit board;
   the HUD face follows his state; the select screen and the DATABASE
   show the new bust with the face in view.
 - art/README.txt STATUS: his row IN GAME; art/INVENTORY.txt; the

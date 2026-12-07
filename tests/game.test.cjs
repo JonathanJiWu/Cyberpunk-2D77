@@ -1482,7 +1482,7 @@ const fastForward = (page, seconds, bot) =>
         CITY_TICKER,
         document.body.innerText,
       ];
-      out.old = texts.filter((t) => /widow|hoodie|helmet|single optic|visor|EM projector|laptop|samurai|kiroshi/i.test(t)).map((t) => t.slice(0, 80));
+      out.old = texts.filter((t) => /widow|hoodie|helmet|single optic|visor|EM projector|laptop|samurai|kiroshi|round glasses|blond/i.test(t)).map((t) => t.slice(0, 80));
       // the level-up heal he and the tips quote is the game's
       const heal = Math.round(LEVEL_UP_HEAL * 100) + "%";
       out.heal = narrator.group("legend.pick.surge").every((id) => narrator.text(id).includes(heal)) && HUMOR.tips.some((t) => t.includes("heals " + heal));
@@ -8027,8 +8027,10 @@ const fastForward = (page, seconds, bot) =>
         }
         const pc = centerOf(p);
         const res = flash && { crouch: !!p.crouch, dx: Math.round((flash.x - pc.x) * 10) / 10, dy: Math.round((flash.y - (p.y + p.h)) * 10) / 10 };
-        t.dead = true;
         settings.autoFire = false;
+        for (let i = 0; i < 30; i++) update(1 / 60); // the pellets reach the crawler
+        if (res) res.hit = t.hp < 500;
+        t.dead = true;
         reset();
         return res;
       };
@@ -8060,12 +8062,35 @@ const fastForward = (page, seconds, bot) =>
     assert(r.hurt1.fx === 2 && r.victory1.fx === 3 && r.special1.fx === 2, "frames: " + JSON.stringify([r.hurt1.fx, r.victory1.fx, r.special1.fx]));
     assert(r.dilation.on && r.dilation.face === 2 && r.dilation.first === 0 && r.dilation.frames === "0,1,2,3,4,-1" && r.dilation.rising && r.dilation.done && r.dilation.idle === 2, "Time Dilation's special row: " + JSON.stringify(r.dilation));
     assert(r.canCrouch && r.crouch.h === 72 && r.crouch.row === 7 && r.crouch.fx === 1 && r.crouch.left === 6, "crouch: " + JSON.stringify([r.canCrouch, r.crouch]));
-    assert(r.lowBlast && r.lowBlast.crouch && r.lowBlast.dx === C.crouch[0] && r.lowBlast.dy === C.crouch[1], "the blast from the crouch: " + JSON.stringify(r.lowBlast));
-    assert(r.highBlast && !r.highBlast.crouch && r.highBlast.dx === C.stand[0] && r.highBlast.dy === C.stand[1], "the standing blast: " + JSON.stringify(r.highBlast));
+    assert(r.lowBlast && r.lowBlast.crouch && r.lowBlast.dx === C.crouch[0] && r.lowBlast.dy === C.crouch[1] && r.lowBlast.hit, "the blast from the crouch: " + JSON.stringify(r.lowBlast));
+    assert(r.highBlast && !r.highBlast.crouch && r.highBlast.dx === C.stand[0] && r.highBlast.dy === C.stand[1] && r.highBlast.hit, "the standing blast: " + JSON.stringify(r.highBlast));
     assert(r.landing.shared && r.landing.row === 2 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
     assert(!r.win.hidden && r.win.src === "img/sudo-victory.webp", "win painting: " + JSON.stringify(r.win));
     assert(!problems.length, problems.join("; "));
     await context.close();
+  });
+
+  await test("v3.5.5 Sudo's crouch, redelivered lower: the crouch frames stand 83 game px at most (hair ~72, about the 72 px crouched hitbox; the antenna tip ~82; the delivered row stood 90), the enter frame between them and the idle, the crouch blast's emitter low but off the street; the delivered sheet is kept", async () => {
+    const { decodePNG } = require(path.join(ROOT, "tools/art_import.cjs"));
+    const sheet = decodePNG(fs.readFileSync(path.join(ROOT, "img/hackerman3.png")));
+    // the height of a frame: its feet line (row 139 of 144) to its highest solid pixel
+    const height = (row, col) => {
+      for (let y = 0; y < 144; y++) {
+        for (let x = 0; x < 112; x++) {
+          if (sheet.data[((row * 144 + y) * sheet.w + col * 112 + x) * 4 + 3] > 128) return 140 - y;
+        }
+      }
+      return 0;
+    };
+    const idle = height(2, 4);
+    const rows = [6, 7].map((row) => [0, 1, 2, 3, 4, 5].map((col) => height(row, col)));
+    const low = rows.flatMap((r) => r.slice(1));
+    const enter = rows.map((r) => r[0]);
+    assert(idle >= 93 && low.every((h) => h >= 70 && h <= 83) && enter.every((h) => h > Math.max(...low) + 5 && h < idle - 3), "crouch heights: " + JSON.stringify({ idle, rows }));
+    const C = fs.readFileSync(path.join(ROOT, "js/database.js"), "utf8");
+    const m = C.match(/crouch: \{\s*rows: \[6, 7\][\s\S]*?fx: \{ muzzle: \[([-\d.]+), ([-\d.]+)\]/);
+    assert(m && Number(m[1]) > 10 && Number(m[2]) <= -10 && Number(m[2]) > -20, "the crouch muzzle: " + (m && m.slice(1)));
+    assert(fs.existsSync(path.join(ROOT, "art/characters/sudo/source/extras/actions-as-delivered.png")), "the delivered actions sheet is kept in source/extras");
   });
 
   await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives and slams, untouchable all the way (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd and rides out a laser", async () => {

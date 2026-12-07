@@ -178,8 +178,8 @@ the image tool as the layout); deliver no guides.
   feet on the standing feet mark (crouching never slides the IC); in
   the level attack the weapon line 45-68 px above the line (30-45
   game px: a level attack from the crouch must hit a 48 px tall
-  Glitch Crawler head-on; Sudo's muzzle 57-69 px). Enter: halfway
-  down, the weapon as in the idle.
+  Glitch Crawler head-on; Sudo's muzzle 15-69 px: his emitter rides
+  low at the hip). Enter: halfway down, the weapon as in the idle.
 - Every frame reads on its own (the game cuts with no in-betweens): a
   clear silhouette, the weapon visible, the feet planted.
 - Timings (the code's; a pose must read at its speed): run 4 frames
@@ -304,7 +304,7 @@ Every sheet:
   idle (movement cell 0,4) height = the target in 4. (+-3 px); the
   other standing poses within ~5% of it (no size pops);
 - the crouch row: the crown 105-120 px above the line; the weapon
-  line of the level attack 45-68 px above it (Sudo's muzzle 57-69);
+  line of the level attack 45-68 px above it (Sudo's muzzle 15-69);
 - facing right; the weapon in the IC's hand; no painted effects.
 Portraits: 896x1200; the face in the box; the 305 px square holds the
 whole head; nothing important in y < 80 or y > 1120; all 5 the same
@@ -643,93 +643,98 @@ Tests (tests/game.test.cjs):
   win shows his painting.
 
 11. SUDO (art/characters/sudo; img/hackerman3.png; key #ff00ff)
-STATUS (v3.5.4): DONE, from the owner's delivery (source/, with
+STATUS (v3.5.5): DONE, from the owner's delivery (source/, with
 DELIVERY-README.txt): imported, the code fields, code and tests in.
-Where it differs from the plan below (his BRIEF.txt STATUS has the
-whole list): jet-black hair, rounded-square frames and a circular EMP
-emitter carried at the hip, so the blast leaves ~35 game px up; the
-crouch row stands 83 game px to the hair (asked: 70-80), so his head
-shows above the crouched hitbox. js/database.js has the fields as
-imported.
+DECIDED (2026-12-07): follow the art. The delivered look below is his
+look, and the blast leaves the emitter's ring at hip height (~35 game
+px up). v3.5.5: the crouch row (actions row 0) rebuilt lower from the
+delivery's landing crouch (~72 game px to the hair; the row as
+delivered: source/extras/actions-as-delivered.png). js/database.js
+has the fields as imported.
 His directory is a standalone kit (v3.5.3; its README.txt): a
 self-contained BRIEF.txt, PROMPTS.txt, CHECKLIST.txt,
 check_delivery.py, reference/ and INTEGRATION.txt. For his code and
 tests INTEGRATION.txt is newer than this section (v3.5.3's hooks are
-in; the line numbers here have moved).
+in; the line numbers here have moved); for his look, BRIEF.txt 3.
 Identity (keep; design/character-notes/sudo.txt):
 - His own original face. The black leather jacket is the one borrowed
   cue; never the 80s parody hacker (no mullet, no power glove).
-- A messy dark-blond mop (clumps falling down and out, a fringe, no
-  spikes), round thin-framed glasses with a green glare, a lopsided
-  nervous-cocky grin. Slight: 95 game px (142 px on the sheet),
-  slouched, head forward.
-- The leather jacket open over a heather-grey terminal tee, indigo
-  jeans, sneakers with a green LED stripe; a big black battery pack
-  (green charge bars, an antenna with a green tip, a cable to the
-  blaster).
-- The EMP Blaster, a DIY shotgun: gunmetal, a tiny green status
-  screen, 3 copper coils, a pump, a flared muzzle with a round face of
-  green light. His RIGHT fist on the grip, his left hand on the pump.
-- Green #5aff7a his only accent; copper and orange stay small.
-- Palette: ink #050508; leather glossy black #1f1f29, sharp gloss
-  bands #d4d7ec; hair glossy #c99a5c, glints #f2d49c; tee and denim
-  matte; gunmetal satin. Not armoured: no panel lines on his clothes.
-  Neon #5aff7a (core #d4ffdc) lives on his gear only: pack bars,
-  antenna tip, the blaster's charge line, screen and emitter, sneaker
-  LEDs. The emitter's green disc (~10 game px) is his big green
-  shape. Sneakers light grey, not white. Rim #a8ffba. At 40%: the mop,
-  the pack, the disc.
+- Jet-black hair swept back (a tapered side fade, long front bangs),
+  oversized dark rounded-square glasses full of green glare, a
+  lopsided cocky grin, warm tan skin, bare hands. Slight: 95 game px
+  (142 px on the sheet), knees soft.
+- The leather jacket open (a green chevron pin) over a charcoal
+  winged-skull band tee (no text), indigo jeans, white running shoes
+  with a green stripe, a digital watch; an oversized DIY battery pack
+  (dials, switches, green charge bars, a tall antenna with a green
+  tip, a ribbed cable to the emitter).
+- The EMP Blaster: a big circular EMP emitter carried level at the
+  hip: a bolted steel ring round a dark-green lens, green LEDs inside,
+  a copper coil, a circuit board, a gauge, a grey keyboard bolted on.
+  His LEFT hand on the U-bar over the ring, his RIGHT on the rear grip.
+- Green #5aff7a his only accent; copper only the emitter's coil.
+- Palette (sampled from the art; his BRIEF.txt 7.): hair #020201 to
+  #31373e; skin mid #d28660; leather #020202 to #36363a, gloss
+  #747577; 90s arcade pixel art (stepped ink outlines, 3-4 cel steps,
+  dithering). Neon on his gear only: the lens and LED wall, the
+  charge bars, antenna tip, circuit board, shoe stripes, watch. The
+  emitter's lens is his big green shape. Rim #a8ffba. At 40%: the
+  black hair, the pack, the ring.
 DECIDED (his BRIEF's DECIDED BY THE OWNER):
-- Glasses: glare-filled lenses (as his sprites read), in the portraits
-  too. Skin: warm tan. Hands: bare. No headphones. The emitter green;
-  the code's pellets and wavefront stay violet and cyan, its idle glint
-  cyan. No visible "microwave" part. aim.png: not made.
+- 2026-12-07: follow the art (the look above, the hip carry); the
+  crouch row redelivered lower.
+- 2026-12-06: glare-filled lenses, in the portraits too. Skin: warm
+  tan. Hands: bare. No headphones. The emitter green; the code's
+  pellets and wavefront stay violet and cyan, its idle glint cyan. No
+  visible "microwave" part. aim.png: not made.
 movement.png (6 x 4)
-  row 0 side: 0-3 run 1-4 (leaning in, the blaster at the hip, aimed
-    down-forward) | 4 idle (slouched, head turned, blaster low) |
-    5 jump (AIR: knees up, blaster raised)
+  row 0 side: 0-3 run 1-4 (leaning in, the emitter level at the hip)
+    | 4 idle (knees soft, the emitter at the hip) | 5 jump (AIR: knees
+    tucked, the emitter level)
   row 1 back (the pack): 0 look up (head tipped back) | 1-3 run 2-4 |
     4 idle | 5 jump (AIR)
   row 2 front 3/4: 0-3 run 1-4 | 4 idle | 5 jump (AIR)
   row 3 landing (120x180 window): 0 leap (AIR) | 1 impact (deep
-    crouch, muzzle down) | 2 hold (the same, a small hard star on the
-    near lens) | 3 rise | 4-5 empty
+    crouch, one knee down, the emitter low) | 2 hold (the same, a
+    small hard star on the near lens) | 3 rise | 4-5 empty
 combat.png (5 x 4)
-  row 0 attack: 0 fire (level, the emitter white-hot #d4ffdc) |
-    1 recoil (the muzzle kicks up, he leans back) | 2 pump (the
-    fore-grip racked) | 3 recover | 4 REF idle. Cols 0-1: strip.
+  row 0 attack: 0 fire (level at the hip, the lens white-hot) |
+    1 recoil (the ring kicks up, he rocks back) | 2 pump (the emitter
+    back at the hip) | 3 recover | 4 REF idle. Cols 0-1: strip.
   rows 1-3 empty
 actions.png (6 x 4)
-  row 0 crouch: 0 enter (half down) | 1 idle (low, blaster level) |
-    2 fire | 3 recoil | 4 pump | 5 recover. The muzzle 57-69 px above
-    the line in the fire frame. Cols 2-3: strip.
+  row 0 crouch: 0 enter (half down) | 1 idle (low, one knee down, the
+    emitter level and low) | 2 fire | 3 recoil | 4 pump | 5 recover.
+    The emitter 15-69 px above the line in the fire frame. Cols 2-3:
+    strip.
   row 1 hurt: hit | knocked back | recover | kneel | stand | empty
-  row 2 victory: breathe | push up the glasses | spin the blaster |
-    blaster on the shoulder | stand | empty
-  row 3 special, Time Dilation: hand to the temple | hands up to the
-    keys | typing | hit Enter | settle | empty (his hands only: the
-    holo keyboard and the slowed code are the code's)
+  row 2 victory: breathe | push up the glasses | hoist the emitter |
+    the emitter at the shoulder | stand, a fist pump | empty
+  row 3 special, Time Dilation: a hand to the glasses | hands up to
+    the keys | typing | hit Enter | settle | empty (his hands on the
+    emitter's keyboard: the holo keyboard and the slowed code are the
+    code's)
 aim.png (optional; DECIDED: not made; 4 x 4, cells 300 x 224)
   rows -90 (straight up), -45, +45, +90 (straight down, airborne: AIR);
   each fire | recoil | pump | recover; cols 0-1 strip.
-Painted: the emitter face and LEDs, bright on fire and recoil. Never
+Painted: the emitter's lens and LEDs, white-hot on fire. Never
 painted: the flash wedge, pellets, the wavefront, the holo readout,
 the lens glint, aura, code rain, rings, tethers, smoke, halos.
 Art rule from a test: in the fire frame the muzzle is more than 10
 game px ahead of his feet.
-Portraits (the blaster on his right shoulder; a market lane under
+Portraits (the emitter low across his hips; a rainy neon alley under
 tangled cables, green and cyan signs; the square holds hair to chin):
-default: the lopsided grin. attack: firing, a gritted grin, the
-emitter blazing. special: Time Dilation, calm, eyes narrowed behind
-the glare, slowed green code round him. hurt: wide eyes, a sweat drop,
-a cracked lens, a smoking pack. victory: a big open grin, the blaster
-raised.
-Prompt seed: "slight young adult hacker, messy dark-blond hair, round
-thin glasses with a green glare, black leather jacket over a grey
-terminal-print tee, jeans, black battery backpack with green bars and
-an antenna, homemade shotgun, copper coils, flared green emitter".
-Sheets add: "slouched, flat solid #ff00ff background, no floor,
-shadow, muzzle flash, effects, text or watermark".
+default: the lopsided grin. attack: firing from the hip, gritted
+teeth, the lens blazing. special: a calm smirk, pushing up his
+glasses, green time rings. hurt: gritted teeth, a sweat drop, a
+cracked lens, a smoking pack. victory: a big open grin, a fist pump.
+Prompt seed: "slight young adult hacker, jet-black swept-back hair,
+oversized rounded-square glasses with a green glare, black leather
+jacket over a charcoal winged-skull tee, jeans, white running shoes,
+a DIY lab battery backpack with dials, green bars and a tall antenna,
+a big circular EMP emitter carried at the hip, a copper coil, a
+keyboard bolted on". Sheets add: "flat solid #ff00ff background, no
+floor, shadow, muzzle flash, effects, text or watermark".
 Outputs:
 - img/hackerman3.png 672x3024 (today 480x720): 21 rows x 6 of 112x144.
   0 front, 1 left, 2 right, 3 back; 4/5 attack left/right (combat 0,
@@ -740,10 +745,11 @@ Outputs:
 - img/hero-landing3.png row 2 (y 240-359).
 - New: img/sudo-portraits.png 320x64, img/bust-sudo.webp 576x720,
   img/sudo-victory.webp 448x600; img/portraits3.png cell 2.
-Anchors: "muzzle", the emitter face's centre: combat cells 0,0-0,3,
-movement 0,4, actions 0,1-0,5. "keys", the status screen: combat 0,0,
-actions 0,2. "glint", the near lens: movement 0,4, actions 0,1. (With
-aim.png: "muzzle" in aim cells 0,0, 1,0, 2,0 and 3,0.) They print
+Anchors: "muzzle", the centre of the emitter's lens: combat cells
+0,0-0,3, movement 0,4, actions 0,1-0,5. "keys", the circuit board:
+combat 0,0, actions 0,2. "glint", the near lens: movement 0,4,
+actions 0,1. (With aim.png: "muzzle" in aim cells 0,0, 1,0, 2,0 and
+3,0.) They print
 CHARACTERS.sudo.art.fx.muzzle, .muzzles (4), .idleMuzzle, .keys,
 .glint; the same five under .art.crouch.fx; and .art.aim.muzzle (5:
 without aim.png 4 of them print null, with 4 warnings: expected; don't
@@ -1202,7 +1208,9 @@ DECIDED BY THE OWNER; the last bullet is 9.'s code choices:
   the dash effects stay red.
 - Sudo: glare-filled lenses; warm tan skin; bare hands; no
   headphones; the blast stays violet and cyan, the idle glint cyan;
-  no microwave part; no aim.png.
+  no microwave part; no aim.png. Then, after his delivery
+  (2026-12-07): follow the art (his delivered look and its hip-height
+  blast); the crouch row redelivered lower (v3.5.5).
 - Chrome: the hammer's impact gap kept (the 60-110 clamp); one ground
   smash; mirrored left frames; 3 spikes on both pauldrons; no
   bust-only details; the reflect stays red in code, and her special
