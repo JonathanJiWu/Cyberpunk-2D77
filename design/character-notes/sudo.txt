@@ -154,6 +154,10 @@ SPRITE SPEC
 - Fallbacks: img/hackerman.png, then img/sudo.png (32x48 at 2.5x).
 
 GAPS
+- The owner settled these for the v3.5 art (2026-12-06): the X:
+  glasses, EM color, skin and hands, headphones and glint, and the ?:
+  microwave. Answers: art/characters/sudo/BRIEF.txt, DECIDED BY THE
+  OWNER.
 - X: glasses. Lore, portrait, HUD: round, thin frames, clear lenses,
   blue eyes. Sprites: 4px dark frames that read as dark shades at 1x.
 - X: EM color. Pellets, wavefront, sparks, glitch ring and "SYSTEM

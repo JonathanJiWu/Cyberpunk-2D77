@@ -2,7 +2,7 @@ CHROME - DESIGN BRIEF FOR THE REPLACEMENT ART
 Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
 all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/chrome.txt. Model: Paine's art.
-Key: plain = established. G: = guidance. OWNER: = the owner's call.
+Key: plain = established. G: = guidance.
 
 REPLACES
 - img/chrome3.png 672x720: 6 rows x 6 of 112x120 (wide for the
@@ -50,27 +50,19 @@ RESTYLE (STYLE.txt APPLIED)
   in sprites; portraits: her collar lights her jaw. At ~40%: the
   crest, the spiked shoulders and the hammer head survive.
 
-OWNER DECIDES (THE NOTES' X: AND ?:)
-- Impact point. The SMASH ram lands 27 px ahead of her feet
-  (fx.hammer); kits.js hammerImpact clamps the reach to 60-110, so the
-  hit sits past the frame's edge (56). a) the ram ~45-50 px ahead,
-  the clamp lowered to it; b) a 160x120 frame (fw 160, drawn at -80,
-  sheet 960x720, tests; combat.png at 4 cols of 300 px) with the ram
-  ~64 px ahead; c) keep the gap.
-- Aim. The impact follows the aim (69 degrees up to 72 down) and can
-  land mid-air; the frames show a ground smash. a) one ground smash
-  (today); b) up, level and down smash rows (code: an aim table like
-  Paine's, heroFrame; the sheet grows).
-- Mirrors put her chrome arm on the left when she faces left. a)
-  mirrors (today); b) her own left frames (rows 1, 4): +10 poses, no
-  code change.
-- Pauldrons: 3 spikes on both (sprites) or a 2-spike cap on the left
-  and a bare right shoulder (bust).
-- Bust-only details (ear cuff, 2 neck cables, a scar by the near brow,
-  knuckle studs): everywhere, or nowhere.
-- The code's reflect beam core and fx2 cell 7 are Paine's red: the
-  special portrait's reflect pale #e8ecff and magenta (code follows),
-  or red.
+DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+- Impact point: keep today's gap. The ram lands where it is painted
+  (fx.hammer); kits.js hammerImpact keeps its 60-110 clamp; fw stays
+  112.
+- Aim: one ground smash (today's); no aimed smash rows. The impact
+  still follows the aim in code.
+- Mirrors: facing left, the game mirrors her, so her chrome arm
+  switches to the left (today's); combat rows 1-2 stay empty.
+- Pauldrons: 3 spikes on both, in the portraits too.
+- The bust-only details (ear cuff, 2 neck cables, the near-brow scar,
+  knuckle studs): nowhere.
+- The reflect: the code's beam core and fx2 cell 7 stay Paine's red;
+  the special portrait's shard is pale #e8ecff, with no red.
 
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
@@ -104,8 +96,7 @@ SOURCES TO MAKE (source/, .png or .webp)
   row 0 swing: wind-up (head low behind her), overhead (cocked up
     behind), SMASH (deep lunge, the ram on the street ahead, piston
     out), recover, REF (idle: scale only, not used).
-  rows 1-2: empty, or (OWNER b) her own left frames, facing left:
-    side run 1-4, idle; AIR, swing 1-4. Row 3 empty.
+  rows 1-3: empty (facing left, the game mirrors her).
 - actions.png (v3.5), 6 cols of 200 px, the movement grid; her stance
   planted on the feet mark in every cell, as in the swings:
   row 0 crouch: enter (half down), idle (low, the hammer ready across
@@ -178,9 +169,9 @@ OUTPUTS
   reach) and fx.heads[0-3], from the feet. The same anchors in
   actions cells 0,2-0,5 ("hammer" in 0,4, the crouch SMASH) print
   CHARACTERS.chrome.art.crouch.fx.hammer and .heads.
-- Code: CHARACTERS.chrome.art keeps img "chrome3", fw 112 (160 if
-  OWNER b), fh 120, idle 4, air 5; fx as printed; hammerImpact's clamp
-  per OWNER (kits.js). CHARACTERS.chrome.bust "img/bust-chrome.webp",
+- Code: CHARACTERS.chrome.art keeps img "chrome3", fw 112, fh 120,
+  idle 4, air 5; fx as printed; kits.js hammerImpact keeps its 60-110
+  clamp. CHARACTERS.chrome.bust "img/bust-chrome.webp",
   bustFallback "img/bust-chrome.png", bustOpaque: true (the select
   stage and co-op join fill their frame, as Paine's); bustFace as
   printed. LANDING_ROWS.chrome (lives.js) stays 3.
@@ -204,7 +195,7 @@ OUTPUTS
 - Tests (tests/game.test.cjs): chrome3's pinned size becomes 672x1584
   (the rest stay: heroLanding3 320x600, portraits3 320x64, busts
   576x720); "v3.4 five ICs" pins fw 112 and 6 rows: v3.5 fh 144, 11
-  rows, the draw at (-56, -139); landing row 3 (OWNER b changes it);
+  rows, the draw at (-56, -139); landing row 3 (unchanged);
   the DATABASE test pins "img/bust-chrome.png": now .webp; add the
   strip to "IC art: the 80x120 sheets..."; "Paine art states" follows
   the generalization.
@@ -215,14 +206,14 @@ SPEC, TEMPLATES, CHECKS
   squares, the face box).
 - npm run art:check: ok; sources missing until the art comes; a
   warning that chrome3 is 672x720 until the import makes it 672x1584.
-- npm run art:roundtrip can't compare today's chrome3 as it is (its
-  frames grow to 144 tall and it gains rows). With today's frames
-  re-framed into the new layout (v3.5): rows 0, 3, 4, 5, the landing
-  row and portraits3 ok; rows 1-2, the side run, 90% but 6.3 px > 5:
-  today's run frames are centred by art_ics.py's rule, the spec
-  centres runs on the body (anchorX "body", as Paine's; the hammer on
-  her shoulder weighs in). The crouch, hurt, victory and special rows,
-  the strip, the bust and the win panel are new: not compared.
+- npm run art:roundtrip: ok. The output's "today" lays today's 112x120
+  frames on the new 112x144 grid (baseline 115 on 139): rows 0-5, the
+  landing row and portraits3 ok (overlap 99-100%, moved up to 4px).
+  Rows 6-10 (crouch, hurt, victory, special) are planned, not
+  compared until the art lands; the strip, the bust and the win panel
+  are new files. The fakes are placed by their cells' centres: the
+  spec centres runs on the body (anchorX "body", as Paine's; the
+  hammer on her shoulder weighs in), measured on the real art.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale

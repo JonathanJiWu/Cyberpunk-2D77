@@ -2,7 +2,7 @@ SUDO (HACKERMAN) - DESIGN BRIEF FOR THE REPLACEMENT ART
 Cyberpunk 2D77 v3.5 art kit: art/characters/ART-KIT.txt has the rules
 all four ICs share. With spec.json, templates/, art/STYLE.txt,
 art/SPEC.txt and design/character-notes/sudo.txt. Model: Paine's art.
-Key: plain = established. G: = guidance. OWNER: = the owner's call.
+Key: plain = established. G: = guidance.
 
 REPLACES
 - img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1
@@ -46,20 +46,15 @@ RESTYLE (STYLE.txt APPLIED)
 - Key top left and frontal (mirrors flip it); #a8ffba rim on the
   right, 1 px in sprites. At ~40% the mop, pack and disc survive.
 
-OWNER DECIDES (THE NOTES' X: AND ?:)
-- Glasses. Lore, portrait, HUD: thin round frames, clear lenses, blue
-  eyes. Sprites: 4 px dark frames, read as shades. a) clear lenses,
-  eyes visible, a green glare on one; b) glare-filled lenses. (The
-  code's idle glint is cyan; G: green, to match.)
-- Skin: fair, pinkish (portrait) or warm tan (sprites): one tone.
-- Hands: gloved (the portrait's dark fist?) or bare (sprites).
-- Orange-cup headphones round his neck (portrait only): add them to
-  the sprites (small) or drop them.
-- Emitter green (sprites, portrait), cyan (card); the code's pellets
-  and wavefront are violet #b06cff and cyan. a) as today; b) the
-  blast recoloured green (green also marks the hijack and slow).
-- ?: the lore's "microwave": a visible part (a keypad status screen,
-  a door-glass panel on the receiver) or none.
+DECIDED BY THE OWNER (2026-12-06; THE NOTES' X: AND ?:)
+- Glasses: glare-filled lenses, as his sprites read, in the portraits
+  too. The code's idle glint stays cyan.
+- Skin: warm tan. Hands: bare.
+- No headphones: today's portrait's orange cups are dropped.
+- The emitter stays green; the code's pellets and wavefront stay
+  violet #b06cff and cyan.
+- The lore's "microwave": no visible part.
+- aim.png: not made for now; every shot shows the level frames.
 
 SOURCES TO MAKE (source/, .png or .webp)
 - G: paint portrait-default first; make the sheets with it as the
@@ -206,12 +201,12 @@ SPEC, TEMPLATES, CHECKS
 - npm run art:check: ok; sources missing until the art comes (aim.png
   optional); a warning that hackerman3 is 480x720 until the import
   makes it 672x3024.
-- npm run art:roundtrip can't compare today's hackerman3 as it is (its
-  frames grow to 112x144 and it gains rows). With today's frames
-  re-framed into the new layout (v3.5, the level rows copied to aim 0):
-  every row ok (91-92% overlap, at most 5 px), the landing row and
-  portraits3 ok. The crouch, hurt, victory, special and aim rows, the
-  strip, the bust and the win panel are new: not compared.
+- npm run art:roundtrip: ok. The output's "today" lays today's 80x120
+  frames on the new 112x144 grid (baseline 115 on 139, centred): rows
+  0-5, the landing row and portraits3 ok (overlap 100%, moved up to
+  1px). Rows 6-20 (crouch, hurt, victory, special, the aim rows) are
+  planned, not compared until the art lands; the strip, the bust and
+  the win panel are new files.
 
 NEEDS IMPORTER (tools/art_import.cjs can't do these yet)
 - DONE: templates draw each output frame's box at the source's scale

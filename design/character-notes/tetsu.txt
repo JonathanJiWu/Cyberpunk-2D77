@@ -144,6 +144,10 @@ SPRITE SPEC
 - Fallback: img/tetsu.png, 32x48 frames at 2.5x (the retired look).
 
 GAPS
+- The owner settled these for the v3.5 art (2026-12-06): the X:
+  torso, 2nd katana, mouth and kasa, and effect colors, and the ?:
+  blades at rest. Answers: art/characters/tetsu/BRIEF.txt, DECIDED
+  BY THE OWNER.
 - X: effect colors. Dash afterimages, dash and finisher sparks, the
   dash ring and the GUARD hexagon are red #ff2457 (Paine's color); hit
   and parry sparks pale cyan; "NEED FOCUS" is green #5aff7a. Only the

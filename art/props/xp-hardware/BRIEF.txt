@@ -82,8 +82,8 @@ OUTPUTS
 - Tests: the XP test stands in a 128x96 canvas and checks only that
   the art is picked up: unchanged.
 - spec.json writes it (OWNER (a)); templates/xp-hardware.png.
-  Roundtrip: FAIL on today's chips (they fill ~81% of a cell, the
-  fit ~94%); ok (93-100%) on copies fitted the same way.
+  Roundtrip: ok (rows 0-2, overlap 100%, moved 0px: the fakes come
+  back as panels, at the scale they were painted at, not refitted).
 
 NEEDS IMPORTER
 - OWNER (b): the sweep added to one still per part (a white band at

@@ -118,9 +118,8 @@ OUTPUTS
   before the first import: it writes the same names.
 - spec.json writes all three; its code fields print where the head
   boxes land (check their centres). Roundtrip: fire.png ok (colour
-  diff 5.4), blue-flame.png ok (12.1); projectiles.png FAIL on
-  today's (the shard fills 75% of its cell, the fit 92%), ok (92%)
-  on a copy fitted the same way.
+  diff 1), blue-flame.png ok (1.1), projectiles.png ok (3 frames,
+  overlap 100%, moved 0px).
 
 NEEDS IMPORTER
 - DONE: "keepOriginal": true (spec.json sets it): the first import

@@ -106,9 +106,8 @@ OUTPUTS
   in" checks the secrets fire, not the art).
 - spec.json writes all three (the katana and the moon fitted to
   their frames, 2px margin; the dove at one scale, each cell's middle
-  on the frame's). Roundtrip: moon ok (98%); katana FAIL on today's
-  (it fills its frame, the fit leaves 2px), ok (92%) fitted; dove
-  84% (thin wings; 85% passes).
+  on the frame's). Roundtrip: moon, katana and dove ok (overlap 100%,
+  moved 0px).
 
 NEEDS IMPORTER
 - Nothing: spec.json covers it.

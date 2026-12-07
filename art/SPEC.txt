@@ -49,8 +49,10 @@ WORKFLOW (ONE ARTWORK)
    that was drawn at 2.5x gets frames 2.5x bigger and drawScale 1.
 2. SOURCES: a layout that fits the poses with room (SOURCE LAYOUT).
 3. npm run art:check: fix every ERROR; read the warnings.
-4. npm run art:roundtrip: every output row "ok". A FAIL means a
-   wrong row, column, mirror, mode or crop (see ROUNDTRIP).
+4. npm run art:roundtrip: every output row "ok"; a new layout's new
+   rows are named as planned. A FAIL means a wrong row, column,
+   mirror, mode or baseline. "ok" doesn't prove every cell: check
+   what it can't see on the templates (see ROUNDTRIP).
 5. npm run art:templates: commit templates/ with the spec and BRIEF.
 6. The art arrives in source/ (the names the spec gives). Import with
    --out and --debug first; look at the previews; then import for
@@ -222,6 +224,15 @@ OUTPUT (A SHEET)
   templates count both. Paine's level shot, facing right:
     { "row": 19, "from": "aim-up", "src": 4, "cols": [0, 1, 2, 3, 2],
       "else": { "from": "combat", "src": 0, "cols": [1, 2, 3, 4, 3] } }
+- "today" on a sheet: today's frames, while img/ still has the old
+  layout and the spec plans a new one (bigger frames, more rows), so
+  the roundtrip can compare the rows both have (see ROUNDTRIP):
+  { "frame": [fw, fh] today's frame, "baseline": its soles' row
+  (default fh - 5), "drawScale": what the game draws it at today
+  (default 1) }. Only the roundtrip reads it, and only while today's
+  file is another size; drop it once the new art is in img/. Not on
+  a region output. Tetsu's (80x120 frames, 10 rows -> 112x144, 15):
+    "today": { "frame": [80, 120], "baseline": 115 }
 
 OUTPUT (CELLS FROM ILLUSTRATIONS)
 { "file": "img/x-portraits.png", "type": "cells", "size": [320, 64],
@@ -311,24 +322,76 @@ CHECK
   exists, size), the code fields. Exit code 1 on any error.
 
 ROUNDTRIP
-- Paints today's output frames back into the spec's source layout as
-  fake sources (unmirrored, scaled so every pose fits its cell, on
-  the flat background, grounded poses on the template's ground line,
-  lifted ones at their height), imports them into a temp folder with
-  that scale, and compares each output row with today's: the overlap
-  of the solid parts at the best alignment within 6 px, how far that
-  is, and the colour difference. "ok" needs 85% overlap and <= 5 px.
-- What it catches: a wrong source row or column, a missing mirror,
-  ground vs air mixed up, a region that touches other rows, a crop in
-  the wrong place. What it can't: the spec's own scale rule ("top",
-  "span": pixels of the real art) and erase/region shapes (also real
-  art) are not used on the fakes.
-- An output whose file is a uniform resize of today's (1:1 frames
-  replacing a sheet drawn at 2.5x) is compared after scaling today's
-  up; a sheet whose frames also grew sideways (the Overseer's 64x96 ->
-  176x240) after scaling today's frames to the new height and centring
-  them in the new width; one that doesn't exist yet is skipped.
-- A FAIL names the worst column; --verbose prints every frame.
+- Proves a spec before its art exists: paints today's output frames
+  back into the spec's source layout as fake sources, imports them
+  into a temp folder and compares what comes back with today's files.
+- A sheet source is painted once, from every sheet that reads it:
+  each cell gets its first frame (an unmirrored one if there is one),
+  centred, at one scale that fits every pose in its cell; grounded
+  poses stand on the template's ground line, lifted ones at their
+  height, fitted ones in the cell's middle. An illustration is
+  painted for one output at a time, its picture put back where the
+  crop or fit took it from (one painting's outputs can be different
+  drawings today: the app icons, THE LEGEND's head strip and bust).
+- The fakes are crisp: a solid pixel (alpha 50% and up) is opaque in
+  its own colour, the rest is the flat background. (A soft edge or a
+  see-through glow over the key would come back as an opaque fringe,
+  which art painted on the key doesn't have.)
+- They are imported at the scale they were painted at, every pose
+  placed by its cell's centre (anchorX "cell"; a "fit" cell as a
+  "panel" at that scale). What the spec measures on the real art
+  isn't used on the fakes: the scale rule's "top" and "span", anchorX
+  "feet" and "body", fit boxes, erase shapes, region polygons.
+- A sheet is compared row by row: the overlap of the solid parts at
+  the best alignment within 6 px, how far that is, and the colour
+  difference there. "ok" needs 85% overlap and <= 5 px. The colour
+  difference is printed, not judged: today's left-facing rows have
+  the right-facing outline with their own shading, which a mirrored
+  cell can't give back.
+- Cells and images: the mean colour difference of the solid pixels
+  (an opaque painting's: where today's file shows). "ok" is <= 14.
+- Today's file at another size than the spec says:
+  - A uniform resize (1:1 frames replacing a sheet drawn at 2.5x):
+    today's is scaled to the spec's size first (up with the box
+    filter, crisp, as the game draws pixel art; down with Mitchell).
+  - A sheet whose frames also grew sideways (the Overseer's 64x96 ->
+    176x240): today's frames scaled to the new height and centred in
+    the new width.
+  - A PLANNED LAYOUT: a sheet whose new frames and rows wait for
+    their art (Tetsu's 80x120 frames in 10 rows -> 112x144 in 15).
+    With "today" on the output (OUTPUT (A SHEET)), today's frames go
+    on the spec's grid at the same row and column, each with its
+    baseline on the spec's and centred (scaled by today's drawScale
+    over the spec's). The rows and columns today's file has are
+    compared; the rest are named, not failed: "rows 10-14 (actions)
+    planned: not compared until the new art lands". Without "today"
+    the sheet isn't compared at all: a note says it's a planned
+    layout, not comparable until the new art lands, and it doesn't
+    fail. Either way the run ends with "planned layouts, not compared
+    until the new art lands:", each spec and what waits. Once the
+    new file is in img/, the whole sheet is compared.
+  - A file that doesn't exist yet is skipped (a note).
+  - A region output must be today's size (it writes into today's
+    file): anything else is an error.
+- What it catches: what the spec maps twice or places by a rule. A
+  cell that feeds several frames can't come back right in all of
+  them when one reads the wrong cell or mirror (a row and its
+  mirrored twin read the same cells: a wrong source row or column,
+  or a missing mirror, shows there); a lifted pose marked ground (it
+  lands on the baseline); a wrong output baseline (grounded poses
+  come back on it, away from today's soles); a region that touches
+  other rows.
+- What it can't: a mix-up consistent with itself, which comes back
+  through the same mapping it was painted with: two cells that each
+  feed one frame swapped, a mirror on a cell no other frame reads, an
+  illustration's crop, focus or fit; a grounded pose marked air (air
+  keeps the drawn height); a planned layout's baseline (today's
+  frames are put on it); what the real art decides (the scale rule,
+  anchorX, fit, erase, region). Check those on the templates (each
+  cell's pose and facing, each output's box) and in the --debug
+  previews of the first import.
+- A FAIL names the worst column; --verbose prints every frame; --keep
+  keeps the fakes.
 
 WORKED EXAMPLE: A NEW 1:1 SENTRY SHEET (HYPOTHETICAL)
 Today the game draws img/sentry.png (frames of 48x48) at 2.5x. The new

@@ -5389,12 +5389,16 @@ const fastForward = (page, seconds, bot) =>
     await page.waitForTimeout(500);
     return { context, page, problems };
   }
-  // Press and release a button in real time (the pad is read once a frame)
+  // Press and release a button in real time. The pad is read once a frame,
+  // and a frame can take longer than 50 ms (the level-up screen in headless
+  // Chromium: 20-120 ms), so each half lasts until the next frame too: the
+  // pad loop's callback runs before ours in it, so it has seen the change.
+  const nextFrame = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done())));
   async function padPress(page, button, pad = 0) {
     await page.evaluate(([i, b]) => __padButton(i, b, 1), [pad, button]);
-    await page.waitForTimeout(50);
+    await Promise.all([page.waitForTimeout(50), nextFrame(page)]);
     await page.evaluate(([i, b]) => __padButton(i, b, 0), [pad, button]);
-    await page.waitForTimeout(50);
+    await Promise.all([page.waitForTimeout(50), nextFrame(page)]);
   }
   const padFocus = (page) =>
     page.evaluate(() => {
@@ -6953,6 +6957,39 @@ const fastForward = (page, seconds, bot) =>
     const trip = await A.runRoundtrip(A.loadSpec(path.join(ROOT, "art/bosses/overseer")), {});
     await A.closeBrowser();
     assert(!trip.error && trip.results.length === 1 && trip.notes.some((n) => /padded to 176x240/.test(n)), "padded roundtrip: " + JSON.stringify(trip));
+  });
+
+  await test('Art pipeline: the roundtrip names a planned layout instead of failing it: with "today" it compares the rows today\'s sheet has (Tetsu\'s 80x120 rows 0-9 on the new 112x144 grid) and lists the rest; without it, a note; a wrong "today" still fails', async () => {
+    const A = require(path.join(ROOT, "tools/art_import.cjs"));
+    const dir = path.join(ROOT, "art/characters/tetsu");
+    // v3.5: img/tetsu3.png is 480x1200 today (10 rows of 80x120); the spec plans 672x2160 (15 rows of 112x144)
+    const trip = await A.runRoundtrip(A.loadSpec(dir), {});
+    const rows = (trip.results || []).filter((l) => l.includes("img/tetsu3.png row "));
+    assert(trip.ok && !trip.error && rows.length === 10 && rows.every((l, i) => l.startsWith("ok") && l.includes(`row ${i}:`)), "Tetsu's rows 0-9: " + JSON.stringify(trip.results || trip));
+    assert((trip.planned || []).join() === "img/tetsu3.png rows 10-14 (actions)" && trip.notes.some((n) => n.includes("rows 0-9 compared") && n.includes("rows 10-14 (actions) planned")), "Tetsu's planned rows: " + JSON.stringify({ planned: trip.planned, notes: trip.notes }));
+    // the rows it compares are compared: today's frames placed 15 px low don't come back
+    const off = A.loadSpec(dir);
+    off.outputs[0].today = { ...off.outputs[0].today, baseline: 100 };
+    const offTrip = await A.runRoundtrip(off, {});
+    await A.closeBrowser();
+    assert(!offTrip.ok && (offTrip.results || []).some((l) => l.startsWith("FAIL img/tetsu3.png row ")), 'a wrong "today" baseline: ' + JSON.stringify(offTrip.results || offTrip));
+    // without "today" no rule maps 480x1200 onto 672x2160: a note, not a failure, and the run's last line names it
+    const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "art-planned-"));
+    const json = JSON.parse(fs.readFileSync(path.join(dir, "spec.json"), "utf8"));
+    delete json.outputs[0].today;
+    json.outputs = [json.outputs[0]];
+    delete json.code;
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify(json));
+    const run = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/art_import.cjs"), "--roundtrip", tmp], { cwd: ROOT, encoding: "utf8", timeout: 120000 });
+    const lines = run.stdout.trim().split("\n");
+    // a malformed "today" is a spec error
+    json.outputs[0].today = { frame: [80] };
+    fs.writeFileSync(path.join(tmp, "spec.json"), JSON.stringify(json));
+    const bad = A.loadSpec(tmp);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    assert(run.status === 0 && lines.some((l) => l.includes("note: img/tetsu3.png is 480x1200 today, the spec plans 672x2160: a planned layout, not comparable until the new art lands")) && lines.includes("all 1 ok"), "without today: " + run.stdout + run.stderr);
+    assert(/^planned layouts, not compared until the new art lands: .*art-planned-\w+ \(img\/tetsu3\.png\)$/.test(lines[lines.length - 1]), "the last line: " + lines[lines.length - 1]);
+    assert(bad.errors.some((e) => e.includes('"today"')), 'a malformed "today": ' + JSON.stringify(bad.errors));
   });
 
   await test('Art pipeline: a row\'s "else" stands in while its own source is missing (the import says so), the new source takes over once it exists; the templates box both, and --check refuses a malformed one', async () => {

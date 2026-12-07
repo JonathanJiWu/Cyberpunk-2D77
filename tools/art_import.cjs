@@ -914,6 +914,8 @@ function checkSheetOutput(out, sources, errors, warnings, where) {
     rowsSeen.add(row.row);
   }
   for (const row of out.rows || []) if (row.else !== undefined && !(row.else && typeof row.else === "object" && (row.else.from || row.else.frames))) errors.push(`${where} row ${row.row}: "else" is { "from", "src", "cols" } or { "frames" }, like a row`);
+  const t = out.today;
+  if (t !== undefined && !(t && isPair(t.frame) && t.frame.every((v) => v > 0) && (t.baseline === undefined || isNum(t.baseline)) && (t.drawScale === undefined || t.drawScale > 0) && !out.region)) errors.push(`${where}: "today" is { "frame": [w, h] } (optional "baseline", "drawScale"): today's frames while img/ has the old layout (not on a region output)`);
   for (const f of sheetFrames(out, sources)) {
     const at = `${where} row ${f.row} col ${f.col}`;
     const src = sources[f.from];
@@ -2172,46 +2174,101 @@ async function runTemplates(spec) {
 // back into the spec's source layout (scaled up to the template's size, on
 // the flat background, where the template says), import those fake sources
 // into a temp folder and compare with today's outputs. A wrong cell, row,
-// mirror, baseline or scale shows up as a frame that doesn't come back.
+// mirror, baseline or crop shows up as a frame that doesn't come back.
 async function runRoundtrip(spec, opts) {
   const notes = [];
+  const planned = []; // what waits for its new art: "img/x.png" or "img/x.png rows 10-14"
   const current = {};
+  const outputs = []; // as compared: a planned layout's sheet cut to the rows today's file has
   for (const out of spec.outputs) {
     if (!fs.existsSync(out.path)) {
       notes.push(`${out.file} doesn't exist yet: not compared`);
       continue;
     }
     let cur = await readImage(out.path);
+    let use = out;
     const [W, H] = out.size;
     if (cur.w !== W || cur.h !== H) {
-      const padded = Math.abs(W / cur.w - H / cur.h) > 0.01 && !out.region ? padFrames(cur, out) : null;
-      if (padded) {
+      const uniform = Math.abs(W / cur.w - H / cur.h) <= 0.01;
+      // (a region is drawn into today's file, which must be the spec's size)
+      if (out.region) return { ok: false, error: `${out.file} is ${cur.w}x${cur.h}, the spec says ${W}x${H}: a region output writes into today's file` };
+      const today = out.today ? todayFrames(cur, out, spec.sources) : null;
+      if (today && today.error) return { ok: false, error: today.error };
+      const padded = today || uniform ? null : padFrames(cur, out);
+      if (today) {
+        // a new layout that keeps today's rows (Tetsu's 80x120 frames, 10
+        // rows -> 112x144, 15 rows): the rows today's file has
+        notes.push(today.note);
+        if (today.planned) planned.push(today.planned);
+        cur = today.img;
+        use = today.out;
+      } else if (padded) {
         // frames that grew sideways: today's scaled to the new height, centred
         notes.push(`${out.file} is ${cur.w}x${cur.h} today: its frames scaled x${round3(padded.k)} and padded to ${out.frame.join("x")}`);
         cur = padded.img;
-      } else {
+      } else if (uniform) {
         // a sheet redrawn bigger (1 art px = 1 game px): compare at the new size
-        if (Math.abs(W / cur.w - H / cur.h) > 0.01 || out.region) return { ok: false, error: `${out.file} is ${cur.w}x${cur.h}, the spec says ${W}x${H}: not a uniform resize, nothing to compare` };
         notes.push(`${out.file} is ${cur.w}x${cur.h} today: compared at the spec's ${W}x${H} (x${round3(W / cur.w)})`);
         const buf = new Float32Array(W * H * 4);
-        resampleInto(premul(cur), cur.w, cur.h, W / cur.w, 0, 0, buf, W, H, "mitchell", false, H / cur.h);
+        resampleInto(premul(cur), cur.w, cur.h, W / cur.w, 0, 0, buf, W, H, upKernel(W / cur.w), false, H / cur.h);
         cur = { w: W, h: H, data: toRGBA8(buf, W, H) };
+      } else {
+        // a planned layout no rule maps today's file onto: wait for the art
+        notes.push(`${out.file} is ${cur.w}x${cur.h} today, the spec plans ${W}x${H}: a planned layout, not comparable until the new art lands (an output's "today" gives today's frames, to compare the rows both have)`);
+        planned.push(out.file);
+        continue;
       }
     }
     current[out.file] = cur;
+    outputs.push(use);
   }
-  const outputs = spec.outputs.filter((o) => current[o.file]);
-  if (!outputs.length) return { ok: true, notes: [...notes, "no outputs to compare yet"] };
+  if (!outputs.length) return { ok: true, results: [], notes: [...notes, "no outputs to compare yet"], planned };
   const tmp = fs.mkdtempSync(path.join(opts.tmp || os.tmpdir(), "art-roundtrip-"));
-  const fakes = {};
+  // the sheets' sources are painted once, from every sheet that reads them (a
+  // cell holds one pose, whatever reads it); an illustration is painted for
+  // one output at a time (one painting's outputs may be different drawings
+  // today: the app icons, THE LEGEND's head strip and bust)
   const scaleFor = {};
+  const sheetFakes = paintFakes(spec, outputs.filter((o) => o.type === "sheet"), current, (src) => !!src.grid, tmp, "", scaleFor);
+  const groups = [outputs.filter((o) => o.type === "sheet"), ...outputs.filter((o) => o.type !== "sheet").map((o) => [o])].filter((g) => g.length);
+  const byFile = new Map();
+  let ok = true;
+  for (const group of groups) {
+    const fakes = { ...sheetFakes };
+    if (group[0].type !== "sheet") Object.assign(fakes, paintFakes(spec, group, current, (src) => !src.grid, tmp, "-" + path.basename(group[0].file).replace(/\.\w+$/, ""), scaleFor));
+    const names = [...new Set(group.flatMap((o) => sourcesOf(o, spec)))].filter((n) => fakes[n]);
+    const fakeSpec = { ...spec, sources: fakeSources(spec, scaleFor), outputs: group };
+    const analyses = await analyseSources(fakeSpec, names, notes, fakes);
+    for (const b of await buildOutputs(fakeSpec, analyses, notes, current)) {
+      // (an opaque painting's outputs come back opaque: only what today's shows is compared)
+      const opaque = b.out.type !== "sheet" && sourcesOf(b.out, spec).every((n) => !spec.sources[n].bg);
+      const r = compareOutput(b, current[b.out.file], opts, opaque);
+      ok = ok && r.ok;
+      byFile.set(b.out.file, r.lines);
+    }
+  }
+  const results = outputs.flatMap((o) => byFile.get(o.file) || []);
+  if (!opts.keep) fs.rmSync(tmp, { recursive: true, force: true });
+  const scales = Object.entries(scaleFor).map(([n, s]) => `${n} x${round3(s)} (painted at x${round3(1 / s)})`);
+  return { ok, results, notes, scales, planned, tmp: opts.keep ? tmp : null };
+}
+
+// Paint the fake sources (those `which` picks) from what `outputs` take from
+// them: a sheet source gets every cell's first frame (an unmirrored one if
+// there is one), at one scale; an illustration gets each output's picture
+// mapped back where its crop or fit took it from. The fakes are crisp: what
+// is solid is opaque in its own colour, the rest is the flat background (a
+// glow or soft edge over a key colour comes back as an opaque fringe of the
+// mix, which art painted on the key doesn't have). Returns { name: file }.
+function paintFakes(spec, outputs, current, which, dir, suffix, scaleFor) {
+  const fakes = {};
   for (const src of Object.values(spec.sources)) {
+    if (!which(src)) continue;
     const used = outputs.filter((o) => sourcesOf(o, spec).includes(src.name));
     if (!used.length) continue;
     const [W, H] = src.size;
     const canvas = new Float32Array(W * H * 4);
     if (src.grid) {
-      // every cell's first frame (an unmirrored one if there is one)
       const plans = [];
       const seen = new Set();
       for (const out of used.filter((o) => o.type === "sheet")) {
@@ -2258,63 +2315,151 @@ async function runRoundtrip(spec, opts) {
         }
       }
     }
-    // on the flat background (an illustration without one: dark grey)
+    // crisp, on the flat background (an illustration without one: dark grey)
     const bg = Array.isArray(src.bg) ? src.bg : src.bg === "auto" ? hex(spec.spec.background) || [62, 77, 93] : [40, 40, 48];
     const img = { w: W, h: H, data: new Uint8Array(W * H * 4) };
     for (let p = 0; p < W * H; p++) {
-      const a = Math.min(1, canvas[p * 4 + 3]);
-      for (let c = 0; c < 3; c++) img.data[p * 4 + c] = Math.round(Math.min(255, canvas[p * 4 + c] + bg[c] * (1 - a)));
+      const a = canvas[p * 4 + 3];
+      for (let c = 0; c < 3; c++) img.data[p * 4 + c] = a >= 0.5 ? Math.round(Math.min(255, canvas[p * 4 + c] / a)) : bg[c];
       img.data[p * 4 + 3] = 255;
     }
-    const file = path.join(tmp, src.name + ".png");
+    const file = path.join(dir, src.name + suffix + ".png");
     fs.writeFileSync(file, encodePNG(img));
     fakes[src.name] = file;
   }
-  // import the fakes with the scale they were painted at (a spec's own
-  // scale rule is measured on the real art: "top" / "span" are its pixels)
-  // (erase shapes and region polygons are pixel positions on the real art)
+  return fakes;
+}
+
+// The sources as the fakes are imported: at the scale they were painted at,
+// each pose placed where the fake put it (a grounded pose by its cell's
+// centre, under which its frame's centre went; a fitted one as a panel, at
+// that scale). What the spec measures on the real art isn't used: its scale
+// rule ("top", "span"), anchorX "feet" / "body" (where the feet and hips
+// are), "fit" (the pose's box), erase shapes and region polygons.
+function fakeSources(spec, scaleFor) {
   const sources = {};
-  for (const [name, src] of Object.entries(spec.sources)) sources[name] = scaleFor[name] ? { ...src, scale: { factor: scaleFor[name] }, cells: src.cells.map((c) => ({ ...c, erase: [], region: null })) } : src;
-  const fakeSpec = { ...spec, sources, outputs };
-  const analyses = await analyseSources(fakeSpec, Object.keys(fakes), notes, fakes);
-  const built = await buildOutputs(fakeSpec, analyses, notes, current);
-  // compare
-  const results = [];
+  for (const [name, src] of Object.entries(spec.sources)) {
+    if (!scaleFor[name]) sources[name] = src;
+    else sources[name] = { ...src, scale: { factor: scaleFor[name] }, cells: src.cells.map((c) => ({ ...c, erase: [], region: null, anchorX: "cell", mode: c.mode === "fit" ? "panel" : c.mode })) };
+  }
+  return sources;
+}
+
+// Compare one rebuilt output with today's: a sheet row by row (the overlap of
+// the solid parts at the best alignment within 6 px, that offset, the colour
+// difference there), anything else as one picture (the colour difference of
+// the solid parts; `opaque`: of the parts today's file shows). Returns
+// { ok, lines }.
+function compareOutput(b, cur, opts, opaque) {
+  const lines = [];
   let ok = true;
-  for (const b of built) {
-    const cur = current[b.out.file];
-    if (b.out.type === "sheet") {
-      const [fw, fh] = b.out.frame;
-      const rows = new Map();
-      for (const f of b.frames) {
-        const A = crop(cur, f.col * fw, f.row * fh, fw, fh);
-        const B = crop(b.img, f.col * fw, f.row * fh, fw, fh);
-        const m = compareFrames(A, B, 6);
-        const r = rows.get(f.row) || { row: f.row, n: 0, iou: 1, diff: 0, shift: 0, worst: 0 };
-        r.n++;
-        if (m.iou < r.iou) r.worst = f.col;
-        r.iou = Math.min(r.iou, m.iou);
-        r.diff = Math.max(r.diff, m.diff);
-        r.shift = Math.max(r.shift, m.shift);
-        rows.set(f.row, r);
-        if (opts.verbose) results.push(`     row ${f.row} col ${f.col} (${f.from} ${f.cell}, ${f.fig.cell.mode}): overlap ${Math.round(m.iou * 100)}%, moved ${m.dx},${m.dy}, colour diff ${round1(m.diff)}`);
-      }
-      for (const r of rows.values()) {
-        const pass = r.iou >= 0.85 && r.shift <= 5;
-        ok = ok && pass;
-        results.push(`${pass ? "ok  " : "FAIL"} ${b.out.file} row ${r.row}: ${r.n} frames, worst overlap ${Math.round(r.iou * 100)}% (col ${r.worst}), moved up to ${round1(r.shift)}px, colour diff ${round1(r.diff)}`);
-      }
-    } else {
-      const m = compareFrames(cur, b.img, 0);
-      const pass = m.diff <= 14;
+  if (b.out.type === "sheet") {
+    const [fw, fh] = b.out.frame;
+    const rows = new Map();
+    for (const f of b.frames) {
+      const A = crop(cur, f.col * fw, f.row * fh, fw, fh);
+      const B = crop(b.img, f.col * fw, f.row * fh, fw, fh);
+      const m = compareFrames(A, B, 6);
+      const r = rows.get(f.row) || { row: f.row, n: 0, iou: 1, diff: 0, shift: 0, worst: 0 };
+      r.n++;
+      if (m.iou < r.iou) r.worst = f.col;
+      r.iou = Math.min(r.iou, m.iou);
+      r.diff = Math.max(r.diff, m.diff);
+      r.shift = Math.max(r.shift, m.shift);
+      rows.set(f.row, r);
+      if (opts.verbose) lines.push(`     row ${f.row} col ${f.col} (${f.from} ${f.cell}, ${f.fig.cell.mode}): overlap ${Math.round(m.iou * 100)}%, moved ${m.dx},${m.dy}, colour diff ${round1(m.diff)}`);
+    }
+    for (const r of rows.values()) {
+      const pass = r.iou >= 0.85 && r.shift <= 5;
       ok = ok && pass;
-      results.push(`${pass ? "ok  " : "FAIL"} ${b.out.file}: colour diff ${round1(m.diff)}`);
+      lines.push(`${pass ? "ok  " : "FAIL"} ${b.out.file} row ${r.row}: ${r.n} frames, worst overlap ${Math.round(r.iou * 100)}% (col ${r.worst}), moved up to ${round1(r.shift)}px, colour diff ${round1(r.diff)}`);
+    }
+  } else {
+    const m = compareFrames(cur, b.img, 0, opaque);
+    const pass = m.diff <= 14;
+    ok = ok && pass;
+    lines.push(`${pass ? "ok  " : "FAIL"} ${b.out.file}: colour diff ${round1(m.diff)}`);
+  }
+  return { ok, lines };
+}
+
+// A sheet whose new layout isn't in img/ yet and whose output says what
+// today's file is ("today": { "frame": [w, h], "baseline", "drawScale" }):
+// the same rows and columns, as far as today's file goes. Today's frames are
+// laid out on the spec's grid, each with its baseline on the spec's and its
+// centre on the frame's (scaled by today's drawScale over the spec's), and
+// the output is cut to the frames today's file has; the rest is planned.
+// Returns { img, out, note, planned } or { error }.
+function todayFrames(cur, out, sources) {
+  const t = out.today;
+  if (out.type !== "sheet" || !t || !isPair(t.frame)) return { error: `${out.file}: "today" is { "frame": [w, h] } (optional "baseline", "drawScale"): today's frames, for a sheet` };
+  const [fw0, fh0] = t.frame;
+  if (cur.w % fw0 || cur.h % fh0) return { error: `${out.file} is ${cur.w}x${cur.h}: not a whole number of today's ${fw0}x${fh0} frames ("today")` };
+  const [W, H] = out.size;
+  const [fw, fh] = out.frame;
+  const cols = Math.min(cur.w / fw0, Math.floor(W / fw));
+  const rows = Math.min(cur.h / fh0, Math.floor(H / fh));
+  const base0 = isNum(t.baseline) ? t.baseline : fh0 - 5;
+  const k = (isNum(t.drawScale) ? t.drawScale : 1) / (isNum(out.drawScale) ? out.drawScale : 1);
+  const data = new Uint8Array(W * H * 4);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const sub = crop(cur, c * fw0, r * fh0, fw0, fh0);
+      let px = null;
+      if (k === 1) {
+        // the same drawing size: today's pixels as they are
+        const tx = Math.round((fw - fw0) / 2);
+        const ty = Math.round(out.baseline - base0);
+        px = new Uint8Array(fw * fh * 4);
+        for (let y = Math.max(0, -ty); y < fh0 && y + ty < fh; y++) {
+          const x0 = Math.max(0, -tx);
+          const x1 = Math.min(fw0, fw - tx);
+          if (x1 > x0) px.set(sub.data.subarray((y * fw0 + x0) * 4, (y * fw0 + x1) * 4), ((y + ty) * fw + x0 + tx) * 4);
+        }
+      } else {
+        const frame = new Float32Array(fw * fh * 4);
+        resampleInto(premul(sub), fw0, fh0, k, (fw - fw0 * k) / 2, out.baseline - base0 * k, frame, fw, fh, upKernel(k), false);
+        px = toRGBA8(frame, fw, fh);
+      }
+      for (let y = 0; y < fh; y++) data.set(px.subarray(y * fw * 4, (y + 1) * fw * 4), ((r * fh + y) * W + c * fw) * 4);
     }
   }
-  if (!opts.keep) fs.rmSync(tmp, { recursive: true, force: true });
-  const scales = Object.entries(scaleFor).map(([n, s]) => `${n} x${round3(s)} (painted at x${round3(1 / s)})`);
-  return { ok, results, notes, scales, tmp: opts.keep ? tmp : null };
+  // the output cut to today's rows and columns; what's beyond is planned
+  const kept = [];
+  const later = [];
+  for (const row of out.rows || []) {
+    const frames = [];
+    for (const f of sheetFrames({ rows: [row] }, sources)) {
+      if (f.row < rows && f.col < cols) frames[f.col] = { from: f.from, cell: f.cell, mirror: f.mirror, optional: f.optional };
+      else later.push(f);
+    }
+    if (frames.length) kept.push({ row: row.row, label: row.label, frames: Array.from(frames, (f) => f || null) });
+  }
+  const laterRows = [...new Set(later.map((f) => f.row))].sort((a, b) => a - b);
+  const keptRows = kept.map((r) => r.row).sort((a, b) => a - b);
+  const what = `${out.file} is ${cur.w}x${cur.h} today ("today": ${fw0}x${fh0} frames${k !== 1 ? `, drawn at x${round3(k)} the spec's` : ""})`;
+  const plannedText = laterRows.length ? `rows ${spans(laterRows)} (${[...new Set(later.map((f) => f.from))].join(", ")})` : "";
+  const note = `${what}: ${keptRows.length ? `rows ${spans(keptRows)} compared, today's frames on the spec's ${fw}x${fh} baseline, centred` : "no rows to compare"}${plannedText ? `; ${plannedText} planned: not compared until the new art lands` : ""}`;
+  return { img: { w: W, h: H, data }, out: { ...out, rows: kept }, note, planned: plannedText ? `${out.file} ${plannedText}` : null };
 }
+
+// [0, 1, 2, 5, 7, 8] -> "0-2, 5, 7-8"
+function spans(list) {
+  const parts = [];
+  for (let i = 0; i < list.length; i++) {
+    let j = i;
+    while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+    parts.push(j > i ? `${list[i]}-${list[j]}` : `${list[i]}`);
+    i = j;
+  }
+  return parts.join(", ");
+}
+
+// The kernel that scales today's file to the spec's size for the comparison:
+// up, the box (nearest: pixel art as the game draws it, crisp, which a
+// smooth kernel would blur into colours the rebuilt frames don't have); down,
+// Mitchell
+const upKernel = (k) => (k > 1 ? "box" : "mitchell");
 
 // Today's sheet laid out on the spec's grid when its frames grew wider than
 // a uniform resize (the same rows and columns, scaled to the new frame height,
@@ -2336,7 +2481,7 @@ function padFrames(cur, out) {
     for (let c = 0; c < cols; c++) {
       frame.fill(0);
       const sub = crop(cur, c * fw0, r * fh0, fw0, fh0);
-      resampleInto(premul(sub), fw0, fh0, k, (fw - fw0 * k) / 2, 0, frame, fw, fh, "mitchell", false);
+      resampleInto(premul(sub), fw0, fh0, k, (fw - fw0 * k) / 2, 0, frame, fw, fh, upKernel(k), false);
       for (let y = 0; y < fh; y++) buf.set(frame.subarray(y * fw * 4, (y + 1) * fw * 4), ((r * fh + y) * W + c * fw) * 4);
     }
   }
@@ -2412,9 +2557,12 @@ function framePlan(src, cell, cur, out, f) {
 
 // How well B reproduces A: the overlap of their solid parts at the best
 // alignment within `slack` px (anchors measured on a re-rendered picture
-// wander a pixel or three), that offset, and the mean colour difference
-// there. A wrong cell, row, mirror or scale still overlaps badly.
-function compareFrames(A, B, slack = 0) {
+// wander a pixel or three), that offset, and the mean colour difference of
+// the solid parts there (what a flat key gives back: a see-through glow in
+// A can't come back; with `todayOnly`, only A's: an opaque painting comes
+// back opaque, so where A is clear isn't compared). A wrong cell, row,
+// mirror or scale still overlaps badly.
+function compareFrames(A, B, slack = 0, todayOnly = false) {
   const { w, h } = A;
   const solidA = new Uint8Array(w * h);
   const solidB = new Uint8Array(w * h);
@@ -2454,7 +2602,7 @@ function compareFrames(A, B, slack = 0) {
       const yy = y + best.dy;
       const j = xx >= 0 && yy >= 0 && xx < w && yy < h ? (yy * w + xx) * 4 : -1;
       const ab = j >= 0 ? B.data[j + 3] : 0;
-      if (A.data[i + 3] < 8 && ab < 8) continue;
+      if (A.data[i + 3] < 128 && (todayOnly || ab < 128)) continue;
       let d = 0;
       for (let c = 0; c < 3; c++) d += Math.abs((A.data[i + c] * A.data[i + 3]) / 255 - (j >= 0 ? (B.data[j + c] * ab) / 255 : 0));
       diff += d / 3 + Math.abs(A.data[i + 3] - ab) / 3;
@@ -2623,7 +2771,12 @@ async function main(argv) {
     await closeBrowser();
   }
   if (flags.json) console.log(JSON.stringify(reports, null, 1));
-  else console.log(failed ? `\n${failed} of ${list.length} failed` : `\nall ${list.length} ok`);
+  else {
+    console.log(failed ? `\n${failed} of ${list.length} failed` : `\nall ${list.length} ok`);
+    // (a roundtrip names the specs whose new layouts wait for their art)
+    const waiting = reports.filter((r) => r.planned && r.planned.length);
+    if (waiting.length) console.log(`planned layouts, not compared until the new art lands: ${waiting.map((r) => `${r.spec} (${r.planned.join("; ")})`).join(", ")}`);
+  }
   return failed ? 1 : 0;
 }
 

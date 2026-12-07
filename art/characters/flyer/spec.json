@@ -81,6 +81,7 @@
       "frame": [112, 144],
       "baseline": 139,
       "drawScale": 1,
+      "today": { "frame": [80, 120], "baseline": 115 },
       "png": { "colors": 256, "dither": 0.5 },
       "rows": [
         { "row": 0, "label": "front", "from": "movement", "src": 2, "cols": [0, 1, 2, 3, 4, 5] },

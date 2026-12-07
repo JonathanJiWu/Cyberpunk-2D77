@@ -20,6 +20,10 @@ FILES HERE
 - characters/ART-KIT.txt: the rules the new Tetsu, Sudo, Chrome and
   Flyer sets share (v3.5): files, formats, layouts, the crouch, the
   posters, timings, what happens after delivery.
+- characters/AGENT-INSTRUCTIONS.txt: the whole job for an AI agent
+  making the five ICs' new art: generating and assembling the sources
+  to spec, checking and importing them, and the code, field and test
+  changes that plug them in, with the owner's decisions (2026-12-06).
 
 THE MAP
 art/<category>/<id>/ is one design directory:

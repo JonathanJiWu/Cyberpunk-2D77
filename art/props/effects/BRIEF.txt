@@ -119,10 +119,10 @@ OUTPUTS
   in cells. The Cyber Bow's arrow anchors are in Paine's sheet
   (characters/paine), not here.
 - Tests: none pin fx.png or fx2.png.
-- spec.json writes both; templates/effects.png. Roundtrip: FAIL on
-  today's cells (their thin lines and semi-transparent glows don't
-  survive the double resample: worst overlap 29-48%); a --debug
-  import of the roundtrip's fakes shows every cell in its place.
+- spec.json writes both; templates/effects.png. Roundtrip: ok (fx
+  3 frames, fx2 8; worst overlap 97%, moved 0px). Each cell feeds one
+  frame, so it can't see two swapped: a --debug import of the
+  roundtrip's fakes (--keep) shows every cell in its place.
 
 NEEDS IMPORTER
 - Nothing for the 11 cells in use (OWNER (b) adds a source and
