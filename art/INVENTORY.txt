@@ -100,18 +100,31 @@ art/characters/tetsu/
 - Also his: hero-landing3.png row 1, portraits3.png cell 1, cards
   2-3 (ui/cards).
 
-art/characters/sudo/
-- hackerman3.png 480x720, 54 KB: 6 rows x 6 of 80x120, 1:1. Rows 0-3
-  run, idle, air; 4-5 the blast (fire, recoil, pump, recover). IN
-  USE. REPLACE.
-- bust-sudo.png 576x720, 302 KB: cel bust, transparent. IN USE.
-  REPLACE.
+art/characters/sudo/ (v3.5.4: the owner's painted art, imported by
+tools/art_import.cjs from its source/; the old files are fallbacks)
+- hackerman3.png 672x3024, 271 KB: 21 rows x 6 of 112x144, 1:1,
+  centred on the feet. Rows 0-3 run (cols 0-3), idle, air; 4-5 the
+  blast (fire, recoil, pump, recover); 6-7 crouch; 8 hurt; 9 victory;
+  10 Time Dilation (8-10 face right, mirrored in code); 11-20 kept for
+  aim rows (13 and 18 repeat the level attack, the rest are empty
+  until an aim.png). IN USE (CHARACTERS.sudo.art). NEW ART.
+- sudo-portraits.png 320x64, 15 KB: 5 HUD faces of 64x64: default,
+  the blast, Time Dilation, hurt, victory. IN USE (render.js
+  faceIndex: CHARACTERS.sudo.faces). NEW ART.
+- bust-sudo.webp 576x720, 112 KB, opaque: a cover crop of the
+  default portrait. IN USE (select stage, co-op join, DATABASE face;
+  bustOpaque). NEW ART.
+- sudo-victory.webp 448x600, 70 KB: the win panel (#victory-art:
+  CHARACTERS.sudo.victory). IN USE. NEW ART.
+- bust-sudo.png 576x720, 302 KB: the old cel bust. FALLBACK.
 - hackerman.png 128x288, 9 KB: 6 rows x 4 of 32x48 (x2.5), v3.1.
   FALLBACK (his sprite.img). RETIRE.
 - sudo.png 128x288, 9 KB: same layout, the v2.0 Sudo. FALLBACK, the
   second. RETIRE.
-- Also his: hero-landing3.png row 2, portraits3.png cell 2, cards
-  4-5.
+- Also his: hero-landing3.png row 2 (his landing, NEW ART, imported:
+  tools/art_ics.py keeps it), portraits3.png cell 2 (the default
+  portrait's face, NEW ART, imported: a full tools/art_portraits.cjs
+  run keeps it), cards 4-5.
 
 art/characters/chrome/
 - chrome3.png 672x720, 86 KB: 6 rows x 6 of 112x120, 1:1. Rows 0-3
@@ -145,20 +158,22 @@ tools/art_import.cjs from its source/; the old files are fallbacks)
   only, her own sheet has row 12), cards 19-20.
 
 SHARED BY THE 5 ICS (each IC's directory owns its row or cell)
-- hero-landing3.png 320x600, 49 KB: 5 rows (paine, tetsu, sudo,
+- hero-landing3.png 320x600, 104 KB: 5 rows (paine, tetsu, sudo,
   chrome, flyer) x 4 of 80x120: leap, impact, hold, rise. IN USE
-  (lives.js: the run-start drop, respawns). REPLACE row by row.
+  (lives.js: the run-start drop, respawns). REPLACE row by row (rows
+  0 and 2, Paine's and Sudo's, are new art).
 - hero-landing2.png 128x144, 7 KB: 3 rows (widow, tetsu, hackerman)
   x 4 of 32x48. FALLBACK. RETIRE.
 - hero-landing.png 128x144, 7 KB: 3 rows (the v2 paine, tetsu, sudo)
   x 4 of 32x48. FALLBACK, the second. RETIRE.
 - portraits3.png 320x64, 42 KB, opaque: 5 HUD faces of 64x64 (cell =
   CHARACTERS[id].portrait), frame and backdrop baked in. IN USE for
-  Tetsu, Sudo and Chrome (HUD, co-op panels, DATABASE when a bust is
-  missing); Paine's and Flyer's fallback (cell 4 is Flyer's new art,
-  imported: a full tools/art_portraits.cjs run keeps it). REPLACE by a
-  5-expression strip per IC (CHARACTERS[id].faces), like Paine's and
-  Flyer's; then RETIRE.
+  Tetsu and Chrome (HUD, co-op panels, DATABASE when a bust is
+  missing); Paine's, Sudo's and Flyer's fallback (cells 2 and 4 are
+  Sudo's and Flyer's new art, imported: a full tools/art_portraits.cjs
+  run keeps them). REPLACE by a 5-expression strip per IC
+  (CHARACTERS[id].faces), like Paine's, Sudo's and Flyer's; then
+  RETIRE.
 - portraits2.png 144x48, 3 KB: 3 cells of 48x48 (v3.1). FALLBACK:
   HUD; the select cut-out when a bust fails (a test checks it).
   RETIRE.
@@ -406,8 +421,9 @@ FINDINGS (for the lead; none fixed here)
   widow3.png size. Retiring one means changing its test.
 - Sizes the tests pin: every IC bust 576x720; paine3, paine-
   portraits, widow3, tetsu3, hackerman3, chrome3, flyer3, drones3,
-  flyer-portraits, hero-landing3, portraits3; legend2, legend-bust, null2, billboard2,
-  ninja2; cards.png (21 cells of 112x56). A new size updates them.
+  flyer-portraits, sudo-portraits, hero-landing3, portraits3;
+  legend2, legend-bust, null2, billboard2, ninja2; cards.png (21
+  cells of 112x56). A new size updates them.
 
 SOURCES
 - js/core.js and js/city.js (every loadImage), js/database.js

@@ -306,6 +306,7 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - v3.5.1: the camera holding still between two crowds, turning when you run and not bobbing on a rooftop; crouch-firing by a data terminal or the Ripperdoc never jacking you in (CEASE FIRE) while a calm hold still does; hit-stop on the real clock only (never in update()), skipped for chip damage, once per gap in a stream of hits, and every heavy hit that calls it; the rim light in its own tint cache, off in co-op and at alpha 0.
 - v3.5.2: controls kept through a boss's entrance and the landing (a thumb on the touch stick runs her the moment the lock ends, a tap isn't saved up), an analog stick's wobble or a tap of down before landing not dropping you through, a touch flick's jump height, the run cycle's pace and pausing on a click away; the arrow keys in menus, a pad's button prompts and a touchscreen laptop's mouse; the Overseer's laser telegraph, chain jumps and missiles staying on screen, the missile blast's push, orbit shards on glitched enemies and no shots let go off screen; a level-up waiting out a boss's entrance, the DATA CORE flying to you before the weapon screen, a reroll with no other cards, the pick delay and held-key repeats; a boss still taking your hits during its entrance (its HP counts on them), the squad timer waiting out a boss fight, spawns near the street's ends, a shot-down bomber sparing you and an EMP BLAST not stunning bosses; the game-over and Drop In guards, a pad direction held as a level-up opens, Tetsu's dash toward the cursor and a mouse chord; and the reduce-motion shake.
 - v3.5.3: Flyer's painted art in play: her HUD faces (the command while her drones fire, Shock Stomp, hurt, victory) from her own strip, her hurt, victory and landing rows mirrored facing left, a stomp over a hurt, her crouch rows with the burner glow and dock, the 48x36 drones (smaller docked), her win painting, and the importer's round trip on a sheet with its own transparency.
+- v3.5.4: Sudo's painted art in play: his HUD faces (the blast, Time Dilation, hurt, victory) from his own strip, his hurt, victory and Time Dilation rows mirrored facing left, the special row playing once as Time Dilation starts, his crouch rows with the blast leaving the lowered emitter, his landing row in the shared sheet, his win painting, and an IC on a sheet without crouch rows still not crouching.
 
 `ONLY="part of a test name" npm test` runs just the matching tests. `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
 
@@ -316,7 +317,7 @@ The art is being replaced, piece by piece, by new painted art in the style of Pa
 - `templates/`: layout guides for each source image (cells, poses, ground lines, the character's height, facing, the background colour), made from the spec;
 - `source/`: the new source images.
 
-Sudo's directory, `art/characters/sudo/`, is a standalone kit that can be handed to an artist on its own. Besides those four, it holds:
+Sudo's directory, `art/characters/sudo/`, is a standalone kit that can be handed to an artist on its own (his art from it is in the game since v3.5.4). Besides those four, it holds:
 - `README.txt` (start here); its `BRIEF.txt` needs no other file;
 - `PROMPTS.txt` and `CHECKLIST.txt`;
 - `check_delivery.py`, which checks a delivery's numbers (Python 3 and Pillow);
@@ -473,9 +474,9 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `tools/make_sprites.py` | Generates the original pixel art in `img/` |
 | `tools/art_import.cjs` | The art importer: `art/<category>/<id>/spec.json` and its source images into the game's images (`npm run art`, `art/SPEC.txt`) |
 | `art/` | The art's design directories: briefs, specs, templates and source images (not shipped) |
-| `tools/art_ics.py` | Renders the ICs' sprites and landings (Tetsu's, Sudo's and Chrome's; Paine's and Flyer's old ones, which it no longer writes over their painted art) from small posable 3D models; needs Pillow and numpy |
+| `tools/art_ics.py` | Renders the ICs' sprites and landings (Tetsu's and Chrome's; Paine's, Sudo's and Flyer's old ones, which it no longer writes over their painted art) from small posable 3D models; needs Pillow and numpy |
 | `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
-| `tools/art_portraits.cjs` | Draws the ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` (Paine's are the fallback for her painted ones) |
+| `tools/art_portraits.cjs` | Draws the ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` (Paine's, Sudo's and Flyer's busts are the fallbacks for their painted ones; a full run keeps Sudo's and Flyer's imported `portraits3.png` cells) |
 | `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
 | `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
 | `tools/art_enemies.py` | Draws the five v3.2 enemies |
@@ -497,6 +498,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 - The Player, Demon Goat, Reaper and Dragon sprites, the backgrounds and the sounds are the original assets from this repository.
 - Paine's art (her sprite sheet, her landing frames, HUD faces, select bust and win-screen image, in `img/paine/` and row 0 of `img/hero-landing3.png`) is the owner's own painted art, made with AI image tools; its sources are in `art/characters/paine/`, imported by `tools/art_import.cjs`.
 - Flyer's art (her sprite sheet `img/flyer3.png`, her Hornet Drones `img/drones3.png`, her HUD faces `img/flyer-portraits.png` and cell 4 of `img/portraits3.png`, her select bust `img/bust-flyer.webp` and win-screen image `img/flyer-victory.webp`) is the owner's own painted art; its sources are in `art/characters/flyer/`, imported by `tools/art_import.cjs`.
+- Sudo's art (his sprite sheet `img/hackerman3.png`, his landing frames in row 2 of `img/hero-landing3.png`, his HUD faces `img/sudo-portraits.png` and cell 2 of `img/portraits3.png`, his select bust `img/bust-sudo.webp` and win-screen image `img/sudo-victory.webp`) is the owner's own painted art; its sources are in `art/characters/sudo/`, imported by `tools/art_import.cjs`.
 - All other pixel art in `img/` is generated by the tools in `tools/`: `tools/make_sprites.py` (the original pixel art: enemies, both bosses, the billboard, hardware cards), `tools/art_ics.py` (the other ICs' sprites and landings), `tools/art_portraits.cjs` (their select portraits), `tools/art_npcs.py`, `tools/art_legend.py` (THE LEGEND), `tools/art_enemies.py`, `tools/art_city.py`, `tools/art_cards.py`, `tools/art_props.py` and `tools/art_favicon.py`.
 - THE LEGEND and the billboard are original characters: homages to the genre, not likenesses of real people.
 - The font is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the SIL Open Font License 1.1 (`fonts/OFL.txt`).

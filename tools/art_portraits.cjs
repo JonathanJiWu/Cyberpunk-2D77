@@ -2245,7 +2245,7 @@ function optimizePNGs(files) {
 // portraits3.png cells that are the owner's painted art now (imported by
 // tools/art_import.cjs from art/characters/<id>): a full run keeps today's
 // pixels there
-const IMPORTED_CELLS = { flyer: 4 };
+const IMPORTED_CELLS = { sudo: 2, flyer: 4 };
 function keepImportedCells(png) {
   const file = path.join(ROOT, "img", "portraits3.png");
   if (!fs.existsSync(file)) return png;

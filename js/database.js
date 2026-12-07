@@ -182,16 +182,37 @@ const CHARACTERS = {
 
   sudo: {
     name: "SUDO",
-    bust: "img/bust-sudo.png", // 576x720 select-screen bust (tools/art_portraits.cjs)
-    bustFace: [0.282, 0.096, 0.465], // its face (see paine)
-    // v3.3 (tools/art_ics.py): the EMP Blaster. Attack cols 0-3 = fire, recoil,
-    // pump, recover; fx.muzzles[f] = the emitter's face in attack frame f
+    // v3.5.4: the owner's painted art (art/characters/sudo, imported by
+    // tools/art_import.cjs). The bust is an opaque painting with its city,
+    // like Paine's; the old cut-out is the fallback.
+    bust: "img/bust-sudo.webp",
+    bustFallback: "img/bust-sudo.png",
+    bustOpaque: true,
+    bustFace: [0.396, 0.094, 0.246], // its face (see paine)
+    // 112x144 frames drawn 1:1, centred on the feet (soles 5 px above the
+    // bottom). Rows 0-3: front, left, right, back (col 0: looking up), cols
+    // 0-3 the run, 4 idle, 5 airborne. Attack rows 4/5 (left / right): the
+    // EMP Blaster: fire, recoil, pump, recover; 6/7 the crouch (enter, idle,
+    // then the 4 attack frames from low); 8 hurt, 9 victory, 10 Time Dilation
+    // (these three face right: the code mirrors them). Rows 11-20 are kept
+    // for aim rows (the spec's optional aim.png; 13/18 repeat the level
+    // attack). fx.muzzles[f] = the emitter ring's centre in attack frame f
     // (fx.muzzle = frame 0, where the blast leaves; idleMuzzle when not
-    // attacking); player.js heroAnchor("muzzle") gives it in the world
+    // attacking): player.js heroAnchor("muzzle"), kits.js empMuzzle; keys:
+    // the barrel's circuit board, where the readout floats; glint: the near
+    // lens. All measured on the art (the spec's "code" section).
     art: {
-      img: "hackerman3", fw: 80, fh: 120, idle: 4, air: 5,
-      fx: { muzzle: [19.9, -60.5], muzzles: [[19.9, -60.5], [12.7, -71.4], [17.4, -63.7], [20.2, -53.5]], keys: [4.6, -63.4], glint: [9.3, -81], idleMuzzle: [19.4, -47.6] },
+      img: "hackerman3", fw: 112, fh: 144, idle: 4, air: 5,
+      fx: { muzzle: [36.7, -34.7], muzzles: [[36.7, -34.7], [37.5, -49.3], [31.2, -39.7], [26.1, -24.7]], idleMuzzle: [25.9, -27], keys: [6.1, -33.4], glint: [7.9, -78.5] },
+      crouch: {
+        rows: [6, 7], enter: 0, idle: 1, attack: 2,
+        fx: { muzzle: [25.6, -28.3], muzzles: [[25.6, -28.3], [28.1, -38.3], [24.5, -25], [25.1, -35]], idleMuzzle: [25.8, -27.7], keys: [-1.7, -30.1], glint: [10, -67.7] },
+      },
+      reactions: { hurtRow: 8, victoryRow: 9, frames: 5, fps: 8 },
+      special: { row: 10, frames: 5, fps: 15 }, // Time Dilation's start (player.js specialPoseLeft)
     },
+    faces: "img/sudo-portraits.png", // HUD: default, the blast, Time Dilation, hurt, victory (see paine)
+    victory: "img/sudo-victory.webp", // the win panel (see paine)
     title: "Hackerman",
     color: "#5aff7a",
     portrait: 2,

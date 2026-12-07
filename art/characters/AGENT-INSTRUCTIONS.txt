@@ -38,11 +38,12 @@ CONTENTS
   portrait-special.png, portrait-hurt.png, portrait-victory.png.
 - Then: import them (the importer writes img/), paste the code fields
   it prints, make this file's code and test changes, npm test green.
-- Today: the source/ folders of tetsu, sudo, chrome and flyer are
-  empty: the game shows their v3.4 pixel art (80x120 frames, Chrome's
-  112x120) and painted cut-out busts. Paine plays on the owner's art
-  (img/paine/); her bow sheets are missing: her 9 aim rows repeat 3
-  drawn aims and her crouch is one held pose.
+- Today (v3.5.4): the source/ folders of tetsu and chrome are empty:
+  the game shows their v3.4 pixel art (80x120 frames, Chrome's
+  112x120) and painted cut-out busts. Flyer (v3.5.3, 13.) and Sudo
+  (v3.5.4, 11.) play on the owner's delivered art. Paine plays on the
+  owner's art (img/paine/); her bow sheets are missing: her 9 aim rows
+  repeat 3 drawn aims and her crouch is one held pose.
 - Templates exist for every source: art/characters/<id>/templates/
   <file>.png. The spec.json files are ready (layouts, outputs, code
   fields); only the anchors are added once the art exists (8.).
@@ -354,13 +355,14 @@ if Playwright is missing). art/SPEC.txt has the details.
   dry-run the copy (--out, --debug).
 
 9. CODE, ONCE (BEFORE THE FIRST IC; NO ART NEEDED; ITS OWN COMMIT)
-STATUS (v3.5.3, with Flyer's art): a, b, c and f are DONE as written
-(FACE_ATTACK also has flyer: p.firingT > 0, her drones firing), and
-so is d's heavy-hit clock (every IC; heroFrame plays art.reactions
-for every IC with it: player.js reactionRows). Still to do, with the
-first IC that has a special row: d's specialPoseT and specialClock,
-the special row in heroFrame, and e. The line numbers below are from
-before these changes.
+STATUS (v3.5.4, with Sudo's art): a, b, c, d and f are DONE as
+written (FACE_ATTACK also has flyer: p.firingT > 0, her drones
+firing; heroFrame plays art.reactions for every IC with it: player.js
+reactionRows; d's specialClock is player.js specialPoseLeft, with
+SPECIAL_POSE = 0.35, and skips a sheet without the row). e: Sudo's
+line is in (kits.js, where Time Dilation starts; resetKitState clears
+the clock); Tetsu's and Chrome's go in with their art. The line
+numbers below are from before these changes.
 Today the hurt, victory and special rows, the HUD's 5 faces and the
 win-panel painting are Paine's alone. These changes make them every
 IC's, driven by fields, so each IC's art plugs in with database.js
@@ -641,6 +643,14 @@ Tests (tests/game.test.cjs):
   win shows his painting.
 
 11. SUDO (art/characters/sudo; img/hackerman3.png; key #ff00ff)
+STATUS (v3.5.4): DONE, from the owner's delivery (source/, with
+DELIVERY-README.txt): imported, the code fields, code and tests in.
+Where it differs from the plan below (his BRIEF.txt STATUS has the
+whole list): jet-black hair, rounded-square frames and a circular EMP
+emitter carried at the hip, so the blast leaves ~35 game px up; the
+crouch row stands 83 game px to the hair (asked: 70-80), so his head
+shows above the crouched hitbox. js/database.js has the fields as
+imported.
 His directory is a standalone kit (v3.5.3; its README.txt): a
 self-contained BRIEF.txt, PROMPTS.txt, CHECKLIST.txt,
 check_delivery.py, reference/ and INTEGRATION.txt. For his code and

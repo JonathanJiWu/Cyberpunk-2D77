@@ -1,11 +1,29 @@
 SUDO ("HACKERMAN") - DESIGN BRIEF
-Cyberpunk 2D77 v3.5.3 (2026-12-07). The complete design for his new
+Cyberpunk 2D77 v3.5.4 (2026-12-07). The complete design for his new
 art: who he is, his look, the style, the palette, every pose cell by
 cell, the portraits and the rules. This folder is self-contained:
 nothing outside it is needed. Start with README.txt.
 Key: plain = a rule. G: = guidance. DECIDED = the owner's call.
 "px" = pixels on the image you deliver. "game px" = pixels on the
 game's 1920x1080 screen. On a sprite sheet 1.5 px = 1 game px.
+
+STATUS (v3.5.4, 2026-12-07): DELIVERED AND IN GAME. The owner's 8
+images are in source/ (DELIVERY-README.txt; the extras are its
+masters and pre-cut files) and imported (npm run art --
+art/characters/sudo); the roundtrip passes. Where the delivery
+differs from this brief, the game follows the delivery:
+- His look: jet-black swept-back hair (not the dark-blond mop),
+  oversized rounded-square frames (not round), a winged-skull band
+  tee (no text; not the terminal tee), white running shoes.
+- The weapon: a big circular EMP emitter carried at the hip, wired
+  to the pack, a keyboard bolted on: the blast leaves the ring's
+  centre, ~35 game px up (the level shot), not chest high.
+- The crouch (actions row 0): the hair 124 px above the ground line,
+  133 with the antenna (asked: 105-120); the crouch shot's emitter 42
+  px up (asked: 57-69; it still hits a 48 game px enemy head-on).
+  check_delivery.py: 1 FAIL and 6 WARN, all on this row.
+The rest of this brief stands for a redelivered crouch row or a later
+redraw.
 
 CONTENTS
  1. THE GAME AND HOW IT USES THE ART   10. movement.png, CELL BY CELL
@@ -336,6 +354,9 @@ row 0, the crouch (down on the ground; he can shoot from it):
   - In the fire frame the emitter's centre 57-69 px above the ground
     line (38-46 game px): a level shot from the crouch must hit the
     smallest enemy (48 game px tall) head-on.
+  - DELIVERED (v3.5.4): the hair 124 px up, 133 with the antenna; the
+    fire frame's emitter 42 px up. In the game as delivered: crouched,
+    his head shows above the 72 game px hitbox (STATUS, at the top).
 row 1, hurt (on a heavy hit): hit | knocked back | recover | kneel |
   stand | empty. Grounded (the knock-back stays on his feet).
 row 2, victory (the win screen, looped): breathe | push up the

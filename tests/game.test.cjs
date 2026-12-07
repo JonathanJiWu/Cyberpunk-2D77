@@ -2942,17 +2942,22 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("crouch: an IC whose loaded sheet has no crouch rows yet (Sudo) doesn't crouch: holding S on the ground still aims down, the hitbox stays standing", async () => {
+  await test("crouch: an IC whose loaded sheet has no crouch rows yet (Sudo on a short 6-row sheet) doesn't crouch: holding S on the ground still aims down, the hitbox stays standing", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
     await page.waitForFunction(() => isReady(IMG.hackerman3), null, { timeout: 8000 });
     const r = await page.evaluate(() => {
+      // (v3.5.4: his real sheet has crouch rows; a sheet with only the 6
+      // walking rows stands in for an IC whose crouch isn't painted yet)
+      const keep = IMG.hackerman3;
+      IMG.hackerman3 = Object.assign(document.createElement("canvas"), { width: 672, height: 864 });
       for (let i = 0; i < 2; i++) update(1 / 60);
       input.keys.add("KeyS");
       for (let i = 0; i < 20; i++) update(1 / 60);
       const aim = holdAim();
       const out = { rows: crouchRows(heroArt()), crouch: player.crouch, h: player.h, aimY: aim.y, ground: player.onGround };
       input.keys.clear();
+      IMG.hackerman3 = keep;
       return out;
     });
     assert(!r.rows && !r.crouch && r.h === 104 && r.ground, "Sudo crouched without crouch frames: " + JSON.stringify(r));
@@ -4969,7 +4974,7 @@ const fastForward = (page, seconds, bot) =>
     assert(open1 && closed, "codex did not open and close");
     assert(counts.characters.all === 5 && counts.characters.locked === 0, "ICs: " + JSON.stringify(counts.characters));
     // (each IC entry shows its painted bust's head and shoulders)
-    assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.png,img/bust-chrome.png,img/bust-flyer.webp" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
+    assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.webp,img/bust-chrome.png,img/bust-flyer.webp" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
     assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
@@ -6620,7 +6625,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: the 80x120 sheets, landings, 64px portraits and select busts load; every IC (and co-op player 2) draws from them, the old sheets are the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
         CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
@@ -6632,14 +6637,15 @@ const fastForward = (page, seconds, bot) =>
               img.src = CHARACTERS[id].bust;
             })
         )
-      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
+      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings;
-    // the owner's Paine art: 29 rows of 112x144 frames, wide enough for her bow; v3.5: + 2 crouch rows)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 480, 720], ["chrome3", 672, 720], ["flyer3", 816, 1872], ["drones3", 240, 36], ["flyerPortraits", 320, 64], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // the owner's Paine art: 29 rows of 112x144 frames, wide enough for her bow; v3.5: + 2 crouch rows;
+    // v3.5.4 the owner's Sudo art: 21 rows of 112x144, rows 11-20 kept for aim rows)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 672, 3024], ["chrome3", 672, 720], ["flyer3", 816, 1872], ["drones3", 240, 36], ["flyerPortraits", 320, 64], ["sudoPortraits", 320, 64], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -6669,7 +6675,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     }, IC_FRAMES.toString());
     const sheets = { paine: "paine3.png", tetsu: "tetsu3.png", sudo: "hackerman3.png" };
-    const sizes = { paine: [112, 144], tetsu: [80, 120], sudo: [80, 120] };
+    const sizes = { paine: [112, 144], tetsu: [80, 120], sudo: [112, 144] };
     for (const id of ["paine", "tetsu", "sudo"]) {
       const f = r[id];
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
@@ -6878,7 +6884,8 @@ const fastForward = (page, seconds, bot) =>
     };
     const files = ["img/paine/paine3.png", "img/paine/paine-portraits.png", "img/hero-landing3.png"];
     const results = files.map((f) => [f, same(f)]);
-    // the landing sheet: Paine's row is hers (painted, many colours), the other ICs' rows are their pixel art
+    // the landing sheet: Paine's row is hers (painted, many colours), v3.5.4 Sudo's row 2 too (his
+    // import), the other ICs' rows are their pixel art
     const land = decodePNG(fs.readFileSync(path.join(ROOT, "img/hero-landing3.png")));
     const colours = (row) => {
       const set = new Set();
@@ -6892,7 +6899,7 @@ const fastForward = (page, seconds, bot) =>
     assert(run.status === 0 && r.ok && r.written.length === 5, "import: " + JSON.stringify(r));
     assert(results.every(([, s]) => s), "the committed images differ from the importer's: " + JSON.stringify(results));
     const counts = [0, 1, 2, 3, 4].map(colours);
-    assert(counts[0] > 1500 && counts.slice(1).every((n) => n < 400), "landing rows (colours): " + JSON.stringify(counts));
+    assert(counts[0] > 1500 && counts[2] > 1500 && [1, 3, 4].every((i) => counts[i] < 400), "landing rows (colours): " + JSON.stringify(counts));
   });
 
   await test("Art pipeline: templates mark the output frames, anchors and cell modes (centred, cut, panel, a front view, a key-aware height bar, labels apart); optional sources are skipped, keepOriginal saves today's file, and the roundtrip pads widened frames", async () => {
@@ -7382,6 +7389,7 @@ const fastForward = (page, seconds, bot) =>
       c.getContext("2d").fillRect(40, 20, 112, 220);
       CHARACTERS.tetsu.bust = c.toDataURL();
       CHARACTERS.sudo.bust = "data:image/png;base64,AAAA";
+      delete CHARACTERS.sudo.bustFallback; // (v3.5.4: his painting has one; this is the no-fallback case)
       // (the real busts were loaded and cached by the stage above: forget them)
       delete bustImgs.tetsu;
       delete bustImgs.sudo;
@@ -7912,6 +7920,150 @@ const fastForward = (page, seconds, bot) =>
     assert(r.stompOverHurt === "7:2", "her slam did not show over the hurt row: " + r.stompOverHurt);
     assert(r.canCrouch && r.crouch.h === 72 && r.crouch.row === 9 && r.crouch.fx === 1 && r.crouch.left === 8 && r.crouch.pose === "crouch" && r.crouch.burners && r.crouch.lower, "crouch: " + JSON.stringify([r.canCrouch, r.crouch]));
     assert(!r.win.hidden && r.win.src === "img/flyer-victory.webp", "win painting: " + JSON.stringify(r.win));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.5.4 Sudo's painted art in play: the HUD faces (the blast, Time Dilation, hurt, victory) from his strip; his own sheet's hurt, victory and Time Dilation rows, mirrored facing left, the special row playing once as Time Dilation starts; he crouches on his crouch rows and the blast leaves the low emitter; his landing from the shared sheet; his win painting", async () => {
+    const { context, page, problems } = await open(browser, url, desktop);
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => ["hackerman3", "sudoPortraits", "heroLanding3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const max = stats.maxHp;
+      const art = CHARACTERS.sudo.art;
+      const out = { art: heroArt() === art && sheetRows(IMG.hackerman3, art.fh) === 21, mz: { stand: art.fx.muzzle, crouch: art.crouch.fx.muzzle } };
+      // the HUD's faces: default, attack (the blast), special (Time
+      // Dilation), hurt (a heavy hit, low HP), victory; drawn from his strip
+      const face = (patch = {}, won = false) => faceIndex(Object.assign({ char: "sudo", hp: max, dilation: 0, hurtAnimT: 0, fireAnim: 0 }, patch), max, won);
+      out.faces = [face(), face({ fireAnim: 0.2 }), face({ dilation: 2 }), face({ hurtAnimT: 0.2 }), face({ hp: max * 0.3 }), face({ fireAnim: 0.2, dilation: 2 }), face({}, true)].join();
+      const strips = [];
+      const di = ctx.drawImage;
+      ctx.drawImage = function (img, sx) {
+        if (img === IMG.sudoPortraits) strips.push(sx);
+        return di.apply(this, arguments);
+      };
+      try {
+        drawPortrait(2, 0, 0, 40, Object.assign({}, p, { hp: max, dilation: 2, hurtAnimT: 0, fireAnim: 0 }), max);
+      } finally {
+        ctx.drawImage = di;
+      }
+      out.strip = strips.join();
+      const reset = () => {
+        Object.assign(p, { hurtAnimT: 0, specialPoseT: 0, dilation: 0, fireAnim: 0, crouchShift: 0, onGround: true, y: GROUND_Y - p.h });
+        Object.assign(game, { state: "playing", won: false });
+        intro.active = false;
+        input.keys.clear();
+      };
+      const calls = [];
+      const df = drawFrame;
+      drawFrame = (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) => {
+        calls.push({ sheet: img === IMG.hackerman3 ? "hackerman3" : "other", row: sy / sh, fx: sx / sw, flip: !!flip });
+        return df(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip);
+      };
+      try {
+        // the hurt, victory and Time Dilation rows face right: mirrored facing left
+        const states = {
+          hurt: () => (p.hurtAnimT = 0.625 - 2 / 8 - 0.01), // (its third frame)
+          victory: () => Object.assign(game, { state: "over", won: true, overTime: 3 / 8 + 0.01 }),
+          special: () => (p.specialPoseT = SPECIAL_POSE - 2 / 15 - 0.01), // (its third frame)
+        };
+        for (const [name, set] of Object.entries(states)) {
+          for (const facing of [1, -1]) {
+            reset();
+            p.facing = facing;
+            set();
+            calls.length = 0;
+            const f = heroFrame();
+            drawHeroSprite(p.x + p.w / 2, p.y + p.h, 0);
+            const drawn = calls.find((c) => c.sheet === "hackerman3");
+            out[name + facing] = { own: f.sheet === IMG.hackerman3 && f.fw === 112 && f.fh === 144, row: f.row, fx: f.fx, flip: !!f.flip, drawn: drawn && { row: drawn.row, flip: drawn.flip } };
+          }
+        }
+      } finally {
+        drawFrame = df;
+      }
+      // Time Dilation from the key: the special row plays through once, then he's back to his idle
+      reset();
+      Object.assign(p, { facing: 1, x: 2000, y: GROUND_Y - p.h, vx: 0, heat: 100, specialCd: 0, invuln: 99 });
+      update(1 / 60);
+      input.specialQueued = true;
+      update(1 / 60);
+      const seen = [];
+      for (let i = 0; i < 120; i++) {
+        const f = heroFrame();
+        seen.push(f.row === art.special.row ? f.fx : -1);
+        if (seen[seen.length - 1] < 0) break;
+        update(1 / 60);
+      }
+      out.dilation = { on: p.dilation > 0, face: faceIndex(p, max), first: seen[0], frames: [...new Set(seen)].join(), rising: seen.every((v, i) => i === 0 || v < 0 || v >= seen[i - 1]), done: seen[seen.length - 1] === -1, idle: heroFrame().row };
+      endDilation();
+      // the crouch: his rows (6 left / 7 right), the crouched hitbox; the
+      // blast from the crouch leaves the low emitter (art.crouch.fx), the
+      // standing one the high one (the empFlash sits on the muzzle)
+      reset();
+      p.facing = 1;
+      out.canCrouch = canCrouch(p);
+      setCrouch(p, true);
+      p.crouchShift = 0;
+      const cr = heroFrame();
+      out.crouch = { h: p.h, row: cr.row, fx: cr.fx };
+      p.facing = -1;
+      out.crouch.left = heroFrame().row;
+      setCrouch(p, false);
+      const blast = (low) => {
+        reset();
+        settings.autoFire = true;
+        Object.assign(p, { facing: 1, x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, invuln: 99, zapCd: 0 });
+        if (low) input.keys.add("KeyS");
+        for (let i = 0; i < 40; i++) update(1 / 60); // (crouched; the camera on him)
+        const t = __dummy("crawler", centerOf(p).x + 260, { stun: 99 });
+        kitFx.length = 0;
+        let flash = null;
+        for (let i = 0; i < 90 && !flash; i++) {
+          update(1 / 60);
+          flash = kitFx.find((k) => k.type === "empFlash");
+        }
+        const pc = centerOf(p);
+        const res = flash && { crouch: !!p.crouch, dx: Math.round((flash.x - pc.x) * 10) / 10, dy: Math.round((flash.y - (p.y + p.h)) * 10) / 10 };
+        t.dead = true;
+        settings.autoFire = false;
+        reset();
+        return res;
+      };
+      out.lowBlast = blast(true);
+      out.highBlast = blast(false);
+      // the superhero landing: his row of the shared 80x120 sheet
+      reset();
+      p.facing = 1;
+      Object.assign(intro, { active: true, phase: "land", t: 0.3 });
+      const land = heroFrame();
+      out.landing = { shared: land.sheet === IMG.heroLanding3, row: land.row, fx: land.fx, fw: land.fw, fh: land.fh };
+      intro.active = false;
+      // the win panel: his painting
+      Object.assign(game, { state: "playing", won: false });
+      win();
+      game.overTime = 1;
+      showGameOver();
+      out.win = { hidden: victoryArtEl.hidden, src: victoryArtEl.getAttribute("src") };
+      return out;
+    });
+    const C = r.mz;
+    assert(r.art, "his own 21-row sheet is not the one in play");
+    assert(r.faces === "0,1,2,3,3,2,4" && r.strip === "128", "HUD faces: " + JSON.stringify([r.faces, r.strip]));
+    for (const [name, row] of [["hurt", 8], ["victory", 9], ["special", 10]]) {
+      const right = r[name + "1"];
+      const left = r[name + "-1"];
+      assert(right.own && left.own && right.row === row && left.row === row && !right.flip && left.flip && right.drawn && right.drawn.row === row && !right.drawn.flip && left.drawn && left.drawn.flip, `${name}: ` + JSON.stringify([right, left]));
+    }
+    assert(r.hurt1.fx === 2 && r.victory1.fx === 3 && r.special1.fx === 2, "frames: " + JSON.stringify([r.hurt1.fx, r.victory1.fx, r.special1.fx]));
+    assert(r.dilation.on && r.dilation.face === 2 && r.dilation.first === 0 && r.dilation.frames === "0,1,2,3,4,-1" && r.dilation.rising && r.dilation.done && r.dilation.idle === 2, "Time Dilation's special row: " + JSON.stringify(r.dilation));
+    assert(r.canCrouch && r.crouch.h === 72 && r.crouch.row === 7 && r.crouch.fx === 1 && r.crouch.left === 6, "crouch: " + JSON.stringify([r.canCrouch, r.crouch]));
+    assert(r.lowBlast && r.lowBlast.crouch && r.lowBlast.dx === C.crouch[0] && r.lowBlast.dy === C.crouch[1], "the blast from the crouch: " + JSON.stringify(r.lowBlast));
+    assert(r.highBlast && !r.highBlast.crouch && r.highBlast.dx === C.stand[0] && r.highBlast.dy === C.stand[1], "the standing blast: " + JSON.stringify(r.highBlast));
+    assert(r.landing.shared && r.landing.row === 2 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
+    assert(!r.win.hidden && r.win.src === "img/sudo-victory.webp", "win painting: " + JSON.stringify(r.win));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });

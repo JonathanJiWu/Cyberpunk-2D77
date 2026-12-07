@@ -770,6 +770,7 @@ function updateDilation(dt) {
   }
   p.heat -= D.cost;
   p.dilation = p.dilationMax = D.duration;
+  p.specialPoseT = SPECIAL_POSE; // v3.5.4: his special row (heroFrame), where his art has it
   p.specialCd = 1;
   game.dilationFlash = 0.45;
   const pc = centerOf(p);
@@ -787,6 +788,7 @@ function updateDilation(dt) {
 function resetKitState() {
   const p = player;
   if (p.dilation > 0) endDilation();
+  p.specialPoseT = 0;
   p.draw = null;
   p.releaseT = 0;
   // v3.4: Chrome's swing and charge, Flyer's dive and drones (flyer.js)

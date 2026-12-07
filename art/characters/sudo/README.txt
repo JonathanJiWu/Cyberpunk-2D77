@@ -1,8 +1,20 @@
 SUDO ("HACKERMAN") - ART KIT: START HERE
-Cyberpunk 2D77 v3.5.3 (2026-12-07). Everything needed to make the new
+Cyberpunk 2D77 v3.5.4 (2026-12-07). Everything needed to make the new
 art for one playable hero, SUDO, is in this folder: who he is, his
 look, the style, every pose, the exact layouts, ready prompts, a
-checker and his art as it is today. Nothing outside it is needed.
+checker and his art from before the new set. Nothing outside it is
+needed.
+
+STATUS (v3.5.4, 2026-12-07): DELIVERED AND IN THE GAME
+- The owner's 8 images are in source/ (with the artist's extras in
+  source/extras/ and DELIVERY-README.txt) and imported: every pose,
+  the crouch, hurt, victory, Time Dilation, the landing, the HUD
+  faces, the bust and the win painting are in play.
+- Known: the crouch row stands taller than rule 7 below (the top of
+  his hair 124 px above the ground line, 133 with the antenna):
+  check_delivery.py's 1 FAIL and 6 WARN are all on that row. A lower
+  crouch row (105-120 px) can be redelivered on its own; the rest of
+  this kit stays for that and any later redraw (aim.png).
 
 THE JOB
 Paint 8 images (3 sprite sheets, 5 portraits) in the game's painted
@@ -46,7 +58,7 @@ THE FOLDER
                      (needs Python 3 and Pillow)
   templates/         the exact layout of each image: paint on it, or
                      give it to the image tool as the layout
-  reference/         his art in the game today, his palette, the game
+  reference/         his art before the new set, his palette, the game
                      around him (REFERENCE.txt says what each shows)
   source/            deliver here
   spec.json          the game's import recipe (the developer's; leave

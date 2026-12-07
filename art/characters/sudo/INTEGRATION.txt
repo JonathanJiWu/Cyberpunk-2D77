@@ -1,9 +1,20 @@
 SUDO ("HACKERMAN") - INTEGRATION (FOR THE GAME'S DEVELOPER)
-Cyberpunk 2D77 v3.5.3 (2026-12-07). How a delivery in source/ goes
+Cyberpunk 2D77 v3.5.4 (2026-12-07). How a delivery in source/ goes
 into the game: the checks, the import, the anchors, the code and the
 tests. The artist needs none of this (README.txt, BRIEF.txt). Paths
 are from the repository root, where this folder is
 art/characters/sudo/. Line numbers drift: search for the quoted text.
+
+STATUS: DONE FOR THE v3.5.4 DELIVERY (2026-12-07)
+Every step below was done for the owner's delivery: the anchors are
+in spec.json, the import is in img/, the code fields, the code ("Still
+to write" in 5., now written) and the tests are in, and his art is in
+play. check_delivery.py reports 1 FAIL and 6 WARN, all on the crouch
+row (it stands taller than 105-120 px): taken as delivered, like
+Flyer's. For a redelivered crouch row or a later aim.png: steps 1-4
+again, then the tests' crouch heights; the code needs nothing new
+(aim.png: the last item of 5.). "THE FILES TODAY" below lists the
+files from before the import (now fallbacks).
 
 THE FILES TODAY (WHAT THE IMPORT REPLACES)
 - img/hackerman3.png 480x720: 6 rows x 6 of 80x120, drawn 1:1 centred
@@ -121,19 +132,21 @@ What those fields switch on (already in the code, v3.5.3):
 - reactions: heroFrame plays the hurt row on a heavy hit (25+ damage;
   hurtPlayer sets hurtAnimT) and the victory row on the win screen,
   mirrored when he faces left.
-Still to write with his art:
+Still to write with his art (WRITTEN in v3.5.4):
 - The special row: heroFrame plays art.special for one hero only
   today (search "art.special" in js/player.js). Generalize it: play
   his row 10 from Time Dilation's start for 0.35 s (G: a specialPoseT
   clock set where Time Dilation starts, counted down in updatePlayer;
   heroFrame plays art.special.row while it runs, before the hurt row,
-  mirrored when he faces left).
+  mirrored when he faces left). Done: player.js specialPoseLeft and
+  p.specialPoseT, set in kits.js where Time Dilation starts.
 - tools/art_ics.py: add "sudo" to PAINTED, so a regeneration doesn't
   overwrite hackerman3.png. Its landing job (make_landing) rewrites
   every row of hero-landing3.png, his imported row 2 included: keep
-  the imported rows there, or re-import after running it.
+  the imported rows there, or re-import after running it. Done:
+  PAINTED and LANDING_IMPORTED (make_landing keeps his row).
 - tools/art_portraits.cjs: add sudo: 2 to IMPORTED_CELLS, so a full run
-  keeps his portraits3 cell.
+  keeps his portraits3 cell. Done.
 - Only if aim.png is made: art.aim = { rows: [11, 16], n: 5, from: -90,
   step: 45, muzzle: [printed x5] }; heroFrame aims his attack row by
   the shot's angle (aimStep), heroAnchor's "muzzle" reads

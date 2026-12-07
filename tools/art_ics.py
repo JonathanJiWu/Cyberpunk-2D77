@@ -3247,7 +3247,10 @@ def make_sheet(who):
 
 # v3.5.3: ICs whose sheet is the owner's painted art now (imported by
 # tools/art_import.cjs from art/characters/<id>): never overwritten here
-PAINTED = {"flyer"}
+PAINTED = {"flyer", "sudo"}
+# v3.5.4: rows of hero-landing3.png that are imported painted art (Sudo's
+# landing; Flyer's is in her own sheet): make_landing keeps today's pixels
+LANDING_IMPORTED = ("sudo",)
 
 
 def make_sheets(whos=None):
@@ -3264,6 +3267,15 @@ def make_landing():
     jobs = [(who, "right", po) for who in LANDING_ORDER for po in landing_poses(who)]
     for k, im in enumerate(render_cells(jobs)):
         sheet.alpha_composite(im, ((k % 4) * FW, (k // 4) * FH))
+    today = os.path.join(IMG_DIR, "hero-landing3.png")
+    if os.path.exists(today):
+        old = Image.open(today).convert("RGBA")
+        if old.size == sheet.size:
+            for who in LANDING_IMPORTED:
+                r = LANDING_ORDER.index(who)
+                box = (0, r * FH, FW * 4, (r + 1) * FH)
+                sheet.paste(old.crop(box), box[:2])
+                print("kept img/hero-landing3.png row %d: %s's imported landing" % (r, who))
     return {"hero-landing3.png": sheet}
 
 

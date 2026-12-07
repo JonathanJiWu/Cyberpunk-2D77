@@ -1,5 +1,35 @@
 # Patch Notes
 
+## v3.5.4: Hackerman's new art (2026-12-07)
+
+Hackerman is redrawn with the owner's painted art, and every animation it brings is in play.
+
+### Hackerman
+- **Every pose is new:** running, idle, the jump, the back view, and the EMP Blaster's fire, recoil, pump and recover. His blaster is now a big circular EMP emitter, carried at the hip and wired to a battery backpack.
+- **The blast leaves the emitter's ring.** It's carried lower than the old blaster, so his blasts start lower, at hip height. The little status readout floats over the circuit board on the barrel.
+- **He can crouch now.** His old art had no crouch frames, so he couldn't. It works as it does for the others: a 72 px hitbox on the same feet, and a blast from the crouch leaves the lowered emitter.
+- **Time Dilation plays his special animation as it starts:** a touch of the glasses, hands to the keyboard, Enter. It turns with his facing.
+- **Heavy hits play his hurt animation and a win plays his victory loop.** Both turn with his facing.
+- **His own superhero landing**, at the start of a run and on every respawn.
+- **His HUD face changes with what he's doing:** a lopsided grin by default, gritted teeth while he fires, a calm smirk in Time Dilation, a cracked lens after a heavy hit or below 30% HP, and a big grin when he wins.
+- **His painted bust** is on the select screen, the tiles, the co-op join card and the DATABASE.
+- **The win screen shows his victory painting.**
+- Known: his crouch frames stand taller than the brief asked: 83 px to his hair, 89 to the backpack's antenna tip, where 70-80 was asked. Crouched, his head shows above the 72 px hitbox.
+
+### Under the hood
+- **Any character's special animation can play now**, not only Paine's. Time Dilation starts a special-pose clock (`specialPoseT`); her Flame On keeps its own.
+- **The old art generators no longer overwrite his painted files:**
+  - `tools/art_ics.py` skips his sheet and keeps his imported row of `hero-landing3.png`;
+  - a full `tools/art_portraits.cjs` run keeps his face cell in `portraits3.png`.
+- **His sheet keeps room for aim rows:** 21 rows of 112x144. The 10 aim rows stay empty until an aim sheet is made (the owner's call: not for now).
+- **His delivery came in one folder too deep.** The 8 source images now sit in `art/characters/sudo/source/`, with the artist's extras beside them; copies of the kit's own files were removed.
+- **Hackerman's art kit is one standalone folder** (`art/characters/sudo/`), ready to hand to an artist on its own. It holds:
+  - a start-here `README.txt` and a brief that needs no other file;
+  - ready prompts and a checklist;
+  - `check_delivery.py`, which checks a delivery's sizes, background, frame windows, ground lines, idle and crouch heights and the emitter;
+  - reference images of his art before this delivery, his palette and the effects the game draws round him;
+  - the developer's import, code and test steps (`INTEGRATION.txt`).
+
 ## v3.5.3: Flyer's new art (2026-12-07)
 
 Flyer is redrawn with the owner's painted art, and every animation it brings is in play.
@@ -27,12 +57,6 @@ Flyer is redrawn with the owner's painted art, and every animation it brings is 
   - `tools/art_ics.py` skips her sheet;
   - `tools/art_props.py` draws the old drones only into a preview folder;
   - a full `tools/art_portraits.cjs` run keeps her face cell in `portraits3.png`.
-- **Hackerman's art kit is one standalone folder** (`art/characters/sudo/`), ready to hand to an artist on its own. It holds:
-  - a start-here `README.txt` and a brief that needs no other file;
-  - ready prompts and a checklist;
-  - `check_delivery.py`, which checks a delivery's sizes, background, frame windows, ground lines, idle and crouch heights and the emitter;
-  - reference images of his art today, his palette and the effects the game draws round him;
-  - the developer's import, code and test steps (`INTEGRATION.txt`).
 
 ## v3.5.2: Polish, part 2 (2026-12-06)
 

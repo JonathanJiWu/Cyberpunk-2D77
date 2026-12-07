@@ -76,6 +76,7 @@ function makePlayerBody() {
     hurtAnimT: 0,
     pierceFlash: 0,
     flamePortraitT: 0,
+    specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
     speech: null,
     speechCd: 0,
     trail: [],
@@ -194,6 +195,7 @@ function freshPlayer(char) {
     hurtAnimT: 0,
     pierceFlash: 0,
     flamePortraitT: 0,
+    specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
     speech: null,
     speechCd: 0,
     combo: 0,
@@ -234,6 +236,7 @@ function updatePlayer(dt) {
   const T = TUNING.player;
   const move = moveAxis();
   p.hurtAnimT = Math.max(0, p.hurtAnimT - dt);
+  p.specialPoseT = Math.max(0, (p.specialPoseT || 0) - dt);
   p.pierceFlash = Math.max(0, p.pierceFlash - dt);
 
   // v3.5 Crouch: hold down on the ground (see CROUCH)
@@ -828,6 +831,17 @@ function reactionRows(art) {
   return R && sheetRows(IMG[art.img], art.fh) > Math.max(R.hurtRow, R.victoryRow) ? R : null;
 }
 
+// The special row (art.special: 5 frames, facing right) plays once, for
+// SPECIAL_POSE s, as the IC's special starts: Paine's Flame On (its clock is
+// her HUD face's, flamePortraitT), v3.5.4 Sudo's Time Dilation (specialPoseT,
+// set in kits.js). The time it has left, or 0 (no special row loaded).
+const SPECIAL_POSE = 0.35;
+function specialPoseLeft(p, art) {
+  const S = art && art.special;
+  if (!S || sheetRows(IMG[art.img], art.fh) <= S.row) return 0;
+  return (p.char === "paine" ? p.flamePortraitT : p.specialPoseT) || 0;
+}
+
 // Where the current attack is, as one of the 4 attack phases its art has
 // (the bow: draw, full draw, release, recover; the pierce flash holds the
 // release), or -1 between attacks
@@ -871,14 +885,16 @@ function heroFrame() {
   const ch = CH();
   const art = heroArt(ch);
   if (art) {
-    // The victory, Flame On and heavy-hit rows face right: mirrored when facing left
+    // The victory, special (Flame On, Time Dilation) and heavy-hit rows face
+    // right: mirrored when facing left
     const flip = p.facing < 0;
-    const R = reactionRows(art); // (Paine's; v3.5.3 Flyer's too)
+    const R = reactionRows(art); // (Paine's; v3.5.3 Flyer's, v3.5.4 Sudo's too)
     if (R && game.state === "over" && game.won) {
       return { sheet: IMG[art.img], row: R.victoryRow, fx: Math.floor((game.overTime || 0) * R.fps) % R.frames, tint: null, flip, fw: art.fw, fh: art.fh };
     }
-    if (p.char === "paine" && art.special && p.flamePortraitT > 0) {
-      const fx = Math.min(art.special.frames - 1, Math.floor((0.35 - p.flamePortraitT) * art.special.fps));
+    const sp = specialPoseLeft(p, art);
+    if (sp > 0) {
+      const fx = Math.min(art.special.frames - 1, Math.floor((SPECIAL_POSE - sp) * art.special.fps));
       return { sheet: IMG[art.img], row: art.special.row, fx, tint: null, flip, fw: art.fw, fh: art.fh };
     }
     // (a Shock Stomp or Chrome's smash started inside the reaction plays out over it)

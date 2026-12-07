@@ -2,7 +2,7 @@
   "id": "sudo",
   "name": "SUDO",
   "category": "characters",
-  "notes": "v3.5 art kit, standalone (README.txt, BRIEF.txt; the import: INTEGRATION.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. aim.png (his blaster at 4 angles) is optional and not made for now. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells.",
+  "notes": "v3.5 art kit, standalone (README.txt, BRIEF.txt; the import: INTEGRATION.txt): three pose sheets, 1200x896, flat #ff00ff, facing right: movement (6x4), combat (5x4), actions (6x4: crouch, hurt, victory, special); 5 portrait paintings, 896x1200. aim.png (his blaster at 4 angles) is optional and not made for now. One scale: 1.5 source px = 1 game px (his idle stands 142 px here, 95 in game); ground lines at 94% of each row. Output frames 112x144 (soles on row 139); the landing stays in the shared 80x120 sheet. Anchors are measured on the real art, then added to their cells. v3.5.4: the owner's delivery is in source/ and imported (the muzzle on each emitter ring's centre, keys on the barrel's green circuit board, glint on the near lens); its extras sit in source/ (extras/, game_ready_derived/, previews/, docs/).",
   "background": "#ff00ff",
   "baseline": 0.94,
   "figureHeight": 0.636,
@@ -19,7 +19,10 @@
         { "label": "back (the pack)", "poses": ["look up", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "front (3/4)", "poses": ["run 1", "run 2", "run 3", "run 4", "idle", "jump"], "air": [5], "anchorX": "body" },
         { "label": "landing", "poses": ["leap (falling)", "impact", "hold (star on lens)", "rise"], "air": [0], "empty": [4, 5] }
-      ]
+      ],
+      "cells": {
+        "0,4": { "anchors": { "muzzle": [931, 170], "glint": [904, 92.8] } }
+      }
     },
     "combat": {
       "file": "combat.png",
@@ -33,7 +36,13 @@
         { "label": "(unused: hurt, victory and the special are on actions.png)", "empty": [0, 1, 2, 3, 4] },
         { "label": "(unused: hurt, victory and the special are on actions.png)", "empty": [0, 1, 2, 3, 4] },
         { "label": "(unused: hurt, victory and the special are on actions.png)", "empty": [0, 1, 2, 3, 4] }
-      ]
+      ],
+      "cells": {
+        "0,0": { "anchors": { "muzzle": [176.5, 158.5], "keys": [130.5, 160.4] } },
+        "0,1": { "anchors": { "muzzle": [399, 136.5] } },
+        "0,2": { "anchors": { "muzzle": [647, 151] } },
+        "0,3": { "anchors": { "muzzle": [870, 173.5] } }
+      }
     },
     "actions": {
       "file": "actions.png",
@@ -47,7 +56,14 @@
         { "label": "hurt", "poses": ["hit", "knocked back", "recover", "kneel", "stand"], "empty": [5] },
         { "label": "victory", "poses": ["breathe", "push up the glasses", "blaster spin", "blaster on the shoulder", "stand"], "empty": [5] },
         { "label": "special: Time Dilation", "poses": ["hand to temple", "hands up to the keys", "typing", "Enter", "settle"], "empty": [5] }
-      ]
+      ],
+      "cells": {
+        "0,1": { "anchors": { "muzzle": [334, 169], "glint": [310.3, 109] } },
+        "0,2": { "anchors": { "muzzle": [534.5, 168], "keys": [493.6, 165.4] } },
+        "0,3": { "anchors": { "muzzle": [738, 153] } },
+        "0,4": { "anchors": { "muzzle": [934, 173] } },
+        "0,5": { "anchors": { "muzzle": [1135, 158] } }
+      }
     },
     "aim": {
       "file": "aim.png",
@@ -78,7 +94,6 @@
       "frame": [112, 144],
       "baseline": 139,
       "drawScale": 1,
-      "today": { "frame": [80, 120], "baseline": 115 },
       "png": { "colors": 256, "dither": 0.5 },
       "rows": [
         { "row": 0, "label": "front", "from": "movement", "src": 2, "cols": [0, 1, 2, 3, 4, 5] },
