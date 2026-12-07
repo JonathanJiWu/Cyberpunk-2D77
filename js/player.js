@@ -668,7 +668,7 @@ function hurtPlayer(damage, fromX, fromY, src) {
     p.pierceFlash = 0;
     input.shots.length = 0;
   }
-  if (damage >= 25) p.hurtAnimT = 0.625; // every IC: its hurt row and HUD face, where its art has them (Paine, v3.5.3 Flyer)
+  if (damage >= 25) p.hurtAnimT = 0.625; // every IC: its hurt row and HUD face, where its art has them (Paine, v3.5.3 Flyer, v3.5.4 Sudo)
   p.hp = Math.max(0, p.hp - damage);
   p.invuln = TUNING.player.hurtInvuln;
   gainHeat(damage * TUNING.heat.perDamageTaken);
@@ -824,8 +824,8 @@ function crouchRows(art) {
 }
 
 // The art's heavy-hit and victory rows (art.reactions) when the loaded sheet
-// has them, else null: Paine's, v3.5.3 Flyer's (both face right: mirrored
-// for the facing)
+// has them, else null: Paine's, v3.5.3 Flyer's, v3.5.4 Sudo's (they face
+// right: mirrored for the facing)
 function reactionRows(art) {
   const R = art && art.reactions;
   return R && sheetRows(IMG[art.img], art.fh) > Math.max(R.hurtRow, R.victoryRow) ? R : null;
