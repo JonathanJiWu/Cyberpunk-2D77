@@ -195,15 +195,45 @@ const CHARACTERS = {
     // EMP Blaster: fire, recoil, pump, recover; 6/7 the crouch (enter, idle,
     // then the 4 attack frames from low); 8 hurt, 9 victory, 10 Time Dilation
     // (these three face right: the code mirrors them). Rows 11-20 are kept
-    // for aim rows (the spec's optional aim.png; 13/18 repeat the level
-    // attack). fx.muzzles[f] = the emitter ring's centre in attack frame f
-    // (fx.muzzle = frame 0, where the blast leaves; idleMuzzle when not
-    // attacking): player.js heroAnchor("muzzle"), kits.js empMuzzle; keys:
-    // the barrel's circuit board, where the readout floats; glint: the near
-    // lens. All measured on the art (the spec's "code" section).
+    // for the spec's optional aim.png. fx.muzzles[f] = the emitter ring's
+    // centre in attack frame f (fx.muzzle = frame 0, where the blast leaves;
+    // idleMuzzle when not attacking): player.js heroAnchor("muzzle"),
+    // kits.js empMuzzle; keys: the barrel's circuit board, where the readout
+    // floats; glint: the near lens. All measured on the art (the spec's
+    // "code" section).
+    // v3.5.6 aim: the EMP Blaster follows his aim, his arms on it. Its own
+    // sheet (img/hackerman-aim.png, made from his painted firing frame by
+    // tools/sudo_aim_rig.py): n rows `step` degrees apart from `from` (-90
+    // straight up, +90 straight down, toward the facing), facing right and
+    // mirrored facing left (flip; both facings read rows[1]). Cols: fire,
+    // recoil, pump, recover (the attack), then `hold`: the pose between
+    // shots while he aims. The level row is the painted attack row.
+    // muzzles[row][col] and keys[row]: the ring's centre and the readout
+    // spot per pose; glint: his near lens in the hold frames (the firing
+    // stance holds his head lower than the idle). The tool prints them.
     art: {
       img: "hackerman3", fw: 112, fh: 144, idle: 4, air: 5,
       fx: { muzzle: [36.7, -34.7], muzzles: [[36.7, -34.7], [37.5, -49.3], [31.2, -39.7], [26.1, -24.7]], idleMuzzle: [25.9, -27], keys: [6.1, -33.4], glint: [7.9, -78.5] },
+      aim: {
+        img: "hackermanAim", rows: [0, 0], flip: true, n: 13, from: -90, step: 15, hold: 4,
+        muzzles: [
+          [[2.9, -100.5], [-2.5, -98.3], [0.4, -99.5], [2.9, -100.1], [2.9, -100.5]], // -90
+          [[14.6, -92.4], [8.8, -91.7], [11.9, -92.1], [14.5, -92.0], [14.6, -92.4]], // -75
+          [[25.6, -82.7], [19.8, -83.6], [23.0, -83.1], [25.5, -82.4], [25.6, -82.7]], // -60
+          [[33.5, -72.9], [28.2, -75.3], [31.1, -74.0], [33.3, -72.6], [33.5, -72.9]], // -45
+          [[36.7, -60.5], [32.1, -64.1], [34.6, -62.2], [36.4, -60.3], [36.7, -60.5]], // -30
+          [[37.5, -47.5], [34.0, -52.2], [35.9, -49.7], [37.1, -47.4], [37.5, -47.5]], // -15
+          [[36.7, -34.7], [37.5, -49.3], [31.2, -39.7], [26.1, -24.7], [36.7, -34.7]], // +0
+          [[33.3, -26.4], [32.6, -32.2], [33.0, -29.1], [32.9, -26.5], [33.3, -26.4]], // +15
+          [[27.4, -20.3], [28.3, -26.1], [27.8, -22.9], [27.1, -20.5], [27.4, -20.3]], // +30
+          [[19.2, -16.2], [21.5, -21.6], [20.2, -18.6], [18.9, -16.4], [19.2, -16.2]], // +45
+          [[9.4, -13.4], [13.1, -18.0], [11.1, -15.5], [9.2, -13.7], [9.4, -13.4]], // +60
+          [[-1.3, -11.8], [3.5, -15.3], [0.9, -13.4], [-1.4, -12.2], [-1.3, -11.8]], // +75
+          [[-11.8, -12.1], [-6.4, -14.2], [-9.3, -13.1], [-11.8, -12.5], [-11.8, -12.1]], // +90
+        ],
+        keys: [[4.3, -69.9], [8.0, -62.5], [11.5, -55.6], [12.9, -50.4], [11.0, -44.1], [8.4, -38.3], [6.1, -33.4], [3.5, -33.0], [0.3, -34.4], [-3.3, -36.8], [-7.0, -39.1], [-10.5, -41.0], [-13.2, -42.6]],
+        glint: [11.3, -71.8],
+      },
       crouch: {
         rows: [6, 7], enter: 0, idle: 1, attack: 2,
         // v3.5.5: redelivered lower, his landing's deep crouch (hair 72 game px,

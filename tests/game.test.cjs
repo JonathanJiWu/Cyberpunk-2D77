@@ -3242,6 +3242,7 @@ const fastForward = (page, seconds, bot) =>
   await test("Hackerman's EMP Blaster: a shotgun from the art's muzzle whose cone widens with distance (a point-blank burst, a far crowd sprayed softer), pellets slow and System Glitch; Time Dilation slows the world", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.hackermanAim), null, { timeout: 8000 });
     const r = await page.evaluate(() => {
       const out = {};
       upg.zap = 6; // 9 pellets
@@ -3265,13 +3266,16 @@ const fastForward = (page, seconds, bot) =>
         update(1 / 60);
         return playerShots.filter((s) => s.kind === "em");
       };
-      // it fires from the hero art's muzzle anchor (CHARACTERS.sudo.art.fx), read live
-      const fx = CHARACTERS.sudo.art.fx;
-      const anchor = fx.muzzle || fx.dish || fx.blaster;
+      // it fires from the hero art's muzzle anchor (CHARACTERS.sudo.art.fx), read
+      // live; v3.5.6: standing, the muzzle of the aim row the blast plays on
+      // (the blaster turned up toward this target)
+      const art = CHARACTERS.sudo.art;
       const first = fire(player.x + 700, GROUND_Y - 500);
       const flash = kitFx.find((f) => f.type === "empFlash");
-      const mz = empMuzzle();
-      out.muzzle = { flash: !!flash && Math.hypot(flash.x - mz.x, flash.y - mz.y) < 1, x: mz.x - (player.x + player.w / 2), y: mz.y - (player.y + player.h), anchor, arc: kitFx.some((f) => f.type === "empArc") };
+      const row = aimStep(art, player.aimAngle, player.facing);
+      const anchor = row >= 0 ? art.aim.muzzles[row][0] : art.fx.muzzle;
+      const mz = empMuzzle(player.aimAngle);
+      out.muzzle = { flash: !!flash && Math.hypot(flash.x - mz.x, flash.y - mz.y) < 1, x: mz.x - (player.x + player.w / 2), y: mz.y - (player.y + player.h), anchor, row, arc: kitFx.some((f) => f.type === "empArc") };
       out.pellets = first.length;
       // the cone widens with distance (measured on the flying pellets)
       const span = () => {
@@ -3346,7 +3350,7 @@ const fastForward = (page, seconds, bot) =>
     });
     const j = JSON.stringify;
     const m = r.muzzle;
-    assert(m.anchor && m.flash && m.arc && Math.abs(m.x - m.anchor[0]) < 1e-6 && Math.abs(m.y - m.anchor[1]) < 1e-6, "the blast should leave the art's muzzle anchor (with a flash and a wavefront): " + j(m));
+    assert(m.anchor && m.flash && m.arc && m.row >= 0 && m.row < 6 && Math.abs(m.x - m.anchor[0]) < 1e-6 && Math.abs(m.y - m.anchor[1]) < 1e-6, "the blast should leave the art's muzzle anchor, on an aim row above level (with a flash and a wavefront): " + j(m));
     assert(r.pellets === 9, "a blast of 9 pellets: " + j(r));
     assert(r.spanFar >= r.spanNear * 3 && r.spanFar > 150, "the cone should widen with distance: " + j(r));
     assert(r.near >= r.full * 0.7 && r.slowed, "point-blank, most of the blast should land (and slow): " + j(r));
@@ -6625,7 +6629,7 @@ const fastForward = (page, seconds, bot) =>
 
   await test("IC art: the 80x120 sheets, landings, 64px portraits and select busts load; every IC (and co-op player 2) draws from them, the old sheets are the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "hackermanAim", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     const files = await page.evaluate(() =>
       Promise.all(
         CHARACTER_ORDER.filter((id) => CHARACTERS[id].bust).map(
@@ -6637,15 +6641,16 @@ const fastForward = (page, seconds, bot) =>
               img.src = CHARACTERS[id].bust;
             })
         )
-      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
+      ).then((busts) => ({ busts, sizes: ["paine3", "painePortraits", "widow3", "tetsu3", "hackerman3", "hackermanAim", "chrome3", "flyer3", "drones3", "flyerPortraits", "sudoPortraits", "heroLanding3", "portraits3"].map((n) => [n, IMG[n].naturalWidth, IMG[n].naturalHeight]), portraits: portraitSheet() }))
     );
     // (v3.3: painted busts, tools/art_portraits.cjs; v3.4's Chrome and Flyer
     // have painted stand-ins until theirs are in: the v3.4 NEW ICs tests)
     assert(files.busts.length >= 3 && files.busts.every((b) => b[1] === 576 && b[2] === 720), "busts: " + JSON.stringify(files.busts));
     // (v3.3: Paine's sheet adds 18 aim rows, Tetsu's 4 rows of twin-katana swings;
     // the owner's Paine art: 29 rows of 112x144 frames, wide enough for her bow; v3.5: + 2 crouch rows;
-    // v3.5.4 the owner's Sudo art: 21 rows of 112x144, rows 11-20 kept for aim rows)
-    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 672, 3024], ["chrome3", 672, 720], ["flyer3", 816, 1872], ["drones3", 240, 36], ["flyerPortraits", 320, 64], ["sudoPortraits", 320, 64], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
+    // v3.5.4 the owner's Sudo art: 21 rows of 112x144, rows 11-20 kept for aim rows;
+    // v3.5.6 his aim sheet: 13 aims x 5 frames of 112x144, from tools/sudo_aim_rig.py)
+    assert(JSON.stringify(files.sizes) === JSON.stringify([["paine3", 672, 4176], ["painePortraits", 320, 64], ["widow3", 480, 2880], ["tetsu3", 480, 1200], ["hackerman3", 672, 3024], ["hackermanAim", 560, 1872], ["chrome3", 672, 720], ["flyer3", 816, 1872], ["drones3", 240, 36], ["flyerPortraits", 320, 64], ["sudoPortraits", 320, 64], ["heroLanding3", 320, 600], ["portraits3", 320, 64]]), "sheets: " + JSON.stringify(files.sizes));
     assert(files.portraits[0] === "portraits3" && files.portraits[1] === 64, "portrait sheet: " + files.portraits);
     await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
     const r = await page.evaluate((fn) => {
@@ -6679,10 +6684,12 @@ const fastForward = (page, seconds, bot) =>
     for (const id of ["paine", "tetsu", "sudo"]) {
       const f = r[id];
       const all = [f.idle, f.run, f.air, f.left, f.look, f.attack];
-      assert(all.every((x) => x.sheet === sheets[id] && x.fw === sizes[id][0] && x.fh === sizes[id][1]), `${id} sheet/frame size: ` + JSON.stringify(f));
+      // (v3.5.6: Sudo's blast plays on his aim sheet)
+      assert(all.every((x) => x.sheet === (x === f.attack && id === "sudo" ? "hackerman-aim.png" : sheets[id]) && x.fw === sizes[id][0] && x.fh === sizes[id][1]), `${id} sheet/frame size: ` + JSON.stringify(f));
       assert(f.idle.fx === 4 && f.idle.row === 2 && f.run.fx === 2 && f.air.fx === 5 && f.left.row === 1 && f.look.row === 3 && f.look.fx === 0, `${id} frames: ` + JSON.stringify(f));
-      // (Paine's bow uses the aim row for the shot's angle: level, facing right = 15 + 4)
-      assert(f.attack.row === (id === "paine" ? 19 : 5) && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
+      // (Paine's bow uses the aim row for the shot's angle: level, facing right = 15 + 4;
+      // Sudo's aim sheet: its level row, 6)
+      assert(f.attack.row === { paine: 19, tetsu: 5, sudo: 6 }[id] && f.attack.fx >= 0 && f.attack.fx <= 3 && f.drawn === true, `${id} attack: ` + JSON.stringify(f.attack));
     }
     assert(r.landing.sheet === "hero-landing3.png" && r.landing.row === 1 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
     assert(r.fallback.idle.sheet === "tetsu.png" && r.fallback.idle.fw === 32 && r.fallback.idle.fh === 48 && r.fallback.drawn === true, "fallback: " + JSON.stringify(r.fallback.idle));
@@ -7927,7 +7934,7 @@ const fastForward = (page, seconds, bot) =>
   await test("v3.5.4 Sudo's painted art in play: the HUD faces (the blast, Time Dilation, hurt, victory) from his strip; his own sheet's hurt, victory and Time Dilation rows, mirrored facing left, the special row playing once as Time Dilation starts; he crouches on his crouch rows and the blast leaves the low emitter; his landing from the shared sheet; his win painting", async () => {
     const { context, page, problems } = await open(browser, url, desktop);
     await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
-    await page.waitForFunction(() => ["hackerman3", "sudoPortraits", "heroLanding3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.waitForFunction(() => ["hackerman3", "hackermanAim", "sudoPortraits", "heroLanding3"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
     await page.evaluate(DUMMY);
     const r = await page.evaluate(() => {
       const p = player;
@@ -8001,7 +8008,9 @@ const fastForward = (page, seconds, bot) =>
       endDilation();
       // the crouch: his rows (6 left / 7 right), the crouched hitbox; the
       // blast from the crouch leaves the low emitter (art.crouch.fx), the
-      // standing one the high one (the empFlash sits on the muzzle)
+      // standing one the high one (the empFlash sits on the muzzle; v3.5.6:
+      // the muzzle of the aim row it plays on, turned down a little at the
+      // crawler)
       reset();
       p.facing = 1;
       out.canCrouch = canCrouch(p);
@@ -8026,7 +8035,8 @@ const fastForward = (page, seconds, bot) =>
           flash = kitFx.find((k) => k.type === "empFlash");
         }
         const pc = centerOf(p);
-        const res = flash && { crouch: !!p.crouch, dx: Math.round((flash.x - pc.x) * 10) / 10, dy: Math.round((flash.y - (p.y + p.h)) * 10) / 10 };
+        const k = low ? -1 : aimStep(art, p.aimAngle, p.facing);
+        const res = flash && { crouch: !!p.crouch, dx: Math.round((flash.x - pc.x) * 10) / 10, dy: Math.round((flash.y - (p.y + p.h)) * 10) / 10, k, want: k >= 0 ? art.aim.muzzles[k][0] : null };
         settings.autoFire = false;
         for (let i = 0; i < 30; i++) update(1 / 60); // the pellets reach the crawler
         if (res) res.hit = t.hp < 500;
@@ -8063,7 +8073,7 @@ const fastForward = (page, seconds, bot) =>
     assert(r.dilation.on && r.dilation.face === 2 && r.dilation.first === 0 && r.dilation.frames === "0,1,2,3,4,-1" && r.dilation.rising && r.dilation.done && r.dilation.idle === 2, "Time Dilation's special row: " + JSON.stringify(r.dilation));
     assert(r.canCrouch && r.crouch.h === 72 && r.crouch.row === 7 && r.crouch.fx === 1 && r.crouch.left === 6, "crouch: " + JSON.stringify([r.canCrouch, r.crouch]));
     assert(r.lowBlast && r.lowBlast.crouch && r.lowBlast.dx === C.crouch[0] && r.lowBlast.dy === C.crouch[1] && r.lowBlast.hit, "the blast from the crouch: " + JSON.stringify(r.lowBlast));
-    assert(r.highBlast && !r.highBlast.crouch && r.highBlast.dx === C.stand[0] && r.highBlast.dy === C.stand[1] && r.highBlast.hit, "the standing blast: " + JSON.stringify(r.highBlast));
+    assert(r.highBlast && !r.highBlast.crouch && r.highBlast.k >= 6 && r.highBlast.k <= 7 && r.highBlast.dx === r.highBlast.want[0] && r.highBlast.dy === r.highBlast.want[1] && r.highBlast.hit, "the standing blast: " + JSON.stringify(r.highBlast));
     assert(r.landing.shared && r.landing.row === 2 && r.landing.fx === 2 && r.landing.fw === 80 && r.landing.fh === 120, "landing: " + JSON.stringify(r.landing));
     assert(!r.win.hidden && r.win.src === "img/sudo-victory.webp", "win painting: " + JSON.stringify(r.win));
     assert(!problems.length, problems.join("; "));
@@ -8091,6 +8101,283 @@ const fastForward = (page, seconds, bot) =>
     const m = C.match(/crouch: \{\s*rows: \[6, 7\][\s\S]*?fx: \{ muzzle: \[([-\d.]+), ([-\d.]+)\]/);
     assert(m && Number(m[1]) > 10 && Number(m[2]) <= -10 && Number(m[2]) > -20, "the crouch muzzle: " + (m && m.slice(1)));
     assert(fs.existsSync(path.join(ROOT, "art/characters/sudo/source/extras/actions-as-delivered.png")), "the delivered actions sheet is kept in source/extras");
+  });
+
+  await test("v3.5.6 Sudo's EMP Blaster follows the aim, his arms on it: his aim sheet (13 aims, straight up to straight down, x the blast's 4 frames and a hold; the level row is his painted attack row pixel for pixel, the soles never move); a blast plays on the row for its aim (facing left mirrored) and leaves that row's muzzle, the readout on its barrel; holding fire he holds the blaster on the live aim between blasts (a mouse behind him turns him round), not while running on the ground (in the air, yes); it's lowered a moment after the last blast, auto-fire keeps it up; crouched, the crouch rows; without the aim sheet, the level rows as before", async () => {
+    const { decodePNG } = require(path.join(ROOT, "tools/art_import.cjs"));
+    const aim = decodePNG(fs.readFileSync(path.join(ROOT, "img/hackerman-aim.png")));
+    const painted = decodePNG(fs.readFileSync(path.join(ROOT, "img/hackerman3.png")));
+    const px = (s, row, col, x, y) => {
+      const i = ((row * 144 + y) * s.w + col * 112 + x) * 4;
+      return s.data.subarray(i, i + 4);
+    };
+    let level = 0; // pixels of the level row that aren't his painted attack row's
+    for (let col = 0; col < 4; col++) {
+      for (let y = 0; y < 144; y++) {
+        for (let x = 0; x < 112; x++) {
+          const a = px(aim, 6, col, x, y);
+          const b = px(painted, 5, col, x, y);
+          if (a[3] !== b[3] || (a[3] > 0 && (a[0] !== b[0] || a[1] !== b[1] || a[2] !== b[2]))) level++;
+        }
+      }
+    }
+    const soles = []; // each frame's lowest solid line: the body stands still, only the arms and blaster move
+    for (let row = 0; row < 13; row++) {
+      for (let col = 0; col < 5; col++) {
+        let low = -1;
+        for (let y = 143; y >= 0 && low < 0; y--) for (let x = 0; x < 112; x++) if (px(aim, row, col, x, y)[3] > 128) low = y;
+        soles.push(low);
+      }
+    }
+    assert(aim.w === 560 && aim.h === 1872, "aim sheet size: " + [aim.w, aim.h]);
+    assert(level === 0, `the level row differs from his painted attack row in ${level} pixels`);
+    assert(soles.every((y) => y === 138), "the soles move: " + soles.join());
+
+    const { context, page, problems } = await open(browser, url, desktop);
+    await startRun(page, { settings: { character: "sudo", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => ["hackerman3", "hackermanAim"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const art = CHARACTERS.sudo.art;
+      const A = art.aim;
+      const out = { rows: sheetRows(IMG.hackermanAim, art.fh), blasts: [], hold: {}, run: {}, after: {} };
+      const rel = (q) => q && [Math.round((q.x - (p.x + p.w / 2)) * 10) / 10, Math.round((q.y - (p.y + p.h)) * 10) / 10];
+      const frame = () => {
+        const f = heroFrame();
+        return { aim: f.sheet === IMG.hackermanAim, own: f.sheet === IMG.hackerman3, row: f.row, fx: f.fx, flip: !!f.flip };
+      };
+      const reset = (patch = {}) => {
+        Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, kbX: 0, onGround: true, moving: false, facing: 1, faceLock: 0, fireAnim: 0, aimHoldT: 0, aimAngle: 0, zapCd: 0, sx: 1, sy: 1, invuln: 99, hurtAnimT: 0, specialPoseT: 0, lookUp: false }, patch);
+        setCrouch(p, false);
+        p.crouchShift = 0;
+        input.keys.clear();
+        input.mouse.zap = false;
+        input.shots.length = 0;
+        settings.autoFire = false;
+        kitFx.length = 0;
+        playerShots.length = 0;
+      };
+      const step = (n) => {
+        for (let i = 0; i < n; i++) update(1 / 60);
+      };
+      // the screen angle `deg` from level toward the facing (+ down)
+      const screen = (deg, facing) => (facing > 0 ? (deg * Math.PI) / 180 : Math.PI - (deg * Math.PI) / 180);
+      // the mouse `dist` px from his centre at that angle
+      const point = (deg, facing, dist = 320) => {
+        const c = centerOf(p);
+        const a = screen(deg, facing);
+        return { x: c.x + Math.cos(a) * dist, y: c.y + Math.sin(a) * dist };
+      };
+      // 1. a tapped blast at each aim, both facings: its row, frame, mirror, muzzle, pellets, readout
+      const df = drawFrame;
+      for (const facing of [1, -1]) {
+        for (const deg of [-90, -60, -30, 0, 30, 60, 90]) {
+          reset({ facing });
+          const c = centerOf(p);
+          const a = screen(deg, facing);
+          input.shots.push({ x: c.x + Math.cos(a) * 600, y: c.y - 10 + Math.sin(a) * 600 });
+          step(1);
+          const flash = kitFx.find((k) => k.type === "empFlash");
+          const ems = playerShots.filter((s) => s.kind === "em");
+          const mean = Math.atan2(ems.reduce((s, e) => s + e.vy, 0), ems.reduce((s, e) => s + e.vx, 0));
+          const calls = [];
+          drawFrame = (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) => {
+            if (img === IMG.hackermanAim) calls.push({ row: sy / sh, fx: sx / sw, flip: !!flip });
+            return df(img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip);
+          };
+          const boxes = [];
+          const sr = ctx.strokeRect;
+          ctx.strokeRect = function (x, y, w, h) {
+            boxes.push([x + w / 2, y + h / 2]);
+            return sr.apply(this, arguments);
+          };
+          try {
+            drawHeroSprite(p.x + p.w / 2, p.y + p.h, 0);
+            drawAttackFx(p.x + p.w / 2, 0);
+          } finally {
+            drawFrame = df;
+            ctx.strokeRect = sr;
+          }
+          const keys = heroAnchor("keys");
+          const k = (deg + 90) / 15;
+          out.blasts.push({
+            facing,
+            deg,
+            k,
+            f: frame(),
+            drawn: calls[0] || null,
+            facingAfter: p.facing,
+            muzzle: flash && rel(flash),
+            want: [facing * A.muzzles[k][0][0], A.muzzles[k][0][1]],
+            off: Math.round(Math.abs(Math.atan2(Math.sin(mean - a), Math.cos(mean - a))) * 100) / 100,
+            readout: !!keys && boxes.some((b) => Math.abs(b[0] - keys.x) < 0.5 && Math.abs(b[1] - (keys.y - 9)) < 0.5),
+            keys: rel(keys),
+          });
+        }
+      }
+      // 2. fire held (the mouse): the hold frame on the live aim between blasts
+      reset();
+      input.mouse.zap = true;
+      Object.assign(input.mouse, point(-45, 1));
+      step(1); // the blast
+      out.hold.blast = frame();
+      step(18); // 0.3 s: the blast has played (0.26 s), the next is 0.7 s off
+      out.hold.up = frame();
+      Object.assign(input.mouse, point(30, 1));
+      step(1);
+      out.hold.down = frame();
+      out.hold.muzzle = rel(heroAnchor("muzzle"));
+      Object.assign(input.mouse, point(-20, -1)); // behind him, a little up
+      step(1);
+      out.hold.behind = { facing: p.facing, f: frame() }; // (the blast just now still holds his facing)
+      step(12); // 0.53 s: he turns round to it
+      Object.assign(input.mouse, point(-20, -1));
+      step(1);
+      out.hold.turned = { facing: p.facing, f: frame() };
+      // 3. running on the ground: the run cycle between blasts; in the air the blaster stays up
+      reset();
+      input.mouse.zap = true;
+      input.keys.add("KeyD");
+      Object.assign(input.mouse, point(-30, 1));
+      step(1);
+      out.run.blast = frame();
+      step(20);
+      Object.assign(input.mouse, point(-30, 1));
+      step(1);
+      out.run.between = { moving: p.moving, ground: p.onGround, f: frame() };
+      input.jumpQueued = true;
+      step(4);
+      Object.assign(input.mouse, point(-30, 1));
+      step(1);
+      out.run.air = { ground: p.onGround, f: frame() };
+      // 4. one tapped blast: held up AIM_POSE.hold s, then lowered
+      reset();
+      const c = centerOf(p);
+      input.shots.push({ x: c.x + 400, y: c.y - 10 - 400 });
+      step(1);
+      step(29);
+      out.after.half = frame(); // 0.5 s
+      step(36);
+      out.after.later = frame(); // 1.1 s
+      out.after.hold = AIM_POSE.hold;
+      // 5. auto-fire at a target ahead: the blaster stays up between blasts
+      reset();
+      step(40); // (the camera on him)
+      const t = __dummy("crawler", centerOf(p).x + 300, { hp: 1e9, maxHp: 1e9, stun: 99 });
+      settings.autoFire = true;
+      const seen = [];
+      let blasts = 0;
+      for (let i = 0; i < 120; i++) {
+        const cd = p.zapCd;
+        step(1);
+        if (p.zapCd > cd) blasts++;
+        Object.assign(t, { x: p.x + 300, vx: 0 });
+        if (blasts) seen.push(frame().aim);
+      }
+      out.auto = { blasts, frames: seen.length, up: seen.every(Boolean) };
+      t.dead = true;
+      // 6. crouched: the crouch rows, not the aim rows
+      reset();
+      input.keys.add("KeyS");
+      step(20);
+      const cc = centerOf(p);
+      input.shots.push({ x: cc.x + 500, y: cc.y - 10 });
+      step(1);
+      out.crouch = { crouch: p.crouch, f: frame() };
+      // ...and a steep shot from the crouch stands him up as it fires: it
+      // leaves the standing blaster, turned up
+      step(60);
+      const lowC = centerOf(p);
+      const wasCrouched = p.crouch;
+      input.shots.push({ x: lowC.x + 300, y: lowC.y - 10 - 520 }); // 60 degrees up
+      step(1);
+      const sf = kitFx.find((k) => k.type === "empFlash");
+      out.crouch.steep = { was: wasCrouched, crouch: p.crouch, f: frame(), muzzle: sf && rel(sf), want: A.muzzles[2][0] };
+      // 7. the keys: the blast snaps to a target near the aim (the assist);
+      // between blasts the blaster stays on it while the keys don't change,
+      // and follows a new direction; standing in the hold, the glasses'
+      // glint sits on the firing stance's lens (the idle's is higher)
+      reset();
+      step(40);
+      const kc = centerOf(p);
+      const tk = __dummy("crawler", kc.x + 400, { hp: 1e9, maxHp: 1e9, stun: 99 });
+      const pinK = () => Object.assign(tk, { x: kc.x + 400 - tk.w / 2, y: kc.y - 10 - 120 - tk.h / 2, vx: 0, vy: 0 }); // (17 degrees up)
+      const stepK = (n) => {
+        for (let i = 0; i < n; i++) {
+          pinK();
+          update(1 / 60);
+        }
+      };
+      input.keys.add("KeyJ");
+      stepK(1);
+      out.keys = { blast: frame() };
+      stepK(20);
+      out.keys.held = frame();
+      const glows = [];
+      const gl = glow;
+      glow = (x, y, r, color) => {
+        glows.push({ x, y, color });
+        return gl(x, y, r, color);
+      };
+      try {
+        drawAttackFx(p.x + p.w / 2, Math.PI / 2 / 0.7); // (the glint's moment)
+      } finally {
+        glow = gl;
+      }
+      const lensAt = heroPoint(A.glint);
+      out.keys.glint = glows.some((g) => g.color === "rgba(25,245,255,0.9)" && Math.abs(g.x - lensAt.x) < 0.5 && Math.abs(g.y - lensAt.y) < 0.5);
+      out.keys.lens = rel(lensAt);
+      input.keys.add("KeyW");
+      stepK(1);
+      out.keys.up = frame();
+      tk.dead = true;
+      // 8. no aim sheet (not loaded): the painted level attack row and its muzzle, as before
+      const keep = IMG.hackermanAim;
+      IMG.hackermanAim = new Image();
+      reset();
+      const c2 = centerOf(p);
+      input.shots.push({ x: c2.x + 400, y: c2.y - 10 - 400 });
+      step(1);
+      const fl = kitFx.find((k) => k.type === "empFlash");
+      out.fallback = { f: frame(), muzzle: fl && rel(fl) };
+      step(30);
+      out.fallback.after = frame();
+      IMG.hackermanAim = keep;
+      reset();
+      render(performance.now() / 1000);
+      return out;
+    });
+    const near = (q, w, d = 0.11) => !!q && !!w && Math.abs(q[0] - w[0]) < d && Math.abs(q[1] - w[1]) < d;
+    assert(r.rows === 13, "aim rows loaded: " + r.rows);
+    for (const b of r.blasts) {
+      const s = JSON.stringify(b);
+      assert(b.f.aim && b.f.row === b.k && b.f.fx === 0 && b.f.flip === b.facing < 0 && b.facingAfter === b.facing, "the blast's frame: " + s);
+      assert(b.drawn && b.drawn.row === b.k && b.drawn.fx === 0 && b.drawn.flip === b.facing < 0, "the frame drawn: " + s);
+      assert(b.muzzle && Math.abs(b.muzzle[0] - b.want[0]) < 0.11 && Math.abs(b.muzzle[1] - b.want[1]) < 0.11, "the blast leaves the row's muzzle: " + s);
+      assert(b.off < 0.12 && b.readout, "the pellets fly the aim, the readout sits on the barrel: " + s);
+    }
+    const by = (deg) => r.blasts.find((b) => b.facing === 1 && b.deg === deg);
+    assert(by(-90).muzzle[1] < -95 && by(-90).keys[1] < -60 && by(90).muzzle[1] > -20 && Math.abs(by(90).muzzle[0]) < 15, "up is over his head, down is at his feet: " + JSON.stringify([by(-90), by(90)]));
+    const ys = [-90, -60, -30, 0, 30, 60, 90].map((d) => by(d).muzzle[1]);
+    assert(ys.every((y, i) => i === 0 || y > ys[i - 1]), "the muzzle lowers as the aim does: " + ys);
+    const H = r.hold;
+    assert(H.blast.aim && H.blast.row === 3 && H.blast.fx === 0, "held fire: the blast: " + JSON.stringify(H.blast));
+    assert(H.up.aim && H.up.row === 3 && H.up.fx === 4 && H.down.aim && H.down.row === 8 && H.down.fx === 4, "held fire: the hold frame follows the mouse: " + JSON.stringify(H));
+    assert(near(H.muzzle, r.blasts.find((b) => b.facing === 1 && b.deg === 30).want), "the hold's muzzle: " + JSON.stringify(H.muzzle));
+    assert(H.behind.facing === 1 && H.behind.f.own && H.turned.facing === -1 && H.turned.f.aim && H.turned.f.flip && H.turned.f.row === 5 && H.turned.f.fx === 4, "a mouse behind him turns him round: " + JSON.stringify([H.behind, H.turned]));
+    assert(r.run.blast.aim && r.run.between.moving && r.run.between.ground && r.run.between.f.own && !r.run.air.ground && r.run.air.f.aim && r.run.air.f.fx === 4, "running: " + JSON.stringify(r.run));
+    assert(r.after.hold > 0.7 && r.after.half.aim && r.after.half.fx === 4 && r.after.half.row === 3 && r.after.later.own, "after one blast: " + JSON.stringify(r.after));
+    assert(r.auto.blasts >= 2 && r.auto.frames > 60 && r.auto.up, "auto-fire drops the blaster between blasts: " + JSON.stringify(r.auto));
+    assert(r.crouch.crouch && r.crouch.f.own && r.crouch.f.row === 7, "crouched: " + JSON.stringify(r.crouch));
+    const K = r.keys;
+    assert(K.blast.aim && K.blast.row === 5 && K.blast.fx === 0 && K.held.aim && K.held.row === 5 && K.held.fx === 4 && K.up.aim && K.up.row === 0 && K.up.fx === 4, "keys: the hold stays on the snapped target, then follows the keys: " + JSON.stringify(K));
+    assert(K.glint && K.lens[1] < -65 && K.lens[1] > -78, "the glint on the hold's lens: " + JSON.stringify(K));
+    const S = r.crouch.steep;
+    assert(S.was && !S.crouch && S.f.aim && S.f.row === 2 && S.f.fx === 0 && near(S.muzzle, S.want), "a steep shot from the crouch: " + JSON.stringify(S));
+    assert(r.fallback.f.own && r.fallback.f.row === 5 && r.fallback.f.fx === 0 && near(r.fallback.muzzle, [36.7, -34.7]) && r.fallback.after.own, "no aim sheet: " + JSON.stringify(r.fallback));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
   });
 
   await test("v3.4 Flyer's Shock Stomp, her special weapon: from the ground the craft hops, dives and slams, untouchable all the way (FUEL spent, a shockwave); in the air it dives at once; level 4 rolls shockwaves along the floor; auto special stomps a crowd and rides out a laser", async () => {

@@ -77,6 +77,9 @@ function makePlayerBody() {
     pierceFlash: 0,
     flamePortraitT: 0,
     specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
+    aimHoldT: 0, // v3.5.6: Sudo keeps his blaster up this long more (aimPose, trackAim)
+    aimAngle: 0, // ...pointed this way (the shot's, or the held aim between shots)
+    aimRaw: 0, // the aim the last blast had before the assist snapped it to a target
     speech: null,
     speechCd: 0,
     trail: [],
@@ -196,6 +199,9 @@ function freshPlayer(char) {
     pierceFlash: 0,
     flamePortraitT: 0,
     specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
+    aimHoldT: 0, // v3.5.6: Sudo keeps his blaster up this long more (aimPose, trackAim)
+    aimAngle: 0, // ...pointed this way (the shot's, or the held aim between shots)
+    aimRaw: 0, // the aim the last blast had before the assist snapped it to a target
     speech: null,
     speechCd: 0,
     combo: 0,
@@ -449,6 +455,22 @@ function holdAim() {
   const m = moveAxis();
   if (!m.analog && (m.x || m.y)) return { x: m.x, y: m.y, assist: true }; // keys
   return { x: player.facing, y: 0, assist: true };
+}
+
+// v3.5.6 Where Sudo's blaster points between blasts (aimPose): while fire is
+// held, the live aim; standing still, a held aim behind him turns him round.
+// A blast sets its own aim and holds it while it plays (kits.js
+// updateEmitter). Keys and sticks snap a blast to a target near their aim
+// (aim.assist): while they still point as they did, it stays on the target.
+function trackAim(p, dt) {
+  p.aimHoldT = Math.max(0, (p.aimHoldT || 0) - dt);
+  if (!zapHeld() || p.fireAnim > 0) return;
+  const aim = holdAim();
+  let angle = Math.atan2(aim.y, aim.x);
+  if (aim.assist && p.aimHoldT > 0 && Math.abs(angleDiff(p.aimRaw || 0, angle)) < 0.05) angle = p.aimAngle;
+  if (!p.moving && p.faceLock <= 0 && Math.abs(aimPitch(angle, p.facing)) > AIM_POSE.behind) p.facing = -p.facing;
+  p.aimAngle = angle;
+  p.aimHoldT = Math.max(p.aimHoldT, 0.15);
 }
 
 // Auto-fire: pick the nearest enemy on screen and lead it a little
@@ -811,7 +833,7 @@ const sheetRows = (img, fh) => Math.floor((img.naturalHeight || img.height || 0)
 // aim rows (an older sheet: the level attack rows are used instead)
 // (A: another set of aim rows in the same shape, e.g. art.crouch.aim)
 function aimStep(art, angle, facing, A = art && art.aim) {
-  if (!A || sheetRows(IMG[art.img], art.fh) < Math.max(A.rows[0], A.rows[1]) + A.n) return -1;
+  if (!A || sheetRows(IMG[A.img || art.img], art.fh) < Math.max(A.rows[0], A.rows[1]) + A.n) return -1; // (v3.5.6: rows on their own sheet, A.img)
   const pitch = (aimPitch(angle, facing) * 180) / Math.PI; // + is down
   return clamp(Math.round((pitch - A.from) / A.step), 0, A.n - 1);
 }
@@ -876,6 +898,29 @@ function crouchFrame(art, sheet) {
   return { sheet, row, fx, tint: null, fw: art.fw, fh: art.fh };
 }
 
+// v3.5.6 Sudo's EMP Blaster follows the aim, his arms on it: the aim rows on
+// their own sheet (art.aim.img; Paine's aim rows are her bow's). The frame
+// to show (or null): the blast's 4 frames at the shot's aim, then the hold
+// frame at the live aim while fire is held (or AIM_POSE.hold s after a
+// blast), unless he's running on the ground or the aim is behind him.
+// `aim`: the aim row (its muzzle and keys anchors, heroAnchor).
+const AIM_POSE = {
+  hold: 0.9, // s the blaster stays up after a blast (more than the cooldown: steady fire never drops it)
+  behind: (100 * Math.PI) / 180, // a held aim this far from level is behind him: no hold pose (standing still, it turns him round: trackAim)
+};
+function aimPose(art) {
+  const A = art.aim;
+  const p = player;
+  if (!A || !A.img || p.lookUp) return null;
+  const phase = p.fireAnim > 0 ? attackPhase(p) : -1;
+  const angle = p.aimAngle || 0;
+  if (phase < 0 && (!(p.aimHoldT > 0) || (p.onGround && p.moving) || Math.abs(aimPitch(angle, p.facing)) > AIM_POSE.behind)) return null;
+  const k = aimStep(art, angle, p.facing, A);
+  if (k < 0) return null;
+  const side = p.facing < 0 ? 0 : 1;
+  return { sheet: IMG[A.img], row: A.rows[side] + k, fx: phase >= 0 ? phase : A.hold, tint: null, flip: !!A.flip && side === 0, fw: art.fw, fh: art.fh, aim: k };
+}
+
 // Which sheet / row / frame to draw: walking, or the attack pose while firing
 // (fw/fh: the sheet's frame size; the hero is always drawn 80x120)
 function heroFrame() {
@@ -913,6 +958,8 @@ function heroFrame() {
     }
     const crouched = crouchFrame(art, sheet); // v3.5
     if (crouched) return crouched;
+    const aimed = aimPose(art); // v3.5.6 (Sudo's blaster on his aim rows)
+    if (aimed) return aimed;
     const hammer = p.char === "chrome" && (p.smash || p.smashT > 0);
     if (hammer && !p.lookUp) return { sheet, row: ch.sprite.attackRows[p.facing < 0 ? 0 : 1], fx: hammerFrame(), tint: null, fw: art.fw, fh: art.fh };
     if ((p.fireAnim > 0 || bow) && !p.lookUp && p.char !== "chrome") {
@@ -987,8 +1034,14 @@ function heroAnchor(name, frame) {
   const p = player;
   if (name === "tip") return bowTip(p.fireAngle || 0, p.draw ? bowFrame() : 1);
   if (name === "muzzle" && fx.muzzles) {
+    const shown = heroFrame();
+    if (shown.aim >= 0) return heroPoint(heroArt().aim.muzzles[shown.aim][frame !== undefined ? frame : shown.fx]); // v3.5.6: the aim row's
     const f = frame !== undefined ? frame : p.fireAnim > 0 ? Math.min(3, Math.floor((1 - p.fireAnim / p.fireAnimMax) * 4)) : -1;
     return heroPoint(f >= 0 ? fx.muzzles[f] : fx.idleMuzzle || fx.muzzle);
+  }
+  if (name === "keys") {
+    const shown = heroFrame();
+    if (shown.aim >= 0) return heroPoint(heroArt().aim.keys[shown.aim]);
   }
   return fx[name] ? heroPoint(fx[name]) : null;
 }
@@ -1077,8 +1130,11 @@ function drawAttackFx(cx, time) {
   } else if (p.char === "sudo") {
     if (p.fireAnim > 0) {
       // a little holographic readout over the blaster's status screen (the
-      // older sheets: a keyboard over the laptop on his arm)
-      const keys = spot(art.keys, cx + p.facing * 34, p.y + 58);
+      // older sheets: a keyboard over the laptop on his arm); v3.5.6: on the
+      // aim rows, the spots of the row on show
+      const shown = heroFrame();
+      const A = shown.aim >= 0 ? heroArt().aim : null;
+      const keys = A ? heroPoint(A.keys[shown.aim]) : spot(art.keys, cx + p.facing * 34, p.y + 58);
       const kw = art.muzzles ? 18 : 36;
       const kx = keys.x;
       const ky = keys.y - (art.muzzles ? 9 : 0);
@@ -1087,10 +1143,12 @@ function drawAttackFx(cx, time) {
       ctx.strokeStyle = "rgba(90,255,122,0.8)";
       ctx.lineWidth = 2;
       ctx.strokeRect(kx - kw / 2, ky - 6, kw, 12);
-      const dish = spot(art.muzzle, hand.x, hand.y);
+      const dish = A ? heroPoint(A.muzzles[shown.aim][0]) : spot(art.muzzle, hand.x, hand.y);
       if (fresh) glow(dish.x, dish.y, 40, "rgba(90,255,122,0.9)");
     } else if (p.onGround && !p.moving && Math.sin(time * 0.7) > 0.92) {
-      const lens = spot(art.glint, cx + p.facing * 20, p.y + 30);
+      const shown = heroFrame();
+      const A = shown.aim >= 0 ? heroArt().aim : null; // (v3.5.6: holding his aim, the firing stance's lens)
+      const lens = A && A.glint ? heroPoint(A.glint) : spot(art.glint, cx + p.facing * 20, p.y + 30);
       glow(lens.x, lens.y, 10, "rgba(25,245,255,0.9)"); // glasses glint
     }
   } else if (p.char === "tetsu" && p.onGround && !p.moving && p.fireAnim <= 0 && Math.sin(time * 0.9) > 0.95) {

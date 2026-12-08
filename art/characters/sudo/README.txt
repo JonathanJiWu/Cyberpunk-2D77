@@ -1,5 +1,5 @@
 SUDO ("HACKERMAN") - ART KIT: START HERE
-Cyberpunk 2D77 v3.5.5 (2026-12-07). Everything about the art of one
+Cyberpunk 2D77 v3.5.6 (2026-12-08). Everything about the art of one
 playable hero, SUDO, is in this folder: who he is, his look, the
 style, every pose, the exact layouts, ready prompts, a checker, the
 delivered images and his retired look. Nothing outside it is needed.
@@ -16,6 +16,8 @@ STATUS (v3.5.5, 2026-12-07): DELIVERED AND IN THE GAME
   own landing crouch (the top of his hair 108 px above the ground
   line; the row as delivered: source/extras/actions-as-delivered.png).
   check_delivery.py: no FAIL, no WARN.
+- v3.5.6: his blaster follows the aim in game; the game builds those
+  frames from the delivered firing frame (BRIEF.txt 13.).
 - A hand-drawn crouch row, a replacement image or a later aim.png
   follows this kit.
 
@@ -38,8 +40,8 @@ WHAT TO MAKE (PNG, THESE EXACT NAMES, INTO source/)
   portrait-special.png   896x1200  painting: Time Dilation
   portrait-hurt.png      896x1200  painting: hurt (PG)
   portrait-victory.png   896x1200  painting: he won
-Not now: aim.png (the owner's decision; its template is kept for
-later).
+Not now: aim.png (the owner's decision: the game builds his aims from
+the firing frame, BRIEF.txt 13.; its template is kept for later).
 
 THE ORDER
 1. portrait-default: it fixes his face, hair, glasses, outfit, colours

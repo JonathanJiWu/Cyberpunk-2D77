@@ -87,6 +87,7 @@ loadImage("portraits2", "img/portraits2.png"); // 3 portraits of 48x48
 loadImage("widow3", "img/widow3.png"); // 6 rows x 6 frames of 80x120 (cols 4/5: idle, airborne)
 loadImage("tetsu3", "img/tetsu3.png"); // same layout
 loadImage("hackerman3", "img/hackerman3.png"); // same layout
+loadImage("hackermanAim", "img/hackerman-aim.png"); // v3.5.6: his EMP Blaster at 13 aims, 5 frames each, facing right (tools/sudo_aim_rig.py)
 // v3.4: Chrome (112x120 frames: the hammer swings wide) and Flyer (rows 6/7:
 // Shock Stomp), her Hornet Drones (tools/art_ics.py, tools/art_props.py);
 // js/icart.js paints stand-ins in the same layouts until these load

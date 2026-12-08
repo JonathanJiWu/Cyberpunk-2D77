@@ -1,5 +1,5 @@
 SUDO ("HACKERMAN") - INTEGRATION (FOR THE GAME'S DEVELOPER)
-Cyberpunk 2D77 v3.5.5 (2026-12-07). How a delivery in source/ goes
+Cyberpunk 2D77 v3.5.6 (2026-12-08). How a delivery in source/ goes
 into the game: the checks, the import, the anchors, the code and the
 tests. The artist needs none of this (README.txt, BRIEF.txt). Paths
 are from the repository root, where this folder is
@@ -17,6 +17,10 @@ look and its hip-height blast: BRIEF.txt 4.). check_delivery.py: no
 FAIL, no WARN. For a hand-drawn crouch row or a later aim.png: steps
 1-4 again, then the tests' crouch heights (the "v3.5.5 Sudo's crouch"
 test); the code needs nothing new (aim.png: the last item of 5.).
+v3.5.6: his blaster follows the aim, from aim frames the game builds
+out of the delivered firing frame: tools/sudo_aim_rig.py writes
+img/hackerman-aim.png and prints CHARACTERS.sudo.art.aim (5., "His
+aims"). A new combat.png means re-running it (a new firing frame).
 "THE FILES TODAY" below lists the files from before the import (now
 fallbacks).
 
@@ -152,11 +156,32 @@ Still to write with his art (WRITTEN in v3.5.4):
   PAINTED and LANDING_IMPORTED (make_landing keeps his row).
 - tools/art_portraits.cjs: add sudo: 2 to IMPORTED_CELLS, so a full run
   keeps his portraits3 cell. Done.
-- Only if aim.png is made: art.aim = { rows: [11, 16], n: 5, from: -90,
-  step: 45, muzzle: [printed x5] }; heroFrame aims his attack row by
-  the shot's angle (aimStep), heroAnchor's "muzzle" reads
-  art.aim.muzzle[k] while he attacks standing, and the EMP Blaster
-  anchor test aims level (fireAngle 0).
+- His aims (v3.5.6, WRITTEN): python3 tools/sudo_aim_rig.py (Pillow
+  and numpy; ~35 s) builds img/hackerman-aim.png from the 512x512
+  master of the firing frame
+  (source/extras/individual_frames/combat/attack_0_fire.png). The
+  sheet is 13 rows x 5 of 112x144; row k aims -90 + 15k; the columns
+  are fire, recoil, pump, recover and hold. It is written on
+  hackerman3.png's palette, and row 6 is hackerman3 row 5. The tool
+  prints art.aim for database.js:
+    { img: "hackermanAim", rows: [0, 0], flip: true, n: 13, from: -90,
+      step: 15, hold: 4, muzzles: [13 rows x 5 frames], keys: [13],
+      glint: the near lens in the hold frames }
+  core.js loads hackermanAim. player.js aimPose picks the frame: the
+  blast at its aim (p.aimAngle, set in kits.js updateEmitter, which
+  also takes the blast's muzzle from that row via empMuzzle(angle)),
+  then the hold on the live aim (trackAim) while fire is held or
+  AIM_POSE.hold s after a blast. heroAnchor's "muzzle" / "keys" and
+  drawAttackFx read the row on show. A sheet that hasn't loaded: the
+  level rows, as before.
+- Only if aim.png is painted (BRIEF.txt 13.): it imports to rows 11-20
+  of hackerman3.png (-90, -45, 0, +45, +90; left, right). To play it
+  instead, set art.aim = { img: "hackerman3", rows: [11, 16], n: 5,
+  from: -90, step: 45, hold: 3 (its recover frame), muzzles, keys }:
+  no flip (its left rows are mirrored copies). Measure "muzzle" in
+  every frame (the spec's art.aim.muzzle measures frame 0 only), and
+  "keys" per row. Then update the v3.5.6 test's rows and its pixel
+  check.
 
 6. THE TESTS (tests/game.test.cjs; search for the quoted text)
 - '["hackerman3", 480, 720]' (the pinned sheet sizes): -> 672, 3024;
@@ -180,7 +205,13 @@ Still to write with his art (WRITTEN in v3.5.4):
 - "IC art: Sudo's EMP Blaster: muzzle anchors per attack frame" and
   "Hackerman's EMP Blaster: a shotgun from the art's muzzle":
   unchanged; they read the new fx (the fire frame's muzzle must be
-  more than 10 game px ahead of his feet: BRIEF.txt 11.).
+  more than 10 game px ahead of his feet: BRIEF.txt 11.). (v3.5.6: the
+  second one takes the aim row's muzzle; its target is up-forward.)
+- v3.5.6, the aims: "v3.5.6 Sudo's EMP Blaster follows the aim"
+  checks the sheet (size, row 6 = hackerman3 row 5, soles on row
+  138) and the aims in play. The pinned sheet sizes include
+  ["hackermanAim", 560, 1872], and the IC frames test expects his
+  blast on hackerman-aim.png row 6.
 - Add a test for his art in play (as the existing "painted art in
   play" test does for another hero): the HUD faces from his strip in
   each state, the hurt and victory rows (mirrored facing left), the

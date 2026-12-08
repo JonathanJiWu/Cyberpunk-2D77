@@ -1,5 +1,5 @@
 SUDO ("HACKERMAN") - DESIGN BRIEF
-Cyberpunk 2D77 v3.5.5 (2026-12-07). The complete design for his art:
+Cyberpunk 2D77 v3.5.6 (2026-12-08). The complete design for his art:
 who he is, his look, the style, the palette, every pose cell by cell,
 the portraits and the rules. This folder is self-contained:
 nothing outside it is needed. Start with README.txt.
@@ -21,6 +21,9 @@ art/characters/sudo); the roundtrip passes.
   delivery's own deep crouch (movement 3,1, the landing's impact):
   the hair 108 px above the ground line, 120 with the antenna (12.).
   The row as delivered: source/extras/actions-as-delivered.png.
+- v3.5.6: his blaster follows the aim in game, at 13 angles. The game
+  builds those frames from his firing frame (combat 0,0): nothing to
+  paint (13.).
 - check_delivery.py: no FAIL, no WARN.
 Any later image or redraw follows this brief.
 
@@ -28,7 +31,7 @@ CONTENTS
  1. THE GAME AND HOW IT USES THE ART   10. movement.png, CELL BY CELL
  2. WHO HE IS                          11. combat.png, CELL BY CELL
  3. HIS LOOK (AS DELIVERED)            12. actions.png, CELL BY CELL
- 4. DECIDED BY THE OWNER               13. aim.png (NOT NOW)
+ 4. DECIDED BY THE OWNER               13. AIMING (BUILT BY THE GAME)
  5. HARD RULES                         14. TIMINGS
  6. THE STYLE                          15. THE PORTRAITS
  7. PALETTE                            16. MAKING THE IMAGES
@@ -153,7 +156,7 @@ the glare on the glasses and the white shoes.
   violet and cyan, and its idle glint on his glasses cyan: the game
   draws those, not you.
 - The lore's "microwave": no visible part.
-- aim.png: not made for now (13.).
+- aim.png: not painted; the game builds his aims (13.).
 The look before the delivery (reference/old-*.png) is retired (17.).
 
 5. HARD RULES (THEY NEVER BEND)
@@ -409,11 +412,25 @@ row 3, special, Time Dilation: a hand to the glasses | hands up to
   emitter's own keyboard: the holo keyboard and the slowed code are
   the game's.
 
-13. aim.png (NOT NOW)
-- DECIDED: not made for now; every shot shows the level frames.
-- Its template stays in templates/ for later: 4 x 4 cells of 300x224;
-  rows straight up (-90), up (-45), down (+45) and straight down (+90,
-  airborne); each fire, recoil, pump, recover.
+13. AIMING (BUILT BY THE GAME)
+- DECIDED: aim.png is not painted. Since v3.5.6 the game builds his
+  aims from your firing frame (combat 0,0). It has 13 angles, from
+  straight up to straight down every 15 degrees, each with fire,
+  recoil, pump, recover and a hold between shots.
+  - The emitter turns about its rear grip, with his right hand on it
+    and the painted sleeve bent to follow.
+  - His left hand holds the U-bar, sliding back along the barrel
+    when the bar is out of reach, and behind him when aimed nearly
+    straight up or down.
+  - His head stays in front, so his face is never covered.
+  The level angle is your attack row itself.
+- So the firing frame matters most: both hands clearly on the
+  emitter (left on the U-bar, right on the rear grip), the ring's
+  centre clear.
+- A painted aim.png could still replace the built angles. Its
+  template stays in templates/: 4 x 4 cells of 300x224; rows straight
+  up (-90), up (-45), down (+45) and straight down (+90, airborne);
+  each fire, recoil, pump, recover.
 
 14. TIMINGS (THE GAME'S)
 - Run: 4 frames at 10 a second, looping. Idle and jump: held.

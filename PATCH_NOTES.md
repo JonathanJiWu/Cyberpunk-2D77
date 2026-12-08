@@ -1,5 +1,49 @@
 # Patch Notes
 
+## v3.5.6: Hackerman aims his blaster (2026-12-08)
+
+Hackerman now swings his EMP Blaster round to wherever you aim, with both hands on it.
+
+### Hackerman
+- **The blaster follows your aim**, from straight up to straight down in 15° steps, whatever aims it: the mouse, a finger, the aim stick, the keys or auto-fire.
+  - His right hand stays on the rear grip, and the arm bends to follow it.
+  - His left hand holds the front bar, or slides back along the barrel when the bar is out of reach. Aimed nearly straight up or down, it drops behind him.
+  - Aimed up, the emitter rises past his face; aimed down, it points at his feet. His face is never covered.
+- **Each blast plays at its angle:** fire, recoil, pump and recover. The lens flashes white-hot and cools.
+  - The blast leaves the ring wherever it points.
+  - The status readout rides on the barrel.
+- **He holds his aim between blasts:**
+  - While you hold fire, the blaster stays up and tracks the aim.
+  - With the keys or a stick, a blast snaps to a target near your aim. Between blasts the blaster stays on that target until you change direction.
+  - It stays up 0.9 s after the last blast. That's longer than the cooldown, so steady fire (auto-fire too) never drops it.
+  - Standing still, aiming behind him turns him round.
+  - Running on the ground, he carries it at the hip as before. In the air he keeps it up.
+  - The glint on his glasses sits on the lens: his head is lower in the firing stance.
+- **Level shots look exactly as before:** the level aim is his painted attack. Shots from the crouch still use his crouch frames.
+- **A steep shot from the crouch stands him up as it fires.** It used to stand him up a frame later, so that blast left from the crouched emitter at his knees. Now it leaves the raised blaster.
+
+### Under the hood
+- **His aim sheet, `img/hackerman-aim.png`:**
+  - 13 aims × 5 frames (fire, recoil, pump, recover and a hold), 112×144 each;
+  - drawn facing right, mirrored for left;
+  - on his main sheet's own 256 colours, 133 KB.
+- **`tools/sudo_aim_rig.py` builds it from his painted firing frame:**
+  - It cuts the frame into a 2D rig and turns the emitter about the rear grip, his right hand with it.
+  - It bends the painted right sleeve to the new wrist and reaches the left hand for the front bar.
+  - It fills in the jacket, shirt, belt and jeans the emitter used to cover, and hangs the pack's hose.
+  - It scales to game size as the importer does, and prints each frame's muzzle and readout spots for `js/database.js`.
+  - The art kit's optional hand-painted `aim.png` would still replace it.
+- **The aim code is generic.** `art.aim` can name its own image (with a mirror, a hold frame, and muzzles per frame and readout spots per row):
+  - `aimPose` (player.js) picks the frame to show;
+  - `trackAim` keeps the held aim between blasts;
+  - the blast's muzzle, the muzzle glow and the readout follow the aim row on show.
+  - If the aim sheet hasn't loaded, he uses his level frames as before. Paine's bow rows are unchanged.
+- **Tests:**
+  - a new test checks his aim sheet (the level row is his painted attack, pixel for pixel; the feet never move);
+  - it checks the blast at 7 aims in both facings (row, mirror, muzzle, pellets and readout);
+  - it checks the hold while fire is held (and turning round to a mouse behind him), no hold while running on the ground, the 0.9 s hold after a blast, auto-fire keeping it up, the crouch (a steep shot standing him up), the keys' snapped target held and the glint, and the level frames when the aim sheet is missing;
+  - the older blaster tests now expect the aim row's muzzle.
+
 ## v3.5.5: Hackerman's lower crouch (2026-12-07)
 
 Hackerman's crouch is redone lower, and the look of his new art is now his official design.

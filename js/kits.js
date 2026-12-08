@@ -621,18 +621,23 @@ const EMP = {
 
 // Where the blast leaves the EMP Blaster: the hero art's muzzle (or dish)
 // anchor, read live so a redrawn prop just works; the old sheets fire from
-// his chest
-function empMuzzle() {
+// his chest. v3.5.6: standing, the muzzle of the aim row for `angle` (the
+// blaster turned that way: player.js aimPose), when his aim rows are loaded.
+function empMuzzle(angle) {
   const p = player;
   const pc = centerOf(p);
   const fx = heroFx() || {}; // (crouched: the muzzle down low)
-  const a = fx.muzzle || fx.dish || fx.blaster;
+  const art = heroArt();
+  const A = art && art.aim;
+  const k = A && A.img && A.muzzles && !p.crouch && angle !== undefined ? aimStep(art, angle, p.facing, A) : -1;
+  const a = k >= 0 ? A.muzzles[k][0] : fx.muzzle || fx.dish || fx.blaster;
   return a ? { x: pc.x + p.facing * a[0], y: p.y + p.h + a[1] } : { x: pc.x + p.facing * 30, y: pc.y - 10 };
 }
 
 function updateEmitter(dt) {
   const p = player;
   const M = stats.em;
+  trackAim(p, dt); // v3.5.6: the blaster follows a held aim between blasts (player.js)
   p.zapCd -= dt;
   if (p.zapCd > 0) return;
   const aim = primaryAim(M.range + 200, EMP.speed);
@@ -654,7 +659,13 @@ function updateEmitter(dt) {
   }
   const a0 = Math.atan2(ty - sy, tx - pc.x);
   faceToward(Math.cos(a0), a0);
-  const mz = empMuzzle();
+  // v3.5.6: a steep shot stands him up as it fires (canCrouch would, a
+  // frame later): it leaves the standing blaster, turned to its aim
+  if (p.crouch && Math.abs(aimPitch(a0, p.facing)) > CROUCH.band) setCrouch(p, false);
+  p.aimAngle = a0; // v3.5.6: the aim row the blast plays on (and the hold after it)
+  p.aimRaw = Math.atan2(aim.y, aim.x); // (before the assist: trackAim)
+  p.aimHoldT = AIM_POSE.hold;
+  const mz = empMuzzle(a0);
   // from the muzzle to the target (anything closer than the muzzle: from his chest)
   const a = Math.hypot(tx - pc.x, ty - sy) > 70 ? Math.atan2(ty - mz.y, tx - mz.x) : Math.atan2(ty - sy, tx - pc.x);
   p.fireAngle = a;

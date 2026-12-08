@@ -1,5 +1,5 @@
 SUDO (HACKERMAN) - CHARACTER DESIGN NOTES
-Cyberpunk 2D77 v3.5.5. Facts from the game files and the owner's
+Cyberpunk 2D77 v3.5.6. Facts from the game files and the owner's
 direction (see SOURCES).
 Key: plain line = established. G: = guidance, not established.
 GAPS: X: = sources contradict, ?: = not established yet.
@@ -177,8 +177,30 @@ measurements)
   then the 4 attack frames from low); 8: hurt (5 frames at 8 fps); 9:
   victory (5, looped); 10: Time Dilation as it starts (5 at 15 fps).
   Rows 8-10 face right: the code mirrors them facing left. Rows 11-20
-  are kept for aim rows (13 and 18 repeat the level attack; the rest
-  stay empty: no aim.png for now).
+  are kept for a painted aim.png's rows (13 and 18 repeat the level
+  attack; the rest stay empty: no aim.png for now).
+- Aiming (v3.5.6): img/hackerman-aim.png, 560x1872: 13 rows x 5 cols
+  of 112x144, built from his painted firing frame by
+  tools/sudo_aim_rig.py (on hackerman3's own 256 colours). Row k aims
+  -90 + 15k degrees from level toward his facing (0 straight up, 6
+  level, 12 straight down); cols fire, recoil, pump, recover, hold.
+  Faces right; the code mirrors it (art.aim.flip). The emitter turns
+  about its rear grip, his right hand on it and the painted sleeve
+  bent to follow; his left hand on the U-bar, sliding back along the
+  barrel when the bar is out of reach, behind him at -90, -75 and +90;
+  his head drawn over it (the face stays clear). Row 6 cols 0-3 are
+  hackerman3 row 5 pixel for pixel; the feet never move. Anchors
+  per row and frame: art.aim.muzzles (straight up (2.9, -100.5),
+  level (36.7, -34.7), straight down (-11.8, -12.1)) and art.aim.keys;
+  art.aim.glint (11.3, -71.8): the near lens in the hold frames (the
+  firing stance holds his head ~7px lower than the idle's (7.9, -78.5)).
+- In play (v3.5.6): a blast plays the row for its aim; while fire is
+  held, or 0.9s after a blast (AIM_POSE.hold, more than the cooldown),
+  the hold frame follows the live aim; not while running on the
+  ground, nor with the aim behind him (standing still, a held aim
+  behind turns him round). Keys and sticks: a blast snaps to a target
+  near the aim (the assist); the hold stays on it until the aim moves.
+  Crouched: the crouch rows; a steep shot stands him up as it fires.
 - The crouch (v3.5.5, rebuilt from the delivery's landing crouch):
   ~72px to his hair, ~82 to the antenna tip, about the 72px crouched
   hitbox; the enter frame ~90. (The delivered row, 83 and 89, is kept
@@ -241,7 +263,8 @@ SOURCES
 - art/characters/sudo (BRIEF.txt, spec.json, source/: the owner's
   delivery, 2026-12-07, with DELIVERY-README.txt; reference/);
   img/hackerman3.png, sudo-portraits.png, bust-sudo.webp,
-  sudo-victory.webp, hero-landing3.png row 2, portraits3.png cell 2.
+  sudo-victory.webp, hero-landing3.png row 2, portraits3.png cell 2;
+  img/hackerman-aim.png (v3.5.6, tools/sudo_aim_rig.py).
 - The old art's tools: tools/art_portraits.cjs (bust-sudo.png),
   tools/art_ics.py (the old hackerman3 and landing), tools/art_cards.py,
   img/fx2.png.

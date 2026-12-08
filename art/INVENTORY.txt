@@ -107,8 +107,16 @@ tools/art_import.cjs from its source/; the old files are fallbacks)
   blast (fire, recoil, pump, recover); 6-7 crouch (v3.5.5: rebuilt
   lower from his landing crouch); 8 hurt; 9 victory;
   10 Time Dilation (8-10 face right, mirrored in code); 11-20 kept for
-  aim rows (13 and 18 repeat the level attack, the rest are empty
-  until an aim.png). IN USE (CHARACTERS.sudo.art). NEW ART.
+  a painted aim.png's rows (13 and 18 repeat the level attack, the
+  rest are empty until one). IN USE (CHARACTERS.sudo.art). NEW ART.
+- hackerman-aim.png 560x1872, 133 KB (v3.5.6): 13 rows x 5 of
+  112x144, his EMP Blaster at 13 aims (row k: -90 + 15k degrees,
+  straight up to straight down), cols fire, recoil, pump, recover,
+  hold; faces right, mirrored in code. Built from his painted firing
+  frame by tools/sudo_aim_rig.py on hackerman3's palette; row 6 is
+  hackerman3 row 5. IN USE (CHARACTERS.sudo.art.aim). KEEP: re-run
+  the tool if his firing frame changes; a painted aim.png would
+  replace it.
 - sudo-portraits.png 320x64, 15 KB: 5 HUD faces of 64x64: default,
   the blast, Time Dilation, hurt, victory. IN USE (render.js
   faceIndex: CHARACTERS.sudo.faces). NEW ART.
@@ -421,8 +429,9 @@ FINDINGS (for the lead; none fixed here)
   portraits2.png, tetsu.png, legend.png, hardware.png and the
   widow3.png size. Retiring one means changing its test.
 - Sizes the tests pin: every IC bust 576x720; paine3, paine-
-  portraits, widow3, tetsu3, hackerman3, chrome3, flyer3, drones3,
-  flyer-portraits, sudo-portraits, hero-landing3, portraits3;
+  portraits, widow3, tetsu3, hackerman3, hackerman-aim, chrome3,
+  flyer3, drones3, flyer-portraits, sudo-portraits, hero-landing3,
+  portraits3;
   legend2, legend-bust, null2, billboard2, ninja2; cards.png (21
   cells of 112x56). A new size updates them.
 
