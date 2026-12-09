@@ -5,7 +5,7 @@
 The level-up upgrades are now **perks**, and they climb half as fast. Every IC turns to your aim and has their own hurt voice, every enemy sounds like what it's made of, Flyer's drones fight for real, and Paine runs at the ground's pace and aims her bow from the crouch.
 
 ### Perks
-- **Skills are now perks**, everywhere you read them: the level-up, the loadout, the respec, the help and THE LEGEND.
+- **Skills are now perks**, everywhere you read them: the level-up, the loadout, the DATABASE, the help and THE LEGEND.
 - **Perks climb half as fast:**
   - a card installs one level (it was two), a RARE card two (it was three);
   - a loadout pick starts one level up (it was two);
@@ -91,6 +91,7 @@ The level-up upgrades are now **perks**, and they climb half as fast. Every IC t
     - Flyer's nose gun;
     - 7 hit materials, 6 deaths and 4 kinds of hit.
   - `ENEMY_MATERIAL` (enemies.js) gives each enemy type its material. Open the game with `?sounds` to hear them all.
+  - The weapon crate's drop sound (`weaponCrate`) plays at gain 1.1, down from 1.2. Its noise is random, and a rare draw peaked past the tests' 0.98 limit.
 - **Paine's crouch aim rows, `img/paine/paine3-crouch-aim.png`:**
   - 6 rows × 4 frames of 112×144: up, level and down, facing left, then right;
   - on paine3.png's palette, 66 KB.

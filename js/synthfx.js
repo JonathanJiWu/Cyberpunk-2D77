@@ -983,7 +983,8 @@ const synth = (() => {
   // level-up's chimes, so a weapon never sounds like a skill
   Object.assign(SOUNDS, {
     weaponCrate: {
-      gap: 0.4, max: 1, steal: false, vary: 0.01, wet: 0.3, g: 1.2,
+      // g 1.1 (v3.6, was 1.2): the noise is random, and a rare draw peaked past 0.98
+      gap: 0.4, max: 1, steal: false, vary: 0.01, wet: 0.3, g: 1.1,
       fn(k) {
         // a loot alarm: a heavy thud as it lands, then a bright rising three-note call, twice
         k.thump(0, 150, 45, 0.5, 0.6);

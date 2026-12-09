@@ -24,8 +24,8 @@ WHAT THE GAME USES NOW (spec.json, imported by tools/art_import.cjs)
   rows x 4 of 112x144 (up, level, down; left, then right: draw, full
   draw, release, recover), built by tools/paine_crouch_aim.py from her
   own frames: her standing aims set on the landing's squat. A
-  stand-in: the flat crouch bow pointed at the floor whatever she
-  aimed at.
+  stand-in (before it, the bow drawn flat in the crouch pointed at
+  the floor whatever she aimed at).
 
 WHAT THE ART STILL LACKS
 - True 9-angle aim: the art has 3 aims (up ~-42 deg, level, down ~+38
