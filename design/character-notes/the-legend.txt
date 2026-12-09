@@ -5,7 +5,7 @@ Key: plain line = established. G: = guidance, not established.
 GAPS: X: = sources contradict, ?: = not established yet.
 
 IDENTITY
-- Narrator and skill guide; never playable, never in the world. Seen
+- Narrator and perk guide; never playable, never in the world. Seen
   as a talking head (LEGEND // LINK panel), a bust (cold open) and
   "THE LEGEND: ..." neon notes (cyan, 4s, left edge). Always in caps.
 - "A burned-out legend who has watched the system win too many times
@@ -65,7 +65,8 @@ ROLE IN GAME & UI
   Notes: NULL's 1-life reward; once a session, the first weapon crate,
   Chrome's first Mirror surge, Flyer's first drone dock.
 - 270 lines: 146 neutral, 110 smirk, 14 skeptic; 112 IC-specific; one
-  per level of every skill, with the real numbers.
+  per level of every perk and weapon, with the real numbers (v3.6:
+  the parked attack perks' lines are kept for their IC upgrade paths).
 - LEGEND // LINK panel: a cam feed of his head (cyan frame, teal feed,
   a scan band every 3.8s, a LIVE dot: red #ff2457 blinking while he
   types, else green #5aff7a) and a terminal bubble (cyan left bar, pink
@@ -76,7 +77,7 @@ ROLE IN GAME & UI
   bleeding with no defense on offer...), explains the card you point
   at (hover 220ms, key or pad 140ms, a 380ms touch long press), then
   the pick; rare, maxed and first picks also land as notes.
-- Loadout: an opener, each skill's level 1, add, swap, remove, ready.
+- Loadout: an opener, each perk's level 1, add, swap, remove, ready.
   Respec: open, reset, apply.
 - Cold open: once a session, 350ms after the first menu: his bust over
   the city, the menu dimmed to 8%, an "INCOMING // LEGEND LINK" bubble,

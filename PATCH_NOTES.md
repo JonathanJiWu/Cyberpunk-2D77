@@ -1,5 +1,109 @@
 # Patch Notes
 
+## v3.6.0: Perks (2026-12-09)
+
+The level-up upgrades are now **perks**, and they climb half as fast. Every IC turns to your aim and has their own hurt voice, every enemy sounds like what it's made of, Flyer's drones fight for real, and Paine runs at the ground's pace and aims her bow from the crouch.
+
+### Perks
+- **Skills are now perks**, everywhere you read them: the level-up, the loadout, the respec, the help and THE LEGEND.
+- **Perks climb half as fast:**
+  - a card installs one level (it was two), a RARE card two (it was three);
+  - a loadout pick starts one level up (it was two);
+  - every 4th level is still a milestone where every card is rare.
+- **Restart picks your perks again.** The pause menu's Restart opens the pre-drop loadout, like Play Again and Try Again:
+  - DROP IN starts the new run;
+  - Back, Escape or a pad's B returns to the pause menu.
+- **Six perks:** Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink and Overclock. The loadout wall is 3 × 2.
+- **The three attack perks are parked.** Each will come back as one IC's own upgrade path:
+  - Orbit Shards: the Ronin's (Tetsu);
+  - Seeker Missiles: Flyer's (her drones);
+  - Chain Lightning: Hackerman's (Sudo).
+
+  Nothing offers them now. A saved loadout holding one keeps its other pick and fills the gap from the default (Cyber Heart and Nano Armor).
+- **Overclock** now speeds up only your primary weapon (there are no attack perks left to speed up), so its role is OFFENSE.
+- **The DATABASE has separate Weapons and Perks tabs:** each IC's two weapons, then the six perks every IC can install.
+
+### Every IC
+- **They turn to your aim.** Standing, your IC turns toward:
+  - the mouse when it moves, and for 1.5 s after;
+  - the aim stick;
+  - a firing finger on a touchscreen.
+
+  Running, the legs lead. Mid-attack, mid-dash or in a stomp, they keep their way. A mouse at rest, or the keys alone, leave them be.
+- **Paine's bow and Hackerman's blaster follow your aim between shots.** She holds the draw frame of the aim row (crouched, of her new crouch aim rows); he holds his aim sheet's hold frame.
+- **Each IC has their own hurt sound,** a short cry and their gear:
+  - Paine: a sharp "ah!" and her bowstring rattling;
+  - Tetsu: a grunt muffled by his mask, and his twin blades clinking;
+  - Hackerman: an "oof", and his deck beeping an error;
+  - Chrome: a low, gritty grunt, her armor ringing and its hydraulics hissing;
+  - Flyer: a quick "hah!", her hull rattling and the master caution.
+- **Fixed: the hero sometimes turned see-through.** A double jump on the street (Paine's, Flyer's) went higher than the Ghost in the Shell dive and switched on 8 s of thermoptic camo. The dive now counts from the rooftop you left, and a real one still works.
+
+### Enemy sounds
+- **Every enemy sounds like what it's made of,** when it's hit and when it dies. They all used to share one hit sample and one death sample.
+  - Glitch Crawlers and Fork Bombs: a crunchy digital squelch; they derez in falling blips.
+  - Drones (Security, Bomber, Hotfix): a thin shell clanking and sparks; shot down, a pop, a falling whine and parts clattering.
+  - Chrome Reapers: a bright metal "shing"; they shatter.
+  - Cyber Ninjas and NULL: a body blow and a servo squeal; a ninja drops with a thud as its servos wind down.
+  - Armor (Enforcers, Packet Lobbers, Legacy Monoliths, Mecha Wyrms, the Overseer): a deep clunk and a rattle; wrecked, a crunch and a boom.
+  - Sniper Sentries and Rate Limiters: a hollow "tonk" and an electric fizz; they short out.
+  - The Demon GOAT: a blow on armored hide, and a growl.
+- **How the hit landed adds its own sound:**
+  - a shield block: an energy "tching" (instead of the hit);
+  - a burn: a hiss and crackle;
+  - a heavy blow (a finisher, a hammer, a stomp, a dash, or 45+ damage): a deep punch;
+  - a hacked enemy taking its extra damage: its code cracking.
+- Bosses and elites sound deeper, and every hit pans with where the enemy is. Falls and bleeding keep their own sounds.
+- **Fixed: picking a perk played enemy hit sounds.** The level-up, loadout and respec screens used pitched-up hit samples. They now play their own UI sounds: the level-up jingle, the install, select and back.
+
+### Flyer
+- **Fixed: her drones didn't attack.** They fired only while you fired. Now they fight on their own (a little slower than on command), and firing sends them all at your aim.
+- **Her craft has a nose gun.** While you fire, it shoots light red rounds from under the nose at your aim, along with the drones:
+  - it fires forward, so aimed behind her, she turns round;
+  - it tilts up to about 66° up or down;
+  - it doesn't fire in the stomp's dive;
+  - it levels with the drones, from 4 to 10 damage a round.
+- **Tougher drones:** 70 HP, 105 from level 4 (they had 40 and 60: a crowd shot them down in seconds).
+- **Spread out:** the drones fly about twice as far out (ahead, behind and overhead). Each one roams round its spot and leans in toward its target, and never drops down into the street.
+- **50% larger:** 72×54 in flight (they were 48×36), with a 45×33 hitbox (30×22).
+
+### Paine
+- **Her run keeps pace with the ground.** Her run cycle is one stride where the others' is two, so at their 10 fps her feet slid. It plays at 20 fps now. Her body dips as the foot takes her weight, and dust puffs up where it lands.
+- **Crouched, her bow aims where you aim.** It was drawn flat, pointing at the floor whatever she aimed at.
+  - Her crouch shot now plays on its own aim rows: up, level and down. The arrow leaves the drawn tip.
+  - A level arrow still hits a Glitch Crawler.
+  - Aimed past the crouch band (about 26°), she stands to shoot as before.
+
+### Menus
+- **The pre-drop loadout on a phone or tablet held sideways:** the wider 3 × 2 wall had left the sidebar too narrow for THE LEGEND's bubble, which changed size from line to line (on small phones, his lines ran out of it). The sidebar keeps the room it needs and the wall gives way.
+- **The HUD's pause button** no longer resumes the run while a screen opened from the pause menu is up (the Restart's loadout, the respec, the DATABASE). On a phone held upright it sits above the game, where those screens don't cover it.
+
+### Under the hood
+- **Perks:**
+  - `UPGRADES` (config.js) holds the six perks.
+  - The attack perks moved to `PARKED_PERKS`, each with the IC it's for (`for`), and joined `RETIRED_SKILLS`.
+  - Their mechanics, card art, guide and THE LEGEND's lines are kept for later. At level 0 their mechanics do nothing.
+  - In upgrades.js, `CARD_STEP` is 1, `RARE_STEP` 2 and `LOADOUT_STEP` 1.
+  - The code still calls perks skills.
+- **Sounds:**
+  - synthfx.js has 23 new procedural sounds, with no samples:
+    - the five IC hurt sounds, built on a new `vocal` voice (formant bands over one pitch curve);
+    - Flyer's nose gun;
+    - 7 hit materials, 6 deaths and 4 kinds of hit.
+  - `ENEMY_MATERIAL` (enemies.js) gives each enemy type its material. Open the game with `?sounds` to hear them all.
+- **Paine's crouch aim rows, `img/paine/paine3-crouch-aim.png`:**
+  - 6 rows × 4 frames of 112×144: up, level and down, facing left, then right;
+  - on paine3.png's palette, 66 KB.
+  - `tools/paine_crouch_aim.py` builds it from her own frames: her standing up, level and down shots set on the landing's squat. It prints the arrow anchors for `js/database.js`.
+  - It stands in until her painted crouch row (`actions.png`, art/characters/paine/BRIEF.txt) lands.
+- **The run:** `art.run` (database.js) sets an IC's run fps, a bob per frame and the frames a foot lands on (`runCycle`, player.js). The others keep 10 fps.
+- **Aim tracking:** `updateLook` (player.js) keeps where you aim (`p.look`); a mouse move (`input.mouse.moved`, input.js) starts the 1.5 s linger.
+- **The camo:** the dive counts from your last ground (`footY` and `airTop`, secrets.js).
+- **Tests:**
+  - 6 new tests: the sounds, Flyer, Paine, the aim, the camo and Restart;
+  - the older perk, loadout, card, DATABASE, Flyer, crouch and city-band tests updated;
+  - 185 tests in all.
+
 ## v3.5.6: Hackerman aims his blaster (2026-12-08)
 
 Hackerman now swings his EMP Blaster round to wherever you aim, with both hands on it.

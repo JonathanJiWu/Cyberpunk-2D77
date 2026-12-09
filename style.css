@@ -1473,10 +1473,10 @@ body.touch .reroll-key:not(.reroll-pad) {
 }
 
 /* ------------------------------------------------- Pre-drop loadout */
-/* A poster wall of 3 x 3 skill cards next to (or, upright, above) a sidebar
+/* A poster wall of 3 x 2 perk cards next to (or, upright, above) a sidebar
    with the title, a spec sheet for the card you point at, THE LEGEND and the
-   buttons. 3 columns x 3 rows of 3:4 posters make a 3:4 wall (upright: in a
-   square, the size the v3.3 4 x 3 wall had). */
+   buttons. 3 columns x 2 rows of 3:4 posters make a 9:8 wall. (v3.4-v3.5:
+   3 x 3; v3.6: the three attack perks were parked, config.js) */
 .loadout-panel {
   flex-direction: row;
   align-items: stretch;
@@ -1489,7 +1489,7 @@ body.touch .reroll-key:not(.reroll-pad) {
   container: wall / size;
   flex: 0 1 auto;
   height: 100%;
-  aspect-ratio: 3 / 4; /* v3.4: 3 x 3 skills (the weapons left the wall) */
+  aspect-ratio: 9 / 8; /* v3.6: 3 x 2 perks */
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, auto);
@@ -1499,7 +1499,7 @@ body.touch .reroll-key:not(.reroll-pad) {
 }
 .loadout-grid .card {
   --desc-lines: 2;
-  width: min(calc((100cqw - 2 * var(--wall-gap)) / 3), calc((100cqh - 2 * var(--wall-gap)) * 0.245));
+  width: min(calc((100cqw - 2 * var(--wall-gap)) / 3), calc((100cqh - var(--wall-gap)) * 0.3675));
   animation: none;
 }
 /* every description takes two lines, so every picture on the wall is the same size */
@@ -1775,8 +1775,8 @@ body.portrait .loadout-grid {
   flex: 0 1 auto;
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
-  min-height: min(calc(100vw - 16px), 300px);
+  aspect-ratio: 9 / 8;
+  min-height: min(calc((100vw - 16px) * 8 / 9), 267px);
 }
 body.portrait .loadout-side .levelup-foot {
   flex-direction: column;
@@ -4202,6 +4202,18 @@ body.touch .cards .card {
   }
   body.touch .loadout-side .levelup-foot {
     justify-content: flex-end;
+  }
+}
+
+/* v3.6: the 3 x 2 wall is wider than the 3 x 3 one was. On a phone or tablet
+   on its side it left the sidebar too narrow for THE LEGEND's bubble next to
+   the buttons (4 rows: his longest loadout lines took 6, and the bubble
+   changed size from line to line). The sidebar keeps the room they need
+   (about 410 px) and the wall gives way. (Not where his bubble steps aside,
+   above.) */
+@media (min-height: 361px) {
+  body.touch:not(.portrait) .loadout-side {
+    min-width: 38em;
   }
 }
 

@@ -1,7 +1,7 @@
 "use strict";
 // =============================================================================
-// Menus built from the database: the DATABASE screen (ICs, enemies, bosses
-// and skills) and the helpers the IC select (js/select.js) shares. Enemies
+// Menus built from the database: the DATABASE screen (ICs, enemies, bosses,
+// weapons and perks) and the helpers the IC select (js/select.js) shares. Enemies
 // and bosses stay locked until you've met them.
 // =============================================================================
 
@@ -195,10 +195,10 @@ function renderCodex() {
       card.append(info);
       codexBody.append(card);
     });
-  } else {
-    // Weapons & skills: each IC's own two weapons (they level up from bosses
-    // and weapon crates), then the skills every IC can install
-    codexBody.append(el("p", "codex-count", "WEAPONS // LEVEL UP FROM BOSSES AND WEAPON CRATES"));
+  } else if (codexTab === "weapons") {
+    // v3.6: the weapons and the perks are separate tabs. Each IC's own two
+    // weapons: they level up from bosses and weapon crates.
+    codexBody.append(el("p", "codex-count", "WEAPONS // EACH IC'S OWN: LEVEL UP FROM BOSSES AND WEAPON CRATES"));
     CHARACTER_ORDER.forEach((id) => {
       const ch = CHARACTERS[id];
       [
@@ -206,12 +206,14 @@ function renderCodex() {
         [ch.special, "SPECIAL"],
       ].forEach(([u, slot]) => codexBody.append(skillEntry(u.name, u.icon, u.desc, `${ch.name}'S ${slot} WEAPON`, ch.color)));
     });
-    // (Shock Stomp is listed above, as Flyer's special weapon: it left the skills)
-    codexBody.append(el("p", "codex-count", "SKILLS // INSTALLED ON LEVEL-UPS"));
+    // (Shock Stomp is listed here, as Flyer's special weapon: it left the perks)
+  } else {
+    // The perks every IC can install (the code calls them skills / UPGRADES)
+    codexBody.append(el("p", "codex-count", "PERKS // EVERY IC'S: INSTALLED ON LEVEL-UPS"));
     const words = [...new Set(CHARACTER_ORDER.filter((id) => CHARACTERS[id].resource && !passiveSpecialIC(id)).map((id) => resourceWord(id)))].join("/");
     UPGRADES.forEach((u) => {
       const desc = u.desc.length > 1 ? u.desc : [u.desc[0].replace("{resource}", words)];
-      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, `${skillKind(u)} SKILL, UP TO LV ${u.max}`, "#ffe14d"));
+      codexBody.append(skillEntry(u.name, { sheet: "icons", cell: u.icon }, desc, `${skillKind(u)} PERK, UP TO LV ${u.max}`, "#ffe14d"));
     });
   }
 }

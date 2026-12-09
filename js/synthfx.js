@@ -367,6 +367,19 @@ const synth = (() => {
     this.osc({ at, f, fm: { f: f * 3, d: [[0, f * 2.5], [len, f * 0.05]] }, e: perc(v, len), to });
     this.osc({ at, f: f * 2, e: perc(v * 0.3, len * 0.5), to });
   };
+  // A voice (v3.6, the hurt grunts): a buzz on one pitch curve through
+  // parallel formant bands, one oscillator per band (they start together on
+  // the same curve, so they stay in phase), with breath through the same
+  // bands. o: { at, f, e, formants: [[hz or a curve, level, q], ...], type,
+  // rough: an fm { f, d } for a strained voice, breath: its level, filt, to }
+  K.vocal = function (o) {
+    const at = o.at || 0;
+    o.formants.forEach(([hz, lv, q = 8]) => {
+      const e = o.e.map(([t, v]) => [t, v * lv]);
+      this.osc({ at, type: o.type || "sawtooth", f: o.f, fm: o.rough, filt: [{ t: "bandpass", f: hz, q }].concat(o.filt || []), e, to: o.to });
+      if (o.breath) this.noise({ at, buf: "pink", filt: [{ t: "bandpass", f: hz, q: q * 0.5 }].concat(o.filt || []), e: e.map(([t, v]) => [t, v * o.breath]), to: o.to });
+    });
+  };
 
   // --------------------------------------------------------------- Sounds ---
   // gap: min seconds between plays; max: simultaneous voices; vary: random
@@ -1134,6 +1147,260 @@ const synth = (() => {
       },
     },
   });
+  // ---------------------------------------------------------- v3.6 IC HURT ---
+  // Every IC sounds like themselves when they're hit (player.js hurtPlayer):
+  // a short voice and their own gear rattling
+  Object.assign(SOUNDS, {
+    // PAINE: a sharp "ah!", and her bowstring rattling
+    hurtPaine: {
+      gap: 0.25, max: 1, vary: 0.04, wet: 0.08, g: 1,
+      fn(k) {
+        const e = [[0, 0], [0.012, 1], [0.07, 0.75], [0.2, 0.25], [0.3, 0]];
+        k.vocal({ f: [[0, 380], [0.03, 470], [0.3, 300]], e, rough: { f: 31, d: 9 }, breath: 0.5, formants: [[[[0, 820], [0.3, 700]], 1, 4], [[[0, 1250], [0.3, 1150]], 0.6, 6], [2900, 0.25, 8]] });
+        k.noise({ buf: "pink", filt: { t: "bandpass", f: 2500, q: 1 }, e: hit(0.25, 0.03) }); // the catch in her breath
+        k.thump(0, 170, 70, 0.12, 0.5); // the blow
+        k.osc({ at: 0.02, type: "triangle", f: [[0, 196], [0.25, 188]], e: perc(0.08, 0.28), am: { f: 34, d: 0.6 } }); // the bowstring
+      },
+    },
+    // TETSU: a grunt muffled by his mask, and his twin blades clinking
+    hurtTetsu: {
+      gap: 0.25, max: 1, vary: 0.04, wet: 0.08, g: 1,
+      fn(k) {
+        const e = [[0, 0], [0.015, 1], [0.08, 0.7], [0.22, 0.2], [0.32, 0]];
+        k.vocal({ f: [[0, 150], [0.04, 165], [0.32, 100]], e, rough: { f: 27, d: 10 }, breath: 0.6, filt: { t: "lowpass", f: 1700 }, formants: [[[[0, 520], [0.3, 600]], 1, 4], [[[0, 1000], [0.3, 1150]], 0.5, 6], [2400, 0.2, 8]] });
+        k.noise({ buf: "pink", filt: [{ t: "bandpass", f: 1400, q: 1.2 }, { t: "lowpass", f: 2500 }], e: [[0, 0], [0.01, 0.3], [0.12, 0]] }); // breath through the mask
+        k.thump(0, 150, 60, 0.14, 0.6);
+        k.bell(0.03, 2600, [1, 2.76], [0.05, 0.025], 0.2);
+        k.bell(0.06, 2780, [1, 2.76], [0.04, 0.02], 0.18);
+      },
+    },
+    // SUDO: an "oof", and his deck throwing an error
+    hurtSudo: {
+      gap: 0.25, max: 1, vary: 0.04, wet: 0.06, g: 1,
+      fn(k) {
+        const e = [[0, 0], [0.015, 1], [0.08, 0.65], [0.2, 0.2], [0.28, 0]];
+        k.vocal({ f: [[0, 175], [0.03, 185], [0.28, 120]], e, rough: { f: 29, d: 12 }, breath: 0.5, formants: [[[[0, 380], [0.12, 620]], 1, 4], [[[0, 900], [0.12, 1200]], 0.5, 6], [2400, 0.2, 8]] });
+        k.thump(0, 160, 65, 0.12, 0.55);
+        const c = k.crush(4, 0.35);
+        [[0.05, 880], [0.12, 587]].forEach(([at, f]) => k.osc({ at, type: "square", f, e: [[0, 0], [0.003, 0.5], [0.05, 0.4], [0.055, 0]], to: c })); // the error beep
+        k.noise({ at: 0.04, filt: { t: "bandpass", f: 3500, q: 2 }, e: hit(0.3, 0.025), to: c });
+      },
+    },
+    // CHROME: a low, gritty grunt, her armor ringing and its hydraulics hissing
+    hurtChrome: {
+      gap: 0.25, max: 1, vary: 0.04, wet: 0.12, g: 0.55,
+      fn(k) {
+        const d = k.drive(2, 0.8);
+        const e = [[0, 0], [0.015, 1], [0.09, 0.7], [0.24, 0.2], [0.34, 0]];
+        k.vocal({ f: [[0, 230], [0.04, 250], [0.34, 170]], e, rough: { f: 33, d: 22 }, breath: 0.4, formants: [[[[0, 650], [0.3, 720]], 1, 4], [[[0, 1150], [0.3, 1300]], 0.55, 6], [2700, 0.22, 8]], to: d });
+        k.thump(0, 120, 42, 0.25, 0.8, d);
+        k.bell(0, 520, [1, 1.52, 2.3, 3.4], [0.1, 0.07, 0.05, 0.03], 0.5);
+        k.noise({ at: 0.06, filt: { t: "bandpass", f: [[0, 4500], [0.3, 2500]], q: 1.5 }, e: [[0, 0], [0.02, 0.22], [0.3, 0]] });
+      },
+    },
+    // FLYER: a quick "hah!", her skiff's hull rattling and the master caution
+    hurtFlyer: {
+      gap: 0.25, max: 1, vary: 0.04, wet: 0.08, g: 1.1,
+      fn(k) {
+        const e = [[0, 0], [0.01, 1], [0.06, 0.6], [0.16, 0.15], [0.24, 0]];
+        k.vocal({ f: [[0, 340], [0.025, 400], [0.24, 280]], e, rough: { f: 30, d: 8 }, breath: 0.7, formants: [[[[0, 900], [0.2, 780]], 1, 4], [[[0, 1500], [0.2, 1300]], 0.6, 6], [3000, 0.25, 8]] });
+        k.thump(0, 180, 80, 0.1, 0.45);
+        k.noise({ filt: { t: "bandpass", f: 1800, q: 3 }, e: [[0, 0], [0.005, 0.3], [0.18, 0]], am: { f: 42, d: 0.7 } });
+        [0.1, 0.22].forEach((at) => k.osc({ at, type: "square", f: 1245, filt: { t: "lowpass", f: 3500 }, e: [[0, 0], [0.004, 0.07], [0.07, 0.06], [0.075, 0]] }));
+      },
+    },
+  });
+  // ------------------------------------------------------ v3.6 ENEMY HITS ---
+  // Every enemy sounds like what it's made of when it's hit and when it dies
+  // (enemies.js ENEMY_MATERIAL), and a hit says how it landed: a shield took
+  // it, a burn, a heavy blow, a hacked enemy's code cracking
+  Object.assign(SOUNDS, {
+    // Glitch Crawlers, Fork Bombs: a crunchy digital squelch
+    hitGlitch: {
+      gap: 0.04, max: 3, vary: 0.08, wet: 0.04, g: 1,
+      fn(k) {
+        const c = k.crush(6, 0.5);
+        k.osc({ type: "square", f: [[0, 1900], [0.07, 260]], e: [[0, 0], [0.003, 0.6], [0.07, 0]], to: c });
+        k.noise({ filt: { t: "bandpass", f: [[0, 3000], [0.06, 900]], q: 2 }, e: hit(0.6, 0.05), to: c });
+        k.osc({ at: 0.035, type: "square", f: pick([1568, 2093, 2637]), e: [[0, 0], [0.002, 0.3], [0.025, 0.25], [0.028, 0]], to: c });
+      },
+    },
+    // Drones (Security, Bomber, Hotfix): a thin shell clanking, and sparks
+    hitTin: {
+      gap: 0.04, max: 3, vary: 0.08, wet: 0.06, g: 1.4,
+      fn(k) {
+        k.click(0, 0.3, 3500);
+        k.osc({ type: "triangle", f: [[0, 520], [0.05, 380]], e: perc(0.3, 0.06) });
+        k.bell(0, 2350, [1, 2.4, 3.9], [0.1, 0.06, 0.035], 0.16);
+        k.noise({ buf: "crackle", filt: { t: "highpass", f: 3500 }, e: hit(0.35, 0.1) });
+      },
+    },
+    // Chrome Reapers: a bright metal "shing" and a ghostly whoosh
+    hitChrome: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.15, g: 1.1,
+      fn(k) {
+        k.bell(0, 3100, [1, 1.51, 2.24], [0.09, 0.06, 0.035], 0.35);
+        k.noise({ filt: { t: "bandpass", f: [[0, 4200], [0.16, 1400]], q: 2 }, e: [[0, 0], [0.01, 0.35], [0.17, 0]] });
+        k.osc({ f: [[0, 220], [0.2, 150]], e: perc(0.25, 0.22), am: { f: 14, d: 0.5 } });
+      },
+    },
+    // Cyber Ninjas, NULL: a body blow and a servo squeal
+    hitCyborg: {
+      gap: 0.04, max: 3, vary: 0.07, wet: 0.05, g: 0.7,
+      fn(k) {
+        k.thump(0, 170, 70, 0.12, 0.8);
+        k.noise({ filt: { t: "bandpass", f: 1100, q: 1.2 }, e: hit(0.55, 0.045) });
+        k.osc({ at: 0.015, type: "sawtooth", f: [[0, 900], [0.08, 1350]], filt: { t: "lowpass", f: 2500 }, e: perc(0.05, 0.09) });
+        k.click(0, 0.18, 4000);
+      },
+    },
+    // Armor (Enforcer, Packet Lobber, Legacy Monolith, Mecha Wyrm, the
+    // Overseer): a deep clunk and a rattle
+    hitHeavy: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.12, g: 0.45,
+      fn(k) {
+        const d = k.drive(2.5, 0.7);
+        k.thump(0, 125, 45, 0.22, 0.9, d);
+        k.bell(0, 330, [1, 1.47, 2.09, 2.56], [0.12, 0.09, 0.06, 0.04], 0.5);
+        k.noise({ buf: "brown", filt: { t: "lowpass", f: 900 }, e: hit(0.6, 0.12), to: d });
+        for (let i = 0; i < 2; i++) k.noise({ at: rnd(0.03, 0.12), filt: { t: "bandpass", f: rnd(2000, 3200), q: 5 }, e: hit(rnd(0.08, 0.15), 0.025) });
+      },
+    },
+    // Sniper Sentries, Rate Limiters: a hollow "tonk" and an electric fizz
+    hitTurret: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.08, g: 1.6,
+      fn(k) {
+        k.bell(0, 760, [1, 2.1, 3.3], [0.12, 0.06, 0.03], 0.24);
+        k.noise({ buf: "crackle", filt: { t: "highpass", f: 2500 }, e: hit(0.45, 0.16) });
+        k.osc({ type: "sawtooth", f: 120, filt: { t: "lowpass", f: 1500 }, e: perc(0.12, 0.12), am: { f: 60, d: 0.6 } });
+        k.click(0, 0.2, 3000);
+      },
+    },
+    // The GOAT: a blow on armored hide, and a growl
+    hitBeast: {
+      gap: 0.08, max: 2, vary: 0.05, wet: 0.15, g: 0.45,
+      fn(k) {
+        const d = k.drive(3, 0.7);
+        k.thump(0, 110, 40, 0.24, 0.9, d);
+        k.vocal({ f: [[0, 95], [0.05, 105], [0.35, 72]], e: [[0, 0], [0.03, 0.8], [0.2, 0.5], [0.38, 0]], rough: { f: 23, d: 18 }, breath: 0.8, formants: [[480, 1, 3], [1000, 0.5, 5], [2300, 0.15, 7]], to: d });
+        k.bell(0, 610, [1, 2.3], [0.06, 0.03], 0.25);
+      },
+    },
+    // Deaths: a crawler or fork derezzing (falling blips and static)...
+    dieGlitch: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.1, g: 1,
+      fn(k) {
+        const c = k.crush(5, 0.45);
+        [2093, 1568, 1175, 880, 659, 523].forEach((f, i) => k.osc({ at: i * 0.024, type: "square", f, e: [[0, 0], [0.002, 0.45], [0.02, 0.35], [0.023, 0]], to: c }));
+        k.noise({ filt: { t: "bandpass", f: [[0, 5000], [0.2, 700]], q: 1.5 }, e: [[0, 0], [0.01, 0.5], [0.22, 0]], to: c });
+        k.osc({ at: 0.14, f: [[0, 1400], [0.08, 180]], e: perc(0.3, 0.09) });
+      },
+    },
+    // ...a drone shot down (a pop, a falling whine, its parts clattering)...
+    dieTin: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.15, g: 0.65,
+      fn(k) {
+        const d = k.drive(2, 0.7);
+        k.thump(0, 260, 80, 0.15, 0.7, d);
+        k.noise({ filt: { t: "lowpass", f: [[0, 6000], [0.3, 400]] }, e: hit(0.55, 0.3), to: d });
+        k.osc({ type: "square", f: [[0, 1800], [0.42, 320]], filt: { t: "lowpass", f: 3000 }, e: perc(0.05, 0.45) });
+        for (let i = 0; i < 3; i++) k.bell(0.22 + i * rnd(0.06, 0.1), rnd(2600, 3600), [1, 2.6], [0.05, 0.025], 0.08);
+      },
+    },
+    // ...a Reaper shattering (shards, and a ghost fading upward)...
+    dieChrome: {
+      gap: 0.05, max: 3, vary: 0.05, wet: 0.3, g: 1.1,
+      fn(k) {
+        k.noise({ filt: { t: "highpass", f: 2500 }, e: hit(0.5, 0.25) });
+        for (let i = 0; i < 5; i++) k.bell(rnd(0, 0.15), rnd(2400, 5200), [1, 1.5], [0.05, 0.03], 0.25);
+        k.noise({ buf: "pink", filt: { t: "bandpass", f: [[0, 600], [0.45, 2200]], q: 2 }, e: [[0, 0], [0.25, 0.25], [0.5, 0]] });
+        k.osc({ f: [[0, 220], [0.4, 90]], e: perc(0.3, 0.45), am: { f: 9, d: 0.5 } });
+      },
+    },
+    // ...a ninja dropping (a thud, sparks, its servos winding down)...
+    dieCyborg: {
+      gap: 0.05, max: 3, vary: 0.05, wet: 0.12, g: 0.45,
+      fn(k) {
+        const d = k.drive(2, 0.7);
+        k.thump(0, 150, 50, 0.3, 0.9, d);
+        k.noise({ filt: { t: "bandpass", f: 900, q: 1 }, e: hit(0.5, 0.08), to: d });
+        k.osc({ type: "sawtooth", f: [[0, 1300], [0.5, 140]], filt: { t: "lowpass", f: [[0, 3000], [0.5, 400]] }, e: [[0, 0], [0.02, 0.1], [0.5, 0]], am: { f: [[0, 30], [0.5, 8]], d: 0.5 } });
+        k.noise({ buf: "crackle", filt: { t: "highpass", f: 3000 }, e: hit(0.4, 0.2) });
+      },
+    },
+    // ...armor wrecked (a crunch, a boom, debris, venting steam)...
+    dieHeavy: {
+      gap: 0.08, max: 2, vary: 0.04, wet: 0.25, g: 0.45,
+      fn(k) {
+        const d = k.drive(3, 0.6);
+        k.thump(0, 100, 30, 0.6, 1, d);
+        k.noise({ buf: "brown", filt: { t: "lowpass", f: [[0, 1500], [0.5, 120]] }, e: hit(0.9, 0.55), to: d });
+        k.bell(0.01, 260, [1, 1.41, 2.2, 3.1], [0.1, 0.08, 0.05, 0.03], 0.9);
+        for (let i = 0; i < 5; i++) k.noise({ at: rnd(0.1, 0.5), filt: { t: "bandpass", f: rnd(1500, 3500), q: 4 }, e: hit(rnd(0.06, 0.14), 0.035) });
+        k.noise({ at: 0.12, filt: { t: "highpass", f: 3000 }, e: [[0, 0], [0.03, 0.12], [0.45, 0]] });
+      },
+    },
+    // ...and a sentry or tower shorting out (a buzz, a power-down, a clank)
+    dieTurret: {
+      gap: 0.08, max: 2, vary: 0.04, wet: 0.2, g: 1.3,
+      fn(k) {
+        k.noise({ buf: "crackle", filt: { t: "bandpass", f: 3000, q: 1 }, e: [[0, 0], [0.01, 0.7], [0.3, 0]] });
+        k.osc({ type: "sawtooth", f: [[0, 110], [0.35, 60]], filt: { t: "lowpass", f: 1400 }, e: [[0, 0], [0.01, 0.15], [0.35, 0]], am: { f: 50, d: 0.6 } });
+        k.osc({ type: "square", f: [[0, 900], [0.5, 80]], filt: { t: "lowpass", f: [[0, 3000], [0.5, 300]] }, e: [[0, 0], [0.02, 0.07], [0.5, 0]] });
+        k.bell(0.32, 700, [1, 2.2], [0.08, 0.04], 0.25);
+        k.thump(0.32, 160, 60, 0.12, 0.4);
+      },
+    },
+    // How a hit landed: a shield took it (an energy "tching", a dull thunk)...
+    hitBlock: {
+      gap: 0.08, max: 2, vary: 0.04, wet: 0.12, g: 1,
+      fn(k) {
+        k.osc({ f: [[0, 2600], [0.12, 2200]], fm: { f: 3900, d: [[0, 1200], [0.15, 40]] }, e: perc(0.12, 0.16) });
+        k.bell(0, 1800, [1, 2.7], [0.06, 0.03], 0.2);
+        k.thump(0, 230, 120, 0.08, 0.4);
+        k.click(0, 0.25, 4000);
+      },
+    },
+    // ...a burn (hiss and crackle)...
+    hitSizzle: {
+      gap: 0.1, max: 2, vary: 0.06, wet: 0.05, g: 3,
+      fn(k) {
+        k.noise({ filt: { t: "highpass", f: 2800 }, e: [[0, 0], [0.03, 0.25], [0.32, 0]], am: { f: 19, d: 0.5 } });
+        k.noise({ buf: "crackle", filt: { t: "highpass", f: 1800 }, e: [[0, 0], [0.02, 0.5], [0.35, 0]] });
+      },
+    },
+    // ...a heavy blow (a deep punch and a bright crack on top)...
+    hitCrit: {
+      gap: 0.07, max: 2, vary: 0.04, wet: 0.15, g: 0.45,
+      fn(k) {
+        const d = k.drive(2, 0.8);
+        k.thump(0, 95, 35, 0.25, 1, d);
+        k.noise({ filt: { t: "bandpass", f: 900, q: 1 }, e: hit(0.6, 0.06), to: d });
+        k.osc({ f: [[0, 3800], [0.08, 3200]], fm: { f: 5100, d: [[0, 2000], [0.1, 50]] }, e: perc(0.07, 0.1) });
+      },
+    },
+    // ...or a hacked enemy taking its extra damage (its code cracking)
+    hitHacked: {
+      gap: 0.07, max: 2, vary: 0.03, g: 0.6,
+      fn(k) {
+        const c = k.crush(4, 0.3);
+        [[0, 1568], [0.035, 2093]].forEach(([at, f]) => k.osc({ at, type: "square", f, e: [[0, 0], [0.002, 0.5], [0.025, 0.4], [0.028, 0]], to: c }));
+        k.noise({ at: 0.01, filt: { t: "bandpass", f: 4500, q: 2 }, e: hit(0.4, 0.02), to: c });
+      },
+    },
+  });
+  // ----------------------------------------------------------- v3.6 FLYER ---
+  Object.assign(SOUNDS, {
+    // her nose gun: a short, punchy blaster under the drones' ticks
+    noseGun: {
+      gap: 0.05, max: 3, vary: 0.06, wet: 0.05, g: 0.8,
+      fn(k) {
+        k.osc({ type: "square", f: [[0, 1100], [0.06, 330]], filt: { t: "lowpass", f: 3200 }, e: perc(0.1, 0.07) });
+        k.noise({ filt: { t: "bandpass", f: 2200, q: 1.2 }, e: hit(0.35, 0.03) });
+        k.thump(0, 210, 95, 0.06, 0.4);
+      },
+    },
+  });
   Object.keys(SOUNDS).forEach((name) => (SOUNDS[name] = Object.assign({ gap: 0.03, max: 4, vary: 0.03, wet: 0, g: 1, steal: true, loop: false, len: 2 }, SOUNDS[name])));
 
   const GROUPS = [
@@ -1148,6 +1415,9 @@ const synth = (() => {
     ["v3.4 NEW ICs", ["verdict", "hammerWindup", "hammerSmash", "stun", "mirrorSurge", "droneShot", "droneHit", "droneDock", "droneDeploy", "droneDown", "ricochet", "burnerHop", "stompDive", "stompSlam"]],
   ];
   GROUPS.push(["v3.4 WEAPONS", ["weaponCrate", "weaponCrateOpen", "weaponScreen", "weaponInstall"]]);
+  GROUPS.push(["v3.6 IC HURT", ["hurtPaine", "hurtTetsu", "hurtSudo", "hurtChrome", "hurtFlyer"]]);
+  GROUPS.push(["v3.6 FLYER", ["noseGun"]]);
+  GROUPS.push(["v3.6 ENEMY HITS", ["hitGlitch", "hitTin", "hitChrome", "hitCyborg", "hitHeavy", "hitTurret", "hitBeast", "dieGlitch", "dieTin", "dieChrome", "dieCyborg", "dieHeavy", "dieTurret", "hitBlock", "hitSizzle", "hitCrit", "hitHacked"]]);
 
   // --------------------------------------------------------------- Voices ---
   // Build one voice of a sound at time t0: sound -> voice gain (volume, fades)

@@ -109,6 +109,11 @@ ABILITIES & VFX
 - RAM: earned by dealing and taking damage; never refills on its own.
 - Card art (cards.png 4, 5): a scatter gun built from a PSU with a
   capacitor bank; a CPU whose die is a clock with slowed hands.
+- Hurt sound (v3.6, synthfx.js hurtSudo): an "oof", and his deck
+  beeping an error.
+- Upgrade path (planned, v3.6): Chain Lightning, parked from the
+  perks (config.js PARKED_PERKS, for: sudo), comes back as
+  Hackerman's own: lightning arcing from foe to foe.
 
 ANIMATION & EXPRESSION
 - Run (4f, 10fps): leaning in, the emitter level at the hip in both
@@ -131,6 +136,8 @@ ANIMATION & EXPRESSION
   emitter low), hold (a pale green star on the near lens), rise. At
   drop and respawn.
 - Always faces his shot; recoil, squash and stretch, speech bubbles.
+  v3.6: standing, he turns to your aim, the blaster held on it
+  between blasts (the aim sheet's hold frame).
 - Portraits (5), waist-up, the body toward us, the emitter low across
   his hips, a rainy neon alley: default (a lopsided grin); attack
   (gritted teeth, the lens blazing, a beam and green arcs); special (a

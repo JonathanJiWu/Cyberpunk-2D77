@@ -1,7 +1,7 @@
 "use strict";
 // =============================================================================
-// The player: platformer movement, aiming, the attack skills unlocked
-// through level-ups (orbit, missiles, chain), damage and drawing.
+// The player: platformer movement, aiming, the attack perks (orbit,
+// missiles, chain: v3.6 parked, config.js PARKED_PERKS), damage and drawing.
 // The IC kits live in heroes.js (Tetsu), kits.js (Paine, Sudo, Chrome) and
 // flyer.js (Flyer); base stats in database.js; stand-in art in icart.js.
 // =============================================================================
@@ -78,6 +78,8 @@ function makePlayerBody() {
     flamePortraitT: 0,
     specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
     aimHoldT: 0, // v3.5.6: Sudo keeps his blaster up this long more (aimPose, trackAim)
+    lookT: 0, // v3.6: the IC looks at the cursor this long more (updateLook)
+    look: null, // v3.6: where you aim, from the IC's centre (lookVector)
     aimAngle: 0, // ...pointed this way (the shot's, or the held aim between shots)
     aimRaw: 0, // the aim the last blast had before the assist snapped it to a target
     speech: null,
@@ -200,6 +202,8 @@ function freshPlayer(char) {
     flamePortraitT: 0,
     specialPoseT: 0, // v3.5.4: the special row's clock (specialPoseLeft; Sudo's Time Dilation)
     aimHoldT: 0, // v3.5.6: Sudo keeps his blaster up this long more (aimPose, trackAim)
+    lookT: 0, // v3.6: the IC looks at the cursor this long more (updateLook)
+    look: null, // v3.6: where you aim, from the IC's centre (lookVector)
     aimAngle: 0, // ...pointed this way (the shot's, or the held aim between shots)
     aimRaw: 0, // the aim the last blast had before the assist snapped it to a target
     speech: null,
@@ -259,6 +263,7 @@ function updatePlayer(dt) {
   // You keep facing the way you fired for a moment, even running backwards
   p.faceLock -= dt;
   if (Math.abs(move.x) > 0.1 && p.faceLock <= 0) p.facing = move.x > 0 ? 1 : -1;
+  updateLook(p, dt, move); // v3.6: standing, they face where you aim
 
   // Jump (with coyote time, buffering, double jump and drop-through)
   p.coyote -= dt;
@@ -331,7 +336,8 @@ function updatePlayer(dt) {
   const relax = 1 - Math.exp(-12 * dt);
   p.sx += (1 - p.sx) * relax;
   p.sy += (1 - p.sy) * relax;
-  if (p.onGround && Math.abs(p.vx) > 200 && (p.runDust -= dt) <= 0) {
+  const run = runCycle();
+  if (!run.contacts && p.onGround && Math.abs(p.vx) > 200 && (p.runDust -= dt) <= 0) {
     p.runDust = 0.22;
     dust(p.x + p.w / 2 - Math.sign(p.vx) * 14, p.y + p.h, 1, 0.5);
   }
@@ -341,7 +347,10 @@ function updatePlayer(dt) {
   if (!p.onGround) p.frameX = 1;
   else if (p.moving) {
     p.animTime += dt * clamp(Math.abs(p.vx) / CH().speed, 0.5, 1.6); // v3.5.2: the legs keep pace with the ground (a half-tilted stick, a slow, Legs Mk upgrades)
-    p.frameX = Math.floor(p.animTime * 10) % 4;
+    const fx = Math.floor(p.animTime * run.fps) % 4;
+    // v3.6 a puff where the foot lands (art.run.contacts), not on a timer
+    if (run.contacts && fx !== p.frameX && run.contacts.includes(fx) && Math.abs(p.vx) > 200) dust(p.x + p.w / 2 + p.facing * 18, p.y + p.h, 1, 0.5);
+    p.frameX = fx;
   } else {
     p.animTime = 0;
     p.frameX = 0;
@@ -462,15 +471,73 @@ function holdAim() {
 // A blast sets its own aim and holds it while it plays (kits.js
 // updateEmitter). Keys and sticks snap a blast to a target near their aim
 // (aim.assist): while they still point as they did, it stays on the target.
+// v3.6: and while you aim without firing (updateLook), where you aim.
 function trackAim(p, dt) {
   p.aimHoldT = Math.max(0, (p.aimHoldT || 0) - dt);
-  if (!zapHeld() || p.fireAnim > 0) return;
+  if (p.fireAnim > 0) return;
+  if (!zapHeld()) {
+    if (p.look) {
+      p.aimAngle = p.look.angle;
+      p.aimHoldT = Math.max(p.aimHoldT, 0.15);
+    }
+    return;
+  }
   const aim = holdAim();
   let angle = Math.atan2(aim.y, aim.x);
   if (aim.assist && p.aimHoldT > 0 && Math.abs(angleDiff(p.aimRaw || 0, angle)) < 0.05) angle = p.aimAngle;
   if (!p.moving && p.faceLock <= 0 && Math.abs(aimPitch(angle, p.facing)) > AIM_POSE.behind) p.facing = -p.facing;
   p.aimAngle = angle;
   p.aimHoldT = Math.max(p.aimHoldT, 0.15);
+}
+
+// v3.6 The IC looks where you aim: the aim stick (twin-stick), a firing
+// finger, or the mouse while it moves (and AIM_TRACK.linger s after it
+// stops) or fires. Not moving (left / right not held), they turn to face it
+// (unless the cursor is nearly straight above or below them: AIM_TRACK.dead);
+// running, the legs lead. Their weapon follows it where the art can show
+// that: Sudo's blaster (his aim rows' hold frame: trackAim), Paine's bow (her
+// aim rows' draw frame, crouched her crouch aim rows': lookPose). p.look:
+// { x, y, angle } from the IC's centre, or null when you aren't aiming. Keys
+// alone aim only as they fire: the IC faces the way it moves, as before.
+const AIM_TRACK = { linger: 1.5, dead: 14 };
+function updateLook(p, dt, move) {
+  if (input.mouse.moved) {
+    input.mouse.moved = false;
+    p.lookT = AIM_TRACK.linger;
+  }
+  p.lookT = Math.max(0, (p.lookT || 0) - dt);
+  p.look = lookVector(p);
+  const busy = midAttack(p) || p.dash || p.stomp || p.slamT > 0 || p.smashT > 0; // (a swing, dash or dive keeps its way)
+  if (p.look && !busy && p.faceLock <= 0 && Math.abs(move.x) <= 0.1 && Math.abs(p.look.x) > AIM_TRACK.dead) p.facing = p.look.x > 0 ? 1 : -1;
+}
+function lookVector(p) {
+  const pc = centerOf(p);
+  let v = null;
+  if (aimStickActive()) v = { x: input.aim.x * 100, y: input.aim.y * 100 };
+  else if (fingerAim()) {
+    const f = fingerAim();
+    v = { x: f.x - pc.x, y: f.y - pc.y };
+  } else if (input.mouse.clientX !== undefined && (p.lookT > 0 || input.mouse.zap)) v = { x: input.mouse.x - pc.x, y: input.mouse.y - pc.y };
+  if (!v || Math.hypot(v.x, v.y) < 1) return null;
+  v.angle = Math.atan2(v.y, v.x);
+  return v;
+}
+
+// v3.6 Paine's bow on her aim while you aim without firing (updateLook): the
+// aim row's draw frame (crouched, the crouch aim row's), unless she's running
+// on the ground or the aim is behind her; null otherwise (or without the art)
+function lookPose(art, sheet) {
+  const p = player;
+  if (p.char !== "paine" || !p.look || p.lookUp || (p.onGround && p.moving) || Math.abs(aimPitch(p.look.angle, p.facing)) > Math.PI / 2) return null;
+  const side = p.facing < 0 ? 0 : 1;
+  const C = art.crouch;
+  if (p.crouch && C && C.aim && crouchRows(art)) {
+    const k = aimStep(art, p.look.angle, p.facing, C.aim);
+    if (k >= 0) return { sheet: C.aim.img ? IMG[C.aim.img] : sheet, row: C.aim.rows[side] + k, fx: C.aim.attack !== undefined ? C.aim.attack : C.attack, tint: null, fw: art.fw, fh: art.fh };
+  }
+  if (p.crouch) return null;
+  const k = aimStep(art, p.look.angle, p.facing);
+  return k < 0 ? null : { sheet, row: art.aim.rows[side] + k, fx: 0, tint: null, fw: art.fw, fh: art.fh };
 }
 
 // Auto-fire: pick the nearest enemy on screen and lead it a little
@@ -535,9 +602,8 @@ function updatePlayerShots(dt) {
           }
           continue;
         }
-        damageEnemy(e, s.damage, { source: "zap", kbX: Math.sign(s.vx) * 160, fromX: s.x - s.vx });
+        damageEnemy(e, s.damage, { source: "zap", kbX: Math.sign(s.vx) * 160, fromX: s.x - s.vx }); // (v3.6: its hit sound is the enemy's own, enemies.js)
         burst(s.x, s.y, 6, "#5fd8ff", 260);
-        sfx.zapHit.play();
         s.hit.add(e);
         if (s.pierce-- <= 0) {
           gone = true;
@@ -563,6 +629,9 @@ function updatePlayerShots(dt) {
 }
 
 // --------------------------------------------------------- Auto weapons -----
+// The attack perks. v3.6: parked (config.js PARKED_PERKS) until they come
+// back as the Ronin's (orbit), Flyer's (missiles) and Hackerman's (chain)
+// upgrade paths: at level 0 (nothing offers them now) none of this runs.
 function updateAutoWeapons(dt) {
   const p = player;
   const pc = centerOf(p);
@@ -582,7 +651,6 @@ function updateAutoWeapons(dt) {
         e.orbitAt = game.time + 0.35;
         damageEnemy(e, stats.orbit.damage, { source: "orbit", kbX: Math.cos(a) * 200 });
         burst(sx, sy, 4, "#ff2fd6", 200);
-        sfx.zapHit.play({ rate: 1.6, volume: 0.6 }); // (v3.5.2: they were silent)
       }
       crates.forEach((c) => c.alive && circleHitsBox(sx, sy, 28, c) && damageCrate(c, 30 * dt));
     }
@@ -670,6 +738,8 @@ function updateMissiles(dt) {
 }
 
 // --------------------------------------------------------------- Damage -----
+const HURT_SOUND = { paine: "hurtPaine", tetsu: "hurtTetsu", sudo: "hurtSudo", chrome: "hurtChrome", flyer: "hurtFlyer" };
+
 // src: the attacker (an enemy), so Ronin can reflect damage back at it
 function hurtPlayer(damage, fromX, fromY, src) {
   const p = player;
@@ -704,7 +774,10 @@ function hurtPlayer(damage, fromX, fromY, src) {
   else game.hurtFlash = 0.35;
   burst(pc.x, pc.y, 12, "#ff2f6d", 360);
   damageNumber(damage, pc.x, p.y - 10, "#ff4b6e");
-  sfx.damage.play();
+  // v3.6: every IC has their own hurt sound (synthfx.js "v3.6 IC HURT"); the
+  // old shared sample only where there's no Web Audio for the synth
+  synth.play(HURT_SOUND[p.char] || "hurtPaine", { volume: damage >= 25 ? 1 : 0.85 });
+  if (SoundSystem.failed) sfx.damage.play();
   if (!coop.active.id) vibrate(60); // (player 1's phone)
   onPlayerHurt(); // Sandevistan (easter egg)
   squash(1.15, 0.88);
@@ -878,9 +951,10 @@ function attackPhase(p) {
 }
 
 // The crouch frame to show (or null): going down / coming up, the held
-// crouch, or the attack from the crouch. Paine's art may also have crouch
-// aim rows (art.crouch.aim, like art.aim); else the one crouch row serves
-// every angle the crouch fires at (CROUCH.band).
+// crouch, or the attack from the crouch. Paine's art also has crouch aim
+// rows (art.crouch.aim, like art.aim: v3.6, on their own sheet, A.img, its
+// attack from col A.attack); else the one crouch row serves every angle the
+// crouch fires at (CROUCH.band).
 function crouchFrame(art, sheet) {
   const p = player;
   const C = art.crouch;
@@ -889,13 +963,13 @@ function crouchFrame(art, sheet) {
   const phase = attackPhase(p);
   if (rising && phase >= 0) return null; // (stood up to shoot: the standing attack)
   const side = p.facing < 0 ? 0 : 1;
-  let row = C.rows[side];
   if (phase >= 0 && C.aim) {
-    const k = aimStep(art, p.fireAngle || 0, p.facing, C.aim);
-    if (k >= 0) row = C.aim.rows[side] + k;
+    const A = C.aim;
+    const k = aimStep(art, p.fireAngle || 0, p.facing, A);
+    if (k >= 0) return { sheet: A.img ? IMG[A.img] : sheet, row: A.rows[side] + k, fx: (A.attack !== undefined ? A.attack : C.attack) + phase, tint: null, fw: art.fw, fh: art.fh };
   }
   const fx = phase >= 0 ? C.attack + phase : p.crouchShift > 0 ? C.enter : C.idle;
-  return { sheet, row, fx, tint: null, fw: art.fw, fh: art.fh };
+  return { sheet, row: C.rows[side], fx, tint: null, fw: art.fw, fh: art.fh };
 }
 
 // v3.5.6 Sudo's EMP Blaster follows the aim, his arms on it: the aim rows on
@@ -956,6 +1030,8 @@ function heroFrame() {
       const fx = p.stomp ? (p.stomp.phase === "hop" ? 0 : 1) : p.slamT > STOMP.pose * 0.5 ? 2 : 3;
       return { sheet, row: st.rows[p.facing < 0 ? 0 : 1], fx, tint: null, fw: art.fw, fh: art.fh };
     }
+    const looking = !bow && p.crouchShift <= 0 ? lookPose(art, sheet) : null; // v3.6 (Paine's bow on your aim)
+    if (looking) return looking;
     const crouched = crouchFrame(art, sheet); // v3.5
     if (crouched) return crouched;
     const aimed = aimPose(art); // v3.5.6 (Sudo's blaster on his aim rows)
@@ -981,7 +1057,8 @@ function heroFrame() {
     if (p.lookUp) fx = 0;
     else if (!p.onGround) fx = art.air;
     else if (!p.moving) fx = art.idle;
-    return { sheet, row: p.lookUp ? 3 : p.frameY, fx, tint: null, fw: art.fw, fh: art.fh };
+    const running = !p.lookUp && p.onGround && p.moving; // (v3.6: drawHeroSprite bobs a run frame, art.run.bob)
+    return { sheet, row: p.lookUp ? 3 : p.frameY, fx, tint: null, fw: art.fw, fh: art.fh, run: running };
   }
   let img = IMG[ch.sprite.img];
   let tint = null;
@@ -1010,6 +1087,16 @@ function heroFrame() {
 
 // How drawHeroSprite moves the sprite: an air tilt and a recoil kick
 const heroTilt = (p) => (p.onGround ? 0 : clamp(p.vx / 4200, -0.12, 0.12));
+// v3.6 The run cycle's pace and weight (art.run): its 4 frames' rate (10 fps
+// when the art doesn't say), the body's rise and fall per frame (bob, px,
+// + is down) and the frames a foot lands on (contacts: a puff of dust).
+// Paine's run takes one stride in 4 frames where the others take two: at 10
+// fps her feet slid (she glided over the ground), at 20 they keep pace.
+const RUN_DEFAULT = { fps: 10 };
+function runCycle(ch = CH()) {
+  const art = heroArt(ch);
+  return (art && art.run) || RUN_DEFAULT;
+}
 const heroRecoil = (p) => (p.fireAnim > 0 ? -Math.cos(p.fireAngle || 0) * 6 * (p.fireAnim / p.fireAnimMax) : 0);
 
 // A point of the art ([dx, dy] from the feet, facing right; x mirrors with the
@@ -1096,8 +1183,9 @@ function drawHeroSprite(cx, bottom, time, tintOverride, tintStore) {
   const breathe = idle ? 1 + 0.025 * Math.sin(time * 3 + (p.char === "sudo" ? 1 : 0)) : 1;
   const tilt = heroTilt(p);
   const recoil = heroRecoil(p);
+  const bob = f.run ? (runCycle().bob || [])[f.fx] || 0 : 0; // v3.6 (art.run)
   ctx.save();
-  ctx.translate(cx + recoil, bottom);
+  ctx.translate(cx + recoil, bottom + bob);
   ctx.rotate(tilt);
   ctx.scale(p.sx, p.sy * breathe);
   const fw = f.fw || 32;
@@ -1196,12 +1284,13 @@ function drawPlayerProjectiles() {
     }
     if (s.kind === "em") return drawEmPellet(s); // an EMP Blaster pellet (kits.js)
     if (s.kind === "dart") {
-      // v3.4: a Hornet Drone's round, an amber tracer (white when it ricochets)
-      glow(s.x, s.y, 20, s.bounced ? "rgba(255,255,255,0.7)" : "rgba(255,176,46,0.7)");
+      // v3.4: a Hornet Drone's round, an amber tracer (white when it ricochets;
+      // v3.6 red from Flyer's nose gun, flyer.js)
+      glow(s.x, s.y, 20, s.bounced ? "rgba(255,255,255,0.7)" : s.nose ? "rgba(255,90,60,0.7)" : "rgba(255,176,46,0.7)");
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
-      ctx.strokeStyle = s.bounced ? "#ffffff" : "#ffd27a";
+      ctx.strokeStyle = s.bounced ? "#ffffff" : s.nose ? "#ffb39a" : "#ffd27a";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(s.x - Math.cos(s.angle) * 22, s.y - Math.sin(s.angle) * 22);

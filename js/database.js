@@ -35,6 +35,11 @@ const CHARACTERS = {
     // the importer from the frames as drawn (the spec's "code" section).
     art: {
       img: "paine3", fw: 112, fh: 144, idle: 4, air: 5, fx: { bow: [43.7, -79.5] },
+      // v3.6 Her run (cols 0-3) is one stride: the foot lands (0), takes her
+      // weight (1, 2), pushes off (3). At the others' 10 fps she took half
+      // their steps and her feet slid; at 20 she keeps pace, dipping as the
+      // foot takes her weight and rising off it (player.js runCycle)
+      run: { fps: 20, bob: [1, 2, 0, -2], contacts: [0] },
       aim: {
         rows: [6, 15], n: 9, from: -90, step: 22.5,
         tip: [[32.2, -101.5], [32.2, -101.5], [32.2, -101.5], [32.2, -101.5], [43.7, -79.5], [43.2, -23], [43.2, -23], [43.2, -23], [43.2, -23]],
@@ -44,8 +49,21 @@ const CHARACTERS = {
       reactions: { hurtRow: 25, victoryRow: 26, frames: 5, fps: 8 },
       // v3.5 crouch rows (left, right): enter, idle, then draw, full draw,
       // release, recover. For now all her low stance from the movement
-      // sheet (the bow held flat), the enter its squat: art/characters/paine
-      crouch: { rows: [27, 28], enter: 0, idle: 1, attack: 2, tip: [26, -45.9] },
+      // sheet (the bow held flat), the enter its squat: art/characters/paine.
+      // v3.6: drawn flat, the bow pointed at the floor whatever she aimed at;
+      // her crouch shot plays on its own aim rows (aim: up, level, down, like
+      // art.aim; rows: left, right), her standing aims on the enter's squat
+      // (tools/paine_crouch_aim.py builds them from her own frames; it
+      // prints tip / draw). The level arrow flies 57.5 px up: under a Glitch
+      // Crawler's top (48) plus the arrow's reach (12).
+      crouch: {
+        rows: [27, 28], enter: 0, idle: 1, attack: 2, tip: [26, -45.9],
+        aim: {
+          img: "paine3CrouchAim", rows: [0, 3], n: 3, from: -22.5, step: 22.5, attack: 0,
+          tip: [[32.2, -79.5], [43.7, -57.5], [43.2, -23]],
+          draw: [[26.8, -78.6], [39.2, -53], [36.7, -35.6]],
+        },
+      },
     },
     // (no title: she's just PAINE. The UI shows a title only when an IC has one.)
     color: "#ff2457",
@@ -407,8 +425,9 @@ const CHARACTERS = {
     // fx.burners: the two glows' centres over the painted flames in the idle
     // frame (burnersRun: the run cycle, burnersAir: airborne, burnersStomp[f]:
     // stomp frame f: the craft pitches); fx.dock: where a docked drone sits,
-    // the rear deck behind the seat (docks: [run, air]). All measured on the art
-    // (the spec's "code" section).
+    // the rear deck behind the seat (docks: [run, air]); v3.6 fx.nose: her nose
+    // gun's muzzle under the nose (noseRun, noseAir, noseStomp[f] as the
+    // burners). All measured on the art (the spec's "code" section).
     art: {
       img: "flyer3", fw: 136, fh: 144, idle: 4, air: 5,
       fx: {
@@ -416,9 +435,11 @@ const CHARACTERS = {
         burnersRun: [[-42.3, -33.7], [9, -14.3]], burnersAir: [[-29, -39.7], [25, -33.7]],
         burnersStomp: [[[-27, -47.7], [23.7, -39.7]], [[-37, -53], [-14.3, -87.7]], [[-27.5, -10.3], [39.2, -6.3]], [[-38.1, -18.3], [3.2, -12.3]]],
         docks: [[-33, -76.3], [-35, -89.7]],
+        nose: [45, -25], noseRun: [50, -30], noseAir: [48, -50],
+        noseStomp: [[45, -57], [52, -38], [51, -8], [34, -27]],
       },
       stomp: { rows: [6, 7], height: 8 },
-      crouch: { rows: [8, 9], enter: 0, idle: 1, attack: 2, fx: { burners: [[-45.7, -28.3], [-0.4, -13]], dock: [-37, -66.3] } },
+      crouch: { rows: [8, 9], enter: 0, idle: 1, attack: 2, fx: { burners: [[-45.7, -28.3], [-0.4, -13]], dock: [-37, -66.3], nose: [45, -24] } },
       reactions: { hurtRow: 10, victoryRow: 11, frames: 5, fps: 8 },
       landing: { row: 12 }, // drop, impact, hold, settle (lives.js introFrame)
     },
@@ -442,16 +463,16 @@ const CHARACTERS = {
       icon: { sheet: "icons", cell: 2 },
       max: 8,
       desc: [
-        "Three mini drones fly with you and fire low-damage rounds. Enemies near a drone attack it instead of you; a hurt drone docks to repair.",
+        "Three mini drones fly round you and fight on their own; fire and they all shoot where you aim, with your craft's nose gun (light rounds). Enemies near a drone attack it instead of you; a hurt drone docks to repair.",
         "+1 round damage.",
-        "Drones fire 20% faster.",
+        "Drones and nose gun fire 20% faster.",
         "+50% drone HP; they repair faster.",
         "+2 round damage; they taunt from further away.",
         "Rounds pierce one enemy.",
-        "Drones fire 20% faster.",
+        "Drones and nose gun fire 20% faster.",
         "+3 round damage.",
       ],
-      guide: { role: "OFFENSE", what: "Three drones shoot for you", edge: "They draw enemy attacks", mechanic: "Hurt drones dock to repair", note: "Low damage per round" },
+      guide: { role: "OFFENSE", what: "Three drones fight for you", edge: "They draw enemy attacks", mechanic: "Hurt drones dock to repair", note: "Fire: they and your nose gun shoot at your aim" },
     },
     special: {
       id: "flame",
@@ -787,7 +808,7 @@ const ENEMY_TYPES = {
     maxAlive: 1,
     from: 125,
     weight: 1,
-    desc: "Walking signal tower. Inside its jamming field your primary weapon and attack skills fire at half speed and your special weapon is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
+    desc: "Walking signal tower. Inside its jamming field your primary weapon fires at half speed and your special weapon is locked (429 THROTTLED). It pulses the field outward: step out, or cut it down. A finisher or a dash collapses the field.",
     lore: "The ISP's answer to free speech: everyone gets bandwidth, just never enough to matter. It throttles protest streams to a crawl and calls it fair use.",
   },
   monolith: {
@@ -867,6 +888,7 @@ const BOSSES = {
 const HARDWARE = {
   zap: { cell: 2, kind: "gpu", part: "NEON RX-2077 GPU" },
   flame: { cell: 7, kind: "chip", part: "NEURAL CHIP v7.7" },
+  // (orbit, missile, chain: v3.6 parked perks, config.js PARKED_PERKS)
   orbit: { cell: 6, kind: "cooler", part: "ORBITAL COOLER 360" },
   missile: { cell: 4, kind: "nic", part: "SEEKER NIC 77G" },
   chain: { cell: 0, kind: "cpu", part: "ARC CPU i77-K" },
@@ -901,6 +923,7 @@ const CARD_ART = {
     chrome: { art: 18, kind: "cpu", part: "MIRROR-POLISH HEAT SPREADER" }, // a chrome heat spreader bouncing a bolt back
     flyer: { art: 20, kind: "cooler", part: "AFTERBURNER BLOWERS" }, // the skiff slamming down on its burners
   },
+  // (orbit, missile, chain: v3.6 parked perks, config.js PARKED_PERKS)
   orbit: { art: 6 }, // RAM sticks orbiting a fan hub
   missile: { art: 7 }, // NVMe drives with fins and exhaust
   chain: { art: 9 }, // a CPU arcing lightning
@@ -921,6 +944,7 @@ const CARD_ART = {
 // The primary and special ("zap" / "flame") read theirs from
 // CHARACTERS[id].primary.guide and .special.guide instead.
 const SKILL_GUIDE = {
+  // (orbit, missile, chain: v3.6 parked perks, config.js PARKED_PERKS)
   orbit: { role: "OFFENSE", what: "Orbiting shards cut foes", edge: "Hands-free crowd shredder", mechanic: "More shards, faster spin", note: "Short reach: stay close" },
   missile: { role: "OFFENSE", what: "Fires homing missiles", edge: "Never misses its target", mechanic: "Splash blast, 3 a volley", note: "Slow reload: add Overclock" },
   chain: { role: "OFFENSE", what: "Lightning arcs foe to foe", edge: "Hits packs, needs no aim", mechanic: "Hits up to 7 enemies", note: "Weak vs a lone boss" },
@@ -929,7 +953,7 @@ const SKILL_GUIDE = {
   magnet: { role: "UTILITY", what: "Pulls XP in from afar", edge: "Faster level-ups", mechanic: "+40% pickup range a level", note: "No damage: invest early" },
   armor: { role: "DEFENSE", what: "Take 8% less damage", edge: "Every hit hurts less", mechanic: "Stacks with base armor", note: "Best with Cyber Heart" },
   sink: { role: "UTILITY", what: "Earn 25% more {resource}", edge: "Special up far more often", mechanic: "Special costs less, too", note: "Useless without specials" },
-  clock: { role: "UTILITY", what: "Faster recharge", edge: "Primary and attack skills", mechanic: "-7% cooldowns per level", note: "Best with attack skills" },
+  clock: { role: "OFFENSE", what: "Faster recharge", edge: "Your primary weapon", mechanic: "-7% cooldown per level", note: "Best with a slow primary" },
 };
 
 // ---------------------------------------------------------------- Humor ------
@@ -947,7 +971,7 @@ const HUMOR = {
   tips: [
     "The Overseer kneels after its laser. That's your merge window.",
     "NULL's copies cast no shadow. The real one does. Trust the shadow.",
-    "Loadout skills show up 3x as often in level-ups, and roll RARE 3x as often.",
+    "Loadout perks show up 3x as often in level-ups, and roll RARE 3x as often.",
     "Faster game speed, bigger score: the GAME SPEED setting multiplies it.",
     "Every 4th level is a MILESTONE: every card on offer is rare. Plan for it.",
     "Beat a boss and grab its DATA CORE: one more level, right there.",

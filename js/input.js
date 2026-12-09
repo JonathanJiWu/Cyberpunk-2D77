@@ -214,6 +214,7 @@ addEventListener("pointermove", (e) => {
   input.mouse.y = p.y;
   input.mouse.clientX = e.clientX;
   input.mouse.clientY = e.clientY;
+  input.mouse.moved = true; // v3.6: the IC looks at the cursor a while (player.js updateLook)
   // v3.5.2 Chords: a second button pressed (or one of two let go) while
   // another is held comes as a move, not a down / up: take the buttons it
   // reports (right-click Flame On while firing; fire no longer sticks on)

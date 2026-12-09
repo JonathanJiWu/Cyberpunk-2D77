@@ -1,5 +1,5 @@
 FLYER - CHARACTER DESIGN NOTES
-Cyberpunk 2D77 v3.5.3. Facts from the game files and the owner's
+Cyberpunk 2D77 v3.6.0. Facts from the game files and the owner's
 direction (see SOURCES).
 Key: plain line = established. G: = guidance, not established.
 GAPS: X: = sources contradict, ?: = not established yet.
@@ -72,15 +72,30 @@ STORY & PERSONALITY
 - G: the craft makes the big moves; she gestures, points and grins.
 
 ABILITIES & VFX
-- Hornet Drones: 3 fly in slots round her (ahead, behind, overhead),
-  bobbing; each fires at her aim, or on auto at a boss in range, else
-  its nearest foe. Round 6 (L1) to 12 (L8); 0.42s per drone to 0.29
-  (L7); drone HP 40, 60 from L4; taunt 220px, 300 from L5; L6 pierce.
+- Hornet Drones: 3 fly in slots round her, spread out (v3.6: about
+  165px ahead, 150 behind, 190 overhead), each roaming round its spot
+  and leaning in toward its target, never down in the street. They
+  fight on their own (v3.6; they used to fire only while she did),
+  x1.45 slower than on command: at a boss in range, else each its
+  nearest foe; firing sends them all at her aim. Round 6 (L1) to 12
+  (L8); 0.42s per drone to 0.29 (L7); drone HP 70, 105 from L4 (v3.6;
+  40 and 60 before); taunt 220px, 300 from L5; L6 pierce.
+- Nose gun (v3.6): firing, the craft's own light gun shoots red
+  rounds (#ffb39a, glow #ff5a3c) from under the nose at her aim, with
+  the drones: forward only (aimed behind, she turns round), tilting at
+  most 1.15 rad (~66 deg) up or down, not in the stomp's dive. Round 4
+  (L1) to 10 (L8); every 0.24s to 0.17 (L7); 1650 px/s.
+- Hurt sound (v3.6, synthfx.js hurtFlyer): a quick "hah!", her hull
+  rattling and the master caution.
+- Upgrade path (planned, v3.6): Seeker Missiles, parked from the
+  perks (config.js PARKED_PERKS, for: flyer), comes back as her
+  drones' own: homing missiles.
 - Taunt: minions near a flying drone attack it instead; any enemy
   attack can hit drones. Under 34% HP a drone flies home smoking,
   docks and repairs (4s, 3s from L4); shot down, it's rebuilt in 6s.
 - Drone VFX: amber glow, white hit flash, HP bar (#ff5a3c when low);
-  docked, drawn at repair scale in a ring. Rounds: #ffd27a tracers.
+  docked, drawn at repair scale in a ring. Rounds: #ffd27a tracers
+  (the nose gun's: #ffb39a).
 - Ricochet: 12% + 2% per level (max 40%): a round bounces once to the
   nearest foe within 380px (never off a boss); the bounce flies white.
 - Shock Stomp (32 fuel, 26 from L3): hop (980 px/s; airborne, it dives
@@ -152,9 +167,13 @@ layout and the measurements)
   -66.3). Measured on the art: the cells' anchors in spec.json, which
   npm run art prints as code fields.
 - Drones: img/drones3.png 240x36, 5 frames of 48x36 facing right
-  (flip for left), hitbox 30x22: hover, blink, firing, damaged,
-  docked (rotors stopped, legs folded). Drawn 1:1 (the stand-in's
-  32x24 at 2x); docked, 3 sit 15px apart on the dock at 0.75.
+  (flip for left), hitbox 45x33 (v3.6; 30x22 before): hover, blink,
+  firing, damaged, docked (rotors stopped, legs folded). Drawn 1.5x
+  in flight (v3.6, 72x54; 1:1 before; the stand-in's 32x24 at 3x);
+  docked, 3 sit 15px apart on the dock at 0.75.
+- Nose gun muzzle (v3.6, fx.nose, from the feet facing right): idle
+  (45, -25), run (50, -30), air (48, -50), crouch (45, -24), stomp
+  frames (45, -57), (52, -38), (51, -8), (34, -27).
 - Flames are painted in (longer in air, rise and dive; a splash on
   SLAM and landing); code adds only a nozzle glow. Idle: no flame.
 - Left frames mirror the right ones, re-shaded so the light stays

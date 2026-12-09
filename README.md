@@ -6,9 +6,9 @@
 
 It's 2D77. The corps own the city, the cameras and the truth, and they rent all three back to you. Stop paying. **Cyberpunk 2D77** is a side-scrolling action platformer with a Vampire Survivors-style run. Each run goes like this:
 
-1. Pick an **Individual Contributor** (IC) and two starting skills.
+1. Pick an **Individual Contributor** (IC) and two starting perks.
 2. Drop into the city with a superhero landing.
-3. Fight off hordes of enemies that drop XP chips. Every level-up lets you install one of three hardware upgrades (skills).
+3. Fight off hordes of enemies that drop XP chips. Every level-up lets you install one of three hardware upgrades (perks).
 4. At **2:30** the **Overseer** arrives. Next comes **NULL**, the assassin who isn't there. Once it falls, the **Demon GOAT** comes for the final fight.
 5. Your IC's two **weapons** level up only when a boss falls and from rare **weapon crates**.
 
@@ -23,7 +23,7 @@ You have **1 life** (3 with the LIVES setting), and the game runs at 60% speed u
 - **1 life by default** (3 lives is a setting), and **GAME SPEED** runs at 60% by default (80% and 100% are settings).
 - **A new score** from kills, damage, boss-kill speed, levels, bosses and the win, times your mode, with a breakdown at the end of each run. Old scores stay on a LEGACY board.
 
-v3.5.1 polishes how it plays: the camera holds still while you fight and looks ahead the way you run, the big hits land with a beat of hit-stop, a faint rim light keeps your IC readable in a crowd, and crouching by a data terminal no longer jacks you in mid-fight. v3.5 adds a **crouch**: hold down on the ground to duck and fire low and level, straight into a Glitch Crawler (Paine crouches now, the rest of the cast as their crouch art lands), plus art kits for the rest of the cast and a plan for Paine's bow at all 9 aim angles. v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
+v3.6 calls the level-up upgrades **perks**: six now, each card worth one level (they climbed too fast), with the attack perks parked to come back as IC upgrade paths. The pause menu's Restart picks them again. Every IC turns to your aim and has their own hurt voice, and every enemy sounds like what it's made of. Flyer's drones fight on their own and her craft has a nose gun. Paine's run keeps pace with the ground, and her crouched bow follows the aim. v3.5.3 to v3.5.6 brought Flyer's and Hackerman's painted art, his lower crouch and his blaster following the aim. v3.5.1 polishes how it plays: the camera holds still while you fight and looks ahead the way you run, the big hits land with a beat of hit-stop, a faint rim light keeps your IC readable in a crowd, and crouching by a data terminal no longer jacks you in mid-fight. v3.5 adds a **crouch**: hold down on the ground to duck and fire low and level, straight into a Glitch Crawler (Paine crouches now, the rest of the cast as their crouch art lands), plus art kits for the rest of the cast and a plan for Paine's bow at all 9 aim angles. v3.4.1 re-imports Paine's new art through the new art importer and adds a design directory for every other piece of art (art/README.txt). v3.3 brought the XP curve, signature skills, the EMP Blaster shotgun, the cast's new look and the neon canyon city; v3.2 the Goldhorn story and THE LEGEND as narrator, the character select, enemy navigation, five new enemies and the hijack. Full details are in **[PATCH_NOTES.md](PATCH_NOTES.md)**.
 
 ## Individual Contributors
 
@@ -33,7 +33,7 @@ v3.5.1 polishes how it plays: the camera holds still while you fight and looks a
 | **TETSU** // Neon Ronin | 150, blocks 45% of damage | Twin Monoblades | Iaido Dash (FOCUS) | Masked melee. Two long glowing katanas: a three-hit combo that alternates blades and a 360° shield-breaking finisher with both; swings parry bullets. The dash slices through everything and leaves him guarded. **Verdict**: every slash has a 10% chance (+2% per level, max 40%) to deal double damage. The blades and the dash are weaker on bosses. |
 | **SUDO** // Hackerman | 95, blocks 20% of damage | EMP Blaster | Time Dilation (RAM) | Electronic warfare. A hand-built EMP Blaster wired to his backpack battery: a shotgun of 5-9 pellets that slows what it hits, in a cone that widens with distance (point-blank it all lands on one target; at range it covers a crowd for less). **System Glitch**: each pellet that hits has a 6%+ chance to make the whole area stutter, and each glitch burst can **hijack** nearby enemies (30%+ per burst): for 4-7 s they fight their former allies and draw their fire. Bosses are immune. Time Dilation is bullet time: the world slows to a crawl while he moves at full speed and hits 40%+ harder, in a rain of green code. |
 | **CHROME** // Ironclad | 180, blocks 40% of damage | Piledriver | Mirror Steel (passive) | Heavy melee, the slowest IC. A hydraulic hammer: a slow wind-up (she slows down), then a smash that hits everything near the impact, for 60% on bosses. **Concussion**: each smash has a 20% chance (+2% per level, max 50%) to stun every minion it hits for 1 s; bosses never stun. **Mirror Steel** is always on, with no button or meter: 15% of the damage she takes goes back to the attacker (20%, 25%, 35% as it levels); later levels stagger minions, splash to 2 more enemies and charge her next smash. Resource pickups become a Mirror surge. |
-| **FLYER** // Burner Ace | 90, blocks 25% of damage | Hornet Drones | Shock Stomp (FUEL) | A pilot in a jump-jet skiff: the fastest IC and the highest jump. Three mini drones fly with her and fire low-damage rounds on their own; enemies near a drone go after it, and a hurt drone docks on the craft to repair (one shot down is rebuilt after 6 s). **Ricochet**: each round has a 12% chance (+2% per level, max 40%) to bounce to a second enemy. Shock Stomp hops, dives and slams down on the burners with a shockwave, and nothing can hit her from the hop to the slam. |
+| **FLYER** // Burner Ace | 90, blocks 25% of damage | Hornet Drones | Shock Stomp (FUEL) | A pilot in a jump-jet skiff: the fastest IC and the highest jump. Three mini drones fly round her and fight on their own; fire, and they shoot where you aim along with her craft's light nose gun. Enemies near a drone go after it, and a hurt drone docks on the craft to repair (one shot down is rebuilt after 6 s). **Ricochet**: each round has a 12% chance (+2% per level, max 40%) to bounce to a second enemy. Shock Stomp hops, dives and slams down on the burners with a shockwave, and nothing can hit her from the hop to the slam. |
 
 Each IC has their own:
 - sprite, attack animations and hero landing;
@@ -90,13 +90,11 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Hardware level-ups**:
   - three cards in a row, each a piece of PC hardware (GPU, CPU, RAM, PSU, network card, cooler);
   - installing one plays a short animation while the game pauses for half a second;
-  - rare cards give +2 levels;
+  - each card installs one level, a rare one two;
   - 3 rerolls per run.
-- **Pre-drop loadout**: pick 2 starting skills. They start a level up and appear 3x as often (and 3x as likely rare) in level-ups.
-- **Respec** from the pause menu: refund every skill point and spend them again (weapons keep their levels).
-- **Your IC's 2 weapons** (see above) and **9 skills**:
-  - 3 attack skills: Orbit Shards, Seeker Missiles, Chain Lightning;
-  - 6 passive skills: Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink, Overclock.
+- **Pre-drop loadout**: pick 2 starting perks. They start a level up and appear 3x as often (and 3x as likely rare) in level-ups. The pause menu's Restart opens it again.
+- **Respec** from the pause menu: refund every perk point and spend them again (weapons keep their levels).
+- **Your IC's 2 weapons** (see above) and **6 perks**: Cyber Heart, Servo Legs, Magnet Coil, Nano Armor, Heat Sink and Overclock. The three attack perks (Orbit Shards, Seeker Missiles, Chain Lightning) are parked: they'll come back as the Ronin's, Flyer's and Hackerman's own upgrade paths.
 - **Power-ups** from crates and enemies: health, heat cell, Overdrive (rapid fire), Shield, Magnet and an EMP blast.
 - **Heat / Focus / RAM / Fuel**: each IC's special runs on a resource that only builds up when you deal or take damage. It never refills on its own. (Chrome's special is passive and needs none.)
 - **Jacking in** is a real-feeling hack. In a full-screen terminal you:
@@ -109,16 +107,16 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
   All the while the ICE traces you.
 - **Leaderboard**: enter a display name at the end of a run. Scores, with time, kills, level, IC, mode and result, are saved in your browser and survive refreshes and restarts. The end of each run shows how its score adds up, and scores from before v3.4 stay on a separate LEGACY board.
 - **THE LEGEND**, a burned-out hologram rebel, narrates the menu, the run start and the loadout, level-up and respec screens: he sizes up every offer, explains each card (point at it, or hold it on a phone) and has an opinion about your pick. Every line has a stable id and a voice hook (`js/narrator.js`) for future voice acting.
-- **The DATABASE** screen lists every IC, enemy, boss and skill. Enemies and bosses stay encrypted until you meet them.
-- **Feel**: your IC faces the way they're firing. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles. The big hits (one you take, an elite or boss going down, a hammer smash, a finisher, a slam) land with a split second of hit-stop. The camera looks ahead the way you run and holds still while you fight, and it doesn't bob when you jump around a rooftop. A faint rim light in your IC's colour keeps you readable against the neon.
+- **The DATABASE** screen lists every IC, enemy and boss, then the weapons and the perks on tabs of their own. Enemies and bosses stay encrypted until you meet them.
+- **Feel**: your IC faces the way they're firing. Standing, they turn to where you aim (the mouse, the aim stick or a finger), and Paine's bow and Hackerman's blaster follow it between shots. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles. The big hits (one you take, an elite or boss going down, a hammer smash, a finisher, a slam) land with a split second of hit-stop. The camera looks ahead the way you run and holds still while you fight, and it doesn't bob when you jump around a rooftop. A faint rim light in your IC's colour keeps you readable against the neon.
 - **Software-developer humor** throughout: tips, respawns, game over screens, bosses, ICs and the Legend.
 - **Music**: "Neon Inferno", an original darksynth soundtrack generated live in the browser, which gets nastier during boss fights. The original "Disconnected" track is still available.
-- **Audio**: it starts on your first click, tap or key press, recovers when the tab is hidden, and has music and SFX volume sliders.
+- **Audio**: every IC has their own hurt sound, and every enemy sounds like what it's made of when it's hit and when it dies (a shield, a burn, a heavy blow and a hacked enemy add theirs). It starts on your first click, tap or key press, recovers when the tab is hidden, and has music and SFX volume sliders.
 - **Optional assists**: auto-fire with assisted aim, and auto special.
 - **Screens**: it scales to any screen size, portrait or landscape, with fullscreen where available and a resolution setting (lower runs faster).
 - **Desktop app** for Windows, macOS and Linux (see [Desktop app](#desktop-app)). The web version needs no internet once loaded either: the font is bundled.
 - **8 hidden easter eggs** (see below).
-- **176 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
+- **185 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
 
 ## Settings
 These are on the start and pause menus and remembered between visits.
@@ -128,7 +126,7 @@ These are on the start and pause menus and remembered between visits.
 | Individual Contributor | Paine, Tetsu, Sudo, Chrome or Flyer. On the start screen, or in the pause menu to hot-swap mid-run. |
 | Lives | 1 (default) or 3, for the next run. 3 lives scores ×0.7. |
 | Game speed | 60% (default), 80% or 100%: how fast the whole game runs. It applies at once; faster scores more (×1.2, ×1.4). |
-| Loadout | The two starting skills you pick on the pre-drop screen. |
+| Loadout | The two starting perks you pick on the pre-drop screen. |
 | Auto-fire | Your primary attack fires on its own at the nearest enemy, leading moving targets. It prefers a boss unless a minion is right on top of you. Aiming yourself overrides it. |
 | Manual aim (touch) | Twin-stick or Tap, when auto-fire is off. |
 | Auto special | When you have enough of your resource: Paine's Flame On fires when enemies or bullets get close, Tetsu dashes into nearby enemies, Sudo's Time Dilation kicks in against crowds, bullet storms or a boss when he's hurt, and Flyer stomps a crowd or rides out a laser or a volley. It waits while a boss makes its entrance. |
@@ -214,7 +212,7 @@ Optional: with one player nothing changes. A second player joins with a controll
 **Controls**: player 1 keeps the keyboard, mouse, touch and pad 1. Player 2 uses only their own pad, with the same layout: left stick run, right stick aim and fire, A jump, RT / LT primary and special, Start pause. Either pad can drive the menus, including the level-up cards.
 
 **Rules**
-- **Shared by the team**: XP, levels, skills and weapon levels (one level-up screen, and one weapon screen whose PRIMARY / SPECIAL upgrade each player's own IC), the rerolls, respec and the lives.
+- **Shared by the team**: XP, levels, perks and weapon levels (one level-up screen, and one weapon screen whose PRIMARY / SPECIAL upgrade each player's own IC), the rerolls, respec and the lives.
 - **Per player**: IC, HP, resource, stats, power-ups and specials.
 - **Lives**: a downed player drops back in after 3 seconds, spending a life from the team's pool. With no life left to spend they're out until the team gets one back (beating NULL always brings a knocked-out partner back), while the other fights on. The run ends only when both are down with no life left.
 - **Enemies** go after the nearest player (a boss commits to its target for a few seconds). Contact, shots, bomber blasts, shockwaves, the Overseer's laser and NULL's slashes and rail shot hit whichever player they reach. Chrome's reflection, Paine's Flame On, Hackerman's specials and Flyer's drones work per player (each Flyer has her own three). Time Dilation slows the enemies for both players, but only Hackerman gets its damage bonus.
@@ -234,14 +232,14 @@ Optional: with one player nothing changes. A second player joins with a controll
 **For developers** (`js/coop.js`): the game was written around one global `player`, with `stats`, `input`, `intro` and the hero effect arrays (`playerShots`, `missiles`, `slashFx`, `heatWaves`, `kitFx`...) next to it. Those are now `let` bindings, and each player has a context with its own copies. `withPlayer(ctx, fn)` points the globals at a player while a per-player system runs. `forEachPlayer(fn)` loops over every player, and `eachTarget(fn)` over the players an attack can reach. Enemies think with their target bound (`coopTargetFor`). Outside those calls the globals are player 1's, so single player runs the same code paths as before. `upg` and `progress` stay global: they are the team's.
 
 ## How a run works
-1. Press **Start**, pick your two loadout skills, and **Drop In**. Your IC leaps off a rooftop and lands in the street.
+1. Press **Start**, pick your two loadout perks, and **Drop In**. Your IC leaps off a rooftop and lands in the street.
 2. Enemies come from both sides, more of them and tougher as time goes on. New types join along the way: Fork Bombs at 0:35, ninjas at 0:45, wyrms at 1:00, Packet Lobbers at 1:10, bombers at 1:20, Hotfixes at 1:40, enforcers at 1:50, Rate Limiters at 2:05, snipers at 2:20 and Legacy Monoliths at 2:45. Elites get more common.
    - From 0:55, **coordinated squads** arrive together, announced on screen:
      - **PINCER**: ninjas from both sides;
      - **DRONE ESCORT**: a wyrm behind a drone screen;
      - **BOMBING RUN**: bombers diving from the sky;
      - **SHIELD WALL**: an enforcer covering two snipers.
-3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three hardware upgrades, each worth 2 levels (a rare one 3; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level. Attack skills fire on their own once you have them.
+3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three perks, each worth a level (a rare one 2; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level.
 4. Break crates for power-ups. Crates come back after a while. Now and then a kill (more often an elite or a crate) drops a black-and-gold **WEAPON CRATE**: grab it for +1 to your primary or special weapon. A gold arrow at the screen's edge points to one off screen.
 5. At **2:30 the Overseer** arrives. Beat it and you get a breather (and some HP back) and a **WEAPON UPGRADE**: PRIMARY +2, SPECIAL +2 or BOTH +1.
 6. 35 seconds later **NULL** materializes. Beat it for another weapon upgrade, the RARE CACHE and a life back (at 1 life: a full restore and +1 to each weapon).
@@ -281,10 +279,10 @@ Cyber City hides 8 secrets, little homages to the cyberpunk classics: *Blade Run
 </details>
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 176 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 185 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
-- skill weighting, rare cards, rerolls and the half-second install pause;
+- perk weighting, rare cards, rerolls and the half-second install pause;
 - respec, the LIVES setting (1 or 3, in solo and co-op) and the IC hot-swap;
 - every IC's kit, facing and fire-plus-flame;
 - the new enemies;
@@ -309,8 +307,9 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - v3.5.4: Sudo's painted art in play: his HUD faces (the blast, Time Dilation, hurt, victory) from his own strip, his hurt, victory and Time Dilation rows mirrored facing left, the special row playing once as Time Dilation starts, his crouch rows with the blast leaving the lowered emitter (standing and crouched, both hit), his landing row in the shared sheet, his win painting, and an IC on a sheet without crouch rows still not crouching.
 - v3.5.5: Sudo's lower crouch: the crouch frames about the crouched hitbox's height (83 px at most, the antenna included), the enter frame between them and the idle, the crouch blast's emitter low but clear of the street, and the delivered sheet kept.
 - v3.5.6: Sudo's blaster follows the aim: his aim sheet (13 aims × 5 frames, the level row his painted attack pixel for pixel, the feet still); a blast at 7 aims in both facings (its row, the mirror, the muzzle it leaves, the pellets' heading, the readout on the barrel); the hold on the live aim while fire is held (a mouse behind him turns him round), none while running on the ground, the hold after a blast, auto-fire keeping it up, the crouch rows, and the level rows when the aim sheet is missing.
+- v3.6: the perks (six on offer, a level a card, the parked attack perks never offered and a saved loadout holding one falling back, Restart opening the loadout to pick them again, the Weapons and Perks tabs); each IC's own hurt sound, the enemies' hit and death sounds by what they're made of and how the hit landed, and no hit sounds on the perk screens; Flyer's drones fighting on their own, her nose gun (the muzzle, turning round, not in the dive) and the drones' HP, size and spread; Paine's run (20 fps, the bob, a puff where the foot lands) and her crouch aim rows (the row and the arrow at 3 aims in both facings, a level arrow hitting a Glitch Crawler, standing up past the band); every IC turning to the aim (the mouse and its linger, the stick, running, mid-attack) with Paine's bow and Hackerman's blaster on it; a double jump no longer switching on the camo while a rooftop dive still does; and THE LEGEND's loadout bubble keeping one size on phones held sideways.
 
-`ONLY="part of a test name" npm test` runs just the matching tests. `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
+`ONLY="part of a test name" npm test` runs just the matching tests (`ONLY="a|b"` runs either). `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
 
 ## Art pipeline
 The art is being replaced, piece by piece, by new painted art in the style of Paine's. Each artwork has a design directory, `art/<category>/<id>/` (Paine's is `art/characters/paine/`):
@@ -325,6 +324,8 @@ Sudo's directory, `art/characters/sudo/`, is a standalone kit that can be handed
 - `check_delivery.py`, which checks a delivery's numbers (Python 3 and Pillow);
 - `reference/`: his palette, the game's effects round him and his retired look;
 - `INTEGRATION.txt`: the import, the code and the tests.
+
+Paine's crouch shot aims up, level and down (v3.6) on stand-in rows, `img/paine/paine3-crouch-aim.png`. `tools/paine_crouch_aim.py` builds them from her own frames (her standing aims set on her landing's squat) until her painted crouch row lands (`art/characters/paine/BRIEF.txt`).
 
 `tools/art_import.cjs` turns a directory's sources into the game's images: it keys out the flat background, finds each pose (whole, even if it crosses a grid line, without its neighbours' slivers), scales each sheet by one factor, puts the feet on the baseline (jumps stay lifted), mirrors the left-facing rows, fills a row from a stand-in (`"else"`) until its new source image is painted, can rewrite one region of a shared sheet and nothing else, crops portraits and busts, and writes small PNGs (or WebP for opaque paintings). It prints the code fields to update, such as Paine's arrow anchors.
 
@@ -438,22 +439,22 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 |---|---|
 | `index.html` | The page, menus, level-up, loadout, respec, hacking terminal, leaderboard and touch controls |
 | `style.css` | Responsive layout, menus, hardware cards, terminal, leaderboard and touch controls |
-| `js/config.js` | Balance numbers, the weapon upgrade and weapon crate rules, skills, power-ups and the map layout |
+| `js/config.js` | Balance numbers, the weapon upgrade and weapon crate rules, the perks (and the parked attack perks), power-ups and the map layout |
 | `js/database.js` | The DATABASE: ICs (stats, kits, voice lines, lore), enemy types, bosses (HP, taunts), each upgrade's hardware look, and all the jokes. **Start here to tweak characters and enemies.** |
 | `js/core.js` | Canvas, asset loading, drawing helpers (cached glows, tinted sprites, gradient strips), visual effects and `perfMode()` |
 | `js/sound.js` | Web Audio unlock (autoplay rules), music and SFX volume buses, sound effects, and the original mp3 soundtrack |
 | `js/music.js` | The generated darksynth soundtrack and the music setting |
-| `js/synthfx.js` | Procedural sound effects (every IC, boss, pickup and UI sound), synthesized live; open the game with `?sounds` for a sound lab |
+| `js/synthfx.js` | Procedural sound effects (every IC, enemy, boss, pickup and UI sound), synthesized live; open the game with `?sounds` for a sound lab |
 | `js/input.js` | Keyboard, mouse, joysticks, buttons, tap gestures and settings |
 | `js/gamepad.js` | Game controllers: pad types, deadzones, gameplay mapping, menu navigation, button prompts, rumble and player slots |
 | `js/world.js` | Platforms, crates, updraft vents, the street and the shared platformer physics |
 | `js/city.js` | The neon canyon backdrop (parallax layers, flickering signs, screens, traffic, drizzle) and the platforms' structures; `js/cityart.js` is generated data saying where its animated bits sit |
 | `js/pickups.js` | XP chips, power-ups and the weapon crate |
-| `js/player.js` | Movement, jumping, stats, the arrow/EM/shot projectiles, damage to the player (with Chrome's reflection), attack skills and drawing the hero |
+| `js/player.js` | Movement, jumping, stats, the arrow/EM/shot projectiles, damage to the player (with Chrome's reflection, each IC's hurt sound), the parked attack perks' mechanics, turning to your aim and drawing the hero |
 | `js/heroes.js` | Tetsu's blade, dash and Verdict, plus facing, animation, effects and speech bubbles for every IC |
 | `js/lives.js` | The rooftop drop and hero landing, lives (the LIVES setting) and the IC hot-swap |
 | `js/kits.js` | The signature weapons: Paine's aiming bow and Flame On, Hackerman's EMP Blaster shotgun, System Glitch and Time Dilation, Chrome's Piledriver, Concussion and Mirror Steel, and the enemy effects they cause (downed flyers, fall damage, bleeding, glitch stutter, stun) |
-| `js/flyer.js` | Flyer's kit: the Hornet Drones (formation, fire, taunt, docking and repair, and the hooks that let every enemy attack hit them), Ricochet and Shock Stomp |
+| `js/flyer.js` | Flyer's kit: the Hornet Drones (formation, fire, taunt, docking and repair, and the hooks that let every enemy attack hit them), her nose gun, Ricochet and Shock Stomp |
 | `js/icart.js` | Painted stand-ins for Chrome's and Flyer's art (sheets, drones, portraits, busts) in the same layouts, used only when their images haven't loaded |
 | `js/coop.js` | Local co-op: player contexts and binding, joining and leaving, targets, shared lives, the camera leash and player 2's HUD |
 | `js/nav.js` | Enemy navigation: a platform graph per kind of mover (built from real jump physics), cached route fields, and the walker controller (`?navdebug` draws it) |
@@ -479,6 +480,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `tools/art_ics.py` | Renders the ICs' sprites and landings (Tetsu's and Chrome's; Paine's, Sudo's and Flyer's old ones, which it no longer writes over their painted art) from small posable 3D models; needs Pillow and numpy |
 | `tools/art_npcs.py` | Draws NULL, the billboard model and the Cyber Ninja |
 | `tools/sudo_aim_rig.py` | Builds Hackerman's aim sheet, `img/hackerman-aim.png` (his EMP Blaster at 13 aims, straight up to straight down, his arms on it), from his painted firing frame: a 2D rig of the art, posed and scaled like the importer; prints the muzzle and readout anchors for `js/database.js` (needs Pillow and numpy) |
+| `tools/paine_crouch_aim.py` | Builds Paine's crouch aim rows, `img/paine/paine3-crouch-aim.png` (her crouch shot aimed up, level and down, both facings), from her own frames: her standing aims set on her landing's squat, on her sheet's palette; prints the arrow anchors for `js/database.js` (needs Pillow and numpy) |
 | `tools/art_portraits.cjs` | Draws the ICs' character select portraits (2D cel-shaded art from curves, rendered in Chromium): `img/bust-<id>.png` and the 64px `img/portraits3.png` (Paine's, Sudo's and Flyer's busts are the fallbacks for their painted ones; a full run keeps Sudo's and Flyer's imported `portraits3.png` cells) |
 | `tools/art_legend.py` | Renders THE LEGEND (talking head and bust) with `art_ics.py`'s pipeline |
 | `tools/art_city.py` | Paints the city's parallax layers, signs, structures and flying traffic (needs Pillow and numpy) |
@@ -490,7 +492,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `desktop/preload.js` | The small `window.desktop` API the page gets in the desktop app |
 | `tests/electron.test.cjs` | Tests that play the packaged desktop app |
 | `tools/make_icon.py` | Makes the desktop app's icon, `desktop/icon.png`, from Paine's portrait |
-| `tools/art_cards.py` | Draws the skill and weapon card art, `img/cards.png`: each one pictured, built from PC parts |
+| `tools/art_cards.py` | Draws the perk and weapon card art, `img/cards.png`: each one pictured, built from PC parts |
 | `tools/art_props.py` | Draws the weapon crate (`img/weapon-crate.png`); Flyer's old Hornet Drones only into a preview folder (her painted ones are in `img/drones3.png`) |
 | `tools/art_favicon.py` | Draws the website icon (`img/favicon.ico`, the touch and web-manifest icons) and `img/site.webmanifest` |
 | `.github/workflows/desktop.yml` | Builds the desktop installers and attaches them to a release |

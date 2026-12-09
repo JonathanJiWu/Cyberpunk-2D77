@@ -20,6 +20,12 @@ WHAT THE GAME USES NOW (spec.json, imported by tools/art_import.cjs)
 - One scale per sheet: crown to soles = 98 game px (x0.39-0.41).
 - Her crouch (v3.5, rows 27/28) borrows the extras: the superhero
   landing as the enter, the crouch shot for every other frame.
+- Her crouch shot's aims (v3.6): img/paine/paine3-crouch-aim.png, 6
+  rows x 4 of 112x144 (up, level, down; left, then right: draw, full
+  draw, release, recover), built by tools/paine_crouch_aim.py from her
+  own frames: her standing aims set on the landing's squat. A
+  stand-in: the flat crouch bow pointed at the floor whatever she
+  aimed at.
 
 WHAT THE ART STILL LACKS
 - True 9-angle aim: the art has 3 aims (up ~-42 deg, level, down ~+38
@@ -28,7 +34,9 @@ WHAT THE ART STILL LACKS
   at a diagonal. Needed: aim-up.png and aim-down.png (BOW AIMS).
 - A crouch shot: every crouch frame is the one held pose, so the
   draw, release and recover don't move. Needed: actions.png row 0
-  (BOW AIMS).
+  (BOW AIMS). (v3.6: the stand-in aims, above, do move: their upper
+  body is the standing shot's, so it sits higher and stiffer than a
+  painted crouch would.)
 - Release frames with the bow: in the level and up releases the bow
   vanishes (only the arm follows through) and a painted arrow flies
   off (the importer erases it). Needed: the bow still in hand, string
@@ -202,6 +210,11 @@ CODE AFTER THE IMPORT (the spec's "code" section prints them)
   full-draw cell (read off the --debug previews). Once no row falls
   back to the old sheets, their "erase" shapes and "region" polygons
   can go.
+- When actions.png row 0 lands, the stand-in crouch aims still take
+  every crouch shot (CHARACTERS.paine.art.crouch.aim; the importer
+  doesn't write paine3-crouch-aim.png). Drop crouch.aim so the painted
+  level shot shows (the crouch then shoots level only, as in v3.5), or
+  paint up and down crouch aims too and point crouch.aim at them.
 - The air rows need code first: IMG loads paine3-air, and heroFrame
   and bowTip use art.air.aim = { img, rows [0, 5], n 5, from -90,
   step 45, tip, draw } while she is airborne (the twin of art.aim).

@@ -84,6 +84,11 @@ ABILITIES & VFX
 - FOCUS: earned by dealing and taking damage; never refills on its own.
 - Card art (cards.png 2, 3): crossed katanas with circuit-etched
   blades; an NVMe drive forged into a blade, leaving a dash streak.
+- Hurt sound (v3.6, synthfx.js hurtTetsu): a grunt muffled by his
+  mask, and his twin blades clinking.
+- Upgrade path (planned, v3.6): Orbit Shards, parked from the perks
+  (config.js PARKED_PERKS, for: tetsu), comes back as the Ronin's
+  own: neon shards circling him that cut what gets close.
 
 ANIMATION & EXPRESSION
 - Run (4f, 10fps): leaning in, blades trailing low, skirts streaming.
@@ -97,6 +102,8 @@ ANIMATION & EXPRESSION
 - Hero landing (4f): leap, impact (deep crouch, blades swept back),
   hold (a star flares on the slit), rise. At the drop and respawns.
 - Always faces his swing; squash and stretch, dust, speech bubbles.
+  v3.6: standing, he turns to your aim (the mouse while it moves and
+  1.5 s after, the aim stick, a firing finger).
 - Portrait pose: waist-up 3/4 view, the blade resting on his shoulder.
 - G: expressions (none drawn; the mask can't emote): calm = a steady
   slit; Verdict = the slit flares white; low HP = head down, slit

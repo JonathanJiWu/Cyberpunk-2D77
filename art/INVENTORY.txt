@@ -1,6 +1,6 @@
 ART INVENTORY - EVERY FILE IN img/
 Cyberpunk 2D77 v3.4.0 + the owner's new Paine art (d8eb835), as re-
-imported by tools/art_import.cjs. Files: img/ (91) and img/paine/ (4;
+imported by tools/art_import.cjs. Files: img/ (91) and img/paine/ (5;
 the 8 Paine sources moved to art/characters/paine/). Each: size and
 layout, what it is for, its status, the art/ directory that owns it, and
 what happens to it when the new art lands. Checked against js/,
@@ -55,11 +55,20 @@ MERGES (directories that own more than one kind of thing)
   (city/towers), platform and facade (city/props).
 
 art/characters/paine/ (updated after the art importer landed)
-- paine/paine3.png 672x3888, 409 KB, palette PNG: 27 rows x 6 of
+- paine/paine3.png 672x4176, 416 KB, palette PNG: 29 rows x 6 of
   112x144, 1:1, one scale. Rows 0-3 front, left, right, back (col 0
   of the back row looks up): cols 0-3 run, 4 idle, 5 air; 4-5 level
   shot; 6-23 the shot at 9 angles, left then right; 24 Flame On;
-  25 hurt; 26 victory. IN USE (CHARACTERS.paine.art). 2ND PASS.
+  25 hurt; 26 victory; 27-28 the crouch, left then right (v3.5). IN
+  USE (CHARACTERS.paine.art). 2ND PASS.
+- paine/paine3-crouch-aim.png 448x864, 66 KB, palette PNG on
+  paine3's palette: 6 rows x 4 of 112x144, 1:1: the crouch shot aimed
+  up, level and down (rows 0-2 facing left, 3-5 right; cols draw,
+  full draw, release, recover). v3.6, built by
+  tools/paine_crouch_aim.py from paine3.png (her standing aims on the
+  landing's squat). IN USE (CHARACTERS.paine.art.crouch.aim).
+  STAND-IN until her painted crouch row (art/characters/paine/
+  BRIEF.txt, actions.png).
 - paine/paine-portraits.png 320x64, 16 KB: 5 HUD faces of 64x64:
   default, aim, Flame On, hurt, victory. IN USE (render.js
   faceIndex: CHARACTERS.paine.faces). 2ND PASS.
@@ -428,8 +437,8 @@ FINDINGS (for the lead; none fixed here)
 - Fallback checks in tests/game.test.cjs: null.png, ninja.png,
   portraits2.png, tetsu.png, legend.png, hardware.png and the
   widow3.png size. Retiring one means changing its test.
-- Sizes the tests pin: every IC bust 576x720; paine3, paine-
-  portraits, widow3, tetsu3, hackerman3, hackerman-aim, chrome3,
+- Sizes the tests pin: every IC bust 576x720; paine3, paine3-crouch-
+  aim, paine-portraits, widow3, tetsu3, hackerman3, hackerman-aim, chrome3,
   flyer3, drones3, flyer-portraits, sudo-portraits, hero-landing3,
   portraits3;
   legend2, legend-bust, null2, billboard2, ninja2; cards.png (21

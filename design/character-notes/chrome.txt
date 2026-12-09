@@ -78,6 +78,8 @@ ABILITIES & VFX
   her body flashes pale, pulses in a surge, glows magenta when charged.
 - Cards: cards.png 17 (a PSU sledgehammer head, its ram firing), 18 (a
   mirror-polished CPU heat spreader bouncing a red bolt back magenta).
+- Hurt sound (v3.6, synthfx.js hurtChrome): a low, gritty grunt, her
+  armor ringing and its hydraulics hissing.
 
 ANIMATION & EXPRESSION
 - Run (4f, 10 fps): heavy jog, hammer on the right shoulder, left arm
@@ -88,6 +90,8 @@ ANIMATION & EXPRESSION
   recover. Wind-up split 55/45 (cols 0/1); SMASH 0.165s, recover 0.135s.
 - Hero landing (4f): leap (hammer down), impact (crouch, the ram fires
   into the street), hold (eye glint #ffd8f6), rise (hammer swung up).
+- v3.6: standing, she turns to your aim (the mouse while it moves and
+  1.5 s after, the aim stick, a firing finger).
 - Portrait pose: waist-up 3/4 view facing right, hammer on her shoulder.
 - G: expressions (none drawn yet): wind-up = jaw set; smash = open
   shout; hit = a grin; low HP = annoyed smirk; win = a big laugh.

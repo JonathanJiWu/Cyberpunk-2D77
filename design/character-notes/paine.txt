@@ -88,6 +88,8 @@ ABILITIES & VFX
 - Precision: pierce 15% + 4% per level + bow bonus (60/70/80%), max 90%.
   HUD shows PIERCE xx%; its icon is red bleed drops.
 - HEAT: earned by dealing and taking damage; never refills on its own.
+- Hurt sound (v3.6, synthfx.js hurtPaine): a sharp "ah!" and her
+  bowstring rattling.
 - Card art (cards.png 0, 1): the bow built from GPU shrouds with fan
   cams; a flame wave from a CPU's heat pipes.
 
@@ -95,6 +97,10 @@ ANIMATION & EXPRESSION
 - Run (4f), anchored on her body: right arm pumps, ponytail streams;
   the bow shows in frames 3-4 only. Idle: upright, bow lowered in her
   left hand. Air: knees tucked, held as high as drawn.
+- Run pace (v3.6): 20 fps, the others' 10: her 4 frames are one
+  stride (the foot lands, takes her weight, pushes off), so at 10 her
+  feet slid. The body dips as the foot takes her weight (art.run.bob
+  1, 2, 0, -2 px) and dust puffs up where it lands (frame 0).
 - Front: a 3/4 run toward us. Back: a back run; its idle is the
   "looking up" frame (the hologram easter egg).
 - Shot at 9 angles (-90 to +90, 22.5 degree steps) from 3 drawn aims:
@@ -112,7 +118,17 @@ ANIMATION & EXPRESSION
   drop and after respawns.
 - Flame On, hurt and victory face right in the art; mirrored when she
   faces left. Always faces her shot; squash and stretch, dust, speech
-  bubbles.
+  bubbles. v3.6: standing, she turns to your aim (the mouse while it
+  moves and 1.5 s after, the aim stick, a firing finger), the bow on
+  it between shots (the aim row's draw frame; crouched, the crouch
+  aim row's).
+- Crouch (v3.5): the landing's squat going down, then low with the
+  bow held flat (rows 27/28). The crouch shot (v3.6) is drawn along
+  the aim, up, level or down (img/paine/paine3-crouch-aim.png: her
+  standing aims set on the squat, a stand-in made by
+  tools/paine_crouch_aim.py); the level arrow flies 57.5 px up, low
+  enough for a Glitch Crawler. Aimed more than ~26 deg off level, she
+  stands to shoot.
 - HUD face (5 states): default, aiming, Flame On, hurt (a heavy hit or
   HP <= 30%), victory.
 - Portraits: waist-up 3/4, one rainy neon street at night (teal and
@@ -139,12 +155,18 @@ PALETTE / MATERIALS / LIGHT
   (Sudo #5aff7a), magenta (Chrome #ff4fd8) and amber (Flyer #ffb02e).
 
 SPRITE SPEC
-- img/paine/paine3.png, 672x3888: 27 rows x 6 cols of 112x144, drawn
+- img/paine/paine3.png, 672x4176: 29 rows x 6 cols of 112x144, drawn
   1:1, centred on the feet, soles on row 139 (the frame's bottom 5 px
   below the feet). Rows 0 front, 1 left, 2 right, 3 back (col 0 looks
   up): cols 0-3 run, 4 idle, 5 air. Rows 4/5: the level shot; 6-14 /
   15-23: 9 angles left / right, cols 0-4 draw, full draw, release,
-  recover, pierce flash. 24 Flame On, 25 hurt, 26 victory.
+  recover, pierce flash. 24 Flame On, 25 hurt, 26 victory; 27 / 28
+  crouch left / right (v3.5): enter, idle, draw, full draw, release,
+  recover.
+- Crouch aims (v3.6): img/paine/paine3-crouch-aim.png 448x864, on
+  paine3's palette: 6 rows x 4 of 112x144, up, level and down facing
+  left (rows 0-2), then right (3-5); cols draw, full draw, release,
+  recover. Arrow tips [32.2, -79.5], [43.7, -57.5], [43.2, -23].
 - Landing: img/hero-landing3.png row 0, 4f of 80x120, facing right.
 - HUD: img/paine/paine-portraits.png, 5 faces of 64x64. Bust:
   img/paine/paine-bust.webp 576x720, opaque (a cover crop of the
@@ -173,6 +195,9 @@ GAPS
 - X: the back pack's glowing panel exists in the sprites only.
 - X: the select busts: hers is a painting with a background; the
   other four are cel cut-outs (until their own repaint).
+- X: the crouch shot's three aims (v3.6) are her standing shots'
+  upper body on the landing's squat: a stand-in until her painted
+  crouch row (art/characters/paine/BRIEF.txt, actions.png).
 - ?: true aims at -90, -67.5, -45, -22.5 and +22.5 to +90 (3 poses
   cover 9); a front view facing us; landing frames (impact and hold
   are one drawing; no fall pose); the bow in every run frame
@@ -183,6 +208,7 @@ GAPS
 
 SOURCES
 - art/characters/paine/ (spec.json, the 8 source images, BRIEF.txt),
+  tools/paine_crouch_aim.py (v3.6: the crouch aims),
   js/database.js (CHARACTERS.paine, its profile), js/kits.js,
   js/player.js (heroFrame), js/render.js (faceIndex),
   js/main.js (the win panel), js/narrator.js, PATCH_NOTES.md.

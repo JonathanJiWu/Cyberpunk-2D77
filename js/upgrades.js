@@ -1,12 +1,13 @@
 "use strict";
 // =============================================================================
-// XP, the Vampire Survivors style level-up (pick 1 of 3 random skills) and
-// the WEAPON UPGRADE screen.
+// XP, the Vampire Survivors style level-up (pick 1 of 3 random perks: the
+// code calls them skills) and the WEAPON UPGRADE screen.
 //   - v3.3: fewer level-ups, each one a bigger deal. The XP needed grows
 //     every level (config.js xpForLevel): a dozen or so level-ups in a
-//     winning run instead of ~28. A card installs a whole module: +2 levels
-//     of a skill (a RARE one +3). Every 4th level is a MILESTONE: every card
-//     is rare. Each level-up heals 20% of your max HP, and you land back in
+//     winning run instead of ~28. A card installed a whole module: +2
+//     levels of a skill (a RARE one +3); v3.6: +1 (a RARE +2), so the perks
+//     climb half as fast. Every 4th level is a MILESTONE: every card is
+//     rare. Each level-up heals 20% of your max HP, and you land back in
 //     the fight with a SURGE that shoves the crowd back and burns the bullets
 //     around you. The Overseer and NULL drop a DATA CORE: one more level.
 //   - v3.4: the IC's two WEAPONS (its primary and special) are not skills
@@ -17,8 +18,9 @@
 //     A maxed weapon is never offered: a SUPPLY CACHE takes its place. The
 //     level-up cards, the loadout wall and the respec are skills only.
 //   - Cards look like PC hardware (HARDWARE in database.js).
-//   - Your two LOADOUT skills (picked before the drop) start a module (+2)
-//     up, show up 3x as often and are more likely to be RARE.
+//   - Your two LOADOUT perks (picked before the drop) start a level up (v3.6:
+//     two before), show up 3x as often and are more likely to be RARE. v3.6:
+//     the pause menu's Restart opens the loadout too, to pick them again.
 //   - 3 rerolls per run. Picking a card "installs" it: a short, juicy
 //     animation while the game stays paused for half a second.
 //   - RESPEC (pause menu): refund every skill point and spend them again.
@@ -37,9 +39,11 @@ let weaponScreen = null; // the open screen's source ("overseer", "nullptr", "cr
 
 const MAX_REROLLS = 3;
 const PREFERRED_WEIGHT = 3;
-const CARD_STEP = 2; // levels a card installs
-const RARE_STEP = 3; // ...a RARE (overclocked) one
-const LOADOUT_STEP = 2; // levels a loadout pick starts with
+// v3.6: the perks climbed too fast (a card was +2, a RARE +3, a loadout pick
+// started at 2): a card installs one level now, a RARE two
+const CARD_STEP = 1; // levels a card installs
+const RARE_STEP = 2; // ...a RARE (overclocked) one
+const LOADOUT_STEP = 1; // levels a loadout pick starts with
 const MILESTONE_EVERY = 4; // levels 4, 8, 12...: every card is rare
 const RARE_CHANCE = 0.12;
 const RARE_CHANCE_PREFERRED = 0.35;
@@ -91,7 +95,7 @@ function dropDataCore(x, y) {
 }
 
 // ------------------------------------------------------------- Loadout ------
-const DEFAULT_LOADOUT = ["orbit", "armor"];
+const DEFAULT_LOADOUT = ["heart", "armor"]; // (v3.6: Orbit Shards was parked: PARKED_PERKS)
 
 // The picks in `saved` that `keep` accepts. v3.4: a save from before holding
 // a weapon or Shock Stomp (RETIRED_SKILLS) keeps its other pick and fills the
@@ -109,8 +113,8 @@ const validLoadout = () => loadoutFrom(Array.isArray(settings.loadout) ? setting
 settings.loadout = Array.isArray(settings.loadout) ? loadoutFrom(settings.loadout, isSkill) : DEFAULT_LOADOUT.slice();
 const isPreferred = (id) => validLoadout().includes(id);
 
-// Called at the start of a run (after resetPlayer): loadout skills start a
-// module (two levels) up
+// Called at the start of a run (after resetPlayer): loadout perks start
+// LOADOUT_STEP levels up
 function applyLoadout() {
   validLoadout().forEach((id) => {
     const u = UPGRADES.find((x) => x.id === id);
@@ -361,14 +365,16 @@ function openLevelUp() {
   // a milestone says so (every card is rare)
   const milestone = isMilestone();
   document.getElementById("levelup-title").textContent = milestone ? `LEVEL ${progress.level} // MILESTONE` : `LEVEL ${progress.level}!`;
-  const sub = currentChoices[0].id === "_heal" ? "Everything is maxed out: patch yourself up" : milestone ? `Every card is overclocked: +${RARE_STEP} levels` : `Install one upgrade: +${CARD_STEP} levels`;
+  const sub = currentChoices[0].id === "_heal" ? "Everything is maxed out: patch yourself up" : milestone ? `Every card is overclocked: +${RARE_STEP} levels` : `Install one perk: +${CARD_STEP} level${CARD_STEP > 1 ? "s" : ""}`;
   document.getElementById("levelup-sub").textContent = sub;
   levelUpEl.classList.toggle("milestone", milestone);
   levelUpEl.hidden = false;
   levelUpEl.classList.remove("installing");
   pickLock = false;
   levelUpShownAt = performance.now();
-  sfx.levelUp.play({ rate: 1.3 });
+  // (v3.6: the synth's level-up jingle: the old pitched-up hit samples on
+  // this screen and its picks sounded like enemies taking damage)
+  if (typeof synth !== "undefined") synth.play("levelUp");
   clearInput();
   setState("levelup");
   narrator.levelUpOpen(currentChoices); // THE LEGEND reacts to the offer (narrator.js)
@@ -462,7 +468,6 @@ function rerollChoices() {
   replayClass(cardsEl, "rerolled"); // the new cards flip in
   replayClass(rerollBtn, "spin"); // and the die spins
   if (typeof synth !== "undefined") synth.play("reroll");
-  else sfx.zapHit.play({ rate: 1.6 });
   vibrate(15);
   narrator.reroll(false);
   // Keep focus on the button if that's what was used (Enter again rerolls again)
@@ -523,9 +528,7 @@ function chooseUpgrade(i, instant) {
   stamp.textContent = c.rare ? "OVERCLOCKED!" : c.weapon ? (c.id === "_cache" ? "CLAIMED" : "UPGRADED") : "INSTALLED";
   chosen.appendChild(stamp);
   levelUpEl.classList.add("installing");
-  sfx.levelUp.play({ rate: c.rare ? 2.2 : 1.8 });
-  if (c.weapon && typeof synth !== "undefined") synth.play("weaponInstall");
-  else sfx.chain.play({ rate: 1.5 });
+  if (typeof synth !== "undefined") synth.play(c.weapon ? "weaponInstall" : "install", { rate: c.rare ? 1.12 : 1 }); // (v3.6: no hit samples, see openLevelUp)
   vibrate(c.rare ? [20, 30, 40] : 25);
   setTimeout(() => {
     pickLock = false;
@@ -644,7 +647,6 @@ function openWeaponUpgrade() {
   pickLock = false;
   levelUpShownAt = performance.now();
   if (typeof synth !== "undefined") synth.play("weaponScreen");
-  else sfx.levelUp.play({ rate: 1 });
   clearInput();
   setState("levelup");
   narrator.weaponOpen(offer.source, currentChoices); // THE LEGEND reacts (narrator.js)
@@ -797,7 +799,7 @@ function closeLoadout() {
   overlay.hidden = false;
 }
 
-// A loadout pick starts a module above the base
+// A loadout pick starts LOADOUT_STEP levels above the base
 const startLevel = (u) => Math.min(upgradeInfo(u).max, baseLevel(u.id) + LOADOUT_STEP);
 // What a skill is on its card: an ATTACK (it hits things on its own) or a
 // PASSIVE stat boost ("weapon" only ever means an IC weapon)
@@ -882,7 +884,7 @@ function toggleLoadout(id) {
   const focusedIdx = [...loadoutGrid.children].indexOf(document.activeElement);
   renderLoadout();
   if (focusedIdx >= 0) narrator.quietly(() => loadoutGrid.children[focusedIdx].focus({ preventScroll: true }));
-  sfx.zapHit.play({ rate: 1.4 });
+  if (typeof synth !== "undefined") synth.play(kind === "remove" ? "uiBack" : "uiSelect"); // (v3.6: not a hit sample)
   narrator.loadoutToggle(id, kind, l.length);
 }
 
@@ -985,7 +987,7 @@ function applyRespec() {
   });
   closeRespec();
   narrator.respecApply(overlayText);
-  sfx.levelUp.play({ rate: 1.1 });
+  if (typeof synth !== "undefined") synth.play("install");
 }
 respecApply.addEventListener("click", applyRespec);
 document.getElementById("respec-reset").addEventListener("click", () => {

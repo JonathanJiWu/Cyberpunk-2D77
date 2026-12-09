@@ -28,8 +28,8 @@ let testIndex = 0;
 async function test(name, fn) {
   const index = testIndex++;
   if (SHARD && index % SHARD.n !== SHARD.k) return;
-  // ONLY="part of a test name" runs just the matching tests
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+  // ONLY="part of a test name" runs just the matching tests ("a|b": either)
+  if (process.env.ONLY && !process.env.ONLY.split("|").some((part) => name.includes(part))) return;
   const started = Date.now();
   try {
     await fn();
@@ -283,31 +283,31 @@ const fastForward = (page, seconds, bot) =>
   });
 
   // ------------------------------------------- Loadout, level-ups, lives ----
-  await test("pre-drop loadout: Start opens it, two picks start a module (two levels) up and drop you in with a hero landing", async () => {
+  await test("pre-drop loadout: Start opens it, two picks start a level up (v3.6: one) and drop you in with a hero landing", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.click("#overlay-btn");
     await page.waitForTimeout(450);
     const shown = await page.evaluate(() => ({ open: !loadoutEl.hidden, cards: loadoutGrid.children.length, legend: document.querySelector("#legend-loadout .legend-line").textContent.length }));
-    // pick Chain Lightning and Servo Legs (replacing the defaults)
-    await page.click(`#loadout-grid .card[data-id="chain"]`);
+    // pick Magnet Coil and Servo Legs (replacing the defaults)
+    await page.click(`#loadout-grid .card[data-id="magnet"]`);
     await page.click(`#loadout-grid .card[data-id="legs"]`);
     const chosen = await page.evaluate(() => [...settings.loadout]);
     await page.click("#drop-btn");
     await page.waitForTimeout(200);
-    const drop = await page.evaluate(() => ({ state: game.state, intro: intro.active, phase: intro.phase, chain: lv("chain"), legs: lv("legs"), high: player.y < GROUND_Y - 300 }));
+    const drop = await page.evaluate(() => ({ state: game.state, intro: intro.active, phase: intro.phase, magnet: lv("magnet"), legs: lv("legs"), high: player.y < GROUND_Y - 300 }));
     await page.waitForTimeout(5000); // (the landing in real time at the default 60% game speed: 2.6 s / 0.6, and a margin)
     const landed = await page.evaluate(() => ({ intro: intro.active, onGround: player.onGround, y: player.y + player.h }));
-    assert(shown.open && shown.cards === 9 && shown.legend > 0, "loadout screen (v3.4: the 9 skills, no weapons): " + JSON.stringify(shown));
-    assert(chosen.includes("chain") && chosen.includes("legs") && chosen.length === 2, "loadout picks: " + chosen);
-    assert(drop.state === "playing" && drop.intro && drop.chain === 2 && drop.legs === 2 && drop.high, "drop: " + JSON.stringify(drop));
+    assert(shown.open && shown.cards === 6 && shown.legend > 0, "loadout screen (v3.6: the 6 perks, no weapons, no parked attack perks): " + JSON.stringify(shown));
+    assert(chosen.includes("magnet") && chosen.includes("legs") && chosen.length === 2, "loadout picks: " + chosen);
+    assert(drop.state === "playing" && drop.intro && drop.magnet === 1 && drop.legs === 1 && drop.high, "drop: " + JSON.stringify(drop));
     assert(!landed.intro && landed.onGround && landed.y === 990, "did not land: " + JSON.stringify(landed));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
 
-  await test("level-up: loadout skills are weighted up, a card adds 2 levels (a rare one 3), 3 rerolls", async () => {
+  await test("level-up: loadout perks are weighted up, a card adds 1 level (a rare one 2; v3.6: they were 2 and 3), 3 rerolls", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await startRun(page, { settings: { loadout: ["missile", "magnet"] } });
+    await startRun(page, { settings: { loadout: ["legs", "magnet"] } });
     const r = await page.evaluate(() => {
       const counts = {};
       let rare = 0;
@@ -317,18 +317,18 @@ const fastForward = (page, seconds, bot) =>
           counts[c.id] = (counts[c.id] || 0) + 1;
           if (c.rare) {
             rare++;
-            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 3 && c.steps === 3;
-          } else rareOk = rareOk && c.steps === Math.min(2, upgradeInfo(c.u).max - lv(c.id));
+            rareOk = rareOk && upgradeInfo(c.u).max - lv(c.id) >= 2 && c.steps === 2;
+          } else rareOk = rareOk && c.steps === Math.min(1, upgradeInfo(c.u).max - lv(c.id));
         });
       }
-      const others = UPGRADES.filter((u) => !["missile", "magnet"].includes(u.id)).map((u) => counts[u.id] || 0);
+      const others = UPGRADES.filter((u) => !["legs", "magnet"].includes(u.id)).map((u) => counts[u.id] || 0);
       const avgOther = others.reduce((a, b) => a + b, 0) / others.length;
-      // a rare pick really adds three levels, a plain one two
-      const before = lv("orbit");
-      applyChoice({ id: "orbit", u: UPGRADES.find((u) => u.id === "orbit"), rare: true });
-      const after = lv("orbit");
-      applyChoice({ id: "chain", u: UPGRADES.find((u) => u.id === "chain"), rare: false });
-      const plain = lv("chain");
+      // a rare pick really adds two levels, a plain one one
+      const before = lv("heart");
+      applyChoice({ id: "heart", u: UPGRADES.find((u) => u.id === "heart"), rare: true });
+      const after = lv("heart");
+      applyChoice({ id: "clock", u: UPGRADES.find((u) => u.id === "clock"), rare: false });
+      const plain = lv("clock");
       // rerolls
       gainXp(xpForLevel(2));
       update(1 / 60);
@@ -338,11 +338,11 @@ const fastForward = (page, seconds, bot) =>
         rerollChoices();
         changed = changed || currentChoices.map((c) => c.id).join() !== first;
       }
-      return { pref: (counts.missile + counts.magnet) / 2, avgOther, rare, rareOk, before, after, plain, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
+      return { pref: (counts.legs + counts.magnet) / 2, avgOther, rare, rareOk, before, after, plain, rerolls: progress.rerolls, disabled: rerollBtn.disabled, changed, state: game.state };
     });
-    assert(r.pref > r.avgOther * 2, "loadout skills not weighted up: " + JSON.stringify(r));
+    assert(r.pref > r.avgOther * 2, "loadout perks not weighted up: " + JSON.stringify(r));
     assert(r.rare > 0 && r.rareOk, "rare cards wrong: " + JSON.stringify(r));
-    assert(r.after === r.before + 3 && r.plain === 2, "a rare pick should add 3 levels, a plain one 2: " + JSON.stringify(r));
+    assert(r.after === r.before + 2 && r.plain === 1, "a rare pick should add 2 levels, a plain one 1: " + JSON.stringify(r));
     assert(r.rerolls === 0 && r.disabled && r.changed && r.state === "levelup", "rerolls: " + JSON.stringify(r));
     await context.close();
   });
@@ -400,7 +400,7 @@ const fastForward = (page, seconds, bot) =>
       };
     }, selector);
 
-  await test("skill cards are 3:4 posters: a 3 x 3 loadout wall and a row of 3 level-up cards, fitting desktop and phone screens", async () => {
+  await test("perk cards are 3:4 posters: a 3 x 2 loadout wall (v3.6: 6 perks; it was 3 x 3) and a row of 3 level-up cards, fitting desktop and phone screens", async () => {
     const sizes = {
       "1280x720": { viewport: { width: 1280, height: 720 } },
       "1920x1080": { viewport: { width: 1920, height: 1080 } },
@@ -422,7 +422,7 @@ const fastForward = (page, seconds, bot) =>
       await page.waitForTimeout(600);
       const deck = await measureCards(page, "#cards .card");
       const tag = `${name}: `;
-      assert(wall.n === 9 && wall.cols === 3 && wall.rows === 3, tag + "loadout is not 3 x 3: " + JSON.stringify(wall));
+      assert(wall.n === 6 && wall.cols === 3 && wall.rows === 2, tag + "loadout is not 3 x 2: " + JSON.stringify(wall));
       assert(wall.ratios.every((k) => Math.abs(k - 0.75) < 0.02) && wall.sizes.length === 1, tag + "loadout cards are not equal 3:4 posters: " + JSON.stringify(wall));
       assert(!wall.outside && wall.spill <= 1 && wall.scrollX <= 0 && panel.x <= 0 && panel.y <= 1, tag + "loadout overflows: " + JSON.stringify({ wall, panel }));
       assert(deck.n === 3 && deck.rows === 1 && deck.ratios.every((k) => Math.abs(k - 0.75) < 0.02), tag + "level-up cards are not one row of 3:4 posters: " + JSON.stringify(deck));
@@ -484,8 +484,8 @@ const fastForward = (page, seconds, bot) =>
     await page.evaluate(() => openLoadout());
     await page.waitForTimeout(150);
     const r = await page.evaluate(() => {
-      const shared = ["orbit", "missile", "chain", "heart", "legs", "magnet", "armor", "sink", "clock"];
-      const guideOk = shared.every((id) => {
+      const shared = UPGRADES.map((u) => u.id); // (v3.6: the six perks)
+      const guideOk = shared.length === 6 && shared.every((id) => {
         const g = SKILL_GUIDE[id];
         return g && ["OFFENSE", "DEFENSE", "MOBILITY", "UTILITY"].includes(g.role) && ["what", "edge", "mechanic", "note"].every((k) => typeof g[k] === "string" && g[k].length > 3 && g[k].length <= 70);
       });
@@ -507,7 +507,7 @@ const fastForward = (page, seconds, bot) =>
       });
       const colors = {};
       cards.forEach((c) => (colors[c.role] = c.color));
-      // a missing or partial guide must not break anything (the first card: Orbit Shards, an attack)
+      // a missing or partial guide must not break anything (the first card: Cyber Heart, a passive: v3.6)
       const first = loadoutGrid.children[0].dataset.id;
       const saved = SKILL_GUIDE[first];
       SKILL_GUIDE[first] = { what: "Throws energy balls" };
@@ -523,14 +523,14 @@ const fastForward = (page, seconds, bot) =>
     assert(r.guideOk, "SKILL_GUIDE is incomplete");
     const bad = r.cards.filter((c) => !c.roleShown || !["OFFENSE", "DEFENSE", "MOBILITY", "UTILITY"].includes(c.role) || !c.bits || (c.hasGuide && (c.rows !== "DOES,EDGE,HOW,NOTE" || !c.rowsShown)));
     assert(!bad.length, "cards missing their role or guidance: " + JSON.stringify(bad));
-    assert(r.cards.length === 9 && r.cards.every((c) => c.hasGuide), "every skill on the wall needs its guide: " + JSON.stringify(r.cards.map((c) => c.id)));
-    assert(r.first === "orbit", "the wall should start with Orbit Shards: " + r.first);
+    assert(r.cards.length === 6 && r.cards.every((c) => c.hasGuide), "every perk on the wall needs its guide: " + JSON.stringify(r.cards.map((c) => c.id)));
+    assert(r.first === "heart", "the wall should start with Cyber Heart: " + r.first);
     assert(new Set(Object.values(r.colors)).size === Object.keys(r.colors).length && Object.keys(r.colors).length === 4, "roles are not colour-coded: " + JSON.stringify(r.colors));
-    assert(r.partial.role === "OFFENSE" && r.partial.rows === 1 && r.none.role === "OFFENSE" && r.none.rows === 0, "missing guide not handled: " + JSON.stringify(r));
+    assert(r.partial.role === "UTILITY" && r.partial.rows === 1 && r.none.role === "UTILITY" && r.none.rows === 0, "missing guide not handled: " + JSON.stringify(r));
     // hovering a card puts its full guidance on the spec sheet
-    await page.hover(`#loadout-grid .card[data-id="chain"]`);
+    await page.hover(`#loadout-grid .card[data-id="clock"]`);
     const spec = await page.evaluate(() => ({ name: loadoutSpec.querySelector(".spec-name").textContent, role: loadoutSpec.querySelector(".role-tag").textContent, rows: loadoutSpec.querySelectorAll(".guide-row").length }));
-    assert(spec.name === "CHAIN LIGHTNING" && spec.role === "OFFENSE" && spec.rows === 4, "spec sheet does not follow the pointer: " + JSON.stringify(spec));
+    assert(spec.name === "OVERCLOCK" && spec.role === "OFFENSE" && spec.rows === 4, "spec sheet does not follow the pointer (v3.6: Overclock, the weapon's perk, is OFFENSE): " + JSON.stringify(spec));
     assert(!problems.length, problems.join("; "));
     await context.close();
 
@@ -550,11 +550,11 @@ const fastForward = (page, seconds, bot) =>
         onScreen: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth,
       };
     });
-    assert(p.roles === 9 && p.name === "SERVO LEGS" && p.role === "MOBILITY" && p.rows === 4 && p.onScreen, "phone spec sheet: " + JSON.stringify(p));
+    assert(p.roles === 6 && p.name === "SERVO LEGS" && p.role === "MOBILITY" && p.rows === 4 && p.onScreen, "phone spec sheet: " + JSON.stringify(p));
     await ph.context.close();
   });
 
-  await test("skill card art: every skill and the Repair Kit have their own picture on the loadout wall and the level-up, each IC's own weapons theirs on the weapon screen; co-op shows both ICs'; hardware.png is the fallback", async () => {
+  await test("perk card art: every perk and the Repair Kit have their own picture on the loadout wall and the level-up, each IC's own weapons theirs on the weapon screen; co-op shows both ICs'; hardware.png is the fallback", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await startRun(page);
     const r = await page.evaluate(async () => {
@@ -605,7 +605,7 @@ const fastForward = (page, seconds, bot) =>
       player.char = "paine";
       coop.seat = { char: "tetsu" };
       coopAddPlayer(false);
-      currentChoices = [...weaponChoices("overseer"), { id: "orbit", u: UPGRADES[0], rare: false }];
+      currentChoices = [...weaponChoices("overseer"), { id: UPGRADES[0].id, u: UPGRADES[0], rare: false }];
       renderCards();
       out.coop = [...cardsEl.children].map((card) => [...card.querySelectorAll(".hw-art")].map((a) => a.dataset.art).join("+"));
       // the fallback: no sheet, or a sheet that failed to load
@@ -632,28 +632,29 @@ const fastForward = (page, seconds, bot) =>
     for (const ch of ["paine", "tetsu", "sudo"]) {
       const wall = Object.entries(r.walls[ch]);
       const deck = Object.entries(r.decks[ch]).filter(([id]) => id !== "_both"); // (BOTH shows the primary's and the special's)
-      assert(wall.length === 9 && deck.length === 13, `${ch}: expected 9 loadout cards and 13 level-up / weapon cards: ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
+      assert(wall.length === 6 && deck.length === 10, `${ch}: expected 6 loadout cards and 10 level-up / weapon cards (v3.6: 6 perks): ` + JSON.stringify({ wall: wall.length, deck: deck.length }));
       for (const [id, a] of [...wall, ...deck]) assert(/^cards:\d+ cards\.png \S+ shown$/.test(a), `${ch} ${id}: not its card art: ${a}`);
-      assert(new Set(deck.filter(([id]) => id !== "_cache").map(([, a]) => a)).size === 12, `${ch}: two cards share a picture: ` + JSON.stringify(r.decks[ch]));
+      assert(new Set(deck.filter(([id]) => id !== "_cache").map(([, a]) => a)).size === 9, `${ch}: two cards share a picture: ` + JSON.stringify(r.decks[ch]));
       assert(r.decks[ch]._cache === r.decks[ch]._heal, `${ch}: the supply cache wears the Repair Kit's art`);
       assert(r.decks[ch]._both === `${r.decks[ch].zap} + ${r.decks[ch].flame}`, `${ch}: BOTH should show the primary's and the special's art: ` + r.decks[ch]._both);
       for (const [id, a] of wall) assert(r.decks[ch][id] === a, `${ch} ${id}: the level-up and the loadout show different art`);
       deck.forEach(([, a]) => cells.add(cell(a)));
-      assert(r.parts[ch].slice(0, 9).every((p) => p.length > 3) && r.parts[ch][9] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
+      assert(r.parts[ch].slice(0, 6).every((p) => p.length > 3) && r.parts[ch][6] === true, `${ch}: part numbers: ` + JSON.stringify(r.parts[ch]));
       assert(!("zap" in r.walls[ch]) && !("flame" in r.walls[ch]) && !("stomp" in r.walls[ch]), `${ch}: weapons or Shock Stomp on the loadout wall`);
     }
     for (const id of ["zap", "flame"]) assert(new Set(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])).size === 3, `each IC needs its own ${id} art: ` + JSON.stringify(["paine", "tetsu", "sudo"].map((ch) => r.decks[ch][id])));
-    for (const id of ["orbit", "missile", "chain", "heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared skill should look the same for every IC`);
+    for (const id of ["heart", "legs", "magnet", "armor", "sink", "clock", "_heal"]) assert(r.decks.paine[id] === r.decks.tetsu[id] && r.decks.tetsu[id] === r.decks.sudo[id], `${id}: a shared perk should look the same for every IC`);
     // the first three ICs' decks use every cell of the sheet up to 16 once, but cell 8 (the retired Shock
-    // Stomp card's art: v3.4 left it unused); cells 17-20 are Chrome's and Flyer's weapons
-    const stomp = "cards:8";
-    assert(cells.size === 16 && !cells.has(stomp), "every cell of the sheet (but the retired Shock Stomp's) should be used once: " + [...cells].join());
+    // Stomp card's art: v3.4 left it unused) and cells 6, 7 and 9 (the parked attack perks': v3.6); cells
+    // 17-20 are Chrome's and Flyer's weapons
+    const unused = ["cards:6", "cards:7", "cards:8", "cards:9"];
+    assert(cells.size === 13 && !unused.some((c) => cells.has(c)), "every cell of the sheet (but the retired Shock Stomp's and the parked perks') should be used once: " + [...cells].join());
     const [zp, zt, fp, ft] = [r.decks.paine.zap, r.decks.tetsu.zap, r.decks.paine.flame, r.decks.tetsu.flame].map(cell);
     assert(r.coop[0] === `${zp}+${zt}` && r.coop[1] === `${fp}+${ft}` && r.coop[2] === `${zp}+${fp}+${zt}+${ft}` && !r.coop[3].includes("+"), "co-op cards: " + JSON.stringify(r.coop));
     assert(r.noSheet.every((s) => / hardware:\d+ hardware\.png \S+ shown fallback$/.test(s.replace(/^\w+=/, " "))), "no fallback to hardware.png: " + JSON.stringify(r.noSheet));
-    const orbit = await page.evaluate(() => [HARDWARE.orbit.cell, CARD_ART.orbit.art]);
-    assert(r.noSheet[0].startsWith(`orbit=hardware:${orbit[0]} `), "the fallback should use the HARDWARE cell: " + r.noSheet[0]);
-    assert(r.broken.every((a) => a.startsWith("hardware:")) && r.restored === `cards:${orbit[1]}`, "a sheet that fails to load should fall back: " + JSON.stringify({ broken: r.broken, restored: r.restored }));
+    const first = await page.evaluate(() => [UPGRADES[0].id, HARDWARE[UPGRADES[0].id].cell, CARD_ART[UPGRADES[0].id].art]);
+    assert(r.noSheet[0].startsWith(`${first[0]}=hardware:${first[1]} `), "the fallback should use the HARDWARE cell: " + r.noSheet[0]);
+    assert(r.broken.every((a) => a.startsWith("hardware:")) && r.restored === `cards:${first[2]}`, "a sheet that fails to load should fall back: " + JSON.stringify({ broken: r.broken, restored: r.restored }));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -766,9 +767,9 @@ const fastForward = (page, seconds, bot) =>
   });
   await test("respec: refund every point and spend them again from the pause menu", async () => {
     const { context, page } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
-    await startRun(page, { settings: { loadout: ["orbit", "armor"] } });
+    await startRun(page, { settings: { loadout: ["magnet", "armor"] } });
     await page.evaluate(() => {
-      upg.orbit = 3;
+      upg.magnet = 4; // (+ Nano Armor's 1 from the loadout: 5 points)
       upg.zap = 2;
       computeStats();
       pauseGame();
@@ -789,11 +790,11 @@ const fastForward = (page, seconds, bot) =>
     }
     await page.click("#respec-apply");
     const r = await page.evaluate(() => ({ upg: { ...upg }, maxHp: stats.maxHp, hidden: respecEl.hidden, state: game.state, rows: [...respecList.querySelectorAll(".respec-name")].map((n) => n.textContent) }));
-    // (v3.4: skills only: Orbit 3 + Nano Armor 2. The weapons keep their levels and aren't listed)
+    // (v3.4: perks only: Magnet 4 + Nano Armor 1. The weapons keep their levels and aren't listed)
     assert(before.text.startsWith("5 / 5") && before.disabled, "respec reset: " + JSON.stringify(before));
     assert(r.hidden && r.state === "paused", "respec did not close: " + JSON.stringify(r));
-    assert(r.upg.heart === 5 && !r.upg.orbit && !r.upg.armor && r.upg.zap === 2 && r.upg.flame === 1, "points not redistributed (or the weapons lost their levels): " + JSON.stringify(r.upg));
-    assert(r.rows.length === 9 && !r.rows.includes("Cyber Bow") && !r.rows.includes("Flame On"), "the respec lists weapons: " + JSON.stringify(r.rows));
+    assert(r.upg.heart === 5 && !r.upg.magnet && !r.upg.armor && r.upg.zap === 2 && r.upg.flame === 1, "points not redistributed (or the weapons lost their levels): " + JSON.stringify(r.upg));
+    assert(r.rows.length === 6 && !r.rows.includes("Cyber Bow") && !r.rows.includes("Flame On"), "the respec lists weapons: " + JSON.stringify(r.rows));
     await context.close();
   });
 
@@ -1200,7 +1201,7 @@ const fastForward = (page, seconds, bot) =>
     const drop = await page.evaluate(() => ({ intro: intro.active, note: neonNotes.some((n) => n.legend && n.text.startsWith("THE LEGEND: ")), line: __lines.filter((l) => /^legend\.run\./.test(l.id)).length }));
     // respec: he talks on the panel; the apply line lands in the pause menu
     const respec = await page.evaluate(() => {
-      upg.orbit = 2;
+      upg.magnet = 2;
       pauseGame();
       openRespec();
       const opened = __lines[__lines.length - 1].id;
@@ -1426,12 +1427,12 @@ const fastForward = (page, seconds, bot) =>
         return { id, u, rare: false, steps: cardSteps(u, false) };
       };
       // the first pick of a session explains the surge (as a note too); later ones don't
-      upg.orbit = 1;
+      upg.heart = 1;
       open();
-      out.first = pick(card("orbit"));
+      out.first = pick(card("heart"));
       out.firstNote = neonNotes.some((n) => n.legend && n.text.includes(out.first.text));
       open();
-      out.second = pick(card("orbit"));
+      out.second = pick(card("heart"));
       // a boss down: the next offer is its data core's; the one after isn't
       game.bossesDefeated = 1;
       out.coreOverseer = open().id;
@@ -1518,6 +1519,7 @@ const fastForward = (page, seconds, bot) =>
         player.x = p.x + Math.min(40, p.w / 3);
         player.y = p.y - player.h - 1;
         player.vy = 0;
+        player.footY = undefined; // (a teleport, not a dive: since v3.6 the Ghost in the Shell dive counts from the last ground under you, secrets.js, and its notes would hold the band's back)
         for (let i = 0; i < 30; i++) update(1 / 60);
         return neonNotes.filter((n) => n.zone).map((n) => n.zone);
       };
@@ -1562,7 +1564,8 @@ const fastForward = (page, seconds, bot) =>
     await startRun(page);
     const r = await page.evaluate(() => {
       const u = (id) => UPGRADES.find((x) => x.id === id);
-      const out = { armor: describe(u("armor"), 2), heart: describe(u("heart"), 2), sink: describe(u("sink"), 2), orbit: describe(u("orbit"), 2) };
+      // (a multi-line perk: the parked Orbit Shards, v3.6: none on offer has more than one line now)
+      const out = { armor: describe(u("armor"), 2), heart: describe(u("heart"), 2), sink: describe(u("sink"), 2), orbit: describe(PARKED_PERKS.find((x) => x.id === "orbit"), 2) };
       coop.seat = { char: "tetsu" };
       coopAddPlayer(false);
       currentChoices = [{ id: "zap", u: WEAPON.zap, weapon: true, rare: false, steps: 1 }]; // (v3.4: on the weapon screen)
@@ -1572,7 +1575,7 @@ const fastForward = (page, seconds, bot) =>
       return out;
     });
     assert(r.armor === "Take 16% less damage." && r.heart === "Max HP +40 and heal 40." && r.sink === "Earn 50% more heat; your special costs less.", "rare passives: " + JSON.stringify(r));
-    assert(r.orbit === "A neon shard circles you, slicing enemies. + +1 shard.", "multi-line skills keep both lines: " + JSON.stringify(r));
+    assert(r.orbit === "A neon shard circles you, slicing enemies. + +1 shard.", "multi-line perks keep both lines: " + JSON.stringify(r));
     assert(r.name === "Cyber Bow + Twin Monoblades" && /^PAINE: \+5 arrow damage\. TETSU: \+3 slash damage\.$/.test(r.desc), "co-op primary card: " + JSON.stringify(r));
     assert(!problems.length, problems.join("; "));
     await context.close();
@@ -1612,7 +1615,7 @@ const fastForward = (page, seconds, bot) =>
       let level = 1;
       for (let xp = 1400; xp >= xpForLevel(level); level++) xp -= xpForLevel(level);
       out.levelAt1400 = level;
-      // level 4 is a milestone: every card rare (+3 levels), the title and THE LEGEND say so
+      // level 4 is a milestone: every card rare (+2 levels since v3.6, +3 before), the title and THE LEGEND say so
       // (NULL's RARE CACHE, picked up just before, keeps for the next level-up: this one was all rare anyway)
       window.__lines = [];
       document.addEventListener("narrator:line", (e) => __lines.push(e.detail.id));
@@ -1621,7 +1624,7 @@ const fastForward = (page, seconds, bot) =>
       progress.xp = 0;
       gainXp(xpForLevel(3));
       update(1 / 60);
-      out.milestone = { state: game.state, level: progress.level, title: document.getElementById("levelup-title").textContent, rare: currentChoices.length === 3 && currentChoices.every((c) => c.rare && c.steps === 3), line: __lines[__lines.length - 1] };
+      out.milestone = { state: game.state, level: progress.level, title: document.getElementById("levelup-title").textContent, rare: currentChoices.length === 3 && currentChoices.every((c) => c.rare && c.steps === 2), line: __lines[__lines.length - 1] };
       // the pick: back in the fight with a surge (the crowd shoved off, bullets burned, a moment untouchable) and a 20% heal
       const pc = centerOf(player);
       const e = spawnEnemy("crawler", player.x + 140, GROUND_Y - ENEMY_TYPES.crawler.h);
@@ -1653,7 +1656,7 @@ const fastForward = (page, seconds, bot) =>
     assert(r.curve.first >= 10 && r.curve.growing && r.curve.gentle, "the XP curve should grow steadily: " + JSON.stringify(r.curve));
     assert(r.levelAt1400 >= 12 && r.levelAt1400 <= 16, "a v3.2-sized run should reach about level 14: " + r.levelAt1400);
     assert(r.milestone.state === "levelup" && r.milestone.level === 4 && /MILESTONE/.test(r.milestone.title) && r.milestone.rare && /^legend\.open\.milestone\.\d$/.test(r.milestone.line), "milestone: " + JSON.stringify(r.milestone));
-    assert(r.pick.state === "playing" && r.pick.level >= 3 && r.pick.hp >= 30 + Math.round(r.pick.max * 0.2), "pick / heal: " + JSON.stringify(r.pick));
+    assert(r.pick.state === "playing" && r.pick.level >= 2 && r.pick.hp >= 30 + Math.round(r.pick.max * 0.2), "pick / heal: " + JSON.stringify(r.pick));
     assert(r.pick.shoved && r.pick.dmg === 0 && r.pick.shots === 0 && r.pick.invuln >= 0.9 && /MILESTONE/.test(r.pick.banner), "surge: " + JSON.stringify(r.pick));
     assert(r.pick.cacheKept && r.cache.level === 5 && r.cache.rare && r.cache.spent, "rare cache: " + JSON.stringify({ pick: r.pick, cache: r.cache }));
     assert(r.core.dropped && r.core.value === r.core.left && r.core.levelUp, "the Overseer's data core: " + JSON.stringify(r.core));
@@ -2579,6 +2582,9 @@ const fastForward = (page, seconds, bot) =>
     ...["ventGust", "liftChime"], // v3.3 city
     ...["weaponCrate", "weaponCrateOpen", "weaponScreen", "weaponInstall"], // v3.4 weapon crate and weapon screen
     ...["verdict", "hammerWindup", "hammerSmash", "stun", "mirrorSurge", "droneShot", "droneHit", "droneDock", "droneDeploy", "droneDown", "ricochet", "burnerHop", "stompDive", "stompSlam"], // v3.4 new ICs
+    ...["hurtPaine", "hurtTetsu", "hurtSudo", "hurtChrome", "hurtFlyer"], // v3.6 IC hurt
+    ...["noseGun"], // v3.6 Flyer's nose gun
+    ...["hitGlitch", "hitTin", "hitChrome", "hitCyborg", "hitHeavy", "hitTurret", "hitBeast", "dieGlitch", "dieTin", "dieChrome", "dieCyborg", "dieHeavy", "dieTurret", "hitBlock", "hitSizzle", "hitCrit", "hitHacked"], // v3.6 enemy hits
   ];
 
   await test("synth: play/loop/stop never throw before audio unlocks or while the context is suspended", async () => {
@@ -2917,6 +2923,9 @@ const fastForward = (page, seconds, bot) =>
       input.keys.add("KeyJ");
       run(1);
       out.drawRow = heroFrame().row;
+      // (v3.6: the crouched shot plays on its own aim rows, the level one here, on their own sheet)
+      out.drawSheet = heroFrame().sheet === IMG[C.aim.img];
+      out.levelRow = C.aim.rows[1] + Math.round((0 - C.aim.from) / C.aim.step);
       const a1 = firstArrow();
       out.low = { up: Math.round(feet - a1.y), vy: Math.round(a1.vy), crouch: player.crouch, row: heroFrame().row, fx: heroFrame().fx };
       input.keys.delete("KeyJ");
@@ -2933,7 +2942,7 @@ const fastForward = (page, seconds, bot) =>
     assert(r.crouch.on && r.crouch.h === 72 && r.crouch.feet === 0, "S did not crouch on the same feet: " + JSON.stringify(r.crouch));
     assert(r.crouch.enter[0] === r.crouch.want[0] && r.crouch.enter[1] === r.crouch.want[1] && r.crouch.idle[1] === r.crouch.want[2], "crouch frames (enter, then idle): " + JSON.stringify(r.crouch));
     assert(r.turn.facing === -1 && r.turn.moved === 0 && r.turn.crouch && r.turn.row === r.rows[0] && r.turnBack === 1, "A / D while crouched: " + JSON.stringify(r.turn));
-    assert(r.drawRow === r.rows[1] && r.low.crouch && r.low.row === r.rows[1], "the crouched draw shows the crouch row: " + JSON.stringify(r));
+    assert(r.drawRow === r.levelRow && r.drawSheet && r.low.crouch && r.low.row === r.levelRow, "the crouched draw shows the crouch aim sheet's level row (v3.6; the crouch row before): " + JSON.stringify(r));
     assert(r.low.vy === 0 && r.low.up < r.crawler.reach && r.low.up > 20, "the crouched arrow is not level and low: " + JSON.stringify(r));
     assert(r.hit, "the crouched level arrow missed the crawler: " + JSON.stringify(r));
     assert(r.stand.up > r.crawler.reach, "the standing arrow should fly over a crawler: " + JSON.stringify(r));
@@ -4955,17 +4964,19 @@ const fastForward = (page, seconds, bot) =>
   });
 
   // -------------------------------------------------------- Database ----
-  await test("DATABASE screen: opens from the menu, every tab renders, unknown enemies are locked", async () => {
+  await test("DATABASE screen: opens from the menu, every tab renders, unknown enemies are locked; v3.6: the weapons and the perks are separate tabs", async () => {
     const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
     await page.evaluate(() => localStorage.removeItem("cp2d77-db"));
     await page.reload();
     await page.waitForTimeout(300);
     await page.click("#codex-btn");
     const counts = {};
-    for (const tab of ["characters", "enemies", "bosses", "skills"]) {
+    for (const tab of ["characters", "enemies", "bosses", "weapons", "perks"]) {
       await page.click(`[data-tab="${tab}"]`);
       counts[tab] = await page.evaluate(() => ({
         all: document.querySelectorAll("#codex-body .codex-entry").length,
+        heads: [...document.querySelectorAll("#codex-body .codex-entry h3")].map((h) => h.textContent),
+        label: document.querySelector('[data-tab][aria-pressed="true"]').textContent,
         locked: document.querySelectorAll("#codex-body .codex-entry.locked").length,
         faces: [...document.querySelectorAll("#codex-body .codex-bust img.bust-face")].map((i) => i.getAttribute("src")),
         // (v3.4: Chrome and Flyer's painted stand-ins only show without their busts)
@@ -4981,7 +4992,11 @@ const fastForward = (page, seconds, bot) =>
     assert(counts.characters.faces.join() === "img/paine/paine-bust.webp,img/bust-tetsu.png,img/bust-sudo.webp,img/bust-chrome.png,img/bust-flyer.webp" && counts.characters.standIns === 0, "IC art: " + JSON.stringify(counts.characters));
     assert(counts.enemies.all === 13 && counts.enemies.locked === 13, "enemies: " + JSON.stringify(counts.enemies));
     assert(counts.bosses.all === 3 && counts.bosses.locked === 3, "bosses: " + JSON.stringify(counts.bosses));
-    assert(counts.skills.all >= 10 && counts.skills.locked === 0, "skills: " + JSON.stringify(counts.skills));
+    // (v3.6: two tabs: each IC's two weapons, then the six perks, none parked)
+    const w = counts.weapons;
+    const k = counts.perks;
+    assert(w.label === "Weapons" && w.all === 10 && w.locked === 0 && w.heads.every((h) => / \/\/ .+'S (PRIMARY|SPECIAL) WEAPON$/.test(h)), "weapons tab: " + JSON.stringify(w));
+    assert(k.label === "Perks" && k.all === 6 && k.locked === 0 && k.heads.every((h) => / \/\/ PASSIVE PERK, UP TO LV 5$/.test(h)) && !k.heads.some((h) => /Orbit|Seeker|Chain|Bow|Flame/.test(h)), "perks tab: " + JSON.stringify(k));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -6413,7 +6428,7 @@ const fastForward = (page, seconds, bot) =>
       const out = { state: game.state, level: progress.level, max: coop.players.map((c) => c.stats.maxHp), rerolls: progress.rerolls };
       press(1, "Y"); // reroll with player 2's pad
       out.rerolled = progress.rerolls;
-      currentChoices = ["heart", "orbit", "chain"].map((id) => ({ id, u: UPGRADES.find((u) => u.id === id), rare: false }));
+      currentChoices = ["heart", "legs", "magnet"].map((id) => ({ id, u: UPGRADES.find((u) => u.id === id), rare: false }));
       renderCards();
       levelUpShownAt = -1e9;
       cardsEl.firstElementChild.focus();
@@ -6424,9 +6439,9 @@ const fastForward = (page, seconds, bot) =>
     const after = await page.evaluate(() => ({ heart: upg.heart || 0, max: coop.players.map((c) => c.stats.maxHp), hp: coop.players.map((c) => c.player.hp), level: progress.level }));
     assert(before.state === "levelup" && before.level === 2, "no level-up: " + JSON.stringify(before));
     assert(before.rerolled === before.rerolls - 1, "player 2's pad did not reroll: " + JSON.stringify(before));
-    // a card installs two levels: +40 max HP and a 40 HP heal, plus the level-up's 20% of max HP
-    assert(after.heart === 2 && after.max[0] === before.max[0] + 40 && after.max[1] === before.max[1] + 40, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
-    assert(after.hp.every((hp, i) => hp === 40 + 40 + Math.round(after.max[i] * 0.2)), "both players were not healed: " + JSON.stringify(after));
+    // a card installs one level (v3.6; two before): +20 max HP and a 20 HP heal, plus the level-up's 20% of max HP
+    assert(after.heart === 1 && after.max[0] === before.max[0] + 20 && after.max[1] === before.max[1] + 20, "the upgrade did not apply to both: " + JSON.stringify({ before, after }));
+    assert(after.hp.every((hp, i) => hp === 40 + 20 + Math.round(after.max[i] * 0.2)), "both players were not healed: " + JSON.stringify(after));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -7652,6 +7667,7 @@ const fastForward = (page, seconds, bot) =>
       const pc = centerOf(p);
       out.deployed = ds.map((d) => d.state).join();
       out.formation = ds.map((d) => Math.round(Math.hypot(centerOf(d).x - (pc.x + DRONE.slots[d.i][0] * p.facing), centerOf(d).y - (pc.y + DRONE.slots[d.i][1]))));
+      out.roam = Math.hypot(DRONE.roam[0], DRONE.roam[1]);
       // they shoot her target (auto-fire): rounds of their own
       const target = __dummy("crawler", pc.x + 420, { stun: 99 });
       let darts = 0;
@@ -7749,11 +7765,11 @@ const fastForward = (page, seconds, bot) =>
       // left far behind (a vent launch, a co-op warp), they rejoin her
       p.x += 2400;
       update(1 / 60);
-      out.leash = ds.every((d) => d.state !== "fly" || Math.abs(centerOf(d).x - centerOf(p).x) < 200);
+      out.leash = ds.every((d) => d.state !== "fly" || Math.abs(centerOf(d).x - centerOf(p).x) < 260); // (v3.6: they fly further out)
       return out;
     });
     assert(r.hp === 90 && r.speed === 540 && r.jump === 1500 && r.res === "FUEL" && r.line === "RICOCHET 12%", "Flyer's stats: " + JSON.stringify(r));
-    assert(r.deployed === "fly,fly,fly" && r.formation.every((d) => d < 45), "the formation: " + JSON.stringify(r));
+    assert(r.deployed === "fly,fly,fly" && r.formation.every((d) => d < r.roam + 15), "the formation (v3.6: each roams round its spot): " + JSON.stringify(r));
     assert(r.shoot.darts >= 5 && r.shoot.dealt >= r.shoot.round * 4, "the drones' rounds: " + JSON.stringify(r.shoot));
     assert(r.taunt.lure && r.taunt.target && r.taunt.hijack.forced && r.taunt.hijack.target && r.taunt.hijack.lure === null && r.taunt.back, "the taunt: " + JSON.stringify(r.taunt));
     assert(Object.values(r.paths).every((d) => d > 0), "an attack path missed the drone: " + JSON.stringify(r.paths));
@@ -7802,7 +7818,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("v3.5.3 Flyer's painted art in play: the HUD faces (the command while her drones fire, Shock Stomp, hurt, victory) from her strip; her own sheet's hurt, victory and landing rows, mirrored facing left (a stomp plays over a hurt); she crouches on her crouch rows with the glow and dock; 48x36 drones, smaller docked; her win painting", async () => {
+  await test("v3.5.3 Flyer's painted art in play: the HUD faces (the command while her drones fire, Shock Stomp, hurt, victory) from her strip; her own sheet's hurt, victory and landing rows, mirrored facing left (a stomp plays over a hurt); she crouches on her crouch rows with the glow and dock; 48x36 drones (drawn 72x54 in flight since v3.6), smaller docked; her win painting", async () => {
     const { context, page, problems } = await open(browser, url, desktop);
     await startRun(page, { settings: { character: "flyer", autoFire: true, autoFlame: false } });
     await page.waitForFunction(() => ["flyer3", "drones3", "flyerPortraits"].every((n) => isReady(IMG[n])), null, { timeout: 8000 });
@@ -7841,7 +7857,7 @@ const fastForward = (page, seconds, bot) =>
       }
       out.firing = { t: firing, face: faceIndex(p, max) };
       target.dead = true;
-      // her drones: the real sheet's 48x36 frames, 1:1 flying, smaller docked
+      // her drones: the real sheet's 48x36 frames, 1.5x flying (v3.6; 1:1 before), smaller docked
       const calls = [];
       const df = drawFrame;
       drawFrame = (img, sx, sy, sw, sh, dx, dy, dw, dh, tint, flip) => {
@@ -7916,7 +7932,7 @@ const fastForward = (page, seconds, bot) =>
     assert(r.art, "her own 13-row sheet is not the one in play");
     assert(r.faces === "0,1,2,2,3,3,2,4" && r.strip === "64", "HUD faces: " + JSON.stringify([r.faces, r.strip]));
     assert(r.firing.t > 0 && r.firing.face === 1, "her drones firing did not show the command face: " + JSON.stringify(r.firing));
-    assert(r.flying === "48x36>48x36,48x36>48x36,48x36>48x36", "flying drones: " + r.flying);
+    assert(r.flying === "48x36>72x54,48x36>72x54,48x36>72x54", "flying drones: " + r.flying);
     assert(r.docked === "4:36x27,4:36x27,4:36x27", "docked drones: " + r.docked);
     for (const [name, row] of [["hurt", 10], ["victory", 11], ["landing", 12]]) {
       const right = r[name + "1"];
@@ -8709,7 +8725,7 @@ const fastForward = (page, seconds, bot) =>
   // Weapons (the IC's primary and special) out of the skill pool: the WEAPON
   // UPGRADE screen after the Overseer and NULL, the WEAPON CRATE; the LIVES
   // setting; GAME SPEED in frame(); the score's parts and the legacy board.
-  await test("v3.4 skill pool: level-up offers (rare, milestone, rerolled), the loadout wall and the respec are the 9 skills, never a weapon or Shock Stomp; all of them get offered", async () => {
+  await test("v3.4 skill pool: level-up offers (rare, milestone, rerolled), the loadout wall and the respec are the 6 perks (v3.6: the attack perks parked), never a weapon, Shock Stomp or a parked perk; all of them get offered", async () => {
     const { context, page, problems } = await open(browser, url, desktop);
     const menu = await page.evaluate(() => {
       openLoadout();
@@ -8717,11 +8733,11 @@ const fastForward = (page, seconds, bot) =>
       closeLoadout();
       return { wall, pool: UPGRADES.map((u) => u.id), flagged: UPGRADES.filter((u) => u.weapon).map((u) => u.id), kinds: UPGRADES.map((u) => skillKind(u)).join() };
     });
-    await startRun(page, { settings: { loadout: ["orbit", "chain"] } });
+    await startRun(page, { settings: { loadout: ["legs", "clock"] } });
     const r = await page.evaluate(() => {
       const seen = new Set();
       const banned = [];
-      const note = (list) => list.forEach((c) => (seen.add(c.id), ["zap", "flame", "stomp"].includes(c.id) && banned.push(c.id)));
+      const note = (list) => list.forEach((c) => (seen.add(c.id), ["zap", "flame", "stomp", "orbit", "missile", "chain"].includes(c.id) && banned.push(c.id)));
       for (let i = 0; i < 2000; i++) {
         progress.rareCache = i % 4 === 0; // NULL's cache
         progress.level = (i % 13) + 2; // milestones (every 4th) too
@@ -8746,14 +8762,14 @@ const fastForward = (page, seconds, bot) =>
       const maxed = rollChoices().map((c) => c.id);
       return { seen: [...seen].sort(), banned, open, respec, maxed };
     });
-    const pool = ["chain", "clock", "heart", "legs", "magnet", "missile", "orbit", "sink", "armor"].sort();
-    assert(JSON.stringify([...menu.pool].sort()) === JSON.stringify(pool) && !menu.flagged.length, "the skill pool should be the 9 skills (none flagged as a weapon): " + JSON.stringify(menu));
-    assert(menu.kinds === "ATTACK,ATTACK,ATTACK,PASSIVE,PASSIVE,PASSIVE,PASSIVE,PASSIVE,PASSIVE", "orbit / missile / chain are ATTACK skills, the rest PASSIVE: " + menu.kinds);
-    assert(JSON.stringify(menu.wall) === JSON.stringify(menu.pool), "the loadout wall should be the skills: " + menu.wall.join());
-    assert(!r.banned.length, "a level-up offered a weapon or Shock Stomp: " + r.banned.join());
-    assert(JSON.stringify(r.seen) === JSON.stringify(pool), "every skill should get offered: " + r.seen.join());
-    assert(r.open === "levelup" && r.respec.length === 9 && !r.respec.some((n) => /Bow|Flame|Stomp|Blade|Iaido|EMP|Dilation/.test(n)), "respec rows: " + JSON.stringify(r.respec));
-    assert(r.maxed.join() === "_heal", "all skills maxed should offer the Repair Kit: " + r.maxed.join());
+    const pool = ["clock", "heart", "legs", "magnet", "sink", "armor"].sort();
+    assert(JSON.stringify([...menu.pool].sort()) === JSON.stringify(pool) && !menu.flagged.length, "the perk pool should be the 6 perks (none flagged as a weapon): " + JSON.stringify(menu));
+    assert(menu.kinds === "PASSIVE,PASSIVE,PASSIVE,PASSIVE,PASSIVE,PASSIVE", "the perks on offer are all PASSIVE (v3.6: the ATTACK ones are parked): " + menu.kinds);
+    assert(JSON.stringify(menu.wall) === JSON.stringify(menu.pool), "the loadout wall should be the perks: " + menu.wall.join());
+    assert(!r.banned.length, "a level-up offered a weapon, Shock Stomp or a parked perk: " + r.banned.join());
+    assert(JSON.stringify(r.seen) === JSON.stringify(pool), "every perk should get offered: " + r.seen.join());
+    assert(r.open === "levelup" && r.respec.length === 6 && !r.respec.some((n) => /Bow|Flame|Stomp|Blade|Iaido|EMP|Dilation/.test(n)), "respec rows: " + JSON.stringify(r.respec));
+    assert(r.maxed.join() === "_heal", "all perks maxed should offer the Repair Kit: " + r.maxed.join());
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -9224,7 +9240,7 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
-  await test("v3.4 saved loadouts: a v3.3 save holding a weapon or Shock Stomp falls back to a default skill (keeping its other pick) and still drops in with two; a one-pick save without them stays", async () => {
+  await test("v3.4 saved loadouts: a v3.3 save holding a weapon or Shock Stomp (v3.6: or a parked attack perk) falls back to a default perk (keeping its other pick) and still drops in with two; a one-pick save without them stays", async () => {
     const context = await browser.newContext(desktop);
     await context.addInitScript(() => {
       if (!sessionStorage.getItem("seeded")) {
@@ -9243,10 +9259,12 @@ const fastForward = (page, seconds, bot) =>
         settings.loadout = list;
         return validLoadout().join();
       };
-      out.stomp = check(["stomp", "chain"]);
-      out.mixed = check(["zap", "orbit"]);
+      out.stomp = check(["stomp", "legs"]);
+      out.mixed = check(["zap", "magnet"]);
       out.one = check(["flame"]);
-      out.mine = check(["chain"]); // (a player's own single pick: no fallback)
+      out.parked = check(["orbit", "sink"]); // (v3.6: a parked attack perk falls back too)
+      out.allParked = check(["chain", "missile"]);
+      out.mine = check(["legs"]); // (a player's own single pick: no fallback)
       out.junk = check(["nope", "legs", "legs"]);
       // the loadout screen and a run straight from a retired save
       settings.loadout = ["stomp", "flame"];
@@ -9256,13 +9274,13 @@ const fastForward = (page, seconds, bot) =>
       settings.loadout = ["zap", "flame"];
       overlayShownAt = -1e9;
       startGame();
-      out.run = { orbit: lv("orbit"), armor: lv("armor"), zap: lv("zap"), flame: lv("flame"), stomp: lv("stomp") };
+      out.run = { heart: lv("heart"), armor: lv("armor"), zap: lv("zap"), flame: lv("flame"), stomp: lv("stomp") };
       return out;
     });
-    assert(r.loaded === "orbit,armor", "a saved weapons loadout did not fall back on load: " + r.loaded);
-    assert(r.stomp === "chain,orbit" && r.mixed === "orbit,armor" && r.one === "orbit,armor" && r.mine === "chain" && r.junk === "legs", "fallbacks: " + JSON.stringify(r));
-    assert(r.wall.count === "2/2" && r.wall.picked === "orbit,armor" && r.wall.drop && r.wall.saved === "orbit,armor", "the loadout screen: " + JSON.stringify(r.wall));
-    assert(r.run.orbit === 2 && r.run.armor === 2 && r.run.zap === 1 && r.run.flame === 1 && r.run.stomp === 0, "a run from a retired save: " + JSON.stringify(r.run));
+    assert(r.loaded === "heart,armor", "a saved weapons loadout did not fall back on load (v3.6: to Cyber Heart and Nano Armor): " + r.loaded);
+    assert(r.stomp === "legs,heart" && r.mixed === "magnet,heart" && r.one === "heart,armor" && r.parked === "sink,heart" && r.allParked === "heart,armor" && r.mine === "legs" && r.junk === "legs", "fallbacks: " + JSON.stringify(r));
+    assert(r.wall.count === "2/2" && r.wall.picked === "heart,armor" && r.wall.drop && r.wall.saved === "heart,armor", "the loadout screen: " + JSON.stringify(r.wall));
+    assert(r.run.heart === 1 && r.run.armor === 1 && r.run.zap === 1 && r.run.flame === 1 && r.run.stomp === 0, "a run from a retired save: " + JSON.stringify(r.run));
     assert(!problems.length, problems.join("; "));
     await context.close();
   });
@@ -9841,7 +9859,10 @@ const fastForward = (page, seconds, bot) =>
       enemies.length = 0;
       sweepDead();
       // chain lightning: the next jump is on screen even if one off it is nearer
-      applyChoice({ id: "chain", u: UPGRADES.find((u) => u.id === "chain"), rare: false });
+      // (v3.6: a parked perk, kept for Hackerman's upgrade path: its mechanics, at
+      // the level a card gave before)
+      const park = (id) => applyChoice({ id, u: PARKED_PERKS.find((u) => u.id === id), rare: false, steps: 2 });
+      park("chain");
       // (up on a high rooftop, where the camera follows her: there's sky above the screen)
       const roof = platforms.find((p) => !p.ax && !p.ay && p.w > 160 && p.y < GROUND_Y - 900 && p.y > GROUND_Y - 1300);
       Object.assign(player, { x: roof.x + roof.w / 2 - player.w / 2, y: roof.y - player.h - 1, vx: 0, vy: 0 });
@@ -9882,7 +9903,7 @@ const fastForward = (page, seconds, bot) =>
       t.dead = true;
       sweepDead();
       // orbit shards: hits on a glitched enemy and on a plain one over 3 s
-      applyChoice({ id: "orbit", u: UPGRADES.find((u) => u.id === "orbit"), rare: false });
+      park("orbit");
       const hits = (glitched) => {
         const e = big("enforcer", 0, 0);
         let n = 0;
@@ -10164,6 +10185,526 @@ const fastForward = (page, seconds, bot) =>
     const full = await shake("no-preference");
     assert(calm.max <= 5.01 && full.max > 8, `the shake: reduced ${calm.max}, full ${full.max}`);
     assert(!calm.problems.length && !full.problems.length, calm.problems.concat(full.problems).join("; "));
+  });
+
+  // ------------------------------------------------------------------ v3.6 ----
+  await test("v3.6 sounds: each IC is hurt with their own voice (not the shared sample); an enemy sounds like what it's made of when it's hit and when it dies; a shield block, a burn, a heavy blow and a hacked enemy add theirs, a fall and a bleed none; the level-up, loadout and respec screens play no hit sounds (a pick used to play the enemies' hit samples)", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine" } });
+    const r = await page.evaluate(() => {
+      const played = [];
+      synth.play = (name) => (played.push(name), true);
+      const samples = [];
+      Object.keys(sfx).forEach((k) => (sfx[k].play = () => samples.push(k)));
+      const take = () => played.splice(0, played.length);
+      const out = { hurts: {}, hits: {}, samples: {} };
+      for (const ic of ["paine", "tetsu", "sudo", "chrome", "flyer"]) {
+        freshPlayer(ic);
+        player.invuln = 0;
+        take();
+        hurtPlayer(10, player.x + 100, player.y, null);
+        out.hurts[ic] = take().filter((n) => n.startsWith("hurt"));
+      }
+      out.samples.hurt = samples.splice(0);
+      freshPlayer("paine");
+      player.invuln = 999; // (nothing below may hurt her)
+      const at = (type) => spawnEnemy(type, player.x + 500, GROUND_Y - ENEMY_TYPES[type].h - 300, { elite: false });
+      for (const type of Object.keys(ENEMY_TYPES)) {
+        const e = at(type);
+        take();
+        damageEnemy(e, 0.5, { source: "drone" });
+        const hit = take();
+        damageEnemy(e, e.hp + 500, { source: "drone" });
+        out.hits[type] = { hit, die: take() };
+        enemies.forEach((o) => (o.dead = true)); // (fork children, bomber blasts)
+        sweepDead();
+      }
+      out.samples.enemies = samples.splice(0);
+      // how the hit landed
+      const ctxHit = (type, amount, opts, setup) => {
+        const e = at(type);
+        if (setup) setup(e);
+        take();
+        damageEnemy(e, amount, opts);
+        e.dead = true;
+        sweepDead();
+        return take();
+      };
+      out.block = ctxHit("enforcer", 1, { source: "arrow", fromX: player.x + 500 - 300 }, (e) => (e.facing = -1));
+      out.back = ctxHit("enforcer", 1, { source: "arrow", fromX: player.x + 500 + 300 }, (e) => (e.facing = -1));
+      out.burn = ctxHit("crawler", 1, { source: "heat" });
+      out.heavy = ctxHit("ninja", 1, { source: "hammer" });
+      out.hacked = ctxHit("drone", 1, { source: "em" }, (e) => (e.vulnT = 3));
+      out.fall = ctxHit("crawler", 1, { source: "fall" });
+      out.bleed = ctxHit("crawler", 1, { source: "bleed" });
+      // the menus: open a level-up and pick a card (the real path, not instant)
+      take();
+      samples.splice(0);
+      progress.pending = 1;
+      openLevelUp();
+      levelUpShownAt = -1e9;
+      chooseUpgrade(0);
+      out.levelUp = take();
+      out.samples.levelUp = samples.splice(0);
+      return out;
+    });
+    const ics = ["paine", "tetsu", "sudo", "chrome", "flyer"];
+    const voices = ics.map((ic) => r.hurts[ic].join());
+    assert(ics.every((ic, i) => voices[i] === "hurt" + ic[0].toUpperCase() + ic.slice(1)), "the IC hurt sounds: " + JSON.stringify(r.hurts));
+    assert(!r.samples.hurt.includes("damage"), "the shared hurt sample still plays: " + r.samples.hurt.join());
+    const MAT = { crawler: "Glitch", forkbomb: "Glitch", drone: "Tin", bomber: "Tin", hotfix: "Tin", reaper: "Chrome", ninja: "Cyborg", dragon: "Heavy", enforcer: "Heavy", lobber: "Heavy", monolith: "Heavy", sniper: "Turret", ratelimiter: "Turret" };
+    const types = Object.keys(r.hits);
+    assert(types.length >= 13 && types.every((t) => MAT[t]), "enemy types: " + types.join());
+    const wrong = types.filter((t) => {
+      const { hit, die } = r.hits[t];
+      const plates = t === "monolith" && !hit.length; // (a plate can take a weak hit whole: plateBreak/armorClang, enemies2.js)
+      return !(plates || hit.includes("hit" + MAT[t])) || !die.includes("die" + MAT[t]) || hit.some((n) => n.startsWith("die"));
+    });
+    assert(!wrong.length, "hit/death sounds: " + JSON.stringify(wrong.map((t) => [t, r.hits[t]])));
+    assert(!r.samples.enemies.some((s) => s === "kill" || s === "zapHit"), "the old shared hit/kill samples still play: " + r.samples.enemies.join());
+    assert(r.block.includes("hitBlock") && !r.block.includes("hitHeavy"), "a shield block: " + r.block.join());
+    assert(r.back.includes("hitHeavy") && !r.back.includes("hitBlock"), "a hit from behind the shield: " + r.back.join());
+    assert(r.burn.includes("hitGlitch") && r.burn.includes("hitSizzle"), "a burn: " + r.burn.join());
+    assert(r.heavy.includes("hitCyborg") && r.heavy.includes("hitCrit"), "a heavy blow: " + r.heavy.join());
+    assert(r.hacked.includes("hitTin") && r.hacked.includes("hitHacked"), "a hacked enemy: " + r.hacked.join());
+    assert(!r.fall.some((n) => n.startsWith("hit")) && !r.bleed.some((n) => n.startsWith("hit")), "a fall or bleed played a hit sound: " + JSON.stringify([r.fall, r.bleed]));
+    assert(r.levelUp.includes("levelUp") && r.levelUp.includes("install"), "the level-up screen's own sounds: " + r.levelUp.join());
+    assert(!r.levelUp.some((n) => /^(hit|die)/.test(n)) && !r.samples.levelUp.length, "the level-up screen plays hit sounds: " + JSON.stringify([r.levelUp, r.samples.levelUp]));
+    // the loadout wall and the respec screen
+    await page.waitForFunction(() => game.state === "playing", null, { timeout: 3000 }); // (the install animation)
+    const ui = await page.evaluate(() => {
+      const played = [];
+      synth.play = (name) => (played.push(name), true);
+      const samples = [];
+      Object.keys(sfx).forEach((k) => (sfx[k].play = () => samples.push(k)));
+      openLoadout();
+      toggleLoadout("heart");
+      toggleLoadout("heart");
+      closeLoadout();
+      const loadout = played.splice(0);
+      upg.heart = 2;
+      openRespec();
+      respec.draft.heart = 1;
+      respec.draft.legs = (respec.draft.legs || 0) + 1;
+      applyRespec();
+      return { loadout, respec: played.splice(0), samples };
+    });
+    assert(ui.loadout.join() === "uiSelect,uiBack", "the loadout toggles: " + ui.loadout.join());
+    assert(ui.respec.includes("install") && !ui.samples.length, "the respec / samples: " + JSON.stringify(ui));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6 Flyer: her drones fight on their own (they used to fire only while you did), a little slower than on command; firing, her craft's nose gun shoots light red rounds from the nose at the aim (she turns round for one behind her; not in the dive) and the drones join in; tougher (70 HP, 105 from level 4), 1.5x larger, spread out round her", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "flyer", autoFire: false, autoFlame: false } });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = {};
+      Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, facing: 1 });
+      resetFlyerKit();
+      for (let i = 0; i < 60; i++) update(1 / 60);
+      const ds = p.drones;
+      const pc = centerOf(p);
+      out.kit = { hp: ds.map((d) => d.maxHp).join(), box: `${ds[0].w}x${ds[0].h}`, slots: DRONE.slots.map((s) => Math.round(Math.hypot(s[0], s[1]))), nose: stats.nose.damage, round: stats.drones.damage };
+      // nobody firing: they pick their own targets
+      const t1 = __dummy("crawler", pc.x + 380, { stun: 99 });
+      const shots = (n, fn) => {
+        const seen = new Set();
+        const list = [];
+        for (let i = 0; i < n; i++) {
+          if (fn) fn();
+          update(1 / 60);
+          playerShots.forEach((s) => s.kind === "dart" && !seen.has(s) && (seen.add(s), list.push(s)));
+        }
+        return list;
+      };
+      const own = shots(120);
+      out.own = { darts: own.filter((s) => !s.nose).length, nose: own.filter((s) => s.nose).length, dealt: Math.round(500 - t1.hp), command: p.firingT > 0 };
+      t1.dead = true;
+      playerShots.length = 0;
+      // firing at an enemy (the mouse on it): the nose gun and the drones
+      const t2 = __dummy("crawler", pc.x + 420, { stun: 99 });
+      const c2 = centerOf(t2);
+      const m0 = noseMuzzle(); // at rest: the art's fx.nose, from her feet
+      out.muzzle = [Math.round(m0.x - p.x - p.w / 2), Math.round(m0.y - p.y - p.h)];
+      const spawns = [];
+      const push = playerShots.push;
+      playerShots.push = function (s) {
+        if (s.nose) {
+          const m = noseMuzzle();
+          spawns.push(Math.hypot(s.x - m.x, s.y - m.y));
+        }
+        return push.apply(this, arguments);
+      };
+      const fired = shots(120, () => Object.assign(input.mouse, { zap: true, x: c2.x, y: c2.y }));
+      playerShots.push = push;
+      input.mouse.zap = false;
+      const nose = fired.filter((s) => s.nose);
+      out.fired = { darts: fired.filter((s) => !s.nose).length, nose: nose.length, from: Math.max(...spawns), damage: nose.length && nose[0].damage, dealt: Math.round(500 - t2.hp), command: p.firingT > 0 };
+      t2.dead = true;
+      playerShots.length = 0;
+      // the mouse behind her: she turns round to fire it
+      Object.assign(input.mouse, { zap: true, x: centerOf(p).x - 400, y: centerOf(p).y - 40 });
+      p.noseCd = 0;
+      update(1 / 60);
+      out.turned = p.facing === -1 && playerShots.some((s) => s.nose && s.vx < 0);
+      // straight up: it tilts at most 1.15 rad from level
+      playerShots.length = 0;
+      Object.assign(input.mouse, { x: centerOf(p).x - 5, y: centerOf(p).y - 600 });
+      for (let i = 0; i < 20 && !playerShots.some((s) => s.nose); i++) update(1 / 60);
+      const up = playerShots.find((s) => s.nose);
+      out.tilt = up ? +Math.abs(aimPitch(up.angle, p.facing)).toFixed(2) : -1;
+      // the dive: no nose fire
+      playerShots.length = 0;
+      p.stomp = { phase: "dive", t: 0, hit: new Set() };
+      p.noseCd = 0;
+      fireNoseGun(1 / 60, { x: centerOf(p).x + 300, y: centerOf(p).y });
+      out.dive = playerShots.filter((s) => s.nose).length;
+      p.stomp = null;
+      input.mouse.zap = false;
+      // level 4: +50% drone HP
+      upg.zap = 4;
+      computeStats();
+      update(1 / 60);
+      out.lv4 = ds.map((d) => Math.round(d.maxHp)).join();
+      return out;
+    });
+    assert(r.kit.hp === "70,70,70" && r.kit.box === "45x33" && r.lv4 === "105,105,105", "drone HP / size: " + JSON.stringify(r));
+    assert(r.kit.slots.every((d) => d >= 150), "the drones' spots are spread out: " + JSON.stringify(r.kit));
+    assert(r.kit.nose > 0 && r.kit.nose < r.kit.round, "the nose gun hits lighter than a drone: " + JSON.stringify(r.kit));
+    assert(r.own.darts >= 4 && r.own.nose === 0 && r.own.dealt >= r.kit.round * 3 && !r.own.command, "the drones on their own: " + JSON.stringify(r.own));
+    assert(r.fired.nose >= 6 && r.fired.from <= 1 && r.fired.damage === r.kit.nose && r.fired.darts > r.own.darts && r.fired.command, "firing: the nose gun and the drones: " + JSON.stringify(r.fired));
+    assert(Math.abs(r.muzzle[0] - 45) <= 2 && Math.abs(r.muzzle[1] + 25) <= 2, "the nose gun's muzzle (fx.nose 45, -25): " + JSON.stringify(r.muzzle));
+    assert(r.turned && r.tilt > 0 && r.tilt <= 1.16 && r.dive === 0, "turning, tilting, the dive: " + JSON.stringify(r));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6 Paine: her run keeps pace with the ground (20 fps: her cycle is one stride where the others' are two, and at their 10 fps her feet slid), the body dips as the foot takes her weight, a puff where it lands; crouched, she draws the bow along the aim on her crouch aim rows (her own frames: her standing aims on the landing's squat; the flat bow pointed at the floor) and the arrow leaves the drawn tip, a level one low enough to hit a Glitch Crawler; past the crouch band she stands to shoot as before", async () => {
+    // The sheet: every colour one of her painted sheet's; under the hips, the
+    // squat's legs pixel for pixel; the down row's draw and full draw her
+    // standing down aim's
+    const { decodePNG } = require(path.join(ROOT, "tools/art_import.cjs"));
+    const sheet = decodePNG(fs.readFileSync(path.join(ROOT, "img/paine/paine3-crouch-aim.png")));
+    const painted = decodePNG(fs.readFileSync(path.join(ROOT, "img/paine/paine3.png")));
+    const key = (d, i) => ((d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3]) >>> 0;
+    const own = new Set();
+    for (let i = 0; i < painted.data.length; i += 4) own.add(key(painted.data, i));
+    let foreign = 0;
+    for (let i = 0; i < sheet.data.length; i += 4) if (sheet.data[i + 3] && !own.has(key(sheet.data, i))) foreign++;
+    const px = (s, row, col, x, y) => key(s.data, ((row * 144 + y) * s.w + col * 112 + x) * 4);
+    let legs = 0;
+    let down = 0;
+    for (let col = 0; col < 4; col++) {
+      for (let y = 0; y < 144; y++) {
+        for (let x = 0; x < 112; x++) {
+          if (y >= 117 && x >= 37 && x <= 77 && px(sheet, 4, col, x, y) !== px(painted, 28, 0, x, y)) legs++;
+          if (col < 2 && px(sheet, 5, col, x, y) !== px(painted, 20, col, x, y)) down++;
+        }
+      }
+    }
+    assert(sheet.w === 448 && sheet.h === 864 && foreign === 0 && legs === 0 && down === 0, "the crouch aim sheet: " + JSON.stringify({ w: sheet.w, h: sheet.h, foreign, legs, down }));
+
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false, loadout: ["magnet", "heart"] } });
+    await page.waitForFunction(() => isReady(IMG.paine3CrouchAim), null, { timeout: 8000 });
+    await page.evaluate(DUMMY);
+    const r = await page.evaluate(() => {
+      const p = player;
+      const out = { fps: runCycle().fps, others: ["tetsu", "sudo", "chrome", "flyer"].map((id) => runCycle(CHARACTERS[id]).fps) };
+      const reset = () => {
+        input.keys.clear();
+        Object.assign(input.mouse, { zap: false });
+        Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, facing: 1, draw: null, releaseT: 0, zapCd: 0, invuln: 99 });
+        for (let i = 0; i < 20; i++) update(1 / 60);
+      };
+      // the run: the frames it shows over 1 s at full speed, the dust's puffs
+      reset();
+      const puffs = [];
+      const dust0 = dust;
+      dust = (x, y, n, s) => { puffs.push({ ahead: Math.round((x - (player.x + player.w / 2)) * player.facing) }); return dust0(x, y, n, s); };
+      input.keys.add("KeyD");
+      for (let i = 0; i < 30; i++) update(1 / 60); // (up to speed)
+      puffs.length = 0;
+      const seen = [];
+      let steps = 0;
+      for (let i = 0; i < 60; i++) {
+        const before = p.frameX;
+        const n = puffs.length;
+        update(1 / 60);
+        if (p.frameX !== before) steps++;
+        seen.push(p.frameX);
+        puffs.slice(n).forEach((q) => (q.frame = p.frameX)); // (the frame the puff came with)
+      }
+      out.run = { steps, frames: [...new Set(seen)].sort().join(""), vx: Math.round(p.vx), puffs: puffs.length, onContact: puffs.every((q) => q.frame === 0 && q.ahead > 0) };
+      // the bob: drawn lower as the foot takes her weight, higher off it
+      const f = heroFrame();
+      const tr = ctx.translate;
+      const bob = [];
+      for (const fx of [0, 1, 2, 3]) {
+        p.frameX = fx;
+        let first = null;
+        ctx.translate = function (x, y) { if (first === null) first = y; return tr.call(this, x, y); };
+        drawHeroSprite(500, 800, 0);
+        ctx.translate = tr;
+        bob.push(first - 800);
+      }
+      out.bob = { run: f.run, bob: bob.join(",") };
+      dust = dust0;
+      input.keys.delete("KeyD");
+      // crouched: the aim rows (up, level, down), the arrow from the drawn tip
+      const shot = (deg, facing) => {
+        reset();
+        input.keys.add("KeyS");
+        p.facing = facing;
+        for (let i = 0; i < 20; i++) update(1 / 60);
+        const pc = centerOf(p);
+        const a = (deg * Math.PI) / 180;
+        Object.assign(input.mouse, { x: pc.x + Math.cos(a) * 400 * facing, y: pc.y + Math.sin(a) * 400, zap: true });
+        let full = null;
+        let from = null;
+        const push = playerShots.push;
+        playerShots.push = function (s) {
+          if (s.kind === "arrow" && !from) {
+            const C = heroArt().crouch;
+            const k = aimStep(heroArt(), s.angle, p.facing, C.aim);
+            const at = heroPoint(C.aim.tip[k]);
+            from = { d: Math.round(Math.hypot(s.x - at.x, s.y - at.y) * 10) / 10, up: Math.round(p.y + p.h - s.y), crouch: p.crouch };
+          }
+          return push.apply(this, arguments);
+        };
+        for (let i = 0; i < 80 && !from; i++) {
+          update(1 / 60);
+          if (!full && p.draw && bowFrame() === 1) {
+            const fr = heroFrame();
+            full = { sheet: fr.sheet.src.split("/").pop(), row: fr.row, fx: fr.fx, crouch: p.crouch };
+          }
+        }
+        playerShots.push = push;
+        input.mouse.zap = false;
+        input.keys.delete("KeyS");
+        return { deg, facing, full, from };
+      };
+      out.crouch = [shot(-20, 1), shot(0, 1), shot(20, 1), shot(-20, -1), shot(0, -1), shot(20, -1)];
+      out.stand = shot(-45, 1);
+      // a level arrow from the crouch hits a Glitch Crawler ahead
+      reset();
+      input.keys.add("KeyS");
+      for (let i = 0; i < 20; i++) update(1 / 60);
+      const pc = centerOf(p);
+      const t = __dummy("crawler", pc.x + 300, { stun: 99, speed: 0 });
+      Object.assign(input.mouse, { x: pc.x + 600, y: pc.y, zap: true });
+      for (let i = 0; i < 90 && t.hp === 500; i++) update(1 / 60);
+      out.crawler = { hp: t.hp, crouch: p.crouch };
+      input.mouse.zap = false;
+      input.keys.clear();
+      return out;
+    });
+    assert(r.fps === 20 && r.others.every((f) => f === 10), "the run's pace: " + JSON.stringify(r));
+    // (20 frames a second at full speed, all 4 of them; a puff each stride, on the foot that lands, ahead)
+    assert(r.run.steps >= 19 && r.run.steps <= 22 && r.run.frames === "0123" && r.run.puffs >= 4 && r.run.puffs <= 6 && r.run.onContact, "the run: " + JSON.stringify(r.run));
+    assert(r.bob.run === true && r.bob.bob === "1,2,0,-2", "the bob (art.run.bob): " + JSON.stringify(r.bob));
+    const want = { "-20": 0, 0: 1, 20: 2 };
+    for (const c of r.crouch) {
+      const k = want[c.deg];
+      assert(c.full && c.full.sheet === "paine3-crouch-aim.png" && c.full.row === (c.facing < 0 ? 0 : 3) + k && c.full.fx === 1 && c.full.crouch, "crouched, the aim row: " + JSON.stringify(c));
+      assert(c.from && c.from.d <= 1 && c.from.crouch, "crouched, the arrow leaves the drawn tip: " + JSON.stringify(c));
+    }
+    assert(Math.abs(r.crouch[1].from.up - 57.5) <= 1 && Math.abs(r.crouch[4].from.up - 57.5) <= 1, "the level crouch arrow, 57.5 px up: " + JSON.stringify(r.crouch.map((c) => c.from)));
+    assert(r.stand.full && r.stand.full.sheet === "paine3.png" && !r.stand.full.crouch && r.stand.full.row >= 15 && r.stand.full.row <= 18, "past the band she stands to shoot: " + JSON.stringify(r.stand));
+    assert(r.crawler.hp < 500 && r.crawler.crouch, "a level crouch arrow hits a Glitch Crawler: " + JSON.stringify(r.crawler));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6 the ICs look where you aim: the mouse moving (and a moment after), the aim stick or a firing finger turns a standing IC to face it; Paine's bow and Sudo's blaster follow it between shots (her aim rows' draw frame, crouched her crouch aim rows'; his hold frame); running, the legs lead; mid-attack they keep their way; the mouse at rest, or keys alone, leave them be", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    await page.waitForFunction(() => isReady(IMG.paine3CrouchAim) && isReady(IMG.hackermanAim), null, { timeout: 8000 });
+    const r = await page.evaluate(() => {
+      // a real pointer move to a world point (input.js's listener)
+      const pointer = (wx, wy) => {
+        const b = canvas.getBoundingClientRect();
+        const k = b.width / W;
+        dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX: b.left + (wx - camera.x) * k, clientY: b.top + (wy - camera.y) * k }));
+      };
+      const step = (n) => { for (let i = 0; i < n; i++) update(1 / 60); };
+      const shown = () => {
+        const f = heroFrame();
+        return { sheet: f.sheet && f.sheet.src ? f.sheet.src.split("/").pop() : "?", row: f.row, fx: f.fx };
+      };
+      const out = {};
+      for (const id of CHARACTER_ORDER) {
+        Object.assign(settings, { character: id });
+        applySettings();
+        startGame();
+        skipIntro();
+        director.firstSpawn = 1e9;
+        const p = player;
+        input.keys.clear();
+        Object.assign(input.aim, { id: null, x: 0, y: 0 });
+        Object.assign(p, { x: 2000, y: GROUND_Y - p.h, vx: 0, vy: 0, facing: 1, invuln: 99 });
+        input.mouse.moved = false;
+        step(120); // (an earlier IC's look has run out)
+        const o = { keys: p.look === null && p.facing === 1 };
+        let pc = centerOf(p);
+        pointer(pc.x - 260, pc.y - 10); // behind
+        step(5);
+        o.behind = p.facing === -1 && !!p.look;
+        pc = centerOf(p);
+        pointer(pc.x + 160, pc.y - 170); // ahead, up
+        step(5);
+        o.ahead = p.facing === 1;
+        const art = heroArt();
+        if (id === "paine") {
+          const k = aimStep(art, p.look.angle, 1);
+          o.pose = { ...shown(), want: art.aim.rows[1] + k };
+        }
+        if (id === "sudo") o.pose = { ...shown(), want: art.aim.rows[1] + aimStep(art, p.look.angle, 1, art.aim), hold: art.aim.hold };
+        // the mouse at rest: the look runs out, the idle comes back
+        step(Math.ceil((AIM_TRACK.linger + 0.5) * 60));
+        o.rest = { look: p.look, ...shown(), idle: art.idle };
+        // running right with the mouse behind: the legs lead
+        input.keys.add("KeyD");
+        step(10);
+        pc = centerOf(p);
+        pointer(pc.x - 300, pc.y);
+        step(6);
+        o.run = { facing: p.facing, ...shown() };
+        input.keys.delete("KeyD");
+        step(30);
+        // mid-attack, the facing holds
+        p.facing = 1;
+        p.fireAnim = p.fireAnimMax = 0.4;
+        pc = centerOf(p);
+        pointer(pc.x - 300, pc.y);
+        update(1 / 60);
+        o.busy = p.facing;
+        p.fireAnim = 0;
+        step(Math.ceil((AIM_TRACK.linger + 0.5) * 60));
+        // the aim stick (twin-stick) behind
+        p.facing = 1;
+        Object.assign(input.aim, { id: 7, x: -0.9, y: 0.1 });
+        step(3);
+        o.stick = p.facing;
+        Object.assign(input.aim, { id: null, x: 0, y: 0 });
+        step(60);
+        if (id === "paine") {
+          // crouched, the bow on the crouch aim row's draw frame
+          p.facing = 1;
+          input.keys.add("KeyS");
+          step(20);
+          pc = centerOf(p);
+          pointer(pc.x + 400, pc.y);
+          step(4);
+          o.crouch = { crouch: p.crouch, ...shown(), want: art.crouch.aim.rows[1] + 1 };
+          input.keys.delete("KeyS");
+          step(Math.ceil((AIM_TRACK.linger + 0.5) * 60));
+        }
+        out[id] = o;
+      }
+      return out;
+    });
+    for (const id of ["paine", "tetsu", "sudo", "chrome", "flyer"]) {
+      const o = r[id];
+      assert(o.keys && o.behind && o.ahead, `${id}: faces the cursor, not before it moves: ` + JSON.stringify(o));
+      assert(o.rest.look === null && o.rest.fx === o.rest.idle, `${id}: the mouse at rest, the idle: ` + JSON.stringify(o.rest));
+      assert(o.run.facing === 1 && o.run.fx >= 0 && o.run.fx <= 3, `${id}: running, the legs lead: ` + JSON.stringify(o.run));
+      assert(o.busy === 1 && o.stick === -1, `${id}: mid-attack it holds; the aim stick turns it: ` + JSON.stringify(o));
+    }
+    assert(r.paine.pose.sheet === "paine3.png" && r.paine.pose.row === r.paine.pose.want && r.paine.pose.fx === 0, "Paine's bow on the aim: " + JSON.stringify(r.paine.pose));
+    assert(r.paine.crouch.crouch && r.paine.crouch.sheet === "paine3-crouch-aim.png" && r.paine.crouch.row === r.paine.crouch.want && r.paine.crouch.fx === 0, "crouched, the crouch aim row: " + JSON.stringify(r.paine.crouch));
+    assert(r.sudo.pose.sheet === "hackerman-aim.png" && r.sudo.pose.row === r.sudo.pose.want && r.sudo.pose.fx === r.sudo.pose.hold, "Sudo's blaster on the aim: " + JSON.stringify(r.sudo.pose));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6 the hero no longer turns see-through out of nowhere: a double jump on the street went higher than the Ghost in the Shell dive (Paine's, Flyer's) and switched on 8 s of thermoptic camo; the dive counts from the rooftop you left, and a real one still does", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { character: "paine", autoFire: false, autoFlame: false } });
+    const r = await page.evaluate(() => {
+      const out = {};
+      for (const id of ["paine", "flyer"]) {
+        Object.assign(settings, { character: id });
+        applySettings();
+        startGame();
+        skipIntro();
+        director.firstSpawn = 1e9;
+        const p = player;
+        Object.assign(p, { x: 1500, y: GROUND_Y - p.h, vx: 0, vy: 0, camoCd: 0, camo: 0 });
+        for (let i = 0; i < 30; i++) update(1 / 60);
+        let top = 1e9;
+        input.jumpQueued = true;
+        input.keys.add("Space");
+        for (let i = 0; i < 400; i++) {
+          update(1 / 60);
+          top = Math.min(top, p.y + p.h);
+          if (i === 18) input.jumpQueued = true; // the double jump, near the top
+          if (p.onGround && i > 30) break;
+        }
+        input.keys.clear();
+        update(1 / 60);
+        out[id] = { height: Math.round(GROUND_Y - top), street: p.standingOn === GROUND, camo: p.camo };
+      }
+      // a dive off a rooftop: you leave the roof, you land on the street
+      const p = player;
+      const roof = platforms.find((x) => !x.ax && !x.ay && GROUND_Y - x.y >= EASTER.diveHeight + 40);
+      Object.assign(p, { x: roof.x + roof.w / 2 - p.w / 2, y: roof.y - p.h, vx: 0, vy: 0, camo: 0, camoCd: 0 });
+      for (let i = 0; i < 10; i++) update(1 / 60);
+      const onRoof = p.onGround && p.standingOn === roof;
+      Object.assign(p, { onGround: false, standingOn: null, y: GROUND_Y - p.h - 60, vy: 0 }); // (off the roof, falling to the street)
+      for (let i = 0; i < 120 && !p.onGround; i++) update(1 / 60);
+      update(1 / 60);
+      out.dive = { roof: Math.round(GROUND_Y - roof.y), onRoof, street: p.standingOn === GROUND, camo: p.camo > 7 };
+      return out;
+    });
+    assert(r.paine.height >= 440 && r.paine.street && r.paine.camo === 0, "Paine's double jump on the street: " + JSON.stringify(r.paine));
+    assert(r.flyer.height >= 440 && r.flyer.street && r.flyer.camo === 0, "Flyer's double jump on the street: " + JSON.stringify(r.flyer));
+    assert(r.dive.onRoof && r.dive.street && r.dive.camo, "a rooftop dive still turns on the camo: " + JSON.stringify(r.dive));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6 Restart picks the perks again: the pause menu's Restart opens the loadout (the run stays paused behind it; Back or Escape returns to the pause menu, and the HUD's pause button can't resume the run behind it), and DROP IN starts a fresh run on the new picks", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page, { settings: { loadout: ["heart", "armor"] } });
+    const paused = await page.evaluate(() => {
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      upg.heart = 4; // (progress the restart throws away)
+      game.time = 99;
+      pauseGame();
+      overlayShownAt = -1e9;
+      return { state: game.state, restart: overlayBtn2.hidden ? null : overlayBtn2.textContent, heart: lv("heart") };
+    });
+    await page.click("#overlay-btn-2");
+    const opened = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, overlay: !overlay.hidden, state: game.state }));
+    // (phones in portrait show the HUD's pause button above the game, where the loadout doesn't cover it)
+    const pauseBtn = await page.evaluate(() => {
+      document.getElementById("btn-pause").click();
+      return { state: game.state, loadout: !loadoutEl.hidden };
+    });
+    await page.click("#loadout-back");
+    const back = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, overlay: !overlay.hidden, state: game.state, title: overlayTitle.textContent }));
+    await page.click("#overlay-btn-2");
+    await page.keyboard.press("Escape");
+    const esc = await page.evaluate(() => ({ loadout: !loadoutEl.hidden, overlay: !overlay.hidden, state: game.state }));
+    await page.click("#overlay-btn-2");
+    await page.click(`#loadout-grid .card[data-id="magnet"]`);
+    await page.click(`#loadout-grid .card[data-id="legs"]`);
+    await page.click("#drop-btn");
+    await page.waitForTimeout(100);
+    const run = await page.evaluate(() => ({ state: game.state, intro: intro.active, loadout: !loadoutEl.hidden, overlay: !overlay.hidden, picks: [...settings.loadout].sort().join(","), magnet: lv("magnet"), legs: lv("legs"), heart: lv("heart"), armor: lv("armor"), fresh: game.time < 5 }));
+    assert(paused.state === "paused" && paused.restart === "Restart" && paused.heart === 4, "the pause menu: " + JSON.stringify(paused));
+    assert(opened.loadout && !opened.overlay && opened.state === "paused", "Restart did not open the loadout over the paused run: " + JSON.stringify(opened));
+    assert(pauseBtn.state === "paused" && pauseBtn.loadout, "the HUD's pause button resumed the run behind the loadout: " + JSON.stringify(pauseBtn));
+    assert(!back.loadout && back.overlay && back.state === "paused" && back.title === "Paused", "Back did not return to the pause menu: " + JSON.stringify(back));
+    assert(!esc.loadout && esc.overlay && esc.state === "paused", "Escape did not return to the pause menu: " + JSON.stringify(esc));
+    assert(run.state === "playing" && run.intro && !run.loadout && !run.overlay && run.fresh, "DROP IN did not start a new run: " + JSON.stringify(run));
+    assert(run.picks === "legs,magnet" && run.magnet === 1 && run.legs === 1 && run.heart === 0 && run.armor === 0, "the new run is not on the new picks: " + JSON.stringify(run));
+    assert(!problems.length, problems.join("; "));
+    await context.close();
   });
 
   await browser.close();

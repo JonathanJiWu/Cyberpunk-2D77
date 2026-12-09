@@ -142,8 +142,7 @@ function bladeSwing(a) {
   p.vx += Math.cos(a) * (finisher ? 260 : 140); // a little step into the swing
   camera.shake = Math.max(camera.shake, finisher ? 7 : 2);
   if (finisher && cuts) hitStop(TUNING.hitStop.finisher); // (main.js)
-  sfx.zapHit.play({ rate: finisher ? 0.55 : 0.85 });
-  synth.play(finisher ? "bladeHeavy" : "bladeSwing");
+  synth.play(finisher ? "bladeHeavy" : "bladeSwing"); // (v3.6: the cuts sound like what they hit, enemies.js; no hit sample on a miss)
 }
 
 // A parried/reflected shot flies back at the nearest enemy

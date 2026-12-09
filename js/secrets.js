@@ -106,7 +106,8 @@ function resetChrome(p) {
     sandyCd: 0,
     camo: 0,
     camoCd: 0,
-    airTop: undefined,
+    airTop: undefined, // where your feet left the ground (the Ghost in the Shell dive)
+    footY: undefined, // the last ground under you
     lookUp: false,
     trail: [],
     trailTimer: 0,
@@ -248,10 +249,14 @@ function updateSecrets(dt) {
   player.sandyTime = Math.max(0, player.sandyTime - dt);
   player.sandyCd = Math.max(0, player.sandyCd - dt);
 
-  // Ghost in the Shell: a long dive onto the street turns on thermoptic camo
+  // Ghost in the Shell: a long dive onto the street turns on thermoptic camo.
+  // v3.6: a dive off a rooftop: from where you left your feet (airTop), not
+  // the top of the jump; a double jump on the street went that high (Paine's,
+  // Flyer's), and the hero turned see-through for 8 s out of nowhere
   if (!player.onGround) {
-    player.airTop = Math.min(player.airTop === undefined ? 1e9 : player.airTop, player.y + player.h);
+    if (player.airTop === undefined) player.airTop = player.footY === undefined ? player.y + player.h : player.footY;
   } else {
+    player.footY = player.y + player.h; // (the last ground under you)
     if (player.airTop !== undefined && onStreet && GROUND_Y - player.airTop >= EASTER.diveHeight && player.camoCd <= 0) {
       player.camo = 8;
       player.camoCd = 25;
@@ -329,7 +334,7 @@ function updateChrome(dt) {
         });
         sides.forEach((dir) => slashes.push({ x: pc.x, y: pc.y, dir, life: 0.16, color: "#ff8fe0" }));
         crates.forEach((c) => c.alive && circleHitsBox(pc.x, pc.y, range, c) && damageCrate(c, 18));
-        sfx.zapHit.play({ rate: 0.7 });
+        synth.play("bladeSwing", { rate: 1.2 }); // (v3.6: the blades; each enemy cut sounds like itself, enemies.js)
         p.mantisCd = 0.55 * stats.cdMul;
       }
     }
@@ -368,7 +373,7 @@ function updateChrome(dt) {
         });
         slashes.push({ x: s.x, y: s.y, dir: s.x >= pc.x ? 1 : -1, life: 0.14, color: "#9ffcff" });
         popup("PARRY", s.x, s.y - 20, "#9ffcff", 20, 0.6);
-        sfx.zapHit.play({ rate: 2 });
+        synth.play("parry");
         p.katanaCd = 0.5;
       }
     }

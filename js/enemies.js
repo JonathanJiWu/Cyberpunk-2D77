@@ -633,6 +633,40 @@ const HURTS_PAWNS = new Set(["enemy", "fall", "bleed", "test"]);
 // Damage that earns the players nothing (heat/focus/RAM): no farming with your pawns
 const NO_RESOURCE = new Set(["flame", "heat", "hijack", "enemy"]);
 
+// v3.6: what an enemy sounds like when it's hit and when it dies, by what
+// it's made of (synthfx.js "v3.6 ENEMY HITS": hit<Material>, die<Material>)...
+const ENEMY_MATERIAL = {
+  crawler: "Glitch", forkbomb: "Glitch",
+  drone: "Tin", bomber: "Tin", hotfix: "Tin",
+  reaper: "Chrome",
+  ninja: "Cyborg", nullptr: "Cyborg",
+  dragon: "Heavy", enforcer: "Heavy", lobber: "Heavy", monolith: "Heavy", overseer: "Heavy",
+  sniper: "Turret", ratelimiter: "Turret",
+  goat: "Beast",
+};
+// ...and how the hit landed: a heavy blow, a burn (a shield block and a
+// hacked enemy's extra damage are checked in damageEnemy). Falls and
+// bleeding have their own sounds (kits.js).
+const HEAVY_HITS = new Set(["blade-heavy", "hammer", "stomp", "dash", "blast", "emp", "missile", "mantis"]);
+const BURN_HITS = new Set(["heat", "flame"]);
+const SILENT_HITS = new Set(["fall", "bleed", "test"]);
+const soundPan = (x) => clamp((x - camera.x - W / 2) / (W / 2), -1, 1) * 0.6;
+
+function enemyHitSound(e, amount, source, blocked) {
+  if (SILENT_HITS.has(source)) return;
+  const pan = soundPan(e.x + e.w / 2);
+  if (blocked) {
+    synth.play("hitBlock", { pan });
+    return;
+  }
+  const heavy = HEAVY_HITS.has(source) || amount >= 45;
+  const rate = (e.boss ? 0.8 : e.elite ? 0.88 : 1) * (heavy ? 0.88 : 1);
+  synth.play("hit" + (ENEMY_MATERIAL[e.type] || "Tin"), { pan, rate, volume: source === "em" ? 0.7 : 1 }); // (a blast's pellets hit in a flurry)
+  if (heavy) synth.play("hitCrit", { pan, volume: e.boss ? 1 : 0.85 });
+  if (BURN_HITS.has(source)) synth.play("hitSizzle", { pan });
+  if (e.vulnT > 0) synth.play("hitHacked", { pan });
+}
+
 function damageEnemy(e, amount, opts = {}) {
   if (e.dead || amount <= 0) return;
   if (e.hijackT > 0 && !HURTS_PAWNS.has(opts.source)) return; // friendly now
@@ -642,9 +676,11 @@ function damageEnemy(e, amount, opts = {}) {
     if (amount <= 0) return;
   }
   // Enforcer shields block most damage from the front
+  let blocked = false;
   if (e.def && e.def.shielded && !(e.stun > 0) && SHIELD_BLOCKS.has(opts.source) && opts.fromX !== undefined) {
     const fromFront = Math.sign(opts.fromX - (e.x + e.w / 2)) === e.facing;
     if (fromFront) {
+      blocked = true;
       amount *= opts.source === "blade" ? 0.5 : 0.2;
       if ((e.blockFx = (e.blockFx || 0) + 1) % 4 === 1) {
         const c = centerOf(e);
@@ -669,6 +705,7 @@ function damageEnemy(e, amount, opts = {}) {
   if (opts.kbY) e.kbY += opts.kbY * resist;
   const c = centerOf(e);
   if (!opts.quiet) damageNumber(amount, c.x, e.y - 6, opts.source === "chain" ? "#9ffcff" : e.vulnT > 0 ? "#5aff7a" : "#ffffff");
+  enemyHitSound(e, amount, opts.source, blocked);
   if (e.hp <= 0) killEnemy(e, opts.source);
 }
 
@@ -692,7 +729,10 @@ function killEnemy(e, source) {
   if (e.type === "bomber") explodeBomber(e, true); // shooting a bomber sets it off (away from you)
   if (e.def.v2) killEnemy2(e); // forks, flying plates, a Hotfix's shields popping (enemies2.js)
   burst(c.x, c.y, 14, e.def.kind === "ranged" || e.def.kind === "sniper" ? "#19f5ff" : "#ff2fd6", 320);
-  sfx.kill.play({ rate: 0.8 + Math.random() * 0.4 });
+  // v3.6: it dies the way it's built (synthfx.js); the old shared sample only
+  // where there's no Web Audio for the synth
+  synth.play("die" + (ENEMY_MATERIAL[e.type] || "Tin"), { pan: soundPan(c.x), rate: e.elite ? 0.85 : 1 });
+  if (SoundSystem.failed) sfx.kill.play({ rate: 0.8 + Math.random() * 0.4 });
   if (e.elite && source !== "hijack" && source !== "enemy") hitStop(TUNING.hitStop.elite); // (main.js)
   // XP: one big chip for tough enemies, small chips otherwise
   const xp = e.def.xp * (e.elite ? 3 : 1);

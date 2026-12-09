@@ -150,7 +150,7 @@ legendLines("legend.hint.hold", "neutral", ["Hold a card and I'll explain it. Ta
 // Pre-drop loadout and respec
 legendLines("legend.loadout.open", "smirk", [
   "Pick two. Nobody drops into this city empty-handed and walks back out.",
-  "Two skills before the drop. Choose like the Board is watching. It is.",
+  "Two perks before the drop. Choose like the Board is watching. It is.",
   "Loadout first. Hope is not a strategy. Hardware is.",
   "Pick your two. I'll judge you either way. Professionally.",
 ]);
@@ -260,6 +260,8 @@ legendLines("legend.skill.flyer.flame", "neutral", [
   "30% more again, and wider. Every landing is a press conference.",
   "The burners scorch whatever the blast hits. Leave a mark. Leave several.",
 ]);
+// v3.6: these three perks are parked (config.js PARKED_PERKS): kept for when
+// they come back as the Ronin's, Flyer's and Hackerman's upgrade paths
 legendLines("legend.skill.orbit", "neutral", [
   "Orbit Shards: a neon shard circles you and cuts anything that gets close.",
   "A second shard. Two bodyguards, zero health insurance.",
@@ -320,9 +322,9 @@ legendLines("legend.skill.sink", "neutral", [
   "Maxed: 125% more {resource}, specials 30% cheaper. Throw it around.",
 ]);
 legendLines("legend.skill.clock", "neutral", [
-  "Overclock: your primary weapon and attack skills recharge 7% faster. Void the warranty.",
+  "Overclock: your primary weapon recharges 7% faster. Void the warranty.",
   "7% faster again. Their benchmarks just became fiction.",
-  "Faster again: missiles, lightning, your own weapon. Heat is a feature.",
+  "Faster again. Your weapon runs hot now. Heat is a feature.",
   "More clock. The fans are screaming. So are the drones.",
   "Maxed: 35% faster recharge. Ship it hot.",
 ]);

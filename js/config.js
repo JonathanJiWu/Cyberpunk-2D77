@@ -87,14 +87,34 @@ const WEAPON_CRATE = {
   life: 60, // seconds it waits on the floor (it blinks for the last 8)
 };
 
-// ---------------------------------------------------------------- Skills -----
-// Vampire Survivors style: every level-up you pick 1 of 3 random skills.
-// desc[n] describes what level n+1 gives. `attack`: a skill that hits things
-// on its own (the rest are passive stat boosts). v3.4: the IC weapons (above)
+// ----------------------------------------------------------------- Perks -----
+// v3.6: the level-up upgrades are PERKS on screen (the code still calls them
+// skills, and this list UPGRADES). Vampire Survivors style: every level-up
+// you pick 1 of 3 random perks. desc[n] describes what level n+1 gives.
+// `attack`: a perk that hits things on its own (the rest are passive stat
+// boosts; v3.6: none left, see PARKED_PERKS). v3.4: the IC weapons (above)
 // and Shock Stomp (now Flyer's special weapon) left this list.
 const UPGRADES = [
+  { id: "heart", name: "Cyber Heart", icon: 6, max: 5, desc: ["Max HP +20 and heal 20."] },
+  { id: "legs", name: "Servo Legs", icon: 7, max: 5, desc: ["Move 8% faster and jump a bit higher."] },
+  { id: "magnet", name: "Magnet Coil", icon: 8, max: 5, desc: ["Pick up XP from 40% further away."] },
+  { id: "armor", name: "Nano Armor", icon: 9, max: 5, desc: ["Take 8% less damage."] },
+  { id: "sink", name: "Heat Sink", icon: 10, max: 5, desc: ["Earn 25% more {resource}; your special costs less."] },
+  { id: "clock", name: "Overclock", icon: 11, max: 5, desc: ["Your primary weapon recharges 7% faster."] },
+];
+
+// v3.6: the three attack perks left the pool. Each comes back later as one
+// IC's own upgrade path (`for`): Orbit Shards the Ronin's (tetsu), Seeker
+// Missiles Flyer's (her drones), Chain Lightning Hackerman's (sudo). Until
+// then they're parked here: nothing offers them (level-ups, the loadout, the
+// respec, the DATABASE), so they stay at level 0, where their mechanics in
+// player.js (stats.orbit / missile / chain) do nothing. Their cards' art and
+// guide (database.js HARDWARE, CARD_ART, SKILL_GUIDE) and THE LEGEND's lines
+// (narrator.js legend.skill.*) are kept for then.
+const PARKED_PERKS = [
   {
     id: "orbit",
+    for: "tetsu",
     name: "Orbit Shards",
     icon: 2,
     max: 6,
@@ -110,6 +130,7 @@ const UPGRADES = [
   },
   {
     id: "missile",
+    for: "flyer",
     name: "Seeker Missiles",
     icon: 3,
     max: 6,
@@ -125,6 +146,7 @@ const UPGRADES = [
   },
   {
     id: "chain",
+    for: "sudo",
     name: "Chain Lightning",
     icon: 5,
     max: 6,
@@ -138,23 +160,19 @@ const UPGRADES = [
       "+1 jump, +3 damage, recharges faster.",
     ],
   },
-  { id: "heart", name: "Cyber Heart", icon: 6, max: 5, desc: ["Max HP +20 and heal 20."] },
-  { id: "legs", name: "Servo Legs", icon: 7, max: 5, desc: ["Move 8% faster and jump a bit higher."] },
-  { id: "magnet", name: "Magnet Coil", icon: 8, max: 5, desc: ["Pick up XP from 40% further away."] },
-  { id: "armor", name: "Nano Armor", icon: 9, max: 5, desc: ["Take 8% less damage."] },
-  { id: "sink", name: "Heat Sink", icon: 10, max: 5, desc: ["Earn 25% more {resource}; your special costs less."] },
-  { id: "clock", name: "Overclock", icon: 11, max: 5, desc: ["Your primary weapon and attack skills recharge 7% faster."] },
 ];
 
-// The skills that left the pool in v3.4: a saved loadout holding one falls
-// back to a default pick (upgrades.js validLoadout)
-const RETIRED_SKILLS = ["zap", "flame", "stomp"];
+// The perks that left the pool (v3.4: the weapons and Shock Stomp; v3.6: the
+// parked attack perks): a saved loadout holding one keeps its other pick and
+// fills the gap from the default (upgrades.js validLoadout)
+const RETIRED_SKILLS = ["zap", "flame", "stomp", ...PARKED_PERKS.map((u) => u.id)];
 
 // XP needed to go from level n to n+1: 12, 24, 38, 52, 68, 84, 102, 120...
 // each level asks for a bit more than the one before (+12, +14, +14, +16...).
 // v3.3: about half as many level-ups as v3.2's 4 + 3n (13 or so in a winning
-// run, the first after ~20 s, then a little further apart each time), and
-// each card installs two levels (upgrades.js).
+// run, the first after ~20 s, then a little further apart each time). A
+// card installed two levels of a perk until v3.6, one now (upgrades.js
+// CARD_STEP): the perks climb half as fast.
 const xpForLevel = (n) => 12 + 12 * (n - 1) + Math.floor((n - 1) ** 2 / 2);
 
 // ------------------------------------------------------------- Power-ups -----
@@ -352,5 +370,5 @@ const EASTER = {
   katana: { platform: 14, offset: 96 }, // the high moving platform in the arena
   rain: { firstAt: 25, duration: 26, gap: [45, 75] },
   sandevistanKills: 77,
-  diveHeight: 440, // fall this far onto the street for thermoptic camo
+  diveHeight: 440, // dive off a rooftop at least this high onto the street for thermoptic camo (v3.6: from the rooftop, not a jump's top)
 };

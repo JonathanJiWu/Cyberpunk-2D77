@@ -365,8 +365,11 @@ function overlayPrimary() {
 }
 overlayBtn.addEventListener("click", overlayPrimary);
 document.getElementById("respec-btn").addEventListener("click", () => game.state === "paused" && openRespec());
+// The pause menu's Restart. v3.6: it opens the loadout first, so the perks
+// are picked again for the new run, like Play Again and Try Again (DROP IN
+// starts it; Back returns to the pause menu)
 overlayBtn2.addEventListener("click", () => {
-  if (!overlayGuarded()) startGame();
+  if (!overlayGuarded()) openLoadout();
 });
 
 // v3.5.2: arrow keys move the focus between a menu's buttons the way a pad's
@@ -454,7 +457,14 @@ try {
   /* storage unavailable */
 }
 
-document.getElementById("btn-pause").addEventListener("click", () => (game.state === "paused" ? resumeGame() : pauseGame()));
+// (v3.6: not while a screen opened from the pause menu is up: the Restart's
+// loadout, the respec, the DATABASE; phones in portrait show this button
+// above the game, where those screens don't cover it, and it resumed the run
+// behind them)
+document.getElementById("btn-pause").addEventListener("click", () => {
+  if (game.state === "paused" && [loadoutEl, respecEl, codexEl].some((el) => !el.hidden)) return;
+  game.state === "paused" ? resumeGame() : pauseGame();
+});
 muteBtn.addEventListener("click", () => {
   SoundSystem.unlock();
   toggleMute();

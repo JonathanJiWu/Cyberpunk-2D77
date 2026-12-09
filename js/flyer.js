@@ -1,9 +1,10 @@
 "use strict";
 // =============================================================================
 // FLYER (v3.4): a petite pilot in a jump-jet skiff with two burner pods.
-//   HORNET DRONES, her primary weapon: three mini drones fly with her in a
-//     loose formation and shoot low-damage rounds at her targets (with
-//     auto-fire, on their own). They draw the crowd: an enemy near a deployed
+//   HORNET DRONES, her primary weapon: three mini drones fly with her, spread
+//     out round her, and fight on their own (v3.6: they used to fire only
+//     while you fired): firing commands them onto your aim, and her craft's
+//     own NOSE GUN fires there too (light rounds). They draw the crowd: an enemy near a deployed
 //     drone goes after IT instead of her (the taunt, e.lure, which enemyTarget
 //     in enemies.js reads after Hackerman's e.forcedTarget: a hijacked enemy
 //     and the enemies taunted by one never chase drones). Enemy attacks hit
@@ -25,15 +26,20 @@
 // in computeFlyerStats.
 const DRONE = {
   count: 3,
-  w: 30, // its hitbox (a body enemies can chase: enemyTarget)
-  h: 22,
+  w: 45, // its hitbox (a body enemies can chase: enemyTarget). v3.6: 1.5x (30x22)
+  h: 33,
   // where each drone flies, from her chest, facing right (mirrored with her
-  // facing): in front, behind, overhead
+  // facing): out in front, behind, overhead. v3.6: twice as far out (they
+  // hugged the craft), and each roams round its spot (`roam`, x and y) and
+  // leans in toward its target (`engage`)
   slots: [
-    [76, -14],
-    [-74, -22],
-    [4, -104],
+    [165, -30],
+    [-150, -62],
+    [12, -190],
   ],
+  roam: [44, 30],
+  engage: 90,
+  autoCd: 1.45, // v3.6: fighting on their own (you're not firing), they fire this much slower
   speed: 1300, // px/s it flies at, at most (much faster on the way home)
   homeSpeed: 1700,
   leash: 1100, // px: a drone this far from its slot (off screen) rejoins her at once
@@ -72,10 +78,16 @@ function computeFlyerStats(z, f, cdMul, costMul) {
   stats.drones = {
     damage: 6 + (z >= 2 ? 1 : 0) + (z >= 5 ? 2 : 0) + (z >= 8 ? 3 : 0), // a round
     cooldown: byLevel([0.42, 0.42, 0.42, 0.35, 0.35, 0.35, 0.35, 0.29, 0.29], z) * cdMul, // per drone
-    hp: 40 * (z >= 4 ? 1.5 : 1),
+    hp: 70 * (z >= 4 ? 1.5 : 1), // (v3.6: 40: a crowd shot them down in seconds)
     repair: z >= 4 ? 3 : 4, // s from empty to full in the dock
     taunt: z >= 5 ? 300 : 220, // px
     pierce: z >= 6 ? 1 : 0,
+  };
+  // v3.6 her NOSE GUN: light rounds where you aim (a drone's are heavier); it
+  // levels with the drones' rounds and rate
+  stats.nose = {
+    damage: 4 + (z >= 2 ? 1 : 0) + (z >= 5 ? 2 : 0) + (z >= 8 ? 3 : 0),
+    cooldown: byLevel([0.24, 0.24, 0.24, 0.2, 0.2, 0.2, 0.2, 0.17, 0.17], z) * cdMul,
   };
   stats.slam = {
     damage: 34 * (f >= 2 ? 1.3 : 1) * (f >= 5 ? 1.3 : 1),
@@ -120,7 +132,10 @@ function updateDrones(dt) {
   const away = p.hidden || intro.active || !inWorld(coop.active) || game.state !== "playing";
   p.commandT = Math.max(0, (p.commandT || 0) - dt);
   p.firingT = Math.max(0, (p.firingT || 0) - dt); // v3.5.3: the HUD's attack face (render.js) holds through a volley's gaps
-  const aim = away ? null : droneAim();
+  // what you fire at (a spot, a direction, auto-fire's targets; null: you
+  // aren't firing): the drones fight on their own without it (v3.6)
+  const cmd = away ? null : droneAim();
+  const aim = away ? null : cmd || { auto: true, idle: true };
   let fired = false;
   for (const d of p.drones) {
     // (a level-up can raise their HP: they keep their share)
@@ -148,14 +163,15 @@ function updateDrones(dt) {
       if (aim && droneShoot(d, dt, aim, S)) fired = true;
     }
   }
-  if (fired) {
+  const nose = cmd ? fireNoseGun(dt, cmd) : (coolNoseGun(dt), false);
+  if (cmd && (fired || nose)) {
     p.firingT = 0.5;
-    if (aim.tap) input.shots.shift(); // (a tap fires one volley)
     if (p.commandT <= 0) {
       p.commandT = DRONE.command;
       startAttackAnim(0.3); // the "drones, fire" command
     }
-  } else if (aim && aim.tap && !p.drones.some(droneLures)) input.shots.shift(); // (nobody to fire it)
+  }
+  if (cmd && cmd.tap && (fired || nose)) input.shots.shift(); // (a tap fires one volley)
 }
 
 // Where the drones shoot this frame: a tapped spot, the aim (mouse, stick,
@@ -218,8 +234,19 @@ function droneFollow(d, dt) {
   const pc = centerOf(p);
   const s = DRONE.slots[d.i % DRONE.slots.length];
   const t = game.time * 2.2 + d.bob;
-  const tx = pc.x + s[0] * p.facing + Math.cos(t) * 10 - d.w / 2;
-  const ty = pc.y + s[1] + Math.sin(t * 1.4) * 9 - d.h / 2;
+  let tx = pc.x + s[0] * p.facing + Math.cos(t * 0.75) * DRONE.roam[0] - d.w / 2;
+  let ty = pc.y + s[1] + Math.sin(t * 1.1) * DRONE.roam[1] - d.h / 2;
+  const e = d.target;
+  if (e && !e.dead) {
+    // leaning in toward its target
+    const c = centerOf(e);
+    const dx = c.x - tx - d.w / 2;
+    const dy = c.y - ty - d.h / 2;
+    const k = Math.min(DRONE.engage, Math.hypot(dx, dy) * 0.3) / (Math.hypot(dx, dy) || 1);
+    tx += dx * k;
+    ty += dy * k;
+  }
+  ty = Math.min(ty, surfaceBelow(pc.x, p.y + p.h - 2) - d.h - 30); // (never down in the street)
   if (Math.abs(tx - d.x) > DRONE.leash || Math.abs(ty - d.y) > DRONE.leash) {
     Object.assign(d, { x: tx, y: ty, vx: p.vx, vy: p.vy });
     burst(d.x + d.w / 2, d.y + d.h / 2, 6, "#ffb02e", 200);
@@ -274,6 +301,7 @@ function droneShoot(d, dt, aim, S) {
     ({ x: tx, y: ty } = centerOf(t));
   } else if (aim.dir !== undefined) {
     const t = nearestEnemy(c.x, c.y, DRONE.range, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - c.y, centerOf(e).x - c.x), aim.dir)) < aim.cone + 0.1);
+    d.target = t;
     if (t) ({ x: tx, y: ty } = centerOf(t));
     else {
       tx = c.x + Math.cos(aim.dir) * 600;
@@ -281,16 +309,77 @@ function droneShoot(d, dt, aim, S) {
     }
   } else {
     const t = nearestEnemy(aim.x, aim.y, DRONE.assist);
+    d.target = t;
     ({ x: tx, y: ty } = t ? centerOf(t) : aim);
   }
   const a = Math.atan2(ty - c.y, tx - c.x);
   fireDroneRound(c.x + Math.cos(a) * 14, c.y + Math.sin(a) * 14, a, S.damage, S.pierce, false);
-  d.cd = S.cooldown * (p.overdrive > 0 ? 0.6 : 1);
+  d.cd = S.cooldown * (p.overdrive > 0 ? 0.6 : 1) * (aim.idle ? DRONE.autoCd : 1);
   d.face = Math.cos(a) >= 0 ? 1 : -1;
   d.aimA = a;
   d.flash = 0.08;
   d.vx -= Math.cos(a) * 60; // a little kick
   synth.play("droneShot", { volume: 0.7 });
+  return true;
+}
+
+// v3.6 THE NOSE GUN: the craft's own light blaster, under the nose (the
+// art's fx.nose, per pose like the burners). It fires where you aim (a spot,
+// snapped to an enemy near it; a direction, to the enemy in its cone; auto-
+// fire's target), forward: aimed behind her, she turns round (faceToward), and
+// it tilts at most NOSE.pitch up or down. Its rounds are the drones' (dartHit:
+// they ricochet too), lighter and red (s.nose).
+const NOSE = { speed: 1650, life: 0.56, pitch: 1.15, assist: 140 };
+function noseMuzzle() {
+  const p = player;
+  const a = flyerAnchorList("nose");
+  if (a) return heroPoint(a);
+  return { x: p.x + p.w / 2 + p.facing * 46, y: p.y + p.h - 28 };
+}
+function coolNoseGun(dt) {
+  const p = player;
+  p.noseCd = Math.max(0, (p.noseCd || 0) - dt * (p.throttleT > 0 ? 0.5 : 1));
+}
+function fireNoseGun(dt, aim) {
+  const p = player;
+  coolNoseGun(dt);
+  if (p.noseCd > 0 || (p.stomp && p.stomp.phase === "dive")) return false;
+  let m = noseMuzzle();
+  let tx;
+  let ty;
+  if (aim.auto) {
+    const a = autoAim(DRONE.range, NOSE.speed);
+    if (!a) return false;
+    const pc = centerOf(p);
+    tx = pc.x + a.x;
+    ty = pc.y - 10 + a.y;
+  } else if (aim.dir !== undefined) {
+    const t = nearestEnemy(m.x, m.y, DRONE.range, (e) => onScreen(e) && Math.abs(angleDiff(Math.atan2(centerOf(e).y - m.y, centerOf(e).x - m.x), aim.dir)) < aim.cone + 0.1);
+    if (t) ({ x: tx, y: ty } = centerOf(t));
+    else {
+      tx = m.x + Math.cos(aim.dir) * 600;
+      ty = m.y + Math.sin(aim.dir) * 600;
+    }
+  } else {
+    const t = nearestEnemy(aim.x, aim.y, NOSE.assist);
+    ({ x: tx, y: ty } = t ? centerOf(t) : aim);
+  }
+  let a = Math.atan2(ty - m.y, tx - m.x);
+  if (!p.stomp && Math.abs(Math.cos(a)) > 0.15 && Math.sign(Math.cos(a)) !== p.facing) {
+    faceToward(Math.cos(a), a); // aimed behind her: she turns round
+    m = noseMuzzle();
+    a = Math.atan2(ty - m.y, tx - m.x);
+  }
+  // forward only: a nose gun tilts, it doesn't turn
+  const pitch = clamp(aimPitch(a, p.facing), -NOSE.pitch, NOSE.pitch);
+  a = p.facing > 0 ? pitch : Math.PI - pitch;
+  p.fireAngle = a;
+  const v = NOSE.speed;
+  playerShots.push({ x: m.x, y: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 8, angle: a, life: NOSE.life, damage: stats.nose.damage, pierce: 0, hit: new Set(), kind: "dart", nose: true });
+  p.noseCd = stats.nose.cooldown * (p.overdrive > 0 ? 0.6 : 1);
+  burst(m.x, m.y, 3, "#ff8a5c", 160);
+  p.vx -= Math.cos(a) * 25; // a little recoil
+  synth.play("noseGun", { volume: 0.8 });
   return true;
 }
 
@@ -699,16 +788,17 @@ function updateGroundWaves(dt) {
 // icart.js; a docked one shows its repair as a ring
 const DRONE_STAND_IN = { fw: 32, fh: 24 }; // (icart.js fallbackDroneSheet's frames)
 const DRONE_DOCKED = 0.75; // v3.5.3: the real sheet's docked drones are drawn this big (three share the rear deck)
+const DRONE_FLIGHT = 1.5; // v3.6: ...and in flight this big (they were 1:1)
 function drawDrones(time) {
   const p = player;
   if (!p.drones || p.hidden) return;
   const spec = CHARACTERS.flyer.drones;
-  // the real sheet is drawn 1:1 (v3.5.3: 48x36, bigger than the 30x22 hitbox:
-  // the four rotors); the painted stand-in at 2x
+  // in flight the real sheet is drawn 1.5x (v3.6: 72x54, 1:1 before; bigger
+  // than the 45x33 hitbox: the four rotors), the painted stand-in 3x
   const real = isReady(IMG[spec.img]);
   const sheet = real ? IMG[spec.img] : fallbackDroneSheet();
   const cells = real ? spec : DRONE_STAND_IN;
-  const k = real ? 1 : 2;
+  const k = (real ? 1 : 2) * DRONE_FLIGHT;
   for (const d of p.drones) {
     if (!d.alive) continue;
     const c = centerOf(d);
@@ -727,7 +817,7 @@ function drawDrones(time) {
     }
     const low = d.hp < d.maxHp * DRONE.homeAt;
     const frame = d.flash > 0 ? 2 : low || d.state === "home" ? 3 : Math.floor(time * 8 + d.i) % 2;
-    glow(c.x, c.y, 26, d.flash > 0 ? "rgba(255,220,140,0.8)" : "rgba(255,176,46,0.35)");
+    glow(c.x, c.y, 26 * DRONE_FLIGHT, d.flash > 0 ? "rgba(255,220,140,0.8)" : "rgba(255,176,46,0.35)");
     const blink = d.invuln > 0 && d.state === "fly" && Math.floor(d.invuln * 20) % 2 === 0;
     ctx.globalAlpha = blink ? 0.45 : 1;
     drawDroneFrame(sheet, cells, frame, c.x, c.y + Math.sin(time * 9 + d.bob) * 1.5, d.face, k, d.hurt > 0 ? "rgba(255,255,255,0.85)" : null);
@@ -735,9 +825,9 @@ function drawDrones(time) {
     if (d.hp < d.maxHp) {
       const top = Math.min(d.y - 9, c.y - (cells.fh * k) / 2 - 3); // (over the rotors)
       ctx.fillStyle = "rgba(0,0,0,0.6)";
-      ctx.fillRect(c.x - 16, top, 32, 4);
+      ctx.fillRect(c.x - 22, top, 44, 5);
       ctx.fillStyle = low ? FLYER_RED : "#ffb02e";
-      ctx.fillRect(c.x - 16, top, 32 * Math.max(0, d.hp / d.maxHp), 4);
+      ctx.fillRect(c.x - 22, top, 44 * Math.max(0, d.hp / d.maxHp), 5);
     }
   }
 }

@@ -95,6 +95,7 @@ loadImage("chrome3", "img/chrome3.png"); // 6 rows x 6 frames of 112x120
 loadImage("flyer3", "img/flyer3.png"); // v3.5.3: 13 rows x 6 frames of 136x144: movement, command, Shock Stomp, crouch, hurt, victory, landing (art/characters/flyer)
 loadImage("drones3", "img/drones3.png"); // 5 frames of 48x36: hover, blink, firing, damaged, docked
 loadImage("paine3", "img/paine/paine3.png"); // 29 rows x 6 frames of 112x144: movement, aim, Flame On, hurt, victory, crouch (art/characters/paine)
+loadImage("paine3CrouchAim", "img/paine/paine3-crouch-aim.png"); // v3.6: 6 rows x 4 frames of 112x144: her crouch shot at 3 aims (tools/paine_crouch_aim.py)
 loadImage("weaponCrate", "img/weapon-crate.png"); // v3.4 WEAPON CRATE: 4 frames of 48x48, an idle glow loop (~8 fps); the case's floor is row 45 (pickups.js)
 loadImage("heroLanding3", "img/hero-landing3.png"); // rows paine, tetsu, sudo, chrome, flyer x 4 frames of 80x120
 loadImage("portraits3", "img/portraits3.png"); // 5 portraits of 64x64 (cells: CHARACTERS[id].portrait)
