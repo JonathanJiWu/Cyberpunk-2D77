@@ -266,7 +266,7 @@ GAPS
 SOURCES
 - js/database.js (CHARACTERS.sudo, its profile, CARD_ART, tips),
   js/kits.js, js/hijack.js, js/enemies.js, js/player.js,
-  js/narrator.js, PATCH_NOTES.md, README.md.
+  js/narrator.js, PATCH_NOTES.md, README.md, docs/GAME_GUIDE.md.
 - art/characters/sudo (BRIEF.txt, spec.json, source/: the owner's
   delivery, 2026-12-07, with DELIVERY-README.txt; reference/);
   img/hackerman3.png, sudo-portraits.png, bust-sudo.webp,

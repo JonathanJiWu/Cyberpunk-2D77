@@ -159,7 +159,8 @@ GAPS
 
 SOURCES
 - js/database.js (CHARACTERS.chrome, profile, CARD_ART), js/kits.js,
-  js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md, README.md.
+  js/player.js, js/icart.js, js/narrator.js, PATCH_NOTES.md, README.md,
+  docs/GAME_GUIDE.md.
 - tools/art_ics.py (CHROME, PROPS, materials), tools/art_portraits.cjs,
   tools/art_cards.py; img/chrome3.png, bust-chrome.png,
   hero-landing3.png, portraits3.png, cards.png, icons.png, fx2.png.

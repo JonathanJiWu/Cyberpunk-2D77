@@ -15,8 +15,8 @@ IDENTITY
   bob, glam make-up, a structured high-collared jacket. Glowing,
   stylish, PG."
 - Home of the "Interlinked" secret, a stated homage (js/secrets.js
-  header: Blade Runner 2049). She is original (README Credits: "not
-  likenesses of real people").
+  header: Blade Runner 2049). She is original (the credits, docs/DEVELOPMENT.md:
+  "not likenesses of real people").
 - Silhouette keys: sleek cyan-blue bob, high collar, cyan neon lines
   on violet, hot-pink lips; giant, translucent, glitching.
 
@@ -157,4 +157,5 @@ SOURCES
   (beams, colour cycling, ghosts, scanlines, glitch slices) and the
   kisses; v3.2 redrawn, "a confident, PG neon ad star"; kisses capped
   at 30 HP a run.
-- README.md (Interlinked, Performance mode, Credits).
+- README.md (Secrets, Credits), docs/GAME_GUIDE.md (Interlinked,
+  Performance mode), docs/DEVELOPMENT.md (Credits).

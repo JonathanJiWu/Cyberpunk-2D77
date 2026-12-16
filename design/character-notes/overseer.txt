@@ -166,8 +166,8 @@ GAPS
 SOURCES
 - js/database.js (BOSSES.overseer, the ICs' boss quotes, CITY_TEXT),
   js/overseer.js, js/bosses.js, js/enemies.js, js/render.js,
-  js/narrator.js, js/core.js, js/codex.js, js/config.js, README.md
-  (Learn the tells), PATCH_NOTES.md (v2.0, v3.0).
+  js/narrator.js, js/core.js, js/codex.js, js/config.js, README.md,
+  docs/GAME_GUIDE.md (Learn the tells), PATCH_NOTES.md (v2.0, v3.0).
 - tools/make_sprites.py (PAL, make_overseer_avatar, make_overseer);
   img/overseer-avatar.png, img/overseer.png, img/projectiles.png.
 - History: v2.0 the floating eye; v3.0 the chassis, five attacks.

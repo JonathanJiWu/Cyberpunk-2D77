@@ -9,15 +9,15 @@ IDENTITY
   run. Card: "DEMON GOAT" / "GREATEST OF ALL THREATS". DATABASE:
   "Demon GOAT // FINAL BOSS". Pronoun "it".
 - G.O.A.T. = Greatest Of All Threats. "Demon GOAT" in the game; "Demon
-  Goat" in the menu tagline and the README Credits.
+  Goat" in the menu tagline and the credits (docs/DEVELOPMENT.md).
 - HP 4400 (x1.4 in co-op), touch 34, walk 230 / 290 / 340 by phase.
 - Boss color red #ff2457: card, HP bar, shockwaves, rings, banners.
 - A towering bipedal cyber-demon goat: red fur, brown hide, long
   chrome horns, chrome armor, cyan circuit seams, a cable tail.
 - Silhouette keys: back-swept ridged horns; a huge V torso with
   spiked pauldrons; digitigrade legs on split hooves; a spiked tail.
-- The original Demon Goat sprite is the owner's own asset (README
-  Credits): img/redgoat.png. v1.0 was "Paine versus the Demon Goat."
+- The original Demon Goat sprite is the owner's own asset (the
+  credits, docs/DEVELOPMENT.md): img/redgoat.png. v1.0 was "Paine versus the Demon Goat."
 
 BODY / FORM
 - Hulking biped: 93px tall with horns in a 96x96 frame; 316px tall,
@@ -173,8 +173,9 @@ GAPS
 SOURCES
 - js/database.js (BOSSES.goat, boss2 quotes, HUMOR, CITY_TEXT),
   js/goat.js, js/bosses.js, js/enemies.js, js/render.js, js/kits.js,
-  js/narrator.js, js/main.js, index.html (menu), README.md (Credits,
-  Learn the tells), PATCH_NOTES.md (v1.0, v3.0).
+  js/narrator.js, js/main.js, index.html (menu), README.md,
+  docs/GAME_GUIDE.md (Learn the tells), docs/DEVELOPMENT.md (Credits),
+  PATCH_NOTES.md (v1.0, v3.0).
 - tools/make_sprites.py (PAL, make_goat_final, make_goat_cyber),
   tools/art_city.py (Goldhorn's horns); img/goat-final.png,
   img/goat-cyber.png, img/redgoat.png, img/fire.png, img/fx.png.

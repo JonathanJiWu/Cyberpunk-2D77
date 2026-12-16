@@ -146,8 +146,8 @@ GAPS
 - X: fallback legend.png is the retired v3.0 look ("a zen action-hero
   hologram"): front view, centre-parted straight hair, violet suit, a
   finger-gun frame, the implant hidden under the hair.
-- X: README Credits credits make_sprites.py for THE LEGEND and the
-  billboard; their current art comes from art_legend.py, art_npcs.py.
+- X: the credits (docs/DEVELOPMENT.md) credit make_sprites.py for THE
+  LEGEND and the billboard; their current art comes from art_legend.py, art_npcs.py.
 - ?: what he is: a live link ("INCOMING", LIVE light, cam feed) or a
   recording or program ("deprecated", "a screensaver").
 - ?: real name, age, what went wrong in '52, ties to Goldhorn or ICs.
@@ -163,4 +163,5 @@ SOURCES
 - PATCH_NOTES.md: v3.0 first bust; v3.2 narrator and skill guide,
   moods, voice hooks; v3.3 IC-pipeline redraw, LEGEND // LINK, cold
   open; v3.4 weapon, crate, Chrome and Flyer lines.
-- README.md (Features, Credits). Owner, v3.2 and v3.3 (see IDENTITY).
+- README.md (Good to know, Credits), docs/GAME_GUIDE.md (Features),
+  docs/DEVELOPMENT.md (Credits). Owner, v3.2 and v3.3 (see IDENTITY).

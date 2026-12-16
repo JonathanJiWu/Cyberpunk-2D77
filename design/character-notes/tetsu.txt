@@ -181,7 +181,8 @@ GAPS
 SOURCES
 - js/database.js (CHARACTERS.tetsu, its profile, CARD_ART, tips),
   js/heroes.js, js/player.js, js/kits.js, js/enemies.js,
-  js/secrets.js, js/narrator.js, PATCH_NOTES.md, README.md.
+  js/secrets.js, js/narrator.js, PATCH_NOTES.md, README.md,
+  docs/GAME_GUIDE.md.
 - tools/art_portraits.cjs (bust, HUD portrait), tools/art_ics.py
   (tetsu3, hero-landing3), tools/art_cards.py, img/cards.png.
 - Owner, v3.3: "Ronin, mask is a must, twin katana, long, blade lights
