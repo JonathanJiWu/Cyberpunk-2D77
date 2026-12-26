@@ -286,6 +286,9 @@ const Synthwave = (() => {
   }
 
   function tick() {
+    // v3.6.1: after a stall (a busy main thread, a throttled tab) skip the
+    // missed steps instead of starting them all at once
+    if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
     while (nextTime < ctx.currentTime + 0.14) {
       scheduleStep(step, nextTime);
       nextTime += STEP;

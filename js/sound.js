@@ -163,7 +163,8 @@ function Sound(src, { volume = 1, minGap = 0, pool = 3 } = {}) {
 const audioFetches = {};
 function fetchAudio(src) {
   if (!audioFetches[src]) {
-    audioFetches[src] = fetch(src).then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(res.status)));
+    // (v3.6.1: low priority, behind the menu's art; ignored where unsupported)
+    audioFetches[src] = fetch(src, { priority: "low" }).then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(res.status)));
   }
   return audioFetches[src];
 }

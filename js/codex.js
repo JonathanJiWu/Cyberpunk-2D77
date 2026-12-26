@@ -27,7 +27,7 @@ function spriteCanvas(name, sx, sy, sw, sh, size, locked) {
     }
   };
   if (isReady(IMG[name])) paint();
-  else if (IMG[name]) IMG[name].addEventListener("load", paint);
+  else if (IMG[name]) IMG[name].addEventListener("load", paint, { once: true });
   return c;
 }
 
@@ -110,12 +110,15 @@ const codexEl = document.getElementById("codex");
 const codexBody = document.getElementById("codex-body");
 let codexTab = "characters";
 
+let codexFrom = null; // (v3.6.1: the focus goes back here on close)
 function openCodex() {
   codexEl.hidden = false;
   renderCodex();
+  codexFrom = focusInto(document.getElementById("codex-close"));
 }
 function closeCodex() {
   codexEl.hidden = true;
+  focusBack(codexFrom);
 }
 document.getElementById("codex-btn").addEventListener("click", openCodex);
 document.getElementById("codex-close").addEventListener("click", closeCodex);

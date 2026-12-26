@@ -21,10 +21,14 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link rel="manifest" href="img/site.webmanifest" />
     <link rel="stylesheet" href="style.css" />
+    <!-- v3.6.1: the font and the first painting on the menu (Paine's, the default) load first -->
+    <link rel="preload" href="fonts/PressStart2P-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="img/paine/paine-bust.webp" as="image" fetchpriority="high" />
   </head>
-  <body>
+  <body class="booting">
+    <p class="boot" aria-live="polite">Loading...</p>
     <main id="game" aria-label="Cyberpunk 2D77">
-      <canvas id="canvas1">Your browser does not support the canvas element.</canvas>
+      <canvas id="canvas1" role="img" aria-label="The game">Your browser does not support the canvas element.</canvas>
 
       <div class="hud-buttons">
         <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">
@@ -51,7 +55,7 @@
       </div>
 
       <div id="overlay" class="overlay">
-        <div class="panel" role="dialog" aria-labelledby="overlay-title">
+        <div class="panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text overlay-stats">
           <img id="victory-art" class="victory-art" src="img/paine/paine-victory.webp" alt="" hidden />
           <h1 id="overlay-title">Cyberpunk 2D77</h1>
           <p id="overlay-text">It's 2D77. The corps own the city, the cameras and the truth, and they rent all three back to you. Stop paying. Don't kiss the Demon Goat.</p>
@@ -79,39 +83,39 @@
           </div>
           <p id="overlay-tip" class="overlay-tip"></p>
           <div id="settings" class="settings">
-            <span class="setting-label">Lives <small class="next-run">(next run)</small></span>
-            <span class="seg">
+            <span class="setting-label" id="set-lives">Lives <small class="next-run">(next run)</small></span>
+            <span class="seg" role="group" aria-labelledby="set-lives">
               <button type="button" data-setting="lives" data-value="1">1</button>
               <button type="button" data-setting="lives" data-value="3">3</button>
             </span>
-            <span class="setting-label">Game speed <small>(faster scores more)</small></span>
-            <span class="seg">
+            <span class="setting-label" id="set-gameSpeed">Game speed <small>(faster scores more)</small></span>
+            <span class="seg" role="group" aria-labelledby="set-gameSpeed">
               <button type="button" data-setting="gameSpeed" data-value="60">60%</button>
               <button type="button" data-setting="gameSpeed" data-value="80">80%</button>
               <button type="button" data-setting="gameSpeed" data-value="100">100%</button>
             </span>
-            <span class="setting-label">Auto-fire <small>(assisted aim)</small></span>
-            <span class="seg">
+            <span class="setting-label" id="set-autoFire">Auto-fire <small>(assisted aim)</small></span>
+            <span class="seg" role="group" aria-labelledby="set-autoFire">
               <button type="button" data-setting="autoFire" data-value="true">On</button>
               <button type="button" data-setting="autoFire" data-value="false">Off</button>
             </span>
-            <span class="setting-label touch-only">Manual aim</span>
-            <span class="seg touch-only">
+            <span class="setting-label touch-only" id="set-touchAim">Manual aim</span>
+            <span class="seg touch-only" role="group" aria-labelledby="set-touchAim">
               <button type="button" data-setting="touchAim" data-value="twin">Twin-stick</button>
               <button type="button" data-setting="touchAim" data-value="tap">Tap</button>
             </span>
-            <span class="setting-label">Auto special</span>
-            <span class="seg">
+            <span class="setting-label" id="set-autoFlame">Auto special</span>
+            <span class="seg" role="group" aria-labelledby="set-autoFlame">
               <button type="button" data-setting="autoFlame" data-value="true">On</button>
               <button type="button" data-setting="autoFlame" data-value="false">Off</button>
             </span>
-            <span class="setting-label pad-only">Rumble</span>
-            <span class="seg pad-only">
+            <span class="setting-label pad-only" id="set-rumble">Rumble</span>
+            <span class="seg pad-only" role="group" aria-labelledby="set-rumble">
               <button type="button" data-setting="rumble" data-value="true">On</button>
               <button type="button" data-setting="rumble" data-value="false">Off</button>
             </span>
-            <span class="setting-label">Music</span>
-            <span class="seg">
+            <span class="setting-label" id="set-synthwave">Music</span>
+            <span class="seg" role="group" aria-labelledby="set-synthwave">
               <button type="button" data-music="synthwave" aria-pressed="true">Darksynth</button>
               <button type="button" data-music="classic" aria-pressed="false">Original</button>
             </span>
@@ -125,8 +129,8 @@
               <input id="vol-sfx" type="range" min="0" max="100" step="1" value="100" data-volume="sfxVolume" />
               <output for="vol-sfx">100</output>
             </span>
-            <span class="setting-label display-mode">Display</span>
-            <span class="seg display-mode">
+            <span class="setting-label display-mode" id="set-windowed">Display</span>
+            <span class="seg display-mode" role="group" aria-labelledby="set-windowed">
               <button type="button" data-display="windowed" aria-pressed="true">Windowed</button>
               <button type="button" data-display="fullscreen" aria-pressed="false">Fullscreen</button>
             </span>
@@ -140,8 +144,8 @@
               <option value="2560x1440">2560x1440</option>
               <option value="3840x2160">3840x2160 (4K)</option>
             </select>
-            <span class="setting-label">Performance mode</span>
-            <span class="seg">
+            <span class="setting-label" id="set-perfMode">Performance mode</span>
+            <span class="seg" role="group" aria-labelledby="set-perfMode">
               <button type="button" data-setting="perfMode" data-value="true">On</button>
               <button type="button" data-setting="perfMode" data-value="false">Off</button>
             </span>
@@ -153,7 +157,7 @@
               <dt class="kb-only">A / D</dt>
               <dd class="kb-only">Run</dd>
               <dt class="kb-only">W / S</dt>
-              <dd class="kb-only">Aim up / down. On the ground, hold S to crouch and shoot low (Paine for now). S + Space, or S twice quickly, drops through a platform</dd>
+              <dd class="kb-only">Aim up / down. On the ground, hold S to crouch and shoot low (Paine, Sudo and Flyer). S + Space, or S twice quickly, drops through a platform</dd>
               <dt class="kb-only">Space</dt>
               <dd class="kb-only">Jump. Press again in the air to double jump</dd>
               <dt class="kb-only">J / Left click</dt>
@@ -164,14 +168,14 @@
               <dd class="kb-only">Pause / mute</dd>
 
               <dt class="touch-only">Left stick</dt>
-              <dd class="touch-only">Run. Flick up to jump, flick again in the air to double jump. Hold down to crouch (Paine for now); flick down twice on a platform to drop through</dd>
+              <dd class="touch-only">Run. Flick up to jump, flick again in the air to double jump. Hold down to crouch (Paine, Sudo and Flyer); flick down twice on a platform to drop through</dd>
               <dt class="touch-only">Right stick</dt>
               <dd class="touch-only">Twin-stick: push to aim and fire. Tap mode: tap to fire there, hold to rapid-fire</dd>
               <dt class="touch-only">SPECIAL</dt>
               <dd class="touch-only">The corner button. Paine's Flame On heat wave; Tetsu's Iaido Dash; Sudo's Time Dilation; Flyer's Shock Stomp</dd>
 
               <dt class="pad-only">Left stick / D-pad</dt>
-              <dd class="pad-only">Run. Hold down to crouch (Paine for now). Down + <b data-pad="A">A</b>, or down twice quickly, drops through a platform</dd>
+              <dd class="pad-only">Run. Hold down to crouch (Paine, Sudo and Flyer). Down + <b data-pad="A">A</b>, or down twice quickly, drops through a platform</dd>
               <dt class="pad-only" data-pad="A">A</dt>
               <dd class="pad-only">Jump. Press again in the air to double jump</dd>
               <dt class="pad-only">Right stick</dt>
@@ -283,14 +287,14 @@
             <h2 id="codex-title">DATABASE</h2>
             <button id="codex-close" class="secondary-btn" type="button">Close</button>
           </div>
-          <div class="codex-tabs" role="tablist">
+          <div class="codex-tabs" role="group" aria-label="DATABASE sections">
             <button type="button" data-tab="characters" aria-pressed="true">ICs</button>
             <button type="button" data-tab="enemies" aria-pressed="false">Enemies</button>
             <button type="button" data-tab="bosses" aria-pressed="false">Bosses</button>
             <button type="button" data-tab="weapons" aria-pressed="false">Weapons</button>
             <button type="button" data-tab="perks" aria-pressed="false">Perks</button>
           </div>
-          <div id="codex-body" class="codex-body"></div>
+          <div id="codex-body" class="codex-body" tabindex="0" role="region" aria-label="DATABASE entries"></div>
         </div>
       </div>
 
@@ -301,7 +305,7 @@
             <button id="lb-close" class="secondary-btn" type="button">Close</button>
           </div>
           <p id="lb-sub" class="codex-count lb-sub"></p>
-          <div id="lb-body" class="codex-body lb-body"></div>
+          <div id="lb-body" class="codex-body lb-body" tabindex="0" role="region" aria-label="Leaderboard runs"></div>
         </div>
       </div>
 

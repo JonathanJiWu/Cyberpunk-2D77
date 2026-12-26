@@ -9,6 +9,8 @@ const FONT = '"Press Start 2P", ui-monospace, monospace';
 // much (the menus' CSS already calms down for it)
 const reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 const shakeScale = () => (reduceMotion.matches ? 0.25 : 1);
+// v3.6.1: and the full-screen flashes (landing, hurt, Time Dilation) are softer
+const flashScale = () => (reduceMotion.matches ? 0.35 : 1);
 
 function render(time) {
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
@@ -69,15 +71,11 @@ function render(time) {
       ctx.fillRect(0, 0, W, H);
     }
   }
-  if (game.hackFlash > 0) {
-    ctx.fillStyle = `rgba(90,255,122,${game.hackFlash * 0.5})`;
-    ctx.fillRect(0, 0, W, H);
-  }
   if (game.landFlash > 0) {
-    ctx.fillStyle = `rgba(255,255,255,${game.landFlash * 1.6})`; // hero landing impact
+    ctx.fillStyle = `rgba(255,255,255,${game.landFlash * 1.6 * flashScale()})`; // hero landing impact
     ctx.fillRect(0, 0, W, H);
   }
-  if (game.hurtFlash > 0) drawHurtFlash(game.hurtFlash);
+  if (game.hurtFlash > 0) drawHurtFlash(game.hurtFlash * flashScale());
   if (game.state === "over") {
     ctx.globalAlpha = clamp(game.overTime / 0.8, 0, 1);
     if (isReady(IMG.endGame)) {

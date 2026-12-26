@@ -1018,19 +1018,31 @@ const CITY_TEXT = {
 
 // ------------------------------------------------------------ Discovery -----
 // Which database entries the player has unlocked (remembered between visits)
-const discovered = new Set(CHARACTER_ORDER);
-try {
-  JSON.parse(localStorage.getItem("cp2d77-db") || "[]").forEach((id) => discovered.add(id));
-} catch (err) {
-  /* storage unavailable */
-}
-function discover(id) {
-  if (discovered.has(id)) return false;
-  discovered.add(id);
+// v3.6.1: a set of ids kept in localStorage (the database, the secrets). A
+// save merges what's stored first, so two open tabs add up instead of the
+// second one writing its older set over the first's. ok(id): what may be kept.
+function loadIdSet(key, set, ok = () => true) {
   try {
-    localStorage.setItem("cp2d77-db", JSON.stringify([...discovered]));
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(stored)) stored.forEach((id) => typeof id === "string" && ok(id) && set.add(id));
+  } catch (err) {
+    /* storage unavailable, or not JSON */
+  }
+}
+function saveIdSet(key, set, ok) {
+  loadIdSet(key, set, ok);
+  try {
+    localStorage.setItem(key, JSON.stringify([...set]));
   } catch (err) {
     /* storage unavailable */
   }
+}
+const discovered = new Set(CHARACTER_ORDER);
+const isEntry = (id) => id.length <= 40;
+loadIdSet("cp2d77-db", discovered, isEntry);
+function discover(id) {
+  if (discovered.has(id)) return false;
+  discovered.add(id);
+  saveIdSet("cp2d77-db", discovered, isEntry);
   return true;
 }

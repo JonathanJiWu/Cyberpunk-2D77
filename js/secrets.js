@@ -14,21 +14,14 @@
 // ------------------------------------------------------------ Persistence ---
 const secretsFound = new Set();
 const runSecrets = new Set();
-try {
-  JSON.parse(localStorage.getItem("cp2d77-secrets") || "[]").forEach((id) => secretsFound.add(id));
-} catch (err) {
-  /* storage unavailable */
-}
+const isSecret = (id) => SECRETS.some((s) => s.id === id); // (v3.6.1: the counter can't pass 8/8)
+loadIdSet("cp2d77-secrets", secretsFound, isSecret); // (database.js)
 
 function unlockSecret(id) {
   runSecrets.add(id);
   if (secretsFound.has(id)) return;
   secretsFound.add(id);
-  try {
-    localStorage.setItem("cp2d77-secrets", JSON.stringify([...secretsFound]));
-  } catch (err) {
-    /* storage unavailable */
-  }
+  saveIdSet("cp2d77-secrets", secretsFound, isSecret);
   const s = SECRETS.find((x) => x.id === id);
   neonNote(`SECRET FOUND: ${s.name.toUpperCase()}`, "#ff2fd6", 4.5);
   sfx.levelUp.play({ rate: 1.6 });
@@ -1118,7 +1111,7 @@ function breachTone(freq, dur, type = "square", vol = 0.04, to = 0, delay = 0) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g);
-  g.connect(SoundSystem.master);
+  g.connect(SoundSystem.sfxBus || SoundSystem.master); // (v3.6.1: the SFX slider applies)
   o.start(t);
   o.stop(t + dur + 0.02);
 }

@@ -154,7 +154,7 @@ function resetPlayer() {
   Object.keys(upg).forEach((k) => delete upg[k]);
   upg.zap = 1;
   upg.flame = 1;
-  freshPlayer(CHARACTERS[settings.character] ? settings.character : "paine");
+  freshPlayer(CHARACTER_ORDER.includes(settings.character) ? settings.character : "paine");
 }
 
 // The current player's body and kit, fresh and at full HP, as IC `char`.

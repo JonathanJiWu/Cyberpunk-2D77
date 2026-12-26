@@ -14,7 +14,7 @@
   --ink: #0b0416;
   --panel: rgba(14, 5, 32, 0.9);
   --font: "Press Start 2P", ui-monospace, "Courier New", monospace;
-  /* 1% of the game's width; set from app.js so UI text scales with the game */
+  /* 1% of the game's width; set from main.js so UI text scales with the game */
   --u: 10px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -49,7 +49,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The 16:9 stage. app.js sizes and positions it to fit the window. */
+/* The 16:9 stage. main.js sizes and positions it to fit the window. */
 #game {
   position: absolute;
   left: 0;
@@ -4512,4 +4512,91 @@ body.portrait .lb-breakdown td:nth-child(2) {
 }
 .lb-legacy .lb-table {
   opacity: 0.8;
+}
+
+/* ============================================================== v3.6.1 ===
+   Accessibility pass (docs/AUDIT-2026-12.md), in the game's own look */
+
+/* A visible focus ring for keyboard players on every control. (A pad keeps
+   its own bigger neon ring; the mouse and touch never show this one.) */
+:is(button, summary, input, select, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+/* Small print never below the pixel font's crisp 8px, like the character
+   select. (Phones: the menus' 1em is about 11px there; on bigger screens
+   these come out larger anyway, so they don't change.) */
+.settings {
+  font-size: max(8px, 0.66em);
+}
+.setting-label small {
+  font-size: max(8px, 0.8em);
+}
+.display-hint,
+.how-to {
+  font-size: max(8px, 0.85em);
+}
+.ic-label,
+.overlay-tip,
+.codex-info {
+  font-size: max(8px, 0.6em);
+}
+.lb-rules {
+  font-size: max(8px, 0.5em);
+  color: #a990d6; /* (contrast: it was #7d6aa8, 4.3:1) */
+}
+
+/* Contrast: the terminal's steps still to come, and the name field's hint
+   (the name it will save) */
+.breach-steps li {
+  color: #5c9f70;
+}
+.lb-name::placeholder {
+  color: rgba(201, 182, 255, 0.75);
+}
+
+/* The respec's - and + buttons: at least 24 x 24 px (32 on touch) */
+.respec-btn {
+  min-width: 24px;
+  min-height: 24px;
+}
+body.touch .respec-btn {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* "Reduce motion": the decorative loops stop too (THE LEGEND's flicker, the
+   cards' blinking LEDs, the rare cards' running edge, the reroll's shake) */
+@media (prefers-reduced-motion: reduce) {
+  .legend-sprite,
+  .hw-led,
+  .reroll-btn.denied {
+    animation: none;
+  }
+  .card.rare {
+    animation: card-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+/* v3.6.1: until the scripts have built the menu, a "Loading..." line instead
+   (the half-built menu's buttons did nothing, and it jumped as it filled in) */
+.boot {
+  display: none;
+}
+body.booting .boot {
+  display: block;
+  position: fixed;
+  inset: 45% 0 auto;
+  margin: 0;
+  text-align: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 14px;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan);
+}
+body.booting #overlay,
+body.booting .hud-buttons {
+  visibility: hidden;
 }

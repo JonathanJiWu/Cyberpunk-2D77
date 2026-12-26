@@ -165,7 +165,7 @@ function rollChoices() {
 // LAST run's IC: going by it put Paine's Cyber Bow on Tetsu's loadout wall.)
 function skillIC() {
   const id = inRun() ? player.char : settings.character;
-  return CHARACTERS[id] ? id : CHARACTER_ORDER[0];
+  return CHARACTER_ORDER.includes(id) ? id : CHARACTER_ORDER[0];
 }
 
 // The team's ICs, each once: in a run every player's; on the menus player 1's
@@ -214,17 +214,6 @@ function describe(u, steps = 1, ic = skillIC()) {
     return total !== unique[0] ? total : `${unique[0]} (x${steps})`;
   }
   return unique.join(" + ");
-}
-
-// Co-op: the primary / special card upgrades every player's own IC. When
-// their ICs differ it names and describes each one (each player's own skill,
-// never player 2's weapon as if it were player 1's); null otherwise.
-// text(ic): what to say for that IC (default: the card's next levels).
-function teamCard(u, steps, text = (ic) => describe(u, steps, ic)) {
-  if (!ownSkill(u)) return null;
-  const ids = teamICs();
-  if (ids.length < 2) return null;
-  return { name: skillName(u), desc: ids.map((ic) => `${CHARACTERS[ic].name}: ${text(ic)}`).join(" ") };
 }
 
 // ------------------------------------------------------ Skill guidance ------
@@ -762,9 +751,14 @@ function handleLevelUpKey(e) {
     e.preventDefault();
     if (!e.repeat) cards[(idx - 1 + cards.length) % cards.length].focus();
   } else if (e.code === "Enter" || e.code === "Space") {
+    // v3.6.1: with another control focused (a HUD button behind the cards),
+    // that control does its own thing: Enter there used to install card 1
+    const el = document.activeElement;
+    if (idx < 0 && el && el !== document.body && el !== rerollBtn && el.matches("button, input, select, textarea, summary, a[href]")) return;
     e.preventDefault();
-    if (document.activeElement === rerollBtn) rerollChoices();
-    else if (!e.repeat) chooseUpgrade(Math.max(0, idx));
+    if (e.repeat) return; // (v3.6.1: a held key spent every reroll)
+    if (el === rerollBtn) rerollChoices();
+    else chooseUpgrade(Math.max(0, idx));
   }
 }
 
@@ -784,10 +778,12 @@ let loadoutICs = ""; // the IC(s) whose primary / special the wall shows
 // v3.5.2: straight after a game over, Drop In waits a moment too (the jump
 // mashed through a death, then through Try Again, doesn't start the next run)
 let loadoutGuardUntil = 0;
+let loadoutOpener = null; // (v3.6.1: the focus goes back here on close)
 function openLoadout() {
   loadoutGuardUntil = game.state === "over" ? performance.now() + 400 : 0;
   settings.loadout = validLoadout();
   renderLoadout();
+  loadoutOpener = document.activeElement;
   loadoutEl.hidden = false;
   overlay.hidden = true;
   narrator.loadoutOpen();
@@ -797,6 +793,7 @@ function openLoadout() {
 function closeLoadout() {
   loadoutEl.hidden = true;
   overlay.hidden = false;
+  focusBack(loadoutOpener); // (v3.6.1: Start or Restart, whichever opened it)
 }
 
 // A loadout pick starts LOADOUT_STEP levels above the base
@@ -933,15 +930,18 @@ function openRespec() {
   respec.draft = {};
   UPGRADES.forEach((u) => (respec.draft[u.id] = lv(u.id)));
   respec.total = spent(respec.draft);
+  respecFrom = document.activeElement;
   respecEl.hidden = false;
   overlay.hidden = true;
   renderRespec();
   narrator.respecOpen();
 }
+let respecFrom = null;
 
 function closeRespec() {
   respecEl.hidden = true;
   overlay.hidden = false;
+  focusBack(respecFrom); // (v3.6.1)
 }
 
 function renderRespec() {
@@ -961,8 +961,13 @@ function renderRespec() {
     row.dataset.id = u.id;
     row.innerHTML = `<span class="card-icon" style="${iconStyle(info.icon)}"></span><span class="respec-name"></span><span class="respec-pips"></span><button type="button" class="respec-btn" data-d="-1" aria-label="Remove a point">-</button><button type="button" class="respec-btn" data-d="1" aria-label="Add a point">+</button>`;
     row.querySelector(".respec-name").textContent = skillName(u); // (co-op: both ICs' own)
-    row.querySelector(".respec-pips").textContent = "■".repeat(level) + "□".repeat(info.max - level);
+    const pips = row.querySelector(".respec-pips");
+    pips.textContent = "■".repeat(level) + "□".repeat(info.max - level);
+    pips.setAttribute("role", "img"); // (v3.6.1: read as a level, not as squares)
+    pips.setAttribute("aria-label", `Level ${level} of ${info.max}`);
     const [minus, plus] = row.querySelectorAll("button");
+    minus.setAttribute("aria-label", `Remove a point from ${skillName(u)}`);
+    plus.setAttribute("aria-label", `Add a point to ${skillName(u)}`);
     minus.disabled = level <= baseLevel(u.id);
     plus.disabled = level >= info.max || left <= 0;
     [minus, plus].forEach((b) =>

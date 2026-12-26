@@ -40,6 +40,18 @@ function loadImage(name, src) {
   IMG[name] = img;
   return img;
 }
+// v3.6.1: a screen opened over another takes the keyboard focus, and gives it
+// back to whatever had it when it closes. (Not on touch: there focus only
+// scrolls the page or pops up the keyboard.)
+function focusInto(first) {
+  const from = document.activeElement;
+  if (first && typeof touchMode !== "undefined" && !touchMode) first.focus({ preventScroll: true });
+  return from;
+}
+function focusBack(from) {
+  if (typeof touchMode !== "undefined" && touchMode) return;
+  if (from && from !== document.body && from.isConnected && from.offsetParent !== null) from.focus({ preventScroll: true });
+}
 const isReady = (img) => !!img && (img instanceof HTMLCanvasElement || (img.complete && img.naturalWidth > 0));
 
 loadImage("player", "img/paine.png"); // 4x4 frames of 32x48
@@ -139,8 +151,12 @@ loadImage("blueFlame", "img/blue-flame.png");
 // Only the ICs that have one (ch.bust); js/select.js falls back to the portrait.
 CHARACTER_ORDER.forEach((id) => {
   const ch = CHARACTERS[id];
-  if (ch.bust) loadImage("bust_" + id, ch.bust);
-  if (ch.bustFallback) loadImage("bustFallback_" + id, ch.bustFallback);
+  // v3.6.1: a painting's cut-out stand-in only loads if the painting fails
+  // (it downloaded ~1 MB of stand-ins at every start)
+  if (ch.bust) {
+    const bust = loadImage("bust_" + id, ch.bust);
+    if (ch.bustFallback) bust.addEventListener("error", () => loadImage("bustFallback_" + id, ch.bustFallback), { once: true });
+  } else if (ch.bustFallback) loadImage("bustFallback_" + id, ch.bustFallback);
   if (ch.faces) loadImage(id + "Portraits", ch.faces); // v3.5.3: the HUD's 5 faces (IMG.painePortraits, IMG.flyerPortraits)
 });
 
@@ -311,30 +327,6 @@ function glow(x, y, radius, color, alpha = 1) {
 // boss auras): skipped in Performance mode
 function decorGlow(x, y, radius, color, alpha) {
   if (!perfMode()) glow(x, y, radius, color, alpha);
-}
-
-// A vertical gradient as a 1-pixel-wide strip, stretched over the area when
-// drawn: much cheaper than filling a big gradient every frame (a full-screen
-// gradient fill costs several ms without a GPU). stops: [[offset, color], ...]
-const stripCache = new Map();
-function gradientStrip(key, stops, height = 256) {
-  let c = stripCache.get(key);
-  if (!c) {
-    c = document.createElement("canvas");
-    c.width = 1;
-    c.height = height;
-    const g = c.getContext("2d");
-    const grad = g.createLinearGradient(0, 0, 0, height);
-    stops.forEach(([at, color]) => grad.addColorStop(at, color));
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 1, height);
-    stripCache.set(key, c);
-  }
-  return c;
-}
-function drawStrip(strip, x, y, w, h) {
-  ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(strip, x, y, w, h);
 }
 
 // "22px Press Start 2P..." strings, built once per size (FONT is in render.js)

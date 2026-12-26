@@ -1149,7 +1149,7 @@ function drawDilationOverlay(time) {
     ctx.fillRect(0, y, W, 6);
   }
   if (game.dilationFlash > 0) {
-    ctx.fillStyle = `rgba(200,255,220,${game.dilationFlash * 0.6})`;
+    ctx.fillStyle = `rgba(200,255,220,${game.dilationFlash * 0.6 * flashScale()})`;
     ctx.fillRect(0, 0, W, H);
   }
 }

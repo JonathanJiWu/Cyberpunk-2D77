@@ -60,6 +60,9 @@ const settings = {
 };
 try {
   Object.assign(settings, JSON.parse(localStorage.getItem("cp2d77-settings") || "{}"));
+  // v3.6.1: only a real IC (a stored "constructor" or "toString" passed the
+  // old CHARACTERS[id] checks and broke the game for good)
+  if (!CHARACTER_ORDER.includes(settings.character)) settings.character = "paine";
   if (localStorage.getItem("cp2d77-scheme") === "gestures") settings.touchAim = "tap"; // older saves
 } catch (err) {
   /* storage unavailable */
@@ -177,7 +180,7 @@ addEventListener("keydown", (e) => {
   if (handleMenuKey(e)) return; // menus / level-up cards / breach (main.js)
   if (e.code === "Escape" || e.code === "KeyP") {
     e.preventDefault();
-    pauseGame();
+    if (!e.repeat) pauseGame(); // (v3.6.1: a held key pauses once)
     return;
   }
   if (e.code === "KeyM") toggleMute();

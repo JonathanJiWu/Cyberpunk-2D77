@@ -31,7 +31,7 @@ function resetGame() {
   resetWeaponCrates(); // (pickups.js)
   resetRunStats(); // what the score counts (leaderboard.js)
   clearEffects();
-  Object.assign(game, { time: 0, overTime: 0, won: false, kills: 0, hurtFlash: 0, landFlash: 0, banner: null, boss: null, cinematic: null, toast: null, slowmo: null, bossesDefeated: 0 });
+  Object.assign(game, { time: 0, overTime: 0, won: false, kills: 0, hurtFlash: 0, landFlash: 0, dilationFlash: 0, banner: null, boss: null, cinematic: null, toast: null, slowmo: null, bossesDefeated: 0, fault: false });
   player.hidden = false;
   intro.active = false;
   resetSecretsRun();
@@ -184,7 +184,6 @@ function updateSim(dt) {
   });
   withPlayer(coopLead(), () => updateCamera(dt));
   game.hurtFlash = Math.max(0, game.hurtFlash - dt);
-  game.hackFlash = Math.max(0, (game.hackFlash || 0) - dt);
   game.landFlash = Math.max(0, (game.landFlash || 0) - dt);
   game.dilationFlash = Math.max(0, (game.dilationFlash || 0) - dt);
   if (game.banner && (game.banner.time -= dt) <= 0) game.banner = null;
@@ -221,6 +220,7 @@ function pauseGame() {
 
 function resumeGame() {
   if (game.state !== "paused") return;
+  game.fault = false; // (frame(): it pauses the run when frames keep failing)
   forEachPlayer(() => clearInput());
   setState("playing");
   if (somePlayer(() => player.dilation > 0)) synth.loop("dilationLoop");
@@ -250,7 +250,6 @@ const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlay-title");
 const overlayText = document.getElementById("overlay-text");
 const overlayStats = document.getElementById("overlay-stats");
-const controlsHelp = document.getElementById("controls-help");
 const overlayBtn = document.getElementById("overlay-btn");
 const overlayBtn2 = document.getElementById("overlay-btn-2");
 const victoryArtEl = document.getElementById("victory-art"); // the winner's painting (CHARACTERS[id].victory)
@@ -265,6 +264,9 @@ function setState(state) {
   document.body.classList.add("state-" + state);
   if (state === "playing" || state === "levelup" || state === "breach") {
     overlay.hidden = true;
+    // v3.6.1: a picked card or the terminal hands back to the run on a timer;
+    // if the player switched tabs meanwhile, the run waits for them, paused
+    if (state === "playing" && document.hidden) setTimeout(pauseGame, 0);
     return;
   }
   if (state === "menu") {
@@ -276,7 +278,8 @@ function setState(state) {
     });
     narrator.menuIntro(overlayText); // THE LEGEND sets the scene (narrator.js)
   } else if (state === "paused") {
-    showOverlay({ title: "Paused", text: "Catch your breath. Hot-swap your Individual Contributor or respec below.", button: "Resume", secondary: "Restart", help: true });
+    const text = game.fault ? "Something glitched and stopped the run (the details are in the browser console). Resume to try again, or Restart." : "Catch your breath. Hot-swap your Individual Contributor or respec below.";
+    showOverlay({ title: "Paused", text, button: "Resume", secondary: "Restart", help: true });
   }
   // "over" shows its overlay after a short delay, see frame()
 }
@@ -419,11 +422,15 @@ function handleMenuKey(e) {
   if (charSelectKey(e)) return true; // arrows between the IC tiles (select.js)
   if (menuArrow(e)) return true;
   if (e.code === "Enter" || e.code === "Space") {
+    // Enter / Space press the menu's main button, unless another control has
+    // the focus: then that control does its own thing (v3.6.1: the HUD's
+    // Mute and Fullscreen, the volume sliders... used to start the game)
     const el = document.activeElement;
-    if (el && (el.dataset.setting || el.dataset.music || el.tagName === "SUMMARY" || el.classList.contains("secret") || el.classList.contains("char-card") || el.id === "codex-btn" || el.id === "respec-btn" || el.id === "overlay-btn-2" || el.id === "coop-join-btn" || el.id === "coop-leave-btn")) return true; // let it click
+    if (el && el !== document.body && el !== overlayBtn && el.matches("button, input, select, textarea, summary, a[href]")) return true; // let it click
     e.preventDefault();
     if (!e.repeat) overlayPrimary();
-  } else if ((e.code === "Escape" || e.code === "KeyP") && game.state === "paused") {
+  } else if ((e.code === "Escape" || e.code === "KeyP") && game.state === "paused" && !e.repeat) {
+    // (v3.6.1: a held key's repeats don't flip the pause back and forth)
     e.preventDefault();
     resumeGame();
   }
@@ -444,7 +451,7 @@ const fullscreenBtn = document.getElementById("btn-fullscreen");
 function toggleMute() {
   SoundSystem.setMuted(!SoundSystem.muted);
   muteBtn.setAttribute("aria-pressed", String(SoundSystem.muted));
-  muteBtn.setAttribute("aria-label", SoundSystem.muted ? "Unmute" : "Mute");
+  // (v3.6.1: one name, "Mute", and aria-pressed says whether it's on)
   try {
     localStorage.setItem("cp2d77-muted", SoundSystem.muted ? "1" : "0");
   } catch (err) {
@@ -462,7 +469,7 @@ try {
 // above the game, where those screens don't cover it, and it resumed the run
 // behind them)
 document.getElementById("btn-pause").addEventListener("click", () => {
-  if (game.state === "paused" && [loadoutEl, respecEl, codexEl].some((el) => !el.hidden)) return;
+  if (game.state === "paused" && [loadoutEl, respecEl, codexEl, lbEl].some((el) => !el.hidden)) return; // (v3.6.1: the leaderboard too)
   game.state === "paused" ? resumeGame() : pauseGame();
 });
 muteBtn.addEventListener("click", () => {
@@ -540,10 +547,61 @@ function syncSpecialButton() {
   if (view.passive !== st.passive) flameBtn.classList.toggle("passive", (st.passive = view.passive));
   if (flameBtn.textContent !== view.label) flameBtn.textContent = view.label;
 }
+// v3.6.1: one bad frame mustn't freeze or blank the game. An error in update()
+// or render() is reported (once per message) and the loop goes on; after a
+// drawing error the canvas state is reset (a throw between save() and
+// restore() left every later frame clipped or blended). If frames keep
+// failing for a second, the run pauses and says so instead of spinning.
+// (The first of each error is still thrown, out of the loop, so it shows up as
+// an uncaught error: in the console, and to the tests.)
+const fault = { streak: 0, seen: new Set() };
+function reportError(where, err) {
+  const msg = `${where}: ${err && err.message ? err.message : String(err)}`;
+  if (fault.seen.has(msg) || fault.seen.size >= 20) return;
+  fault.seen.add(msg);
+  if (where === "update" || where === "render") {
+    setTimeout(() => {
+      throw err;
+    }, 0);
+  } else console.error("[cp2d77] " + msg, err);
+}
+addEventListener("error", (e) => reportError("error", e.error || e.message));
+addEventListener("unhandledrejection", (e) => reportError("promise", e.reason));
+function resetCanvasState() {
+  if (typeof ctx.reset === "function") ctx.reset();
+  else {
+    const w = canvas.width; // (older browsers: resizing resets the state)
+    canvas.width = 0;
+    canvas.width = w;
+  }
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
   lastTime = now;
+  let failed = false;
+  try {
+    stepFrame(dt);
+  } catch (err) {
+    failed = true;
+    reportError("update", err);
+  }
+  try {
+    render(now / 1000);
+  } catch (err) {
+    failed = true;
+    reportError("render", err);
+    resetCanvasState();
+  }
+  fault.streak = failed ? fault.streak + 1 : 0;
+  if (fault.streak >= 60 && game.state === "playing") {
+    game.fault = true;
+    pauseGame();
+  }
+}
+
+function stepFrame(dt) {
   if (game.state === "playing") {
     const speed = gameSpeed();
     let left = dt * speed; // the game time this frame covers
@@ -567,9 +625,13 @@ function frame(now) {
     updateEffects(dt);
     if (before < 0.9 && game.overTime >= 0.9) showGameOver();
   }
-  render(now / 1000);
 }
 
 resetGame();
+// v3.6.1: the menu shows once it's built (the page said "Loading..." until
+// now, instead of a half-built menu whose buttons did nothing and that
+// jumped about as the scripts filled it in). Before setState: a hidden menu's
+// buttons can't take the focus.
+document.body.classList.remove("booting");
 setState("menu");
 requestAnimationFrame(frame);

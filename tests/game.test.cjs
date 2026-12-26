@@ -10707,6 +10707,138 @@ const fastForward = (page, seconds, bot) =>
     await context.close();
   });
 
+  await test("v3.6.1 a broken frame doesn't freeze the game: an error in update or render is thrown once (not every frame), the canvas is reset after a drawing error, and a run that keeps failing pauses and says so; Resume carries on", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await startRun(page);
+    // A drawing error between save() and restore() leaves the blend mode dirty
+    await page.evaluate(() => {
+      window.realDrawEffects = drawEffects;
+      drawEffects = () => {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        throw new Error("test render fault");
+      };
+    });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => (drawEffects = window.realDrawEffects));
+    await page.waitForTimeout(200);
+    const drawn = await page.evaluate(() => ({ op: ctx.globalCompositeOperation, state: game.state }));
+    // An error in update() every frame: thrown once, then the run pauses itself
+    await page.evaluate(() => {
+      window.realCamera = updateCamera;
+      updateCamera = () => {
+        throw new Error("test update fault");
+      };
+    });
+    await page.waitForFunction(() => game.state === "paused", null, { timeout: 5000 });
+    const paused = await page.evaluate(() => ({ state: game.state, fault: game.fault, text: document.getElementById("overlay-text").textContent }));
+    await page.evaluate(() => (updateCamera = window.realCamera));
+    await page.waitForTimeout(450); // (the menu's click guard)
+    await page.click("#overlay-btn");
+    await page.waitForTimeout(400);
+    const resumed = await page.evaluate(() => ({ state: game.state, fault: game.fault, t: game.time }));
+    const faults = problems.filter((p) => /test (render|update) fault/.test(p));
+    const others = problems.filter((p) => !/test (render|update) fault/.test(p));
+    assert(drawn.state === "playing" && drawn.op === "source-over", "the canvas kept the broken frame's blend mode: " + JSON.stringify(drawn));
+    assert(paused.state === "paused" && paused.fault && /glitched/.test(paused.text), "a run that keeps failing did not pause and say so: " + JSON.stringify(paused));
+    assert(resumed.state === "playing" && !resumed.fault && resumed.t > 0, "Resume did not carry on: " + JSON.stringify(resumed));
+    assert(faults.length === 2, "each error should be thrown once, not every frame: " + faults.length + " " + faults.slice(0, 3).join(" | "));
+    assert(!others.length, others.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6.1 keys and screens: Space on a focused HUD button works the button (it doesn't start the game), Enter on it during a level-up installs nothing, holding Enter on Reroll spends one reroll, holding Escape pauses once, the HUD pause button waits behind the leaderboard, a pick that finishes in a hidden tab leaves the run paused", async () => {
+    const { context, page, problems } = await open(browser, url, { viewport: { width: 1280, height: 720 } });
+    await page.evaluate(() => {
+      Object.values(sfx).forEach((s) => (s.play = () => {}));
+      music.play = () => {};
+      overlayShownAt = -1e9;
+    });
+    await page.focus("#btn-mute");
+    const muted0 = await page.evaluate(() => SoundSystem.muted);
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(200);
+    const menu = await page.evaluate(() => ({ state: game.state, loadout: !loadoutEl.hidden, muted: SoundSystem.muted }));
+    await page.keyboard.press("Space"); // (and back)
+    await startRun(page);
+    await page.evaluate(() => openLevelUp());
+    await page.waitForTimeout(650); // (the level-up's pick guard)
+    await page.evaluate(() => document.getElementById("btn-mute").focus());
+    const mutedLu = await page.evaluate(() => SoundSystem.muted);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    const lu = await page.evaluate(() => ({ state: game.state, muted: SoundSystem.muted }));
+    await page.evaluate(() => rerollBtn.focus());
+    const rr0 = await page.evaluate(() => progress.rerolls);
+    for (let i = 0; i < 4; i++) await page.keyboard.down("Enter"); // the 2nd to 4th are key repeats
+    await page.keyboard.up("Enter");
+    const rr1 = await page.evaluate(() => progress.rerolls);
+    await page.evaluate(() => chooseUpgrade(0, true));
+    await page.waitForFunction(() => game.state === "playing");
+    for (let i = 0; i < 5; i++) await page.keyboard.down("Escape");
+    await page.keyboard.up("Escape");
+    await page.waitForTimeout(100);
+    const held = await page.evaluate(() => game.state);
+    await page.waitForTimeout(450);
+    await page.click("#lb-btn");
+    await page.waitForTimeout(300);
+    await page.evaluate(() => document.getElementById("btn-pause").click()); // (a phone held upright shows it above the panel)
+    const lb = await page.evaluate(() => ({ state: game.state, open: !lbEl.hidden }));
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => resumeGame());
+    await page.evaluate(() => openLevelUp());
+    await page.waitForTimeout(100);
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      chooseUpgrade(0, true);
+    });
+    await page.waitForTimeout(1000);
+    const hidden = await page.evaluate(() => {
+      const state = game.state;
+      delete document.hidden;
+      return state;
+    });
+    assert(menu.state === "menu" && !menu.loadout && menu.muted !== muted0, "Space on the Mute button: " + JSON.stringify(menu));
+    assert(lu.state === "levelup" && lu.muted !== mutedLu, "Enter on the Mute button during a level-up: " + JSON.stringify(lu));
+    assert(rr1 === rr0 - 1, `holding Enter on Reroll spent ${rr0 - rr1} rerolls`);
+    assert(held === "paused", "holding Escape left the run " + held);
+    assert(lb.state === "paused" && lb.open, "the HUD pause button resumed the run behind the leaderboard: " + JSON.stringify(lb));
+    assert(hidden === "paused", "a pick finishing in a hidden tab left the run " + hidden);
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
+  await test("v3.6.1 stored data: a stored IC that isn't one (\"constructor\") loads as Paine instead of breaking the game, junk secret ids are dropped (the counter stays out of 8), and saving secrets or DATABASE entries merges what another tab saved", async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await context.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("cp2d77-settings", JSON.stringify({ character: "constructor" }));
+      localStorage.setItem("cp2d77-secrets", JSON.stringify(["katana", "nope", 7, "moon", "__proto__"]));
+    });
+    const page = await context.newPage();
+    const problems = [];
+    page.on("pageerror", (e) => problems.push("page error: " + e.message));
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => {
+      const out = { character: settings.character, player: player.char, state: game.state, secrets: [...secretsFound].sort().join(",") };
+      localStorage.setItem("cp2d77-secrets", JSON.stringify(["katana", "moon", "ghost"])); // another tab found the camo
+      unlockSecret("tears");
+      out.stored = JSON.parse(localStorage.getItem("cp2d77-secrets")).sort().join(",");
+      localStorage.setItem("cp2d77-db", JSON.stringify([...discovered, "lobber"]));
+      discover("crawler");
+      out.db = ["lobber", "crawler"].every((id) => JSON.parse(localStorage.getItem("cp2d77-db")).includes(id));
+      return out;
+    });
+    assert(r.character === "paine" && r.player === "paine" && r.state === "menu", "the stored IC: " + JSON.stringify(r));
+    assert(r.secrets === "katana,moon", "stored secret ids: " + r.secrets);
+    assert(r.stored === "ghost,katana,moon,tears", "saving the secrets dropped another tab's: " + r.stored);
+    assert(r.db, "saving the DATABASE dropped another tab's entries");
+    assert(!problems.length, problems.join("; "));
+    await context.close();
+  });
+
   await browser.close();
   server.close();
   const failed = results.filter((r) => !r.ok);

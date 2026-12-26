@@ -119,7 +119,7 @@ function updateDisplayUI() {
   const full = isFullscreen();
   document.querySelectorAll("[data-display]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.display === "fullscreen") === full)));
   fsHudButton.setAttribute("aria-pressed", String(full));
-  fsHudButton.setAttribute("aria-label", full ? "Exit fullscreen" : "Fullscreen");
+  // (v3.6.1: one name, "Fullscreen"; aria-pressed says whether it's on)
   if (resSelect.value !== settings.resolution) resSelect.value = settings.resolution;
   const res = parseResolution(settings.resolution);
   const sizesWindow = desktopApp && !full;

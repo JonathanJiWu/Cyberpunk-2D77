@@ -101,6 +101,7 @@ function stageArt(id) {
     let img = bustImgs[id];
     if (!img) {
       img = bustImgs[id] = new Image();
+      img.fetchPriority = "high"; // (v3.6.1: the biggest thing on the menu)
       img.className = "cs-bust";
       img.alt = "";
       img.addEventListener("load", () => charSel.shown === id && fitStageArt());
@@ -266,7 +267,7 @@ function pickIC(id) {
 // What the stage shows: the hovered / focused tile, else the picked IC
 function shownIC() {
   const id = charSel.preview || settings.character;
-  return CHARACTERS[id] ? id : CHARACTER_ORDER[0];
+  return CHARACTER_ORDER.includes(id) ? id : CHARACTER_ORDER[0];
 }
 
 function previewIC(id) {

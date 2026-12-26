@@ -235,8 +235,10 @@ function lbWriteBoard(list) {
   try {
     localStorage.setItem(LB_KEY, JSON.stringify(all));
     lbMemory = null;
+    return true;
   } catch (err) {
     lbMemory = all.slice(); // keep it for this session at least
+    return false;
   }
 }
 
@@ -322,9 +324,10 @@ function lbSaveScore() {
   lbSort(list);
   run.rank = list.indexOf(entry) + 1;
   run.total = list.length;
-  lbWriteBoard(list.slice(0, LB_MAX));
+  const kept = lbWriteBoard(list.slice(0, LB_MAX));
   lbForm.hidden = true;
-  lbSavedEl.textContent = `SAVED AS ${entry.name} // RANK #${run.rank} OF ${run.total}`;
+  // (v3.6.1: honest when the browser won't store it, e.g. private browsing)
+  lbSavedEl.textContent = kept ? `SAVED AS ${entry.name} // RANK #${run.rank} OF ${run.total}` : `KEPT FOR THIS SESSION ONLY: THIS BROWSER WON'T STORE IT // RANK #${run.rank} OF ${run.total}`;
   lbSavedEl.hidden = false;
   openLeaderboard(run, overlayBtn);
   return run.rank;
