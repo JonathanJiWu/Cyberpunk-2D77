@@ -88,6 +88,8 @@ Plug in a second controller and press **Start**. Player 2 drops right in, and yo
 - **Slow computer or phone?** Turn on **Performance mode** in the menu.
 - **High scores** are saved on your device.
 - **THE LEGEND**, a burned-out hologram rebel, talks you through every menu and has an opinion on every pick.
+- **Your privacy.** No accounts, ads or tracking. Your settings, unlocks and high scores stay on your device. The desktop app checks GitHub for updates, which shows GitHub your IP address (set `CP2D77_NO_UPDATE=1` to turn that off).
+- **Reduced motion.** If your device is set to reduce motion, the screen shakes less, flashes are softer and the menus' decorative animations stop.
 
 ## Secrets
 

@@ -1,5 +1,55 @@
 # Patch Notes
 
+## v3.6.1: Release audit (2026-12-26)
+
+A full audit before a wider release: the game, the website, the desktop app and how releases are made. How the game plays doesn't change. It fails safer, loads lighter and works better from a keyboard and with a screen reader, and the desktop app and its updates are locked down further. The audit report: [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md).
+
+### Fixed
+- **A bug in one frame no longer freezes the game.** The screen used to stop (or keep drawing wrongly) until a reload. Now the error is reported once and the game carries on; if a run keeps failing, it pauses and says so.
+- **Held keys:** holding Escape or P no longer flips the pause on and off, and holding Enter on Reroll no longer spends every reroll.
+- **Enter or Space on a focused HUD button** (Mute, Fullscreen) or a volume slider works that control. On the menu it used to start the game; during a level-up it installed the first card.
+- The HUD's pause button no longer resumes the run behind the leaderboard (phones held upright).
+- Picking a perk and switching tabs at once no longer leaves the run playing while you're away.
+- The hacking terminal's beeps follow the SFX volume.
+- Two open tabs no longer overwrite each other's found secrets and DATABASE entries.
+- A saved IC setting that isn't one of the five can no longer break the game for good, and the secrets counter can't pass 8/8.
+- After a long stall, the soundtrack skips ahead instead of playing all the missed notes at once.
+- The leaderboard says when it could only keep your score for this session (private browsing), instead of "SAVED".
+
+### Faster to load
+- The menu no longer downloads the three painted heroes' stand-in portraits (about 1 MB) unless a painting fails to load. The first load is 13% smaller (7.3 MB to 6.3 MB).
+- The font and Paine's portrait load first, the sound samples last.
+- The page says "Loading..." until the menu is built. Before, a half-built menu jumped about while the scripts filled it in, and its buttons did nothing.
+
+### Accessibility
+- **A visible focus ring** for keyboard players on every button.
+- **Small menu text never goes below 8 px** on phones (the settings' hints were under 6 px).
+- **Screen readers:**
+  - each setting's buttons are named by their setting;
+  - the DATABASE's sections and its list are proper groups and regions;
+  - the respec's - and + buttons name their perk, and its level pips read "Level 2 of 5";
+  - Mute and Fullscreen keep one name and say whether they're on;
+  - the DATABASE, the loadout and the respec give the focus back to what opened them.
+- **"Reduce motion":** full-screen flashes are softer, and THE LEGEND's flicker, the cards' LEDs, the rare cards' running edge and the reroll's shake stop.
+- **Contrast:** the score rules, the terminal's next steps and the name field's hint are easier to read.
+
+### Desktop app
+- Electron 45.8.2 (Chromium security fixes).
+- The `app://` scheme refuses encoded slashes and backslashes (on Windows they reached files outside its list), and the page's security policy no longer allows `blob:` or `data:`.
+- No permission but fullscreen is granted, or reported as granted; no downloads and no new windows.
+- The updater says it out loud: no pre-releases, never a downgrade.
+
+### Under the hood
+- **Dependencies:** what ships in the desktop app has no known vulnerabilities (`npm audit --omit=dev`: 0, was 2 moderate). The critical one in the build tools is fixed. The rest (`tar`, `minimatch`, a `semver` inside electron-builder) only run on the build machine and wait on electron-builder.
+- **CI:**
+  - `npm ci` everywhere;
+  - a desktop release runs the browser tests before it builds anything;
+  - the release action is pinned to a commit, and checkouts keep no token on disk;
+  - the website leaves out the two files the game never loads (10.7 MB).
+- **Tests:** 188 browser tests (3 new: a broken frame, keys and screens, stored data), the 6 desktop tests (with the encoded paths and the CSP), and `tests/desktop-paths.test.cjs`.
+- Dead code removed: the gradient strips, `teamCard`, `hackFlash`, `controlsHelp`. `game.dilationFlash` resets between runs.
+- **Docs:** the game guide (all 7 squads, the co-op join timer, saving scores, Tap mode), the developer guide (a release checklist, rolling back, dependencies), and the README (privacy, reduced motion).
+
 ## v3.6.0: Perks (2026-12-09)
 
 The level-up upgrades are now **perks**, and they climb half as fast. Every IC turns to your aim and has their own hurt voice, every enemy sounds like what it's made of, Flyer's drones fight for real, and Paine runs at the ground's pace and aims her bow from the crouch.

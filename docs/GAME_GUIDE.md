@@ -83,7 +83,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
   5. upload the daemon of your choice.
 
   All the while the ICE traces you.
-- **Leaderboard**: enter a display name at the end of a run. Scores, with time, kills, level, IC, mode and result, are saved in your browser and survive refreshes and restarts. The end of each run shows how its score adds up, and scores from before v3.4 stay on a separate LEGACY board.
+- **Leaderboard**: enter a display name at the end of a run and press **Save score** (a run you leave without saving isn't kept). Scores, with time, kills, level, IC, mode and result, are saved in your browser and survive refreshes and restarts. The end of each run shows how its score adds up, and scores from before v3.4 stay on a separate LEGACY board.
 - **THE LEGEND**, a burned-out hologram rebel, narrates the menu, the run start and the loadout, level-up and respec screens: he sizes up every offer, explains each card (point at it, or hold it on a phone) and has an opinion about your pick. Every line has a stable id and a voice hook (`js/narrator.js`) for future voice acting.
 - **The DATABASE** screen lists every IC, enemy and boss, then the weapons and the perks on tabs of their own. Enemies and bosses stay encrypted until you meet them.
 - **Feel**: your IC faces the way they're firing. Standing, they turn to where you aim (the mouse, the aim stick or a finger), and Paine's bow and Hackerman's blaster follow it between shots. You get attack animations, squash and stretch, dust, muzzle flashes and speech bubbles. The big hits (one you take, an elite or boss going down, a hammer smash, a finisher, a slam) land with a split second of hit-stop. The camera looks ahead the way you run and holds still while you fight, and it doesn't bob when you jump around a rooftop. A faint rim light in your IC's colour keeps you readable against the neon.
@@ -94,7 +94,7 @@ Swap ICs from the pause menu at any time: levels, upgrades, lives and resource c
 - **Screens**: it scales to any screen size, portrait or landscape, with fullscreen where available and a resolution setting (lower runs faster).
 - **Desktop app** for Windows, macOS and Linux (see the [developer guide](DEVELOPMENT.md#desktop-app)). The web version needs no internet once loaded either: the font is bundled.
 - **8 hidden easter eggs** (see below).
-- **185 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
+- **188 automated browser tests** run before every deploy, plus 6 tests that play the packaged desktop app.
 
 ## Settings
 These are on the start and pause menus and remembered between visits.
@@ -138,7 +138,7 @@ These are on the start and pause menus and remembered between visits.
 |---|---|
 | Left stick (left half of the screen) | Run. Flick up to jump, and again in the air to double jump. Hold down to crouch (Paine, Sudo and Flyer); flick down twice on a platform to drop through. |
 | Twin-stick (right half) | A second stick: push it in a direction to aim and fire that way. |
-| Tap (right half) | Tap to fire toward that exact spot. Keep your finger down to rapid-fire, and drag to aim. |
+| Tap (the rest of the screen) | In Tap mode the stick covers only the lower left of the screen; tap anywhere else to fire toward that exact spot. Keep your finger down to rapid-fire, and drag to aim. |
 | SPECIAL (bottom-right corner) | FLAME ON, DASH, SLOW-MO or STOMP. The ring shows your heat, focus, RAM or fuel. |
 
 ## Controllers
@@ -175,7 +175,7 @@ Optional: with one player nothing changes. A second player joins with a controll
 **Joining**
 - Press **Start** or **A** on a second controller (MENU / OPTIONS, A / ✕).
   - On a menu, player 2 is ready: a toast confirms it, a **P2** tag marks their IC on the cards, and they drop in with player 1 when the run starts.
-  - Mid-run, a join panel opens at the top right. Left / right picks an IC, A or Start drops in (after 12 seconds it drops in by itself) and B backs out. Player 2 falls in next to player 1 with the hero landing.
+  - Mid-run, a join panel opens at the top right. Left / right picks an IC, A or Start drops in (after 15 seconds it drops in by itself) and B backs out. Player 2 falls in next to player 1 with the hero landing.
 - Player 2 starts as a different IC from player 1. To change it later, pause and pick an IC card **with player 2's pad**: a hot-swap applies to the player whose controller clicked it.
 - Keyboard plus one controller? Pause and pick **Pad to P2**. Player 1 keeps the keyboard, mouse and touch, and the pad becomes player 2's.
 - **P2: Leave** (pause menu, game-over screen or title menu) takes player 2 out. Their pad can join again at any time.
@@ -204,10 +204,13 @@ Optional: with one player nothing changes. A second player joins with a controll
 1. Press **Start**, pick your two loadout perks, and **Drop In**. Your IC leaps off a rooftop and lands in the street.
 2. Enemies come from both sides, more of them and tougher as time goes on. New types join along the way: Fork Bombs at 0:35, ninjas at 0:45, wyrms at 1:00, Packet Lobbers at 1:10, bombers at 1:20, Hotfixes at 1:40, enforcers at 1:50, Rate Limiters at 2:05, snipers at 2:20 and Legacy Monoliths at 2:45. Elites get more common.
    - From 0:55, **coordinated squads** arrive together, announced on screen:
-     - **PINCER**: ninjas from both sides;
-     - **DRONE ESCORT**: a wyrm behind a drone screen;
-     - **BOMBING RUN**: bombers diving from the sky;
-     - **SHIELD WALL**: an enforcer covering two snipers.
+     - **PINCER** (from 0:55): ninjas from both sides;
+     - **FORK STORM** (from 1:00): Fork Bombs rolling in from both sides;
+     - **DRONE ESCORT** (from 1:10): a wyrm behind a drone screen;
+     - **BOMBING RUN** (from 1:35): bombers diving from the sky;
+     - **SHIELD WALL** (from 2:00): an enforcer covering two snipers;
+     - **ARTILLERY** (from 2:10): two Packet Lobbers shelling you from behind an enforcer's shield;
+     - **SIEGE** (from 2:55): a Legacy Monolith (or a Rate Limiter) kept alive by two Hotfixes: kill the medics first.
 3. Kill enemies to drop XP, which lands as shiny hardware: RAM sticks, NVMe SSDs and, from the biggest kills, CPUs. Walk near it to pull it in. Anything left lying around for a few seconds slowly drifts toward you. Each level needs more XP than the last (about 13 level-ups in a winning run). A level-up pauses the game and offers three perks, each worth a level (a rare one 2; every 4th level is a milestone where all three are rare); reroll if you don't like them. It also heals 20% and releases a surge that shoves enemies and burns bullets. The Overseer and NULL drop a data core that completes your level.
 4. Break crates for power-ups. Crates come back after a while. Now and then a kill (more often an elite or a crate) drops a black-and-gold **WEAPON CRATE**: grab it for +1 to your primary or special weapon. A gold arrow at the screen's edge points to one off screen.
 5. At **2:30 the Overseer** arrives. Beat it and you get a breather (and some HP back) and a **WEAPON UPGRADE**: PRIMARY +2, SPECIAL +2 or BOTH +1.

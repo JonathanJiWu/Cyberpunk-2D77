@@ -1,6 +1,6 @@
 # Cyberpunk 2D77: the developer guide
 
-How to run, test, build and change the game. For the game itself, see the [README](../README.md) and the [game guide](GAME_GUIDE.md).
+How to run, test, build and change the game. For the game itself, see the [README](../README.md) and the [game guide](GAME_GUIDE.md). The latest release audit (what was checked, fixed and left open): [AUDIT-2026-12.md](AUDIT-2026-12.md).
 
 **Contents:** [Run it from the source](#run-it-from-the-source) · [Tests](#tests) · [Art pipeline](#art-pipeline) · [Performance](#performance) · [Desktop app](#desktop-app) · [Deploying](#deploying-github-pages) · [Code structure](#code-structure) · [Controllers](#controllers-the-hooks) · [Local co-op](#local-co-op-how-it-works) · [README pictures](#readme-pictures) · [Credits](#credits)
 
@@ -11,7 +11,7 @@ How to run, test, build and change the game. For the game itself, see the [READM
 Or install the desktop app from the [Releases](https://github.com/JonathanJiWu/Cyberpunk-2D77/releases) page.
 
 ## Tests
-Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 185 tests:
+Run `npm install`, then `npm test`. This plays the game in headless Chromium, on desktop and an emulated phone, through 188 tests:
 - controls, auto-fire and auto special;
 - the pre-drop loadout and hero landing;
 - perk weighting, rare cards, rerolls and the half-second install pause;
@@ -41,7 +41,9 @@ Run `npm install`, then `npm test`. This plays the game in headless Chromium, on
 - v3.5.6: Sudo's blaster follows the aim: his aim sheet (13 aims × 5 frames, the level row his painted attack pixel for pixel, the feet still); a blast at 7 aims in both facings (its row, the mirror, the muzzle it leaves, the pellets' heading, the readout on the barrel); the hold on the live aim while fire is held (a mouse behind him turns him round), none while running on the ground, the hold after a blast, auto-fire keeping it up, the crouch rows, and the level rows when the aim sheet is missing.
 - v3.6: the perks (six on offer, a level a card, the parked attack perks never offered and a saved loadout holding one falling back, Restart opening the loadout to pick them again, the Weapons and Perks tabs); each IC's own hurt sound, the enemies' hit and death sounds by what they're made of and how the hit landed, and no hit sounds on the perk screens; Flyer's drones fighting on their own, her nose gun (the muzzle, turning round, not in the dive) and the drones' HP, size and spread; Paine's run (20 fps, the bob, a puff where the foot lands) and her crouch aim rows (the row and the arrow at 3 aims in both facings, a level arrow hitting a Glitch Crawler, standing up past the band); every IC turning to the aim (the mouse and its linger, the stick, running, mid-attack) with Paine's bow and Hackerman's blaster on it; a double jump no longer switching on the camo while a rooftop dive still does; and THE LEGEND's loadout bubble keeping one size on phones held sideways.
 
-`ONLY="part of a test name" npm test` runs just the matching tests (`ONLY="a|b"` runs either). `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run.
+`ONLY="part of a test name" npm test` runs just the matching tests (`ONLY="a|b"` runs either). `SHARD=2/4 npm test` runs every 4th test from the 2nd, so the suite can be split across machines: CI runs the 4 shards at once (`.github/workflows/pages.yml`), about a minute and a half each instead of one five-minute run. On one machine, run at most as many shards at once as it has spare cores: a few timing-sensitive tests can fail when four browsers fight over four cores, and pass on their own.
+
+`node tests/desktop-paths.test.cjs` checks what the desktop app's `app://` scheme may serve (`desktop/paths.js`), with both POSIX and Windows path rules. It needs neither Electron nor a browser; CI runs it in the build job.
 
 ## Art pipeline
 The art is being replaced, piece by piece, by new painted art in the style of Paine's. Each artwork has a design directory, `art/<category>/<id>/` (Paine's is `art/characters/paine/`):
@@ -71,10 +73,10 @@ Paine's crouch shot aims up, level and down (v3.6) on stand-in rows, `img/paine/
 
 `art/SPEC.txt` documents the spec format and the workflow, `art/README.txt` the directories and their status, and `art/STYLE.txt` the target style. Nothing in `art/` ships: the website and the desktop app take `img/`.
 
-GitHub Actions runs the same tests on every push and only deploys if they pass. The desktop app has its own tests, see [Desktop app](#desktop-app).
+GitHub Actions runs the same tests on every push to `main` and on every pull request, and only deploys if they pass. The desktop app has its own tests, see [Desktop app](#desktop-app).
 
 ## Performance
-The normal mode got faster too, with the same look. The backdrop photo is scaled once instead of every frame, the sky, haze and building shading come from cached gradient strips, and the sky gradient is skipped on the street, where it is invisible. Tinted sprites (hit flashes, stuns, ghosts) are cached, and glow sprites no longer pile up a new canvas every frame for animated colours. Particles are recycled, and the neon notes are painted once. The touch SPECIAL button only touches the page when its state changes.
+The normal mode got faster too, with the same look. The backdrop photo is scaled once instead of every frame, and the sky gradient is skipped on the street, where it is invisible. Tinted sprites (hit flashes, stuns, ghosts) are cached, and glow sprites no longer pile up a new canvas every frame for animated colours. Particles are recycled, and the neon notes are painted once. The touch SPECIAL button only touches the page when its state changes.
 
 **Benchmark**: `npm run bench` plays heavy scenes in headless Chromium in both modes: a late-game swarm, each boss (the Overseer's laser, NULL with copies, the GOAT's meteors and fire breath), Hackerman's Time Dilation, Paine's Flame On, and rain with the billboard. For each it prints per-frame update, render and raster times (mean / p95 / worst), the expensive canvas calls per frame (gradients, shadow blur, text, images, save/restore, new canvases) and the allocation rate. Options:
 - `--scene=swarm,goat` and `--mode=normal|perf`;
@@ -107,9 +109,9 @@ In development, F12 (or Ctrl+Shift+I) opens the developer tools and Ctrl+R reloa
 
 | Command | Builds | Build it on |
 |---|---|---|
-| `npm run dist:linux` | `Cyberpunk-2D77-3.1.0-linux-x86_64.AppImage` and `Cyberpunk-2D77-3.1.0-linux-amd64.deb` (x64) | Linux |
-| `npm run dist:win` | `Cyberpunk-2D77-3.1.0-win-x64.exe`, an NSIS installer (x64) | Windows (elsewhere it needs Wine) |
-| `npm run dist:mac` | `Cyberpunk-2D77-3.1.0-mac-x64.dmg` (Intel x64) | macOS |
+| `npm run dist:linux` | `Cyberpunk-2D77-3.6.1-linux-x86_64.AppImage` and `Cyberpunk-2D77-3.6.1-linux-amd64.deb` (x64) | Linux |
+| `npm run dist:win` | `Cyberpunk-2D77-3.6.1-win-x64.exe`, an NSIS installer (x64) | Windows (elsewhere it needs Wine) |
+| `npm run dist:mac` | `Cyberpunk-2D77-3.6.1-mac-x64.dmg` (Intel x64) | macOS |
 | `npm run dist` | the installers for the system you are on | |
 | `npm run pack:linux` | just the unpacked app, `dist/linux-unpacked/cyberpunk-2d77` (the quickest, for testing) | Linux |
 
@@ -124,17 +126,28 @@ Only the game goes in: `index.html`, `style.css`, `js/`, `img/`, `sound/`, `font
 - everything comes back after a relaunch;
 - Quit closes the app.
 
-If there is an AppImage in `dist/` (from `npm run dist:linux`), it is launched too, with the update check running offline. `node tests/electron.test.cjs` tests an existing build, and `node tests/electron.test.cjs --dev` tests `npm run desktop` instead.
+If there is an AppImage in `dist/` (from `npm run dist:linux`), it is launched too, with the update check running offline. `node tests/electron.test.cjs` tests an existing build, and `node tests/electron.test.cjs --dev` tests `npm run desktop` instead. Run as root (a container, say), the tests start the app with `--no-sandbox`: Chromium won't start as root without it.
 
 **Release a version**
-1. Bump the version: `npm version 3.1.0 --no-git-tag-version`, then commit.
-2. Tag it and push the tag: `git tag v3.1.0 && git push origin v3.1.0`. The tag must match `package.json`.
+1. Bump the version: `npm version 3.6.1 --no-git-tag-version`, then commit.
+2. Tag it and push the tag: `git tag v3.6.1 && git push origin v3.6.1`. The tag must match `package.json`.
 3. `.github/workflows/desktop.yml` then:
+   - runs the browser tests (4 shards); nothing is built if one fails;
    - builds the installers on Linux, Windows and macOS (Intel);
    - smoke-tests the packaged Linux app;
-   - attaches the installers to the tag's GitHub Release, on the [Releases](https://github.com/JonathanJiWu/Cyberpunk-2D77/releases) page. Tags with a `-` (`v3.1.0-beta.1`) become pre-releases.
+   - attaches the installers to the tag's GitHub Release, on the [Releases](https://github.com/JonathanJiWu/Cyberpunk-2D77/releases) page. Tags with a `-` (`v3.6.1-beta.1`) become pre-releases.
 
    Run it by hand from the Actions tab to only build: the installers are then under that run's **Artifacts**.
+
+**Before you tag.** The Windows and AppImage builds install whatever the newest release holds the next time a player quits, without asking, and they are unsigned. So a release is as trustworthy as the repository:
+- tag only a commit that is on `main` with a green Pages run;
+- protect `v*` tags in the repository settings (a ruleset: only you may create them), and turn on immutable releases if GitHub offers them;
+- keep `softprops/action-gh-release` (the step that gets write access) pinned to a commit, as it is in `desktop.yml`, and update the pin on purpose;
+- sign the Windows build when you can: electron-updater then also checks the publisher's signature.
+
+**Rolling back.** The website: revert the bad commit on `main` and push; the Pages workflow redeploys the old game. The desktop app never downgrades itself (`allowDowngrade` is off), so ship the fix as a newer version (3.6.2 after a bad 3.6.1). A release you published by mistake can be deleted from the Releases page before players update to it.
+
+**Dependencies.** `npm ci` installs exactly the lockfile everywhere (CI too). `package.json` "overrides" lifts the `semver` inside `electron-updater` (which ships in the app) to a fixed release; take it out once electron-updater allows it itself. `npm audit --omit=dev` is the list that matters for players; the rest only runs on the build machine.
 
 **Updates.** The AppImage and the Windows version check the GitHub Releases a few seconds after they start. A newer version downloads in the background and installs when you quit. There are never any pop-ups. Offline or failed checks are only logged. The .dmg and the .deb don't update themselves: download the new version from Releases. (macOS only installs signed updates, and the .deb belongs to your package manager.) Set `CP2D77_NO_UPDATE=1` to turn updates off.
 
@@ -157,7 +170,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `style.css` | Responsive layout, menus, hardware cards, terminal, leaderboard and touch controls |
 | `js/config.js` | Balance numbers, the weapon upgrade and weapon crate rules, the perks (and the parked attack perks), power-ups and the map layout |
 | `js/database.js` | The DATABASE: ICs (stats, kits, voice lines, lore), enemy types, bosses (HP, taunts), each upgrade's hardware look, and all the jokes. **Start here to tweak characters and enemies.** |
-| `js/core.js` | Canvas, asset loading, drawing helpers (cached glows, tinted sprites, gradient strips), visual effects and `perfMode()` |
+| `js/core.js` | Canvas, asset loading, drawing helpers (cached glows, tinted sprites), visual effects, `perfMode()` and the focus helpers for screens opened over others |
 | `js/sound.js` | Web Audio unlock (autoplay rules), music and SFX volume buses, sound effects, and the original mp3 soundtrack |
 | `js/music.js` | The generated darksynth soundtrack and the music setting |
 | `js/synthfx.js` | Procedural sound effects (every IC, enemy, boss, pickup and UI sound), synthesized live; open the game with `?sounds` for a sound lab |
@@ -206,6 +219,7 @@ To sign, add the certificates as repository secrets (`CSC_LINK` and `CSC_KEY_PAS
 | `fonts/` | Press Start 2P, bundled so the game needs no internet |
 | `desktop/main.js` | The desktop app (Electron): the window and its saved state, keys, serving the game, auto-update |
 | `desktop/preload.js` | The small `window.desktop` API the page gets in the desktop app |
+| `desktop/paths.js` | What the desktop app's `app://` scheme may serve, and where it is on disk (no Electron in it, so `tests/desktop-paths.test.cjs` can check it with POSIX and Windows paths) |
 | `tests/electron.test.cjs` | Tests that play the packaged desktop app |
 | `tools/make_icon.py` | Makes the desktop app's icon, `desktop/icon.png`, from Paine's portrait |
 | `tools/art_cards.py` | Draws the perk and weapon card art, `img/cards.png`: each one pictured, built from PC parts |
