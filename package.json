@@ -27,12 +27,17 @@
     "test:electron": "npm run pack:linux && node tests/electron.test.cjs"
   },
   "devDependencies": {
-    "electron": "^45.3.4",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "playwright": "^1.63.0"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
   },
   "build": {
     "appId": "io.github.jonathanjiwu.cyberpunk2d77",

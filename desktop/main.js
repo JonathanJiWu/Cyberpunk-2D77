@@ -17,14 +17,14 @@
 //   CP2D77_NO_UPDATE   "1": never check GitHub for updates
 //   CP2D77_DEVTOOLS    "1": allow the developer tools in a packaged build
 // =============================================================================
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, screen, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, net, protocol, screen, session } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
+const { gameFile } = require("./paths"); // what app:// may serve (unit-tested)
 
 const GAME_DIR = path.join(__dirname, ".."); // index.html, js/, img/, ... (inside app.asar when packaged)
 const ORIGIN = "app://cp2d77";
-const PUBLIC = /^\/(index\.html|style\.css|(js|img|sound|fonts)\/([\w-]+\/)?[^/]+)$/; // all the page may load (one folder deep: img/paine/...)
 const DEV = !app.isPackaged || process.env.CP2D77_DEVTOOLS === "1";
 const MIN_SIZE = { width: 480, height: 270 };
 
@@ -51,17 +51,19 @@ protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } },
 ]);
 
-// Everything the page loads comes from the game folder (or blobs it makes
-// itself, e.g. for an audio worklet). No eval, no remote code.
+// Everything the page loads comes from the game folder: no eval, no remote
+// code, no blob: or data: URLs (the game makes none), no workers or frames.
+// ('unsafe-inline' styles: the menus set a few style attributes.)
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' blob:",
-  "worker-src 'self' blob:",
+  "script-src 'self'",
+  "worker-src 'none'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "media-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' data: blob:",
+  "img-src 'self'",
+  "media-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -69,25 +71,17 @@ const CSP = [
 
 async function serveGameFile(request) {
   const url = new URL(request.url);
-  let pathname;
-  try {
-    pathname = decodeURIComponent(url.pathname);
-  } catch (err) {
-    return new Response("Bad request", { status: 400 });
-  }
-  if (pathname === "/") pathname = "/index.html";
-  const file = path.join(GAME_DIR, pathname);
-  const inside = path.relative(GAME_DIR, file);
-  if (url.host !== "cp2d77" || !PUBLIC.test(pathname) || inside.startsWith("..") || path.isAbsolute(inside)) {
-    return new Response("Not found", { status: 404 });
-  }
+  // (v3.6.1: the path is checked before it is decoded too, so %2F and %5C
+  // can't sneak a separator past the list; see desktop/paths.js)
+  const file = url.host === "cp2d77" ? gameFile(url.pathname, GAME_DIR) : null;
+  if (!file) return new Response("Not found", { status: 404 });
   let res;
   try {
     res = await net.fetch(pathToFileURL(file).toString(), { headers: request.headers }); // passes Range on, for <audio>
   } catch (err) {
     return new Response("Not found", { status: 404 });
   }
-  if (pathname !== "/index.html") return res; // as is: keeps its length, so audio knows its duration
+  if (!file.endsWith(".html")) return res; // as is: keeps its length, so audio knows its duration
   const headers = new Headers(res.headers);
   headers.set("Content-Security-Policy", CSP);
   return new Response(await res.text(), { status: res.status, headers });
@@ -230,14 +224,12 @@ function createWindow() {
     if (mainWindow === win) mainWindow = null;
   });
 
-  // Stay on the game: no navigation away, no new windows (https links open in the browser)
+  // Stay on the game: no navigation away and no new windows. (The game has no
+  // links; v3.6.1: nothing opens in the browser either.)
   win.webContents.on("will-navigate", (e, url) => {
     if (!url.startsWith(ORIGIN + "/")) e.preventDefault();
   });
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://")) shell.openExternal(url).catch(() => {});
-    return { action: "deny" };
-  });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("render-process-gone", (_e, details) => log("[desktop] renderer gone:", details.reason));
   if (process.platform !== "darwin") win.webContents.on("before-input-event", (e, input) => shortcut(win, e, input));
 
@@ -312,6 +304,8 @@ function startAutoUpdate() {
     autoUpdater.logger = { info: out("info"), warn: out("warn"), error: out("error"), debug: () => {} };
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.allowPrerelease = false; // (the defaults for a stable version, said out loud)
+    autoUpdater.allowDowngrade = false;
     autoUpdater.on("error", out("error")); // without an "error" listener a failure would crash the app
     autoUpdater.on("update-downloaded", (info) => out("info")(`${info.version} downloaded; it installs when you quit`));
     setTimeout(() => autoUpdater.checkForUpdates().catch(out("error")), 3000);
@@ -332,7 +326,12 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     protocol.handle("app", serveGameFile);
+    // The only permission the game uses is fullscreen: asked (request) or
+    // checked (check, e.g. Notification.permission or device labels), the
+    // answer is no for the rest. No downloads either.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => callback(permission === "fullscreen"));
+    session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === "fullscreen");
+    session.defaultSession.on("will-download", (e) => e.preventDefault());
     registerIpc();
     buildMenu();
     createWindow();

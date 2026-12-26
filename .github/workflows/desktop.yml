@@ -6,7 +6,9 @@
 #   git commit -am "v3.1.0" && git tag v3.1.0 && git push origin main v3.1.0
 #
 # The tag must match "version" in package.json (the auto-updater compares
-# them). Tags with a "-" (v3.1.0-beta.1) become pre-releases, which the
+# them), and the browser tests must pass before anything is built (v3.6.1).
+# Players' copies install what a release holds without asking, so: protect
+# v* tags in the repository settings, and pin actions by commit. Tags with a "-" (v3.1.0-beta.1) become pre-releases, which the
 # auto-updater ignores. Running it by hand (Actions tab) only builds: the
 # installers are then kept as workflow artifacts.
 name: Desktop app
@@ -20,7 +22,37 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    name: test (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: What the desktop app serves (desktop/paths.js)
+        if: matrix.shard == 1
+        run: node tests/desktop-paths.test.cjs
+      - name: Play the game in a headless browser (shard ${{ matrix.shard }} of 4)
+        run: npm test
+        env:
+          SHARD: ${{ matrix.shard }}/4
+
   build:
+    needs: test
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -51,6 +83,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -102,7 +136,7 @@ jobs:
           merge-multiple: true
 
       - name: Attach the installers to the release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2: pinned, it gets write access
         with:
           files: installers/*
           fail_on_unmatched_files: true

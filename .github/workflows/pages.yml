@@ -30,16 +30,22 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false # no token on disk while dependencies install
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # npm ci: exactly the locked versions. The browser tests don't need the
+      # Electron binary (~100 MB), so it isn't downloaded here.
       - name: Install Playwright
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
 
       - name: Play the game in a headless browser (shard ${{ matrix.shard }} of 4)
         run: npm test
@@ -53,15 +59,23 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Check that the scripts parse
         run: for f in js/*.js; do node --check "$f"; done
 
+      - name: Check what the desktop app serves (desktop/paths.js)
+        run: node tests/desktop-paths.test.cjs
+
+      # Like the desktop build (package.json "build.files"), without the two
+      # files the game never loads (~10.7 MB)
       - name: Assemble the site
         run: |
           mkdir _site
           cp index.html style.css _site/
           cp -r js img sound fonts _site/
+          rm -f "_site/sound/Where+There+Is+No+Darkness.mp3" _site/img/BG2.jpg
 
       - uses: actions/upload-pages-artifact@v4
         with:

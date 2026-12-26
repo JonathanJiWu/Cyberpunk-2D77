@@ -60,9 +60,12 @@ async function until(fn, ms = 5000, what = "condition") {
 }
 
 // ----------------------------------------------------------------- Helpers ---
+// Chromium refuses to start as root without --no-sandbox (containers run
+// as root; CI runners and players don't)
+const ROOT_ARGS = process.getuid && process.getuid() === 0 ? ["--no-sandbox"] : [];
 async function launch(userData, { exe = EXE, env = {}, timeout = 60000 } = {}) {
   const app = await electron.launch({
-    ...(DEV && exe === EXE ? { args: [ROOT, OFFLINE] } : { executablePath: exe, args: [OFFLINE] }),
+    ...(DEV && exe === EXE ? { args: [ROOT, OFFLINE, ...ROOT_ARGS] } : { executablePath: exe, args: [OFFLINE, ...ROOT_ARGS] }),
     env: { ...process.env, CP2D77_USER_DATA: userData, CP2D77_NO_UPDATE: "1", ...env },
     timeout,
   });
@@ -162,11 +165,16 @@ async function expectFullscreen(app, page, on) {
     // app:// serves the game's files and nothing else (fetched from the main process)
     const served = await a.app.evaluate(async ({ net }) => {
       const out = {};
-      for (const p of ["/index.html", "/js/main.js", "/fonts/PressStart2P-Regular.ttf", "/img/paine/paine3.png", "/package.json", "/desktop/main.js", "/%2e%2e/package.json", "/js/..%2f..%2fpackage.json", "/img/..%2fpackage.json", "/tests/game.test.cjs", "/art/characters/paine/spec.json"]) {
+      // (v3.6.1: encoded separators, %2F and %5C, too: a backslash is a separator on Windows)
+      for (const p of ["/index.html", "/js/main.js", "/fonts/PressStart2P-Regular.ttf", "/img/paine/paine3.png", "/package.json", "/desktop/main.js", "/%2e%2e/package.json", "/js/..%2f..%2fpackage.json", "/img/..%2fpackage.json", "/tests/game.test.cjs", "/art/characters/paine/spec.json", "/js%2F..", "/js/..%5Cdesktop%5Cmain.js", "/img/..%5Cindex.html", "/js/main.js%00.png"]) {
         out[p] = (await net.fetch("app://cp2d77" + p)).status;
       }
+      out.csp = (await net.fetch("app://cp2d77/index.html")).headers.get("content-security-policy") || "";
       return out;
     });
+    const csp = served.csp;
+    delete served.csp;
+    assert(/default-src 'self'/.test(csp) && /script-src 'self'(;|$)/.test(csp) && !/blob:|data:/.test(csp), "index.html's CSP: " + csp);
     const want = { "/index.html": 200, "/js/main.js": 200, "/fonts/PressStart2P-Regular.ttf": 200, "/img/paine/paine3.png": 200 }; // (img/ one folder deep: Paine's art)
     for (const [p, status] of Object.entries(served)) assert(status === (want[p] || 404), `app://cp2d77${p} answered ${status}: ` + JSON.stringify(served));
     // No menu bar (macOS: the app menu). F12 opens devtools in development only.
